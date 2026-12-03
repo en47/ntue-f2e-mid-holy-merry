@@ -14,6 +14,8 @@ import { polaroid } from './cabin-photo.js';
 import { showOrnament } from './cabin-ornaments.js';
 import { endingStamps } from './cabin-ending-stamps.js';
 import { CORD, PENCIL, RECORD, STAY, WISH, WISHES } from '../data/cabin-finale.js';
+import { banner } from './cabin-banner.js';
+import { TITLES } from '../data/cabin-titles.js';
 
 const element = (tag, className, parent, text) => { const node = document.createElement(tag); node.className = className; if (text) node.textContent = text; parent?.append(node); return node; };
 const noise = index => { const value = Math.sin(index * 12.9898) * 43758.5453; return value - Math.floor(value); };
@@ -141,7 +143,7 @@ export function secretGame({ layer, stage, cabin, say, later, sound, progress, s
     // The words scroll within the page, never over the cover or the board round it.
     const page = element('div', 'secret-body', card);
     if (id === 'tags') {
-      element('h3', 'secret-title', page, '名牌');
+      banner(page, TITLES.tags);
       const list = element('ul', 'secret-tags', page);
       for (const [char, colour] of SUBSTITUTES) {
         const item = element('li', '', list), mark = element('span', 'secret-initial', item, `${char}.`); mark.style.color = colour;
@@ -151,7 +153,7 @@ export function secretGame({ layer, stage, cabin, say, later, sound, progress, s
       if (finale.stayed) { const item = element('li', 'is-you', list); element('span', 'secret-initial', item, volunteer.mark ? `${volunteer.mark}.` : ''); element('span', '', item, '你'); }
       element('p', 'secret-note', page, finale.stayed ? STAY.tag : NOTES.tags);
     } else if (id === 'log') {
-      element('h3', 'secret-title', page, LOG.title);
+      banner(page, TITLES.log);
       // The log on the left and the notes it needs clipped on beside it, on the right (one under the other on a phone):
       // all of it in sight together, nothing waiting further down to be scrolled to.
       const desk = element('div', 'shift-desk', page), main = element('div', 'shift-main', desk);
@@ -167,11 +169,11 @@ export function secretGame({ layer, stage, cabin, say, later, sound, progress, s
       }
     } else if (id === 'rules') {
       // The duty rules on the first page; the pages after, stuck with snowmelt until Santa has opened them for you.
-      element('h3', 'secret-title', page, DUTY.title);
+      banner(page, TITLES.duty);
       for (const line of DUTY.lines) element('p', 'secret-rule', page, line);
       if (!story.told) element('p', 'secret-note', page, DUTY.stuck);
       else {
-        element('h3', 'secret-title', page, RULES.title);
+        banner(page, TITLES.rules, { before: null });
         for (const line of RULES.lines) element('p', 'secret-rule', page, line);
         element('p', 'secret-note', page, finale.twist ? PENCIL : RULES.margin);
       }
@@ -340,7 +342,7 @@ export function secretGame({ layer, stage, cabin, say, later, sound, progress, s
     const desk = progress.desk, placed = {}, cubbies = {};
     // The letters already in their pigeonholes stay there while you look at something else (`desk.rack`, kept in the save).
     const keep = () => { desk.rack = desk.sorted ? {} : { ...placed }; save(); };
-    element('h3', 'secret-title', page, RACK.title); element('p', 'secret-note rack-sign', page, RACK.sign); clue('rack-rule');
+    banner(page, TITLES.rack); element('p', 'secret-note rack-sign', page, RACK.sign); clue('rack-rule');
     const note = element('p', 'secret-note', page, desk.sorted ? RACK.sorted : RACK.how);
     const work = element('div', 'rack-work', page), main = element('div', 'rack-main', work);
     const rack = element('div', 'rack', main), pile = element('div', 'rack-pile', main);
@@ -396,8 +398,11 @@ export function secretGame({ layer, stage, cabin, say, later, sound, progress, s
     if (desk.sorted) replies(answer);
     function sorted() {
       desk.sorted = true; keep(); sound.play('cheer'); note.textContent = RACK.done; say(RACK.done); light(null);
-      if (!progress.ornaments.includes('O')) later(1000, () => { gift('O'); sound.play('open'); const words = element('p', 'secret-note', null, RACK.gift); answer.before(words); showOrnament(page, 'O', answer); });
-      replies(answer); answer.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      // Ola's ornament comes first, out of the oldest envelope; once it has settled, the reply opens below it (nothing is
+      // put in above what is being read).
+      const reply = () => { replies(answer); answer.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
+      if (progress.ornaments.includes('O')) { reply(); return; }
+      later(900, () => { gift('O'); sound.play('open'); const words = element('p', 'secret-note', null, RACK.gift); answer.before(words); showOrnament(page, 'O', answer).scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); later(1700, reply); });
     }
   }
   // The two letters for the new substitute, answered at the rack: pick one, pick what to say, and it goes. One sent does
@@ -458,7 +463,7 @@ export function secretGame({ layer, stage, cabin, say, later, sound, progress, s
   // An ending pressed in the register's row of stamps: watched (cabin-play.js tells it again).
   const watch = kind => { sound.play('pick'); onReplay(kind); };
   function register(card, from) {
-    element('h3', 'secret-title', card, REGISTER.title); element('p', 'register-season', card, REGISTER.season); clue('register-years');
+    banner(card, TITLES.register); element('p', 'register-season', card, REGISTER.season); clue('register-years');
     const list = element('ul', 'register-rows', card);
     const row = (mark, count, year, you = false) => {
       const item = element('li', you ? 'is-you' : '', list); item.dataset.hand = you ? 'you' : mark.toLowerCase();
@@ -541,7 +546,7 @@ export function secretGame({ layer, stage, cabin, say, later, sound, progress, s
   // The old record book: locked until its code is turned; open, Holly's record. Read with the secret known, it is understood
   // (the second twist, `onTwist`); read before, it is only a child's wish and a row of night shifts.
   function record(page) {
-    element('h3', 'secret-title', page, CORD.title);
+    banner(page, TITLES.record);
     if (!finale.unlocked) { lock(page); return; }
     const [date, mark, name, wish] = RECORD.entry;
     element('p', 'old-title', page, RECORD.title);

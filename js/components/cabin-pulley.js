@@ -9,6 +9,8 @@ import { paperLayer, shape } from './paper-art.js';
 import { HOIST, WINCH } from './cabin-art.js';
 import { ITEM_ART } from './cabin-items.js';
 import { FEED } from '../data/cabin-jobs.js';
+import { banner } from './cabin-banner.js';
+import { TITLES } from '../data/cabin-titles.js';
 
 const element = (tag, className, parent, text) => { const node = document.createElement(tag); node.className = className; if (text) node.textContent = text; parent?.append(node); return node; };
 // The note folded in the drawer, 100 × 100: cream paper folded twice, a line of blue writing showing on the top fold.
@@ -90,7 +92,7 @@ export function pulleyGame({ layer, stage, cabin, say, later, sound, progress, s
   on(table, 'click', () => {
     sheet?.remove(); sound.play('open'); clue('feed-table');
     sheet = element('article', 'cabin-letter feed-card', layer); sheet.setAttribute('aria-label', FEED.title);
-    element('h3', 'chair-title', sheet, FEED.title);
+    banner(sheet, TITLES.feed);
     const list = element('ul', 'feed-lines', sheet);
     for (const [time, food] of FEED.lines) { const item = element('li', fed() ? 'is-done' : '', list); element('span', 'feed-time', item, time); element('span', '', item, food); }
     element('p', 'feed-never', sheet, FEED.never); element('p', 'secret-note', sheet, fed() ? FEED.checked : FEED.note);
@@ -138,7 +140,7 @@ export function pulleyGame({ layer, stage, cabin, say, later, sound, progress, s
   }
   function drawerCard() {
     contents?.remove(); contents = element('article', 'cabin-letter drawer-card', layer); contents.setAttribute('aria-label', '乾草後面的抽屜裡');
-    element('h3', 'chair-title', contents, '乾草後面的抽屜裡');
+    banner(contents, TITLES.barnDrawer);
     const things = element('div', 'drawer-things', contents);
     if (!bag.ever('matches')) {
       const matches = element('button', 'drawer-thing drawer-matches', things); matches.type = 'button'; matches.setAttribute('aria-label', '抽屜裡的火柴盒');

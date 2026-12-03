@@ -10,6 +10,8 @@
 import { paperLayer, shape } from './paper-art.js';
 import { ROUTE, loadedRight, signedUp } from '../services/cabin-story.js';
 import { SLEIGH } from '../data/cabin-jobs.js';
+import { banner } from './cabin-banner.js';
+import { TITLES } from '../data/cabin-titles.js';
 
 const PAPER = { paper: { scale: .4, grain: .45, shadow: .25 }, eager: true };
 const element = (tag, className, parent, text) => { const node = document.createElement(tag); node.className = className; if (text) node.textContent = text; parent?.append(node); return node; };
@@ -26,6 +28,13 @@ const sack = colour => g => {
   shape('path', { d: 'M24 72Q50 78 76 72', fill: 'none', stroke: '#a8774d', 'stroke-width': 2, opacity: .6 }, g);
 };
 
+// The sleigh under the rack, 160 × 48: a red body with a gold line, two struts, and a runner curling up in front.
+function base(g) {
+  shape('path', { d: 'M14 4H130Q142 4 138 16L132 26H22Z', fill: '#b5443c' }, g);
+  shape('path', { d: 'M18 9H128', stroke: '#e0b04f', 'stroke-width': 2, 'stroke-linecap': 'round' }, g);
+  shape('path', { d: 'M40 26V38M110 26V38', stroke: '#7a5236', 'stroke-width': 4, 'stroke-linecap': 'round' }, g);
+  shape('path', { d: 'M8 40H136Q154 40 154 28Q154 18 144 20', fill: 'none', stroke: '#c9a14a', 'stroke-width': 4.5, 'stroke-linecap': 'round' }, g);
+}
 // `openNow`: the sleigh was tapped from the yard, so its rack opens straight away.
 export function sleighGame({ layer, stage, cabin, say, sound, later, progress, openNow = false, onLoaded = () => {} }) {
   const events = new AbortController(), on = (node, type, handler) => node.addEventListener(type, handler, { signal: events.signal });
@@ -40,11 +49,13 @@ export function sleighGame({ layer, stage, cabin, say, sound, later, progress, o
   function open() {
     card?.remove(); sound.play('open'); say('');
     card = element('article', 'cabin-letter sleigh-card', layer); card.setAttribute('aria-label', SLEIGH.title);
-    element('h3', 'chair-title', card, SLEIGH.title); element('p', 'sleigh-rule', card, SLEIGH.rule);
+    banner(card, TITLES.sleigh); element('p', 'sleigh-rule', card, SLEIGH.rule);
     // The route from the desk, clipped to the card: first stop to last.
     const route = element('ol', 'sleigh-route', card); route.setAttribute('aria-label', SLEIGH.route);
     ROUTE.forEach((city, i) => { const stop = element('li', '', route, city); stop.style.setProperty('--tag', SACKS[city]); if (!i) element('small', '', stop, SLEIGH.first); if (i === ROUTE.length - 1) element('small', '', stop, SLEIGH.last); });
-    const rack = element('ol', 'sleigh-rack', card); rack.setAttribute('aria-label', '雪橇的貨架（由下往上）');
+    // The rack stands on the sleigh itself, cut from paper: a red body, gold trim, and its runner curling up in front.
+    const stand = element('div', 'sleigh-stand', card), rack = element('ol', 'sleigh-rack', stand); rack.setAttribute('aria-label', '雪橇的貨架（由下往上）');
+    paperLayer(element('span', 'sleigh-base', stand), '0 0 160 48', '', base, PAPER);
     const pile = element('div', 'sleigh-pile', card);
     const note = element('p', 'secret-note', card, loaded() ? SLEIGH.loaded : SLEIGH.how);
     const button = (city, parent) => {

@@ -4,6 +4,8 @@
 // ("Dear Christmas Traveler…"). From the card: save it, go back to the Home page, or stay in the village.
 import { holly, rasterize, shape, paperFilter } from './paper-art.js';
 import { POSTCARD } from '../data/cabin-finale.js';
+import { banner } from './cabin-banner.js';
+import { TITLES } from '../data/cabin-titles.js';
 
 const W = 1200, H = 800;
 const element = (tag, className, parent, text) => { const node = document.createElement(tag); node.className = className; if (text) node.textContent = text; parent?.append(node); return node; };
@@ -76,7 +78,7 @@ async function render({ kind, truth, mark }) {
 
 export function postcard({ host, kind, truth = false, mark = '', sound, onClose = () => {} }) {
   const sheet = element('article', 'cabin-letter postcard-card', host); sheet.setAttribute('aria-label', POSTCARD.title);
-  element('h3', 'chair-title', sheet, POSTCARD.title);
+  banner(sheet, TITLES.postcard);
   const picture = element('img', 'postcard-image', sheet); picture.alt = [...(truth ? POSTCARD.truth : POSTCARD.lines[kind]), truth ? POSTCARD.sign.truth : POSTCARD.sign[kind]].join(' ');
   const actions = element('div', 'postcard-actions', sheet);
   const save = element('button', 'register-sign', actions, POSTCARD.save); save.type = 'button'; save.disabled = true;

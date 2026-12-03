@@ -57,7 +57,7 @@ const KINDS = [
   ['.register-jobs .is-done .job-box, .notebook-jobs .is-done .job-box', 'tag'],
   ['.job-box', 'kraft'],
   ['.register-letter, .sack-count, .register-sign.is-quiet', 'pale'],
-  ['.cabin-letter:not(.secret-card)', 'letter'],
+  ['.cabin-letter:not(.secret-card)', 'card'],
   ['.chat-card', 'chatcard'],
   ['.chat-head', 'chathead'],
   ['.from-santa .chat-bubble', 'saysSanta'],
@@ -405,6 +405,15 @@ const OBJECTS = {
     cut(paper, `M${end} ${2 + j(1)}H${width - 2 + j(2)}V${bottom + j(3)}H${end}L14 ${mid}Z`, '#f3e3c3', '#c9ae80');
     shape('circle', { cx: end + 5, cy: mid, r: 4.6, fill: '#e2cc9f' }, paper); shape('circle', { cx: end + 5, cy: mid, r: 2.1, fill: '#7a5236' }, paper);
     ink(`M${end + 5} ${mid}C${end - 4} ${mid - 9} 9 ${mid - 9} 2 ${mid - 4}M${end + 5} ${mid}C${end - 6} ${mid + 5} 10 ${mid + 9} 3 ${mid + 8}`, '#b5443c', paper, 1.8);
+  },
+  // A card in the village: a cream page laid on a kraft one turned a little, so two papers show at its edge, and a tiny
+  // snowflake cut in the kraft's lower corner (its title is a red ribbon of its own, cabin-banner.js).
+  card(paper, width, height, seed) {
+    const bottom = height - SHADOW - 1, under = shape('g', { transform: `rotate(.9 ${width / 2} ${bottom / 2})` }, paper);
+    cut(under, rounded(5, 6, width - 5, bottom - 2, seed, 10), '#e6d3ad', '#bfa274');
+    cut(paper, rounded(9, 3, width - 10, bottom - 8, seed + 5, 9), '#fffcf4', '#e8dcc6');
+    const [x, y] = [14, bottom - 9];
+    ink([0, 60, 120].map(a => { const c = Math.cos(a * Math.PI / 180) * 4.2, n = Math.sin(a * Math.PI / 180) * 4.2; return `M${(x - c).toFixed(1)} ${(y - n).toFixed(1)}L${(x + c).toFixed(1)} ${(y + n).toFixed(1)}`; }).join(''), '#fbf3df', paper, 1.3);
   },
   // The first visit's story card (santa.js): a cream page laid on a kraft one a little larger, so the paper's thickness
   // shows at its edge, and a sprig of holly in a lower corner (the ribbon round its top is a paper of its own).

@@ -13,6 +13,8 @@ import { inked } from './cabin-paper.js';
 import { DESK_LETTERS, REPLY, VOLUNTEER_LETTERS } from '../data/cabin-letters.js';
 import { NAMES } from '../data/cabin-secret.js';
 import { knowsSantas, pending, signedUp } from '../services/cabin-story.js';
+import { banner } from './cabin-banner.js';
+import { TITLES } from '../data/cabin-titles.js';
 
 const PAPER = { paper: { scale: .6, grain: .45, shadow: .2 }, eager: true };
 const CRAYON = { paper: { scale: .25, grain: .5, shadow: 0, rim: '#ffffff00' }, eager: true };
@@ -119,7 +121,7 @@ export function deskGame({ layer, stage, cabin, say, later, sound, progress, sav
   let card = null;
   function drawerCard() {
     card?.remove(); card = element('article', 'cabin-letter drawer-card', layer); card.setAttribute('aria-label', '書桌抽屜裡');
-    element('h3', 'chair-title', card, '書桌抽屜裡');
+    banner(card, TITLES.deskDrawer);
     const things = element('div', 'drawer-things', card);
     // The magnifier and the blotter, each to the pocket with a tap (both are tools: they stay there however often used).
     const inside = () => ({ taken: bag.ever('magnifier'), blotter: bag.ever('blotter') });

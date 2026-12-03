@@ -5,6 +5,8 @@
 // cabin-bag.js) shows both, close up on a card of its own.
 import { paperLayer, shape } from './paper-art.js';
 import { star } from './paper-props.js';
+import { banner } from './cabin-banner.js';
+import { TITLES } from '../data/cabin-titles.js';
 
 const PAPER = { paper: { scale: .5, grain: .4, shadow: .2 }, eager: true };
 const element = (tag, className, parent, text) => { const node = document.createElement(tag); node.className = className; if (text) node.textContent = text; parent?.append(node); return node; };
@@ -119,7 +121,7 @@ export function globeGame({ layer, stage, cabin, say, later, sound, bag, onUse =
     if (frame && !told) { say('雪還在球裡打轉，等它落定再看。'); return; }
     lens?.remove(); sound.play('open'); clue('globe-village'); clue('globe-base');
     lens = element('article', 'cabin-letter lens-card', layer); lens.setAttribute('aria-label', '放大鏡下的雪花球');
-    element('h3', 'chair-title', lens, '放大鏡下的雪花球');
+    banner(lens, TITLES.lens);
     const view = element('div', 'lens-view', lens); view.setAttribute('role', 'img'); view.setAttribute('aria-label', '球裡的舊小屋，左後方多了一個有窗的小房間，窗裡亮著燈');
     paperLayer(view, '0 0 200 200', '', magnified, PAPER);
     element('p', 'lens-base', lens, 'H. · 2003');

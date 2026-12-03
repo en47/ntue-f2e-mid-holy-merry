@@ -90,7 +90,7 @@ await wait(1500); await shot('log-solved'); await putBack(); await note('known')
 // His lines come one at a time in the chat card, each moved on by a reply; the last asks whether you will help.
 const hear = async choice => { for (let i = 0; i < 40; i++) { if (await button(choice, '.chat-ask')) return true; await wait((await button('', '.chat-ask')) ? 300 : 500); } return false; };
 // The log put away, the view goes back to the room by itself and Santa comes in; "I want to help" brings the register.
-log.push(`heard: ${await hear('我想幫忙')}`); await wait(600); log.push(`told: ${(await save()).story.told}`);
+log.push(`heard: ${await hear('我想幫忙')}`); await shot('santa-told'); await wait(600); log.push(`told: ${(await save()).story.told}`);
 await page.waitForSelector('.secret-card[data-thing="register"] .register-letter', { timeout: 20000 }); await shot('register-brought');
 // Volunteer: J; the blank slip goes straight to the pocket.
 await page.evaluate(() => [...document.querySelectorAll('.register-letter')].find(b => b.textContent === 'J').click()); await wait(200); await must('蓋章加入'); await wait(800); await putBack();

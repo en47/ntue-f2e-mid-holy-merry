@@ -153,6 +153,8 @@ export function mountNotebook(stage, { progress, save, sound, watch = () => {}, 
     jotted = Date.now(); clearTimeout(nextTimer); nextTimer = setTimeout(() => { jotting.hidden = true; }, 30000);
   }
   jotting.addEventListener('click', () => { clearTimeout(nextTimer); jotting.hidden = true; open(); });
+  // A card opening over the corner (Santa's talk, a game's card): the note goes back in for now; true if it was out.
+  const tuck = () => { if (jotting.hidden) return false; clearTimeout(nextTimer); jotting.hidden = true; return true; };
   // A job done: its box is ticked in the book (stamped in as the book next opens), and the book hops.
   function tick(task) {
     ticked.add(task); dot.hidden = false;
@@ -528,5 +530,5 @@ export function mountNotebook(stage, { progress, save, sound, watch = () => {}, 
   button.setAttribute('aria-expanded', 'false');
   button.addEventListener('click', () => (card ? close() : open()));
   show();
-  return { add, tick, check, remind, refresh: show, close, destroy() { clearTimeout(nextTimer); book?.events.abort(); card?.remove(); button.remove(); jotting.remove(); } };
+  return { add, tick, check, remind, tuck, refresh: show, close, destroy() { clearTimeout(nextTimer); book?.events.abort(); card?.remove(); button.remove(); jotting.remove(); } };
 }

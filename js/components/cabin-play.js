@@ -29,6 +29,8 @@ import { mountBag } from './cabin-bag.js';
 import { ITEM_ART } from './cabin-items.js';
 import { ever, holds } from '../services/cabin-bag.js';
 import { TRIM, treeCard } from './cabin-ornaments.js';
+import { banner } from './cabin-banner.js';
+import { TITLES } from '../data/cabin-titles.js';
 
 const PAPER = { paper: { scale: .6, grain: .45, shadow: .2 }, eager: true };
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -190,7 +192,7 @@ export function mountPlay(stage, cabin, { onFound = () => {}, announce = () => {
       function parcel() {
         sound.play('open'); clue('care-note');
         const card = element('article', 'cabin-letter parcel-card', layer); card.setAttribute('aria-label', '寄給聖誕老人的小包裹');
-        element('h3', 'chair-title', card).textContent = '寄給聖誕老人的小包裹';
+        banner(card, TITLES.parcel);
         element('p', 'parcel-note', card).textContent = '別忘了餵麋鹿。上次輪到你時，牠可是等了好久！';
         if (!bag.ever('lichen')) {
           const pouch = element('button', 'parcel-pouch', card); pouch.type = 'button'; pouch.setAttribute('aria-label', '一小包地衣，寫著「給麋鹿的點心」');
@@ -254,6 +256,9 @@ export function mountPlay(stage, cabin, { onFound = () => {}, announce = () => {
       // A postage stamp lands on the corner of the scene, today's postmark is pressed onto it, and this job's gold star pops
       // in beside the ones already earned. Once it has gone, the clue book's note says what comes next (`remind`).
       const stamp = element('div', 'volunteer-stamp', layer); stamp.setAttribute('aria-hidden', 'true'); paperLayer(stamp, '0 0 120 144', '', postage, STAMP);
+      // With a card open, it is pressed onto the card's lower left corner instead (never over its title or words).
+      const open = [...layer.querySelectorAll('article, .gearbox')].find(node => node.getClientRects().length && !node.classList.contains('volunteer-stamp'));
+      if (open) { const box = stage.getBoundingClientRect(), rect = open.getBoundingClientRect(); stamp.classList.add('is-on-card'); Object.assign(stamp.style, { left: `${Math.max(4, rect.left - box.left - 40)}px`, top: `${Math.min(box.height - 100, rect.bottom - box.top - 70)}px` }); }
       inked(element('span', 'stamp-postmark', stamp), '0 0 120 80', postmark);
       const words = element('div', 'stamp-words', stamp);
       element('span', 'stamp-kicker', words).textContent = '收尾工作'; element('span', 'stamp-done', words).textContent = '完成！';
@@ -281,7 +286,7 @@ export function mountPlay(stage, cabin, { onFound = () => {}, announce = () => {
   let theatre = null, card = null;
   function ending(kind, { replay = false, truth = !replay && kind !== 'A' && finale.twist } = {}) {
     if (!replay) tell(kind);
-    theatre?.close(); card?.close();
+    theatre?.close(); card?.close(); talk?.hide();
     const mark = progress.volunteer.mark;
     theatre = endingTheatre({ host: layer, ending: kind, truth, mark, both: Boolean(finale.wish && finale.stayed), wish: finale.wish, sound, onClose: () => { theatre = null; if (!replay) card = postcard({ host: layer, kind, truth, mark, sound, onClose: () => { card = null; } }); } });
   }
@@ -292,7 +297,7 @@ export function mountPlay(stage, cabin, { onFound = () => {}, announce = () => {
   }
   function grant(id) {
     if (!canWish(progress.volunteer, finale)) return;
-    finale.wish = id; tell('B');
+    finale.wish = id; tell('B'); talk?.hide();
     wishScene({ layer, wish: id, mark: progress.volunteer.mark, sound, later, onDone: () => ending('B') });
   }
   function stay() {
@@ -307,7 +312,7 @@ export function mountPlay(stage, cabin, { onFound = () => {}, announce = () => {
     if (!finale.invited) { say(note); later(4200, () => say('')); return; }
     sound.play('open');
     const sheet = card = { close: () => node.remove() }, node = element('article', 'cabin-letter signpost-card', layer); node.setAttribute('aria-label', SIGNPOST.title);
-    element('h3', 'chair-title', node).textContent = SIGNPOST.title;
+    banner(node, TITLES.signpost);
     element('p', 'piece-words', node).textContent = signedUp(progress.volunteer) ? SIGNPOST.volunteer : note;
     const close = () => { node.remove(); if (card === sheet) card = null; sound.play('remove'); };
     if (canGoHome(progress)) {
@@ -332,9 +337,9 @@ export function mountPlay(stage, cabin, { onFound = () => {}, announce = () => {
   function choose(auto = false) {
     if (layer.dataset.game || card || !(canWish(progress.volunteer, finale) || canStay(progress.volunteer, finale))) return;
     if (auto) { if (finale.asked) return; finale.asked = true; save(); }
-    sound.play('open');
+    talk?.hide(); sound.play('open');
     const sheet = card = { close: () => node.remove() }, node = element('article', 'cabin-letter choice-card', layer); node.setAttribute('aria-label', CHOICE.title);
-    element('h3', 'chair-title', node, CHOICE.title);
+    let title = banner(node, TITLES.choice); const retitle = id => { const next = banner(node, TITLES[id], { before: title }); title.remove(); title = next; };
     element('p', 'piece-words', node, points(progress.volunteer) === TASKS.length ? CHOICE.four : CHOICE.three);
     const body = element('div', 'choice-body', node);
     const close = () => { node.remove(); if (card === sheet) card = null; sound.play('remove'); };
@@ -349,17 +354,17 @@ export function mountPlay(stage, cabin, { onFound = () => {}, announce = () => {
       ok.focus({ preventScroll: true });
     };
     function wishes() {
-      body.replaceChildren(); sound.play('pick'); element('p', 'piece-words', body, CHOICE.pick);
+      body.replaceChildren(); sound.play('pick'); retitle('wish'); element('p', 'piece-words', body, CHOICE.pick);
       const list = element('div', 'compose-choices choice-wishes', body);
       for (const wish of WISHES) button(list, wish.name, 'compose-choice').addEventListener('click', () => sure(WISH.sure(wish.name), WISH.yes, WISH.no, () => grant(wish.id)));
       button(body, CHOICE.back, 'register-sign is-quiet').addEventListener('click', options);
       list.firstElementChild.focus({ preventScroll: true });
     }
     function options() {
-      body.replaceChildren();
+      body.replaceChildren(); retitle('choice');
       const row = element('div', 'choice-options', body);
       if (canWish(progress.volunteer, finale)) button(row, CHOICE.wish).addEventListener('click', wishes);
-      if (canStay(progress.volunteer, finale)) button(row, CHOICE.stay).addEventListener('click', () => sure(STAY.sure, STAY.yes, STAY.no, stay));
+      if (canStay(progress.volunteer, finale)) button(row, CHOICE.stay).addEventListener('click', () => { retitle('stay'); sure(STAY.sure, STAY.yes, STAY.no, stay); });
       else if (!finale.stayed) element('p', 'secret-note', row, CHOICE.stayNote);
       button(row, CHOICE.later, 'register-sign is-quiet').addEventListener('click', close);
       row.querySelector('button')?.focus({ preventScroll: true });
@@ -369,9 +374,9 @@ export function mountPlay(stage, cabin, { onFound = () => {}, announce = () => {
   // Going home from Santa's talk (ending A), confirmed once, as at the signpost.
   function homeward() {
     if (layer.dataset.game || card || !canGoHome(progress)) return;
-    sound.play('open');
+    talk?.hide(); sound.play('open');
     const sheet = card = { close: () => node.remove() }, node = element('article', 'cabin-letter signpost-card', layer); node.setAttribute('aria-label', HOME.title);
-    element('h3', 'chair-title', node, HOME.title); element('p', 'piece-words signpost-sure', node, SIGNPOST.sure);
+    banner(node, TITLES.home); element('p', 'piece-words signpost-sure', node, SIGNPOST.sure);
     const row = element('div', 'signpost-actions', node), yes = element('button', 'register-sign', row, SIGNPOST.yes), no = element('button', 'register-sign is-quiet', row, SIGNPOST.no);
     yes.type = no.type = 'button';
     yes.addEventListener('click', () => { node.remove(); card = null; ending('A'); });
@@ -385,7 +390,7 @@ export function mountPlay(stage, cabin, { onFound = () => {}, announce = () => {
     if (layer.dataset.game) return;
     progress.tree = true; save(); sound.play('cheer');
     const dusk = element('div', 'tree-dusk', layer), card = element('article', 'cabin-letter tree-card', layer); card.setAttribute('aria-label', '小屋的聖誕樹');
-    element('h3', 'chair-title', card).textContent = '小屋的聖誕樹';
+    banner(card, TITLES.tree);
     element('p', 'piece-words', card).textContent = '五位替身的吊飾都找齊了。你把它們掛上小屋的聖誕樹——';
     treeCard(card, progress.volunteer.mark);
     const landed = TRIM.mine + TRIM.lower, then = (className, text, at) => { const line = element('p', `piece-words tree-then${className}`, card); line.textContent = text; line.style.setProperty('--at', `${at}s`); };
@@ -402,7 +407,7 @@ export function mountPlay(stage, cabin, { onFound = () => {}, announce = () => {
     if (layer.dataset.game) return;
     clue('chair-note'); sound.play('open');
     const card = element('article', 'cabin-letter chair-card', layer); card.setAttribute('aria-label', CHAIR.title);
-    element('h3', 'chair-title', card).textContent = CHAIR.title;
+    banner(card, TITLES.chair);
     const face = element('div', 'chair-face', card), back = element('div', 'chair-face', card);
     for (const line of CHAIR.lines) element('p', 'chair-line', face).textContent = line;
     for (const line of CHAIR.back) element('p', 'chair-line', back).textContent = line;
@@ -482,13 +487,19 @@ export function mountPlay(stage, cabin, { onFound = () => {}, announce = () => {
   // is given a few seconds first, so nothing seems to answer it. Something done that moves the story on: once no card is
   // open (a moment after the last is put away), the clue book's note of what comes next slides out (`remind`).
   const QUIET = 30000, EVERY = 20000, AFTER = 8000, SETTLE = 1500, FREE = 2500;
-  let beckoned = 0, busy = 0, turns = 0, touched = 0, knownAt = 0, first = null;
+  let beckoned = 0, busy = 0, turns = 0, touched = 0, knownAt = 0, first = null, wasCarded = false;
+  const narrow = matchMedia('(max-width: 700px)');
   // A card in sight (a desk's letter waits in the page hidden: that one does not count).
   const carded = () => [...stage.querySelectorAll('article, dialog[open], .cabin-chat:not(.is-folded)')].some(node => node.getClientRects().length);
   stage.addEventListener('pointerdown', () => { touched = Date.now(); });
   const calls = setInterval(() => {
     const now = Date.now();
-    if (carded()) busy = now;
+    // A card or Santa's talk open: the note of what comes next waits until it is put away (it comes out again then).
+    const covered = carded();
+    if (covered) { busy = now; if (notebook.tuck()) owed = true; }
+    // On a phone, a card just opened folds the pocket's row away (it would lie over the card's last lines).
+    if (covered && !wasCarded && narrow.matches) bag.fold();
+    wasCarded = covered;
     const free = now - busy >= FREE && now - touched >= FREE && !document.hidden;
     // Santa's bells have rung: back to the middle of the room, where he gets up and goes.
     if (outward && free && cabin.santaHome && !progress.story.opened && cabin.view !== 'inside' && cabin.where === 'room') { outward = false; cabin.setView('inside'); }

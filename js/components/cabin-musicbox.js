@@ -11,6 +11,8 @@ import { SUBSTITUTES } from './cabin-art.js';
 import { inked } from './cabin-paper.js';
 import { showOrnament } from './cabin-ornaments.js';
 import { FLIGHT_ORDER, playsOpen } from '../services/cabin-story.js';
+import { banner } from './cabin-banner.js';
+import { TITLES } from '../data/cabin-titles.js';
 
 const element = (tag, className, parent, text) => { const node = document.createElement(tag); node.className = className; if (text) node.textContent = text; parent?.append(node); return node; };
 const PAPER = { paper: { scale: .35, grain: .4, shadow: .25 }, eager: true };
@@ -80,7 +82,7 @@ export function musicboxGame({ layer, stage, cabin, say, later, sound, bag, onUs
   function combCard() {
     card?.remove(); say(''); slide(true);
     card = element('article', 'cabin-letter comb-card', layer); card.setAttribute('aria-label', '音樂盒底的小抽屜');
-    element('h3', 'comb-title', card, '音樂盒底的小抽屜');
+    banner(card, TITLES.comb);
     const words = element('p', 'comb-words', card);
     const close = () => { card?.remove(); card = null; slide(false); sound.play('remove'); drawer.focus({ preventScroll: true }); };
     if (progress.ornaments.includes('N')) words.textContent = '抽屜開著，尼爾斯的吊飾你已經收好了。';

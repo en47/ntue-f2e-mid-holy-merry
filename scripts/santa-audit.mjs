@@ -28,7 +28,7 @@ export function auditor(page, { mobile, width, script }) {
 
 // Runs in the page.
 function inspect({ mobile }) {
-  const FRONT = '.cabin-letter, .notebook-card, .inspect-card, .inspect-veil, .ending-theatre, .gearbox, .wardrobe, .wish-card';
+  const FRONT = '.cabin-letter, .notebook-card, .inspect-card, .inspect-veil, .ending-theatre, .gearbox, .wardrobe, .wish-card, .chat-card';
   // While a card is open, what is behind it waits: only the card itself, and the pocket, the clue book and the way back
   // (which stay in use beside it), are checked.
   const KEPT = '.cabin-bag, .notebook-button, .cabin-back';

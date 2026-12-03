@@ -10,6 +10,8 @@ import { paperLayer } from './paper-art.js';
 import { MEALS, eat, full, mealsToday } from '../services/cabin-progress.js';
 import { FEED_ORDER, FEED_TABLE, feedsNext } from '../services/cabin-story.js';
 import { FEED } from '../data/cabin-jobs.js';
+import { banner } from './cabin-banner.js';
+import { TITLES } from '../data/cabin-titles.js';
 
 // The care log's lines, oldest first: O.'s in gold (O.'s colour, cabin-art.js), the rest in pencil; today's only once he
 // has had his lichen.
@@ -70,7 +72,8 @@ export function feedGame({ layer, stage, cabin, say, later, sound, progress, sav
   on(slip, 'click', () => {
     sound.play('open'); say('');
     const card = element('article', 'cabin-letter cabin-note care-log-card', layer); card.setAttribute('aria-label', LOG.title);
-    const lines = [['log-title', LOG.title], ['log-gold', LOG.gold], ['log-pencil', LOG.ginger], ...fed() ? [['log-pencil', LOG.today]] : []];
+    banner(card, TITLES.careLog);
+    const lines = [['log-gold', LOG.gold], ['log-pencil', LOG.ginger], ...fed() ? [['log-pencil', LOG.today]] : []];
     for (const [kind, text] of lines) element('p', `note-line ${kind}`, card).textContent = text;
     const back = element('button', 'cabin-letter-close', card); back.type = 'button'; back.textContent = LOG.back; clue('care-log');
     on(back, 'click', () => { card.remove(); sound.play('remove'); slip.focus({ preventScroll: true }); });

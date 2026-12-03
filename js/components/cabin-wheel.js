@@ -9,6 +9,7 @@ import { paperLayer, shape } from './paper-art.js';
 import { BOARDS, PIECES, WHEEL, drive, link, radius } from '../services/cabin-gears.js';
 import { ever, holds, spend, take } from '../services/cabin-bag.js';
 import { showOrnament } from './cabin-ornaments.js';
+import { TITLES } from '../data/cabin-titles.js';
 
 const PAPER = { paper: { scale: .5, grain: .4, shadow: .2 }, eager: true };
 // Gears are small drawings: a finer cut, so the paper's rim does not fill the gaps between their teeth.
@@ -133,7 +134,7 @@ export function wheelGame({ layer, stage, cabin, say, later, sound, bag, again =
   paperLayer(element('span', 'gearbox-garland', box), '0 0 400 44', '', garland, { ...PAPER, preserveAspectRatio: 'none' });
   // Everything else scrolls within the case (when the screen is short), never over its frame.
   const inside = element('div', 'gearbox-body', box);
-  const banner = element('h3', 'gearbox-banner', inside); paperLayer(banner, '0 0 300 72', '', ribbon, PAPER); element('span', 'gearbox-name', banner, '摩天輪動力箱');
+  const banner = element('h3', 'gearbox-banner', inside); paperLayer(banner, '0 0 300 72', '', ribbon, PAPER); banner.setAttribute('aria-label', TITLES.gearbox[1]); element('span', 'gearbox-name', banner, TITLES.gearbox[0]).setAttribute('aria-hidden', 'true');
   const guide = element('p', 'gearbox-guide', inside, again ? '摩天輪轉得好好的。想再排一次齒輪，就照軸釘旁的虛線大小裝回去，再轉轉曲柄。' : '輪軸和曲柄之間少了齒輪。照每根軸釘旁的虛線大小裝上齒輪，再轉轉右下角的曲柄。');
   const board = element('div', 'gearbox-board', inside);
   const place = (node, [x, y], size) => Object.assign(node.style, { left: `${(x - size) / W * 100}%`, top: `${(y - size) / H * 100}%`, width: `${size * 2 / W * 100}%`, height: `${size * 2 / H * 100}%` });
