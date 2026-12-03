@@ -53,7 +53,7 @@ const KINDS = [
   ['.envelope-stamp', 'stamp'],
   ['.envelope-wax', 'wax'],
   ['.compose-choice[aria-pressed="true"], .register-letter[aria-pressed="true"]', 'chosen'],
-  ['.compose-choice, .lemon-card', 'slip'],
+  ['.compose-choice, .lemon-card, .rack-reply-letter', 'slip'],
   ['.register-jobs .is-done .job-box, .notebook-jobs .is-done .job-box', 'tag'],
   ['.job-box', 'kraft'],
   ['.register-letter, .sack-count, .register-sign.is-quiet', 'pale'],
@@ -84,13 +84,13 @@ const KINDS = [
   ['.vending-picker', 'note'],
   ['.color-tool:not(.is-thing), .cal-back, .cal-inside, .vending-picker button', 'pale'],
   ['.feed-slip-box', 'kraft'],
-  ['.cabin-caption, .cabin-tip, .cabin-away, .books-found, .shift-pin, .shift-file, .notebook-next', 'pinned'],
+  ['.cabin-caption, .cabin-tip, .cabin-away, .books-found, .shift-pin, .shift-file, .notebook-next, .rack-log, .sleigh-route', 'pinned'],
   ['.gearbox-hint, .desk-guide', 'pine'],
   ['.feed-basket, .play-basket', 'wood'],
   ['.wardrobe-item[aria-pressed="true"], .bag-item[aria-pressed="true"]', 'picked'],
   ['.inspect-card', 'frame'],
   ['.wardrobe-tabs button[aria-pressed="true"], .cabin-back, .cabin-letter-close, .wardrobe-reset, .hoist-hook, .hoist-release, .chat-close, .chat-send, .books-tools button, .books-enter, .gearbox-actions button, .desk-actions button, .register-sign, .theatre-close, .notebook-close, .inspect-close', 'tag'],
-  ['.wardrobe-tabs button, .wardrobe-item, .cabin-explore button, .theatre-again, .theatre-skip, .notebook-hint, .shift-pick, .bag-item, .bag-look, .inspect-flip, .chair-flip', 'pale'],
+  ['.wardrobe-tabs button, .wardrobe-item, .cabin-explore button, .theatre-again, .theatre-skip, .notebook-hint, .notebook-go, .shift-pick, .shift-tool, .shift-ask, .bag-item, .bag-look, .inspect-flip, .chair-flip', 'pale'],
   // The clue book's boards, with the edges of the leaves lying on each (`data-kind` of them, up to three); the inside of
   // its cover is a board like the left (upper) one.
   ...LEAVES.flatMap(n => [

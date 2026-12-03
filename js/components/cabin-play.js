@@ -18,10 +18,10 @@ import { wheelGame } from './cabin-wheel.js';
 import { wishScene } from './cabin-finale.js';
 import { endingTheatre } from './cabin-ending.js';
 import { postcard } from './cabin-postcard.js';
-import { GIFTS, TASKS, beckon, canGoHome, canStay, canWatch, canWish, goal, knowsSantas, milestone, pending, points, record, santaGoes, signedUp, trueMiracle } from '../services/cabin-story.js';
+import { GIFTS, TASKS, WISH_COST, YARD, beckon, canGoHome, canStay, canWatch, canWish, goal, knowsSantas, milestone, pending, points, record, santaGoes, sideGoal, signedUp, trueMiracle } from '../services/cabin-story.js';
 import { BELLS, CHAIR, DONE, GOING, JOBS } from '../data/cabin-secret.js';
 import { RETURN, TALK } from '../data/cabin-talk.js';
-import { ASK, GLOBE, SANTA_ON_HOLLY, SIGNPOST, TWIST } from '../data/cabin-finale.js';
+import { ASKS, CHOICE, GLOBE, HOME, SANTA_ON_HOLLY, SIGNPOST, STAY, TWIST, WISH, WISHES } from '../data/cabin-finale.js';
 import { PLACES, known } from './cabin-wardrobe.js';
 import { readProgress, writeProgress } from '../services/cabin-progress.js';
 import { mountNotebook } from './cabin-notebook.js';
@@ -32,7 +32,7 @@ import { TRIM, treeCard } from './cabin-ornaments.js';
 
 const PAPER = { paper: { scale: .6, grain: .45, shadow: .2 }, eager: true };
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-const element = (tag, className, parent) => { const node = document.createElement(tag); node.className = className; parent?.append(node); return node; };
+const element = (tag, className, parent, text) => { const node = document.createElement(tag); node.className = className; if (text) node.textContent = text; parent?.append(node); return node; };
 const inside = (point, rect, pad = 0) => rect && point.x >= rect.left - pad && point.x <= rect.left + rect.width + pad && point.y >= rect.top - pad && point.y <= rect.top + rect.height + pad;
 
 // Paper props, each drawn once in a 100 × 100 box.
@@ -93,7 +93,7 @@ export function mountPlay(stage, cabin, { onFound = () => {}, announce = () => {
   reached = milestone(progress);
   let cleanup = () => {};
   // The clue book in the corner: games write what they show into it (`clue`).
-  notebook = mountNotebook(stage, { progress, save, sound, watch: kind => replay(kind) }); const clue = id => notebook.add(id);
+  notebook = mountNotebook(stage, { progress, save, sound, watch: kind => replay(kind), go: id => go(id), canGo: id => Boolean(route(id)) }); const clue = id => notebook.add(id);
   // The pocket in the other corner: what has been picked up, to be used where it fits (cabin-bag.js).
   const bag = mountBag(stage, { progress, save, sound, say: text => say(text) });
   // A substitute's welcome ornament, found: kept and written down (false if it was found before).
@@ -230,7 +230,7 @@ export function mountPlay(stage, cabin, { onFound = () => {}, announce = () => {
     desk: () => deskGame({ layer, stage, cabin, say, later, sound, progress, save, bag, onUse: () => use('desk'), onTask: () => task('letters'), clue }),
     musicbox: () => musicboxGame({ layer, stage, cabin, say, later, sound, bag, onUse: () => use('musicbox'), knows, clue, gift, progress, save }),
     globe: () => globeGame({ layer, stage, cabin, say, later, sound, bag, onUse: () => use('globe'), knows, knownLine: () => progress.finale.twist ? GLOBE : null, clue, seen: () => progress.clues.includes('globe-base') }),
-    secret: () => secretGame({ layer, stage, cabin, say, later, sound, progress, save, bag, onKnow: () => onSanta('known'), onShut: () => swing(false), join, quit, onInvite: invite, onTwist: twist, onWish: grant, onStay: stay, onReplay: replay, clue, gift }),
+    secret: () => { const open = first; first = null; return secretGame({ layer, stage, cabin, say, later, sound, progress, save, bag, onKnow: () => { onSanta('known'); knownAt = Date.now(); }, onShut: () => swing(false), join, quit, onInvite: invite, onTwist: twist, onWish: grant, onStay: stay, onReplay: replay, onLetters: () => task('letters'), clue, gift, first: open }); },
     shelf: () => booksGame({ layer, stage, cabin, say, later, sound, progress, save, onOpen: () => onSanta('opened'), toggle: open => swing(open), restart: () => start('shelf') }),
   };
 
@@ -261,6 +261,10 @@ export function mountPlay(stage, cabin, { onFound = () => {}, announce = () => {
       for (let i = 0; i < TASKS.length; i++) element('span', i < count - 1 ? 'is-on' : i === count - 1 ? 'is-on is-new' : '', stars).textContent = '★';
       later(520, () => sound.play('snap')); later(950, () => sound.play('pick'));
       later(3700, () => stamp.remove());
+      // Three stamps: Santa has a word about wishing (his portrait calls). All four: the last choice, in the room (from the
+      // yard, the note says to go back to the cabin; going in, he asks).
+      if (count === WISH_COST && canWish(progress.volunteer, finale)) { calling = TALK.three; talk?.call(true); }
+      if (count === TASKS.length && canStay(progress.volunteer, finale) && cabin.where !== 'yard') later(4200, () => { if (cabin.view === 'inside') choose(true); else cabin.setView('inside'); });
     });
   }
   // The end (the rules are in cabin-story.js). The second twist is told once; a wish is granted in a little scene of its
@@ -322,13 +326,57 @@ export function mountPlay(stage, cabin, { onFound = () => {}, announce = () => {
     // It opens under the finger that tapped the signpost: the click a touch sends after it must not press what is now there.
     node.inert = true; setTimeout(() => { node.inert = false; if (node.isConnected) (node.querySelector('.register-sign') ?? done).focus({ preventScroll: true }); }, 400);
   }
-  // All four jobs done, back in the middle of the room: Santa asks once what comes next, in his talk in the corner (kept,
-  // never asked again), the answers as gift tags. Each only says where to go; nothing ends until it is chosen at the
-  // register or on the shift log.
-  function ask() {
-    if (layer.dataset.game || !talk || talk.telling) return;
-    finale.asked = true; save(); sound.play('open');
-    talk.scene([], { line: ASK.question, choices: ASK.options.map(([id, text, reply]) => ({ text, reply: id === 'wish' && finale.wish ? ASK.wished : reply, then: () => sound.play('pick') })) });
+  // The last choice, on a paper card of its own (`auto`: all four jobs done, Santa asks it once by himself): a wish to take
+  // home (three stamps), staying on (all four: next season's night shift signed), or looking round a while longer. Chosen
+  // and confirmed once, the ending is told there and then. The register and the shift log still offer the same.
+  function choose(auto = false) {
+    if (layer.dataset.game || card || !(canWish(progress.volunteer, finale) || canStay(progress.volunteer, finale))) return;
+    if (auto) { if (finale.asked) return; finale.asked = true; save(); }
+    sound.play('open');
+    const sheet = card = { close: () => node.remove() }, node = element('article', 'cabin-letter choice-card', layer); node.setAttribute('aria-label', CHOICE.title);
+    element('h3', 'chair-title', node, CHOICE.title);
+    element('p', 'piece-words', node, points(progress.volunteer) === TASKS.length ? CHOICE.four : CHOICE.three);
+    const body = element('div', 'choice-body', node);
+    const close = () => { node.remove(); if (card === sheet) card = null; sound.play('remove'); };
+    const button = (parent, text, className = 'register-sign') => { const each = element('button', className, parent, text); each.type = 'button'; return each; };
+    // Asked once more before it ends the visit; "not yet" goes back to the choices.
+    const sure = (words, yes, no, then) => {
+      body.replaceChildren(); sound.play('pick');
+      element('p', 'piece-words signpost-sure', body, words);
+      const row = element('div', 'signpost-actions', body), ok = button(row, yes), back = button(row, no, 'register-sign is-quiet');
+      ok.addEventListener('click', () => { node.remove(); if (card === sheet) card = null; sound.play('thud'); then(); });
+      back.addEventListener('click', () => { sound.play('remove'); options(); });
+      ok.focus({ preventScroll: true });
+    };
+    function wishes() {
+      body.replaceChildren(); sound.play('pick'); element('p', 'piece-words', body, CHOICE.pick);
+      const list = element('div', 'compose-choices choice-wishes', body);
+      for (const wish of WISHES) button(list, wish.name, 'compose-choice').addEventListener('click', () => sure(WISH.sure(wish.name), WISH.yes, WISH.no, () => grant(wish.id)));
+      button(body, CHOICE.back, 'register-sign is-quiet').addEventListener('click', options);
+      list.firstElementChild.focus({ preventScroll: true });
+    }
+    function options() {
+      body.replaceChildren();
+      const row = element('div', 'choice-options', body);
+      if (canWish(progress.volunteer, finale)) button(row, CHOICE.wish).addEventListener('click', wishes);
+      if (canStay(progress.volunteer, finale)) button(row, CHOICE.stay).addEventListener('click', () => sure(STAY.sure, STAY.yes, STAY.no, stay));
+      else if (!finale.stayed) element('p', 'secret-note', row, CHOICE.stayNote);
+      button(row, CHOICE.later, 'register-sign is-quiet').addEventListener('click', close);
+      row.querySelector('button')?.focus({ preventScroll: true });
+    }
+    options();
+  }
+  // Going home from Santa's talk (ending A), confirmed once, as at the signpost.
+  function homeward() {
+    if (layer.dataset.game || card || !canGoHome(progress)) return;
+    sound.play('open');
+    const sheet = card = { close: () => node.remove() }, node = element('article', 'cabin-letter signpost-card', layer); node.setAttribute('aria-label', HOME.title);
+    element('h3', 'chair-title', node, HOME.title); element('p', 'piece-words signpost-sure', node, SIGNPOST.sure);
+    const row = element('div', 'signpost-actions', node), yes = element('button', 'register-sign', row, SIGNPOST.yes), no = element('button', 'register-sign is-quiet', row, SIGNPOST.no);
+    yes.type = no.type = 'button';
+    yes.addEventListener('click', () => { node.remove(); card = null; ending('A'); });
+    no.addEventListener('click', () => { node.remove(); if (card === sheet) card = null; sound.play('remove'); });
+    yes.focus({ preventScroll: true });
   }
   // All five ornaments found: back in the room, the room dims a little and they are hung on the tree one by one, in a
   // little show of their own (cabin-ornaments.js), and at its top comes a red one with your initial; a tick as each
@@ -389,6 +437,11 @@ export function mountPlay(stage, cabin, { onFound = () => {}, announce = () => {
     const one = (id, text, answer) => ({ text, more: () => !once.has(id), answer: () => { once.add(id); return answer(); } });
     const questions = [now, one('place', TALK.asks.place, () => told ? TALK.place.told : TALK.place.guest)];
     if (story.left) questions.push(one('where', TALK.asks.where, () => TALK.where));
+    // What you have come to tell him: a wish (three stamps), the last choice (all four), or going home; the card opens as he answers.
+    const card = (id, text, line, then) => questions.unshift(one(id, text, () => { later(700, then); return line; }));
+    if (canStay(progress.volunteer, finale)) card('choose', ASKS.choose, ASKS.wishLine, () => choose());
+    else if (canWish(progress.volunteer, finale)) card('wish', ASKS.wish, ASKS.wishLine, () => choose());
+    if (canGoHome(progress) && told) questions.push(one('home', ASKS.home, () => { later(700, homeward); return ASKS.homeLine; }));
     talk.open({ said, questions, closing: TALK.again });
   }
   // Santa tells you the secret, once: home from the reindeer (or from his chair, already in), in the chat card a line at a
@@ -408,32 +461,63 @@ export function mountPlay(stage, cabin, { onFound = () => {}, announce = () => {
     const story = progress.story, lines = [[opener, RETURN.first], ...RETURN.steps];
     if (progress.finale.unlocked && !progress.finale.twist) lines.push(RETURN.record);
     const then = () => { invite(); story.told = true; save(); notebook.refresh(); };
-    talk.scene(lines, { line: RETURN.ask, choices: [RETURN.join, RETURN.wait].map(([text, reply]) => ({ text, reply, then })) });
+    // Wanting to help: the register is brought to you, open at its blank row. Going home: asked once more.
+    const after = { [RETURN.join[0]]: () => later(1800, () => { talk.hide(); first = 'register'; if (story.shut) swing(true); cabin.setView('secret'); }), [RETURN.home[0]]: () => later(1200, () => { talk.hide(); homeward(); }) };
+    talk.scene(lines, { line: RETURN.ask, choices: [RETURN.join, RETURN.wait, RETURN.home].map(([text, reply]) => ({ text, reply, then: () => { then(); after[text]?.(); } })) });
   }
   // What has been used in the room on this visit; whether the secret behind the bookcase is known. The moment enough has
   // been used for Santa to go out, the reindeer's bells ring outside the window (he goes once back in the middle).
   const used = new Set(), knows = () => knowsSantas(progress.story.seen);
-  let rang = false;
+  let rang = false, outward = false;
   function use(id) {
     used.add(id); const story = progress.story;
     if (rang || !santaGoes({ used: used.size, left: story.left, home: cabin.santaHome, opened: story.opened })) return;
-    rang = true; later(1200, () => { sound.play('jingle'); say(BELLS); });
+    rang = outward = true; later(1200, () => { sound.play('jingle'); say(BELLS); });
   }
+  // Rung, he goes as soon as the visitor is free (no card open, hands still a moment): the view steps back to the middle
+  // of the room by itself (`calls`, below), so nobody has to know to go there.
   // Stuck for a while (nothing new saved for a minute, no card open), the one thing that shows the way where the visitor
   // is gives a little move of its own every twenty seconds (cabin-story.js `beckon`; the move is the scene's): never a
   // word, never under reduced motion, and only once it can be seen. A card just put away (the clue book, Santa's talk)
   // is given a few seconds first, so nothing seems to answer it. Something done that moves the story on: once no card is
   // open (a moment after the last is put away), the clue book's note of what comes next slides out (`remind`).
-  const QUIET = 60000, EVERY = 20000, AFTER = 8000, SETTLE = 1500;
-  let beckoned = 0, busy = 0, turns = 0;
+  const QUIET = 30000, EVERY = 20000, AFTER = 8000, SETTLE = 1500, FREE = 2500;
+  let beckoned = 0, busy = 0, turns = 0, touched = 0, knownAt = 0, first = null;
+  // A card in sight (a desk's letter waits in the page hidden: that one does not count).
+  const carded = () => [...stage.querySelectorAll('article, dialog[open], .cabin-chat:not(.is-folded)')].some(node => node.getClientRects().length);
+  stage.addEventListener('pointerdown', () => { touched = Date.now(); });
   const calls = setInterval(() => {
     const now = Date.now();
-    if (stage.querySelector('article, dialog[open], .cabin-chat:not(.is-folded)')) busy = now;
+    if (carded()) busy = now;
+    const free = now - busy >= FREE && now - touched >= FREE && !document.hidden;
+    // Santa's bells have rung: back to the middle of the room, where he gets up and goes.
+    if (outward && free && cabin.santaHome && !progress.story.opened && cabin.view !== 'inside' && cabin.where === 'room') { outward = false; cabin.setView('inside'); }
+    // The shift log put right: once the card is put away (or after a while), out to the room, where he comes in.
+    if (knownAt && cabin.view !== 'secret') knownAt = 0;
+    if (knownAt && (now - knownAt > 9000 || (now - knownAt > 3000 && now - busy >= SETTLE))) { knownAt = 0; cabin.setView('inside'); }
     if (owed && !document.hidden && now - busy >= SETTLE && !layer.querySelector('.volunteer-stamp')) { owed = false; notebook.remind(); }
     if (still() || document.hidden || now - quiet < QUIET || now - beckoned < EVERY || now - busy < AFTER) return;
     const id = beckon(progress, cabin.where, { used, calling: !mail.seen, home: cabin.santaHome, turn: turns });
     if (id && cabin.beckon(id)) { beckoned = now; turns++; }
   }, 1000);
+  // The clue book's "take me there": where the goal (or the side line) is waited on, and the way there. Indoors and out
+  // are walked between as ever (cabin-scene.js); a card to open on arrival goes with it (`first`, `then`).
+  const YARD_SPOTS = { lichen: 'mailbox', key: 'reindeer', handle: 'snowman', matches: 'stable' };
+  function route(id) {
+    const volunteer = progress.volunteer, next = TASKS.find(each => !volunteer.tasks.includes(each));
+    if (id === 'yard') { const left = YARD.find(each => !ever(progress.bag, each)); return left ? { view: YARD_SPOTS[left] } : null; }
+    if (id === 'jobs' || id === 'wish') return next === 'letters' ? { view: 'secret', first: 'rack' } : next === 'wheel' ? { view: 'outside', then: () => start('wheel') } : next === 'hay' ? { view: 'reindeer', then: () => { loadNext = true; } } : next ? { view: 'reindeer' } : null;
+    return { room: { view: 'inside' }, bookcase: { view: 'shelf' }, log: { view: 'secret', first: 'log' }, secret: { view: 'inside' }, join: { view: 'secret', first: 'register' }, choose: { view: 'inside', then: () => choose() }, cord: { view: 'secret', first: 'record' }, reread: { view: 'secret', first: 'record' } }[id] ?? null;
+  }
+  let arrive = null;
+  function go(id) {
+    const way = route(id); if (!way) return;
+    if (way.view === 'secret' && progress.story.shut) swing(true);
+    first = way.first ?? null; arrive = way.then ?? null;
+    if (way.view === 'reindeer' && arrive) { arrive(); arrive = null; }
+    if (cabin.view === way.view) { const then = arrive; arrive = null; if (first) { start(way.view); } then?.(); return; }
+    cabin.setView(way.view);
+  }
   function start(id) { leave(); if (!games[id]) return; layer.dataset.game = id; cleanup = games[id]() || (() => {}); }
   function leave() { timers.forEach(clearTimeout); timers.clear(); theatre?.close(); theatre = null; card = null; cleanup(); cleanup = () => {}; bag.clear(); layer.replaceChildren(caption); say(''); delete layer.dataset.game; }
   return {
@@ -453,13 +537,14 @@ export function mountPlay(stage, cabin, { onFound = () => {}, announce = () => {
     // in cabin-story.js). The story is decided here, never by the chat.
     inRoom() {
       const story = progress.story;
+      if (arrive) { const then = arrive; arrive = null; later(900, then); return; }
       if (GIFTS.every(mark => progress.ornaments.includes(mark)) && !progress.tree) { later(900, trimmed); return; }
       // Back with Santa still out: his note is still on the chair (and in the clue book).
       if (story.left && !story.opened && !cabin.santaHome) clue('chair-note');
       // Back from the old page, Santa (if he is in) has a word about Holly: his portrait calls you over; once.
       if (heardHolly && cabin.santaHome) { heardHolly = false; calling = SANTA_ON_HOLLY; talk?.call(true); return; }
-      // All four jobs done, he asks once what comes next.
-      if (signedUp(progress.volunteer) && points(progress.volunteer) === TASKS.length && !progress.finale.asked && cabin.santaHome) { later(900, ask); return; }
+      // All four jobs done, he asks once what comes next, on a card of its own.
+      if (canStay(progress.volunteer, finale) && !finale.asked && cabin.santaHome) { later(900, () => choose(true)); return; }
       // Once the secret is known, Santa tells you about it (`tellSecret`): it opens his talk in the corner, which no tap elsewhere
       // can cut short, and goes on where it was if the card was folded away.
       if (story.opened && knowsSantas(story.seen) && !story.told) { if (talk?.telling) talk.show(); else later(700, tellSecret); return; }
@@ -474,6 +559,7 @@ export function mountPlay(stage, cabin, { onFound = () => {}, announce = () => {
     // Leaving the house before the bookcase has opened, Santa is back in his chair the next time you come in.
     outside() {
       if (!progress.story.opened && !cabin.santaHome) { cabin.santaBack(); onSanta('home'); }
+      if (arrive) { const then = arrive; arrive = null; later(1300, then); }
       // Going outside ends nothing: the way home is chosen at the world signpost (`signpost`).
     },
     get opened() { return progress.story.opened; },
@@ -496,8 +582,8 @@ export function mountPlay(stage, cabin, { onFound = () => {}, announce = () => {
       if (gone('lichen')) { cabin.repaint('trough', had('key') ? { eaten: true, taken: true } : { eaten: true }); cabin.reindeerStep(true, true); }
       if (had('handle')) cabin.repaint('snow-pile', { dug: true });
       if (progress.volunteer.tasks.includes('hay')) cabin.repaint('sleigh', { loaded: true });
-      // The desk's drawer with its key turned and its magnifier taken; the music box's drawer, its catch undone and Nils's star found.
-      cabin.drawer('desk', { front: gone('key') ? { key: true } : {}, inside: had('magnifier') ? { taken: true } : {} });
+      // The desk's drawer with its key turned and its magnifier and blotter taken; the music box's drawer, its catch undone and Nils's star found.
+      cabin.drawer('desk', { front: gone('key') ? { key: true } : {}, inside: { taken: had('magnifier'), blotter: had('blotter') } });
       cabin.drawer('barn', { inside: had('matches') ? { taken: true } : {} });
       cabin.drawer('musicbox', { front: progress.placed.includes('musicbox-catch') ? { undone: true } : {}, inside: progress.ornaments.includes('N') ? { empty: true } : {} });
       cabin.placeBooks(progress.story.shelf); if (progress.story.opened) cabin.openBookcase(!progress.story.shut, false);

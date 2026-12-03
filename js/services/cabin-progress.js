@@ -4,7 +4,7 @@ import { CHAPTERS, CLUES, ENDING_KINDS, GIFTS, LOG_ANSWER, SLIP, SUBSTITUTES, TA
 import { emptyBag, ever, readBag } from './cabin-bag.js';
 import { readOpened } from './cabin-advent.js';
 import { WISHES } from '../data/cabin-finale.js';
-import { GOALS, NOTEBOOK } from '../data/cabin-clues.js';
+import { GOALS, NOTEBOOK, SIDE } from '../data/cabin-clues.js';
 
 const KEY = 'holy-merry:cabin:v1';
 // The yard's corners already found (the stars on the name sign, santa.js): the other thing this browser keeps of the village.
@@ -29,7 +29,7 @@ export const DEFAULT_OUTFIT = Object.freeze({ head: null, neck: null, face: 'car
 // except that a barn hoisted then has its winch's crank fitted (the crank is the snowman's handle, so that is found too).
 // What has been set right in the room for good that the pocket does not show (`placed`): the music box's catch undone by the
 // brass pin (a tool, kept). A record whose music box drawer was opened before it had a catch counts it undone.
-const blank = () => ({ advent: [], stamped: [], outfit: { ...DEFAULT_OUTFIT }, combos: [], feed: { day: '', count: 0 }, hoist: { locked: false, found: false }, desk: { sealed: [], marked: [], sent: [], answers: {}, sorted: false, rack: {} }, story: { left: false, opened: false, shut: false, shelf: homeShelf(), seen: [], log: readLog(), told: false }, volunteer: { mark: '', tasks: [] }, finale: { invited: false, twist: false, unlocked: false, slip: 'none', wish: null, stayed: false, endings: [], truth: false, asked: false }, clues: [], hints: {}, ornaments: [], tree: false, wheelRounds: 0, bag: emptyBag(), placed: [] });
+const blank = () => ({ advent: [], stamped: [], outfit: { ...DEFAULT_OUTFIT }, combos: [], feed: { day: '', count: 0 }, hoist: { locked: false, found: false }, desk: { sealed: [], marked: [], sent: [], answers: {}, sorted: false, rack: {} }, story: { left: false, opened: false, shut: false, shelf: homeShelf(), seen: [], log: readLog(), told: false, blotted: false, magnified: false }, volunteer: { mark: '', tasks: [] }, finale: { invited: false, twist: false, unlocked: false, slip: 'none', wish: null, stayed: false, endings: [], truth: false, asked: false }, clues: [], hints: {}, ornaments: [], tree: false, wheelRounds: 0, bag: emptyBag(), placed: [] });
 export const PLACED = ['musicbox-catch'];
 // The reindeer eats five meals, then is full until the next day on this computer's calendar.
 export const MEALS = 5;
@@ -64,6 +64,10 @@ export function readProgress(storage = globalThis.localStorage, known = () => tr
   progress.story.told = saved.story?.told === true || (saved.story?.told === undefined && knowsSantas(progress.story.seen));
   // The shift log as far as it has been written back in; one read before it got wet (an older record) is whole.
   progress.story.log = progress.story.seen.includes('log') ? [...LOG_ANSWER] : readLog(saved.story?.log);
+  // Whether the log has been blotted dry (the desk drawer's blotter) and its small marks read (the magnifier); a log put
+  // right before either was needed was dry and read already.
+  progress.story.blotted = saved.story?.blotted === true || progress.story.seen.includes('log');
+  progress.story.magnified = saved.story?.magnified === true || progress.story.seen.includes('log');
   const tasks = saved.volunteer?.tasks;
   progress.volunteer = { mark: canSign(saved.volunteer?.mark) ? saved.volunteer.mark : '', tasks: Array.isArray(tasks) ? TASKS.filter(task => tasks.includes(task)) : [] };
   // Letters answered before the rack had to be sorted first: it counts as sorted.
@@ -87,12 +91,12 @@ export function readProgress(storage = globalThis.localStorage, known = () => tr
   if (knowsSantas(progress.story.seen) && !progress.clues.includes('shift-log')) progress.clues = Object.keys(NOTEBOOK).filter(id => id === 'shift-log' || progress.clues.includes(id));
   const hints = saved.hints && typeof saved.hints === 'object' && !Array.isArray(saved.hints) ? saved.hints : {};
   // `gifts`: how many hints about the welcome gifts have been asked for.
-  const most = id => id === 'gifts' ? 5 : GOALS[id].hints.length;
+  const most = id => id === 'gifts' ? 5 : (GOALS[id] ?? SIDE[id]).hints.length;
   // The chapters whose stamps are already on the clue book's cover (one done since is pressed on as the book next opens).
   progress.stamped = CHAPTERS.filter(id => Array.isArray(saved.stamped) && saved.stamped.includes(id));
   // The advent house's windows opened (cabin-advent.js), by their December day.
   progress.advent = readOpened(saved.advent);
-  progress.hints = Object.fromEntries([...Object.keys(GOALS), 'gifts'].filter(id => Number.isInteger(hints[id]) && hints[id] > 0).map(id => [id, Math.min(hints[id], most(id))]));
+  progress.hints = Object.fromEntries([...Object.keys(GOALS), ...Object.keys(SIDE), 'gifts'].filter(id => Number.isInteger(hints[id]) && hints[id] > 0).map(id => [id, Math.min(hints[id], most(id))]));
   return progress;
 }
 // Returns false when the browser will not keep it (private mode, full storage); the yard still plays for this visit.

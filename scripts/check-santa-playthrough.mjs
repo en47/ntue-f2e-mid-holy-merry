@@ -1,4 +1,4 @@
-// Santa 頁從空白存檔整套玩一遍：院子（郵筒包裹、餵食槽鑰匙、雪堆把手、絞盤與抽屜）、屋裡（火柴點火、鑰匙開抽屜拿放大鏡、吸墨器、音樂盒書籤、放大鏡看雪花球）、書櫃、弄濕的交接表、聖誕老人回來說明、加入、四件替身工作（餵食表、裝雪橇、分信回一封、雪地的齒輪）、空白紙條放在熱石板上、紅繩舊紀錄簿、
+// Santa 頁從空白存檔整套玩一遍：院子（郵筒包裹、餵食槽鑰匙、雪堆把手、絞盤與抽屜）、屋裡（火柴點火、鑰匙開抽屜拿放大鏡和吸墨器、音樂盒、放大鏡看雪花球）、書櫃、弄濕的交接表、聖誕老人回來說明、加入、四件替身工作（餵食表、裝雪橇、分信回一封、雪地的齒輪）、空白紙條放在熱石板上、紅繩舊紀錄簿、
 // 五位替身的見面禮與聖誕樹，最後走到結局 B＋真相、C＋真相（都要再確認），走出小屋不觸發，到世界路標確認回家才是 A；每個結局後有紀念明信片。每一步都按頁面上的按鈕或拖曳，不改存檔。只讀寫這個瀏覽器的
 // localStorage，不連任何雲端。
 // 先啟動：python3 -m http.server 5511 --bind 127.0.0.1
@@ -50,19 +50,19 @@ log.push(`notebook at start hidden: ${await page.evaluate(() => document.querySe
 // The yard: the mailbox's parcel (lichen), the trough (the key, the care log), the snowman's drift (the handle), the barn's
 // winch (the matches and the note in the drawer). Pocket things are used by tapping them, then the place.
 const use = async (id, place) => { if (await page.evaluate(() => document.querySelector('.cabin-bag').dataset.open === 'false')) await page.click('.bag-pocket'); await page.click(`.bag-item[data-item="${id}"]`); await wait(200); await page.click(place); };
-const crank = async () => { for (let i = 0; i < 8 && !(await page.isVisible('.hoist-hook')); i++) { await page.focus('.hoist-crank'); await page.keyboard.press('Enter'); await wait(150); } };
+const crank = async () => { for (let i = 0; i < 10 && !(await save()).hoist?.locked; i++) { if (await page.isVisible('.hoist-crank')) { await page.focus('.hoist-crank'); await page.keyboard.press('Enter'); } await wait(250); } };
 await spot('mailbox'); await page.click('.play-target'); await wait(800); await page.click('.play-parcel'); await wait(600); await page.click('.parcel-pouch'); await wait(1200); await closeCard('.parcel-card'); await note('parcel');
 await spot('reindeer'); await use('lichen', '.feed-trough'); await wait(4000); await page.click('.feed-trough'); await wait(1200); await page.click('.feed-log'); await wait(600); await closeCard('.care-log-card'); await note('trough');
 await spot('snowman'); await page.click('.snow-pile'); await wait(1200);
-await spot('stable'); await use('handle', '.hoist-winch'); await wait(900); await crank(); await page.click('.hoist-hook'); await wait(600);
-await page.click('.hoist-drawer'); await wait(900); await page.click('.drawer-matches'); await wait(1200); await page.click('.drawer-note'); await wait(800); await shot('barn-note'); await closeCard('.cabin-note'); await note('hoist');
+await spot('stable'); await use('handle', '.hoist-winch'); await wait(900); await crank(); await page.waitForSelector('.drawer-card', { timeout: 8000 }); await wait(600); log.push('hoist: caught by itself, drawer out');
+await page.click('.drawer-matches'); await wait(1200); await page.click('.drawer-note'); await wait(800); await shot('barn-note'); await closeCard('.cabin-note'); await note('hoist');
 log.push(`pocket after the yard: ${JSON.stringify((await save()).bag)}`);
 await checkpoint('the yard');
 // Into the house: the hearth lit with a match (R, the gold spines), the desk's drawer opened with the little key (the
 // magnifier, the blotter turned over), and the letters' backs; back in the middle, Santa goes out.
 await spot('hearth', 7000); await use('matches', '.hearth-fire'); await wait(4000); for (let i = 0; i < 2; i++) { await page.evaluate(i => document.querySelectorAll('.hearth-log')[i].click(), i); await wait(400); } await note('hearth');
 await spot('desk'); await use('key', '.desk-drawer'); await wait(900); await page.click('.desk-drawer'); await wait(1100);
-await page.click('.drawer-thing[aria-label="黃銅框的放大鏡"]'); await wait(1300); await page.click('.drawer-thing[aria-label^="搖擺式吸墨器"]'); await wait(800); await page.click('.inspect-flip'); await wait(700); await shot('blotter'); await page.click('.inspect-close'); await wait(400); await closeCard('.drawer-card'); await note('blotter');
+await page.click('.drawer-thing[aria-label^="黃銅框的放大鏡"]'); await wait(1300); await page.click('.drawer-thing[aria-label^="搖擺式吸墨器"]'); await wait(1300); await shot('drawer'); await closeCard('.drawer-card'); await note('drawer');
 await page.evaluate(() => document.querySelector('.desk-pick[aria-label="從信堆抽一封信"]').click()); await wait(700); await button('拆開信'); await wait(400); await button('翻到背面'); await wait(400); await button('放回');  await wait(600);
 await toRoom(); await wait(9000); log.push(`chair card: ${await page.evaluate(() => Boolean(document.querySelector('.chair-card')))}`); await shot('chair-note'); await closeCard('.chair-card');
 await spot('musicbox'); for (let i = 0; i < 8; i++) { await page.focus('.musicbox-knob'); await page.keyboard.press('Enter'); await wait(120); } await wait(3600); await note('music box');
@@ -78,16 +78,23 @@ await wait(4800); await must('走進書櫃後的小房間'); await wait(4000); a
 await checkpoint('the bookcase', enterSecret);
 // The secret: the name tags, the rules, the wet log put right.
 await thing('tags'); await putBack(); await thing('rules'); await putBack();
-await thing('log'); for (const mark of ['E', 'O', 'K', 'H', 'N', 'K', 'H']) { await page.evaluate(m => [...document.querySelectorAll('.shift-pick')].find(b => b.textContent === `${m}.`).click(), mark); await wait(150); }
-await wait(1500); await shot('log-solved'); await putBack(); await wait(2600); await note('known');
-await thing('hats'); await putBack();
+const pickTag = m => page.evaluate(m => [...document.querySelectorAll('.shift-pick')].find(b => b.querySelector('.shift-pick-initial')?.textContent === `${m}.`).click(), m);
+await thing('log'); await shot('log-wet');
+// A name written before the log is dry does nothing; a wrong one runs; then the blotter and the magnifier from the pocket.
+await pickTag('K'); await wait(300); log.push(`wet: ${await page.evaluate(() => document.querySelector('.shift-note').textContent)}`);
+await page.click('.shift-tool[data-tool="blotter"]'); await wait(900); await page.click('.shift-tool[data-tool="magnifier"]'); await wait(900);
+await pickTag('N'); await wait(400); log.push(`wrong: ${await page.evaluate(() => document.querySelector('.shift-note').textContent)}`);
+for (const mark of ['E', 'O', 'K', 'H', 'N', 'K', 'H']) { await pickTag(mark); await wait(200); }
+await wait(1500); await shot('log-solved'); await putBack(); await note('known');
 // Back in the middle of the room, Santa comes home and tells you the secret; then the register can be signed.
 // His lines come one at a time in the chat card, each moved on by a reply; the last asks whether you will help.
 const hear = async choice => { for (let i = 0; i < 40; i++) { if (await button(choice, '.chat-ask')) return true; await wait((await button('', '.chat-ask')) ? 300 : 500); } return false; };
-await must('離開，關上書櫃'); await wait(4500); await toRoom(); await hear('我想幫忙'); await wait(600); log.push(`told: ${(await save()).story.told}`);
-await enterSecret();
-// Volunteer: J.
-await thing('register'); await page.evaluate(() => [...document.querySelectorAll('.register-letter')].find(b => b.textContent === 'J').click()); await wait(200); await must('蓋章加入'); await wait(800); await putBack();
+// The log put away, the view goes back to the room by itself and Santa comes in; "I want to help" brings the register.
+log.push(`heard: ${await hear('我想幫忙')}`); await wait(600); log.push(`told: ${(await save()).story.told}`);
+await page.waitForSelector('.secret-card[data-thing="register"] .register-letter', { timeout: 20000 }); await shot('register-brought');
+// Volunteer: J; the blank slip goes straight to the pocket.
+await page.evaluate(() => [...document.querySelectorAll('.register-letter')].find(b => b.textContent === 'J').click()); await wait(200); await must('蓋章加入'); await wait(800); await putBack();
+log.push(`slip on signing: ${(await save()).finale.slip}`);
 log.push(`signed: ${(await save()).volunteer.mark}`);
 await must('離開，關上書櫃'); await wait(4500); await toRoom(); await wait(2500);
 // Jobs: lichen, hay, the rack and the desk's letters, the wheel.
@@ -99,22 +106,17 @@ await page.click('.sleigh-spot'); await wait(700); for (const city of ['多倫�
 log.push(`jobs after yard: ${(await save()).volunteer.tasks}`);
 await enterSecret();
 await thing('rack');
-for (const [id, mark] of [['m1', 'E'], ['m2', 'O'], ['m3', 'N'], ['m4', 'K'], ['m5', 'H'], ['m6', 'N'], ['tomas', 'you'], ['aya', 'you']]) { await page.click(`.rack-letter[data-id="${id}"]`); await wait(100); await page.evaluate(m => document.querySelector(`.rack-slot[data-mark="${m}"]`).click(), mark); await wait(220); }
-await wait(2600); await shot('rack-done'); await putBack();
+// One into the wrong pigeonhole springs back; then each where it belongs, and one of the two new letters answered there.
+await page.click('.rack-letter[data-id="m4"]'); await wait(150); await shot('rack-lit'); await page.evaluate(() => document.querySelector('.rack-slot[data-mark="N"]').click()); await wait(500);
+log.push(`rack wrong: ${await page.evaluate(() => document.querySelector('.rack-letter[data-id="m4"]').closest('.rack-pile') ? 'back on the pile' : 'kept (wrong)')}`);
+for (const [id, mark] of [['m1', 'E'], ['m4', 'K'], ['m5', 'H'], ['tomas', 'you'], ['aya', 'you']]) { if (!(await page.evaluate(id => document.querySelector(`.rack-letter[data-id="${id}"]`).getAttribute('aria-pressed') === 'true', id))) await page.click(`.rack-letter[data-id="${id}"]`); await wait(100); await page.evaluate(m => document.querySelector(`.rack-slot[data-mark="${m}"]`).click(), mark); await wait(260); }
+await wait(2400); await page.click('.rack-reply-letter'); await wait(300); await page.locator('.rack-reply .compose-choice').first().click(); await must('封好寄出'); await wait(2600); await shot('rack-done'); await putBack();
+log.push(`jobs after rack: ${(await save()).volunteer.tasks}`);
+// The hat rack's polaroid (how to dress the snowman, for E's gift).
+await thing('hats'); await putBack();
 // The brass pin on the postmark tray, for the music box's catch.
 await thing('stamps'); await page.click('.secret-pin'); await wait(1300); await putBack();
-// The cord: the slip, and the lock (it opens with the hearth's help later).
-await thing('register'); await shot('register-cord'); await button('拿起紙條', '.register-sign'); await wait(800); await putBack();
 await must('離開，關上書櫃'); await wait(4500); await toRoom();
-const press = name => page.evaluate(name => [...document.querySelectorAll('.desk-actions button')].find(b => b.textContent === name && !b.hidden)?.click(), name);
-await spot('desk', 7000);
-// One of the two new letters answered and sent does the job.
-for (let n = 0; n < 1; n++) {
-  await page.evaluate(() => document.querySelector('.desk-pick[aria-label="從信堆抽一封信"]').click()); await wait(700);
-  await press('拆開信'); await wait(300); await press('寫回信 ✎'); await wait(300); await page.locator('.compose-choice').first().click(); await press('摺好放進信封'); await wait(800);
-  await page.evaluate(() => document.querySelector('.desk-seal').click()); await wait(200); await page.evaluate(() => document.querySelector('.desk-stamp').click()); await wait(300); await press('投進郵袋'); await wait(2500);
-}
-log.push(`jobs after desk: ${(await save()).volunteer.tasks}`);
 await spot('hearth', 7000); for (let i = 0; i < 2; i++) { await page.evaluate(i => document.querySelectorAll('.hearth-log')[i].click(), i); await wait(400); }
 await use('slip', '.hearth-stone'); await wait(5200); await shot('lemon'); await closeCard('.lemon-card'); log.push(`slip: ${(await save()).finale.slip}`);
 await checkpoint('three jobs');
@@ -124,7 +126,7 @@ await page.locator('.cabin-gesture').focus(); for (let i = 0; i < 8; i++) { awai
 for (const [x, y] of mobile ? [[326, 297], [310, 262], [345, 330]] : [[1050, 190], [880, 160], [1000, 250], [1150, 200]]) { if (await page.$('.gearbox')) break; await page.mouse.click(x, y); await wait(2200); }
 const pick = name => page.evaluate(name => [...document.querySelectorAll('.gearbox-piece')].find(b => b.getAttribute('aria-label').startsWith(name)).click(), name);
 const peg = i => page.evaluate(i => document.querySelectorAll('.gearbox-peg')[i].click(), i);
-await page.click('.gearbox-snow'); await wait(1300); await use('gear', '.gearbox-board'); await wait(700);
+await shot('gearbox'); await page.click('.gearbox-snow'); await wait(900);
 await pick('小齒輪'); await peg(2); await pick('特大齒輪'); await peg(1); await pick('中齒輪'); await peg(0);
 for (let i = 0; i < 12 && !(await page.evaluate(() => document.querySelector('.gearbox')?.classList.contains('is-running'))); i++) { await page.evaluate(() => document.querySelector('.gearbox-crank')?.focus()); await page.keyboard.press('Enter'); await wait(160); }
 await wait(3500); await shot('wheel-mended'); await button('好了'); await wait(1500);
@@ -136,7 +138,7 @@ await wait(2600); await shot('snowman-gift'); await closeCard('.piece-card');
 // Back in: the music box's drawer (N), the cord's lock and the old page, the smallest hat (H).
 await page.evaluate(() => document.querySelector('.cabin-back:not([hidden])')?.click()); await wait(6000);
 // All four jobs done, back in the middle of the room: Santa asks, once, what comes next.
-await spot('inside', 7000); log.push(`asked: ${await page.evaluate(() => document.querySelector('.cabin-chat:not(.is-folded) .chat-log')?.textContent.slice(0, 30) ?? 'no')}`); await must('繼續探索'); await wait(500); await note('explore');
+await spot('inside', 7000); await page.waitForSelector('.choice-card', { timeout: 10000 }); await shot('last-choice'); log.push(`asked: ${await page.evaluate(() => document.querySelector('.choice-card .piece-words')?.textContent.slice(0, 30) ?? 'no')}`); await must('再逛逛'); await wait(500);
 await spot('musicbox');
 await use('pin', '.musicbox-drawer'); await wait(1900);
 for (const m of ['E', 'O', 'N', 'K', 'H']) { await page.evaluate(m => [...document.querySelectorAll('.comb-tine')].find(b => b.textContent === `${m}.`).click(), m); await wait(260); }
@@ -153,11 +155,12 @@ await checkpoint('the tree');
 // The endings, each confirmed and told once, then its postcard: a wish (B, told true), staying on (C, told true), and,
 // signed off, going home at the world signpost (A); walking out of the house tells nothing.
 const told = async () => { const kind = await theatre(), truth = await page.evaluate(() => Boolean(document.querySelector('.ending-theatre .theatre-act'))); await leaveTheatre(); const card = await page.evaluate(() => Boolean(document.querySelector('.postcard-card'))); await page.waitForFunction(() => document.querySelector('.postcard-image')?.src.startsWith('data:image/png'), null, { timeout: 15000 }); await shot(`postcard-${kind}`); await must('留在村子'); await wait(1500); return `${kind}${truth ? '＋真相' : ''}${card ? '（明信片）' : ''}${await page.evaluate(() => document.querySelector('.ending-theatre') ? '，又接了一段' : '')}`; };
-await enterSecret();
-await thing('register'); await page.evaluate(() => [...document.querySelectorAll('.register-wishes .compose-choice')].find(b => b.textContent.includes('禮物')).click()); await must('蓋章許願'); await wait(400); await must('確定許願'); await wait(900);
+// B from Santa's talk: "I've decided" opens the last choice, the wish chosen and confirmed there.
+if (!(await page.evaluate(() => document.querySelector('.cabin-chat').classList.contains('is-folded')))) { await page.click('.chat-close'); await wait(400); } await page.click('.chat-fold'); await wait(800); log.push(`decided: ${await hear('我想好了')}`); await page.waitForSelector('.choice-card', { timeout: 6000 }); await must('帶著一個願望回家'); await wait(300);
+await page.evaluate(() => [...document.querySelectorAll('.choice-wishes .compose-choice')].find(b => b.textContent.includes('禮物')).click()); await wait(300); await must('確定許願'); await wait(900);
 await page.click('.wish-gift'); await wait(2600); await must('好 ✓'); await wait(800);
 log.push(`ending: ${await told()}`);
-await thing('log'); await must('簽下明年的夜班'); await wait(400); await must('確定簽名'); await wait(900); log.push(`ending: ${await told()}`); await putBack();
+await enterSecret(); await thing('log'); await must('簽下明年的夜班'); await wait(400); await must('確定簽名'); await wait(900); log.push(`ending: ${await told()}`); await putBack();
 await thing('register'); await must('離開替身工作'); await wait(300); await must('確定離開'); await wait(800); await putBack();
 await must('離開，關上書櫃'); await wait(4500); await toRoom(); await page.evaluate(() => document.querySelector('.cabin-back:not([hidden])')?.click()); await wait(8000);
 log.push(`walked out: ${await page.evaluate(() => document.querySelector('.ending-theatre') ? 'an ending (wrong)' : 'nothing told')}`);
@@ -168,6 +171,6 @@ log.push(`finale ${JSON.stringify(end.finale)} | ornaments ${end.ornaments} tree
 await page.evaluate(() => document.querySelector('.notebook-button').click()); await wait(600); await shot('notebook-end');
 log.push(`goal: ${await page.evaluate(() => document.querySelector('.notebook-goal:last-of-type')?.textContent)}`);
 // Everything reached: the three endings and the truth, five gifts on the tree, no page errors.
-const whole = ['A', 'B', 'C'].every(kind => end.finale.endings.includes(kind)) && end.finale.truth && end.finale.asked && end.ornaments.length === 5 && end.tree && ['lichen', 'key', 'handle', 'matches', 'magnifier', 'pin', 'slip', 'gear'].every(id => [...end.bag.held, ...end.bag.used].includes(id)) && ['blotter', 'music-bookmarks', 'globe-village'].every(id => end.clues.includes(id)) && !errors.length;
+const whole = ['A', 'B', 'C'].every(kind => end.finale.endings.includes(kind)) && end.finale.truth && end.finale.asked && end.ornaments.length === 5 && end.tree && ['lichen', 'key', 'handle', 'matches', 'magnifier', 'blotter', 'pin', 'slip', 'gear'].every(id => [...end.bag.held, ...end.bag.used].includes(id)) && ['blotter', 'globe-village'].every(id => end.clues.includes(id)) && !errors.length;
 console.log(whole ? 'PASS  從空白存檔玩到院子四樣東西、屋裡的放大鏡與線索、撥針、三個結局與真相版、五個見面禮、聖誕樹，沒有頁面錯誤' : `FAIL  ${JSON.stringify({ endings: end.finale.endings, ornaments: end.ornaments, tree: end.tree, bag: end.bag, errors })}`);
 await browser.close(); process.exitCode = whole ? 0 : 1;

@@ -85,7 +85,7 @@ export function musicboxGame({ layer, stage, cabin, say, later, sound, bag, onUs
     const close = () => { card?.remove(); card = null; slide(false); sound.play('remove'); drawer.focus({ preventScroll: true }); };
     if (progress.ornaments.includes('N')) words.textContent = '抽屜開著，尼爾斯的吊飾你已經收好了。';
     else {
-      words.textContent = '抽屜上刻著一行小字：「照我們那一季飛的順序，彈一次。」裡面是一排小小的音梳，每一根都刻著一個字母。';
+      words.textContent = '抽屜上刻著一行小字：「照我們那一季飛的順序，彈一次。」旁邊夾著一張小紙條：「照交接表，從 12/21 前半夜往下看，誰先出場就先彈誰（同一個人只彈一次）。」裡面是一排小小的音梳，每一根都刻著一個字母。';
       const comb = element('div', 'comb', card); paperLayer(comb, '0 0 300 150', 'comb-bar', combBar, PAPER);
       const notes = element('div', 'comb-notes', card); notes.setAttribute('aria-live', 'polite');
       const dots = FLIGHT_ORDER.map(() => { const dot = element('span', 'comb-dot', notes); inked(dot, '0 0 20 20', ink => shape('circle', { cx: 10, cy: 10, r: 6, fill: '#b5443c' }, ink)); return dot; });

@@ -59,6 +59,8 @@ export function hearthGame({ layer, stage, cabin, say, later, sound, bag, onUse 
     place(mouth, rects.mouth); place(grate, rects.mouth);
     const plate = Math.max(30, rects.mouth.width * .2); place(back, { left: rects.mouth.left + rects.mouth.width / 2 - plate / 2, top: rects.mouth.top + rects.mouth.height * 1.02, width: plate, height: plate * 1.04 });
     place(stone, { left: rects.mouth.left + rects.mouth.width * .15, top: rects.mouth.top + rects.mouth.height * .98, width: rects.mouth.width * .7, height: Math.max(36, rects.mouth.height * .4) });
+    // With the blank slip in the pocket and the fire lit, the warm stone gives off a little heat haze: that is where it goes.
+    stone.classList.toggle('is-steaming', bag.holds('slip') && cabin.lit);
     const handle = rects.bellows, side = Math.max(56, handle.width, handle.height);
     place(grip, { left: handle.left + handle.width / 2 - side / 2, top: handle.top + handle.height / 2 - side / 2, width: side, height: side });
   }
@@ -170,7 +172,7 @@ export function hearthGame({ layer, stage, cabin, say, later, sound, bag, onUse 
   // A match struck and held to the grate: the fire catches, and stays lit.
   const forget = bag.target(grate, {
     accepts: id => id === 'matches' || (id === 'slip' ? CORD.fire : cabin.lit ? '火已經燒起來了。' : '這個放進火裡不太好。'),
-    use: () => { cabin.light(); sound.play('crackle'); later(300, () => sound.play('whoosh')); sparks(); onUse(); return '嚓——火柴點著了。火苗舔上木柴，一下子旺了起來。'; },
+    use: () => { cabin.light(); sound.play('crackle'); later(300, () => sound.play('whoosh')); later(900, layout); sparks(); onUse(); return '嚓——火柴點著了。火苗舔上木柴，一下子旺了起來。'; },
   });
   on(grate, 'click', () => { if (!cabin.lit) { sound.play('nope'); say('爐子裡只剩一點小火苗，快要熄了。木柴放上去也點不著。'); } else say(line()); });
   // The hearthstone's letter shows while the fire burns, and the gold spines across the room catch its light; the first

@@ -422,12 +422,12 @@ await test('Santa 故事結尾：紅繩舊紀錄簿（第二次反轉）、三�
 await test('Santa 第五章最終選擇：世界路標回家、許願與早班都要確認、聖誕老人只問一次、帽架第六鉤、紀念明信片', async () => {
   const read = name => fs.readFile(path.join(project, name), 'utf8');
   const [play, secret, santa, card, css, art, stamps] = await Promise.all(['js/components/cabin-play.js', 'js/components/cabin-secret.js', 'js/santa.js', 'js/components/cabin-postcard.js', 'css/santa.css', 'js/components/cabin-art.js', 'js/components/cabin-ending-stamps.js'].map(read));
-  const { WISH, STAY, SIGNPOST, ASK, POSTCARD, TRUTH } = await import(pathToFileURL(path.join(project, 'js/data/cabin-finale.js')).href);
+  const { WISH, STAY, SIGNPOST, CHOICE, ASKS, POSTCARD, TRUTH } = await import(pathToFileURL(path.join(project, 'js/data/cabin-finale.js')).href);
   for (const [name, words] of Object.entries({ WISH, STAY, SIGNPOST })) assert.ok(words.sure && words.yes && words.no, `${name}: asked once more, yes or not yet`);
-  assert.deepEqual(ASK.options.map(([id]) => id), ['explore', 'wish', 'stay']); assert.ok(TRUTH.star && POSTCARD.truth[0] === 'Dear Christmas Traveler,' && ['A', 'B', 'C'].every(kind => POSTCARD.lines[kind]?.length && POSTCARD.sign[kind]));
+  assert.ok(CHOICE.wish && CHOICE.stay && CHOICE.later && ASKS.wish && ASKS.choose && ASKS.home, 'The last choice: a wish, staying on, or looking round longer; asked of Santa too'); assert.ok(TRUTH.star && POSTCARD.truth[0] === 'Dear Christmas Traveler,' && ['A', 'B', 'C'].every(kind => POSTCARD.lines[kind]?.length && POSTCARD.sign[kind]));
   assert.ok(santa.includes("else if (id === 'world-sign') play?.signpost(note);") && play.includes('    signpost,'), 'The world signpost in the yard is the way home');
   assert.ok(play.includes("yes.addEventListener('click', () => { node.remove(); card = null; ending('A'); });") && play.includes("SIGNPOST.volunteer : note"), 'Going home is confirmed; a volunteer finds the card on the signpost instead');
-  assert.ok(play.includes('points(progress.volunteer) === TASKS.length && !progress.finale.asked && cabin.santaHome') && play.includes('finale.asked = true; save();'), 'Santa asks once, all four jobs done, and never again');
+  assert.ok(play.includes('if (canStay(progress.volunteer, finale) && !finale.asked && cabin.santaHome) { later(900, () => choose(true)); return; }') && play.includes('if (auto) { if (finale.asked) return; finale.asked = true; save(); }') && play.includes("node = element('article', 'cabin-letter choice-card', layer)") && play.includes('sure(STAY.sure, STAY.yes, STAY.no, stay)') && play.includes('sure(WISH.sure(wish.name), WISH.yes, WISH.no, () => grant(wish.id))'), 'All four jobs done, Santa asks once by himself, on a card: the wish or staying on, each confirmed once, told there and then');
   assert.ok(secret.includes('confirm(sign, STAY, ') && secret.includes('confirm(make, { ...WISH, sure: WISH.sure(') && secret.includes('endingStamps(card, finale, watch);') && stamps.includes("for (const kind of [...ENDING_KINDS, 'truth'])") && css.includes('.register-sign[hidden] { display: none; }'), 'The wish and the early shift are each confirmed; the register stamps A, B, C and a gold star for the truth');
   assert.ok(art.includes("SUBSTITUTES[i]?.[0] ?? (state.mine ? 'mine' : null)") && secret.includes('finale.stayed ? NOTES.hatsMine : NOTES.hats'), 'Staying on, your hat hangs on the sixth peg');
   assert.ok(card.includes("import { holly, rasterize, shape, paperFilter } from './paper-art.js';") && card.includes("canvas.toDataURL('image/png')") && card.includes('link.download = POSTCARD.file(kind)') && card.includes("home.href = 'index.html'") && !card.includes('innerHTML'), 'The postcard is cut from paper, saved as the very PNG shown, and leads back Home');
@@ -478,9 +478,9 @@ await test('Santa 引導：每個目標都有一句白話的「現在要做什�
   const [notebook, play, secretData] = await Promise.all(['js/components/cabin-notebook.js', 'js/components/cabin-play.js', 'js/data/cabin-secret.js'].map(read));
   const { GOALS } = await import(pathToFileURL(path.join(project, 'js/data/cabin-clues.js')).href);
   assert.ok(Object.values(GOALS).every(each => each.task && each.task.length < 60), 'Every goal says what to do now, in one short line');
-  assert.ok(GOALS.log.task.includes('聖誕老人就會回來') && GOALS.secret.task.includes('回到房間中間') && GOALS.join.task.includes('登記簿') && GOALS.join.task.includes('世界路標'), 'When Santa comes back, and how to join (or go home), are said plainly');
+  assert.ok(GOALS.log.task.includes('聖誕老人就會回來') && GOALS.secret.task.includes('有話想跟你說') && GOALS.join.task.includes('登記簿') && GOALS.join.task.includes('世界路標'), 'When Santa comes back, and how to join (or go home), are said plainly');
   assert.ok(notebook.includes("element('p', 'notebook-task', help, GOALS[now].task);") && notebook.includes('goalNow = now; show(); dot.hidden = false;') && !/notebook-slip|setInterval|還在找嗎|新目標/.test(notebook) && play.includes('notebook?.check();'), 'What to do now is written in the clue book; when it moves on the book only hops, nothing pops up');
-  assert.ok(secretData.includes('invite:') && play.includes('talk.scene(lines, { line: RETURN.ask, choices: [RETURN.join, RETURN.wait]') && play.includes('const then = () => { invite(); story.told = true; save(); notebook.refresh(); };'), 'Having told the secret, Santa asks you to join; only your answer makes it told');
+  assert.ok(secretData.includes('invite:') && play.includes('talk.scene(lines, { line: RETURN.ask, choices: [RETURN.join, RETURN.wait, RETURN.home]') && play.includes("first = 'register'; if (story.shut) swing(true); cabin.setView('secret');") && play.includes('const then = () => { invite(); story.told = true; save(); notebook.refresh(); };'), 'Having told the secret, Santa asks you to join (the register is brought to you) or go home; only your answer makes it told');
 });
 await test('Santa 故事前後一致：守則與許願的章數相同、蓋章後不自動跳出下一步、蓋上去的是墨水、故事線文件', async () => {
   const read = name => fs.readFile(path.join(project, name), 'utf8');
@@ -489,7 +489,7 @@ await test('Santa 故事前後一致：守則與許願的章數相同、蓋章�
   assert.ok(RULES.lines.some(line => line.includes(`集到${count}個章`)) && WISH.invite.includes(`集到${count}個章`), 'The rulebook and the wish say the same number of stamps as the rule');
   const [play, secret, desk, story] = await Promise.all(['js/components/cabin-play.js', 'js/components/cabin-secret.js', 'js/components/cabin-desk.js', 'docs/SANTA-STORY.md'].map(read));
   assert.ok(!('NEXT' in finale) && !play.includes('NEXT[') && play.includes('save(); notebook.tick(id); later(1500, () => {') && play.includes("inked(element('span', 'stamp-postmark', stamp), '0 0 120 80', postmark);"), 'After a stamp nothing pops up to say where to go: the stamp is postmarked, the clue book ticks the job and hops, and Santa says it when asked');
-  assert.ok(play.includes('talk.scene([], { line: ASK.question,') && !play.includes('ask-card') && play.includes('calling = SANTA_ON_HOLLY; talk?.call(true);'), 'Santa asks what comes next in his talk, and calls you over (his portrait hops) to say his word about Holly');
+  assert.ok(play.includes("card('choose', ASKS.choose, ASKS.wishLine, () => choose());") && !play.includes('ask-card') && play.includes('calling = SANTA_ON_HOLLY; talk?.call(true);') && play.includes('calling = TALK.three; talk?.call(true);'), 'The last choice can be asked for in his talk; he calls you over (his portrait hops) for Holly, and at three stamps');
   assert.ok(secret.includes('inked(stamps,') && secret.includes('inked(fulfilled,') && desk.includes('inked(postmark,') && desk.includes('inked(arrived,'), 'Stamps and postmarks are ink drawn in SVG');
   assert.ok(['第一次', '第二次', '結局 A', '真相'].every(word => story.includes(word)) || ['兩次反轉', 'A　普通訪客', 'D　真正的聖誕奇蹟'].every(word => story.includes(word)), 'The story line is written down in one place');
 });
@@ -521,7 +521,7 @@ await test('Santa 線索本：看到的線索自動記下、分段提示依故�
   assert.ok(book.includes('export function mountNotebook') && book.includes("paperLayer(button, '0 0 48 56', 'notebook-icon', cover, PAPER)") && !book.includes('innerHTML'), 'The clue book is a paper notebook; words only through textContent');
   assert.ok(book.includes('const now = goal(progress)') && book.includes('progress.hints[now] = shown + 1; save();'), 'Hints follow the story (cabin-story.js goal) and get plainer one at a time, kept between visits');
   assert.ok(book.includes("if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); close(); }"), 'Esc closes the book without leaving the room');
-  assert.ok(play.includes('notebook = mountNotebook(stage, { progress, save, sound, watch: kind => replay(kind) }); const clue = id => notebook.add(id);') && play.includes("if (id === 'wish-board') clue('wish-board');"), 'Games write into the book through one function');
+  assert.ok(play.includes('notebook = mountNotebook(stage, { progress, save, sound, watch: kind => replay(kind), go: id => go(id), canGo: id => Boolean(route(id)) }); const clue = id => notebook.add(id);') && play.includes("if (id === 'wish-board') clue('wish-board');"), 'Games write into the book through one function');
   // Every clue the games write is one the book knows, and every clue in the book is written somewhere.
   const written = [...games.join('\n').matchAll(/clue\((?:'([\w-]+)'|current\.entry\.id === 'route' \? 'route-note' : 'letter-backs'|id)\)/g)];
   assert.ok(written.length >= 6, 'The games record their clues where they are seen');
@@ -579,7 +579,8 @@ await test('Santa 線索貼紙有那樣東西的紙雕小圖，剛找到的會�
   assert.ok(css.includes('.notebook-card[data-state="open"] .clue-item.is-fresh > .clue-sticker { animation: sticker-slap') && book.includes("card.dataset.state = 'turning';"), 'A clue just found is stuck on once its page lies open, not under a turning leaf');
   // By the goal on the "now" page, a picture of what the story is waiting on; a new goal's pops in once as the book opens.
   const { GOAL_ART } = await import(pathToFileURL(path.join(project, 'js/components/cabin-clue-art.js')).href), { GOALS } = await import(pathToFileURL(path.join(project, 'js/data/cabin-clues.js')).href);
-  assert.deepEqual(Object.keys(GOAL_ART).sort(), Object.keys(GOALS).sort(), 'Every goal has its picture');
+  const { SIDE } = await import(pathToFileURL(path.join(project, 'js/data/cabin-clues.js')).href);
+  assert.deepEqual(Object.keys(GOAL_ART).sort(), [...Object.keys(GOALS), ...Object.keys(SIDE)].sort(), 'Every goal (and side line) has its picture');
   assert.ok(book.includes('picture.style.backgroundImage = goalPicture(now);') && book.includes('goalFresh = goal(progress) !== goalRead; goalRead = goal(progress);') && css.includes('.notebook-card[data-state="open"] .goal-picture.is-fresh { animation: goal-pop'), 'The goal has its picture, and a new one pops in once');
 });
 await test('Santa 線索本封面的章節郵票：過一章蓋一枚，下一章是剪影，章末的疑問寫在目標下面', async () => {
@@ -602,8 +603,8 @@ await test('Santa 卡住時的場景暗示：一分鐘沒有進展、沒開卡�
   const [play, scene, art] = await Promise.all(['js/components/cabin-play.js', 'js/components/cabin-scene.js', 'js/components/cabin-art.js'].map(read));
   const { beckon, homeShelf } = await import(pathToFileURL(path.join(project, 'js/services/cabin-story.js')).href);
   const { readProgress } = await import(pathToFileURL(path.join(project, 'js/services/cabin-progress.js')).href);
-  assert.ok(play.includes('const QUIET = 60000, EVERY = 20000, AFTER = 8000, SETTLE = 1500;') && play.includes('quiet = Date.now(); writeProgress(progress, storage); notebook?.check();'), 'A minute with nothing new saved (every save starts it over), then one move every twenty seconds');
-  assert.ok(play.includes("if (stage.querySelector('article, dialog[open], .cabin-chat:not(.is-folded)')) busy = now;") && play.includes('if (still() || document.hidden || now - quiet < QUIET || now - beckoned < EVERY || now - busy < AFTER) return;'), 'Nothing moves while a card, the clue book, Santa\'s talk or an ending is open (nor for a few seconds after), the page is hidden, or motion is reduced');
+  assert.ok(play.includes('const QUIET = 30000, EVERY = 20000, AFTER = 8000, SETTLE = 1500, FREE = 2500;') && play.includes('quiet = Date.now(); writeProgress(progress, storage); notebook?.check();'), 'Half a minute with nothing new saved (every save starts it over), then one move every twenty seconds');
+  assert.ok(play.includes("const carded = () => [...stage.querySelectorAll('article, dialog[open], .cabin-chat:not(.is-folded)')].some(node => node.getClientRects().length);") && play.includes('if (carded()) busy = now;') && play.includes('if (still() || document.hidden || now - quiet < QUIET || now - beckoned < EVERY || now - busy < AFTER) return;'), 'Nothing moves while a card, the clue book, Santa\'s talk or an ending is open (nor for a few seconds after), the page is hidden, or motion is reduced');
   const calls = play.slice(play.indexOf('const calls = setInterval'), play.indexOf('function start(id)'));
   assert.ok(calls.includes('beckon(progress, cabin.where, { used, calling: !mail.seen, home: cabin.santaHome, turn: turns })') && !/say\(|textContent|announce\(|sound\./.test(calls), 'The thing moves; nothing is said or sounded');
   assert.ok(play.includes('destroy() { clearInterval(calls);'), 'The timer goes with the page');
@@ -621,7 +622,7 @@ await test('Santa 卡住時的場景暗示：一分鐘沒有進展、沒開卡�
   }
   const named = new Set(states.map(args => beckon(...args)).filter(Boolean).map(id => id.startsWith('book-') ? 'book' : id));
   assert.deepEqual([...named].filter(kind => !kinds.includes(kind)), [], 'Every thing the story names has a move in the scene');
-  assert.ok(['mailbox', 'reindeer', 'trough', 'snow-pile', 'hoist-tag', 'door', 'hearth', 'book', 'bookcase', 'secret-log', 'chair', 'register', 'record', 'sleigh', 'wheel'].every(kind => named.has(kind)), 'The yard, the room, the bookcase, the little room and the jobs each have theirs');
+  assert.ok(['mailbox', 'reindeer', 'trough', 'snow-pile', 'hoist-tag', 'door', 'hearth', 'book', 'bookcase', 'secret-log', 'chair', 'register', 'sleigh', 'wheel'].every(kind => named.has(kind)), 'The yard, the room, the bookcase, the little room and the jobs each have theirs');
   assert.ok(scene.includes('if (motion.matches || calling || trip || story.scripted || !BECKON[kind] || !thing || !showing(thing)) return false;'), 'Only one thing at a time, only in sight, never under reduced motion or while walking');
   assert.ok(scene.includes('if (calling && t - calling.at >= calling.length) { calling = null; delete stage.dataset.beckon; }') && scene.includes('const shiver = (u, turns, size) => Math.sin(u * Math.PI * turns) * size * (1 - u);'), 'Each move dies away and ends just where the thing rests');
   const moves = scene.slice(scene.indexOf('// Things calling the visitor over.'), scene.indexOf('// The mailbox calling:'));
@@ -640,9 +641,9 @@ await test('Santa 試玩回饋（11/20）：做完一件事，線索本旁滑出
   const { PROPS } = await import(pathToFileURL(path.join(project, 'js/components/cabin-world.js')).href);
   // What comes next: once the story has got further, as soon as no card is open; from the clue book, in the visitor's hand.
   assert.ok(play.includes('const now = milestone(progress); if (now !== reached) { reached = now; owed = true; }') && play.includes("if (owed && !document.hidden && now - busy >= SETTLE && !layer.querySelector('.volunteer-stamp')) { owed = false; notebook.remind(); }"), 'Something done that moves the story on: the note comes once no card is open');
-  assert.ok(book.includes("const jotting = element('button', 'notebook-next', stage);") && book.includes('nextTimer = setTimeout(() => { jotting.hidden = true; }, 9000);') && book.includes('clearTimeout(nextTimer); jotting.hidden = true; open();') && book.includes("[button, stage.querySelector('.cabin-caption'), stage.querySelector('.chat-fold')]"), 'A note under the clue book (and anything else up there) for nine seconds; tapped, the book opens');
+  assert.ok(book.includes("const jotting = element('button', 'notebook-next', stage);") && book.includes('nextTimer = setTimeout(() => { jotting.hidden = true; }, 30000);') && book.includes('if (!jotting.hidden && Date.now() - jotted > 4000) jotting.hidden = true;') && book.includes('clearTimeout(nextTimer); jotting.hidden = true; open();') && book.includes("[button, stage.querySelector('.cabin-caption'), stage.querySelector('.chat-fold')]"), 'A note under the clue book (and anything else up there) until something more is done; tapped, the book opens');
   assert.ok(YARD.every(id => NEXT.places[id]) && NEXT.jobs && NEXT.asked && GOALS.wish.task.includes('回小屋'), 'The yard\'s places and the jobs by name; the way back to the cabin said where it is needed');
-  assert.ok(paper.includes('.shift-pin, .shift-file, .notebook-next\', \'pinned\']') && css.includes('.notebook-next[hidden] { display: none; }'), 'The note is pinned paper');
+  assert.ok(paper.includes('.shift-pin, .shift-file, .notebook-next, .rack-log, .sleigh-route\', \'pinned\']') && css.includes('.notebook-next[hidden] { display: none; }'), 'The note is pinned paper');
   // The sleigh tapped in the yard: over to it, its rack open.
   assert.ok(PROPS.some(prop => prop.id === 'sleigh') && page.includes("else if (id === 'sleigh' && play?.canLoad) play.loadSleigh();") && play.includes("loadSleigh() { loadNext = true; cabin.setView('reindeer'); },") && sleigh.includes('if (openNow) later(300, open);'), 'Tapping the sleigh in the yard takes a volunteer to it with its rack open');
   // The feeding table beside the basket on a wide screen, put away once done; the sleigh's card side by side, never taller than the stage.
@@ -653,7 +654,7 @@ await test('Santa 試玩回饋（11/20）：做完一件事，線索本旁滑出
   assert.ok(log && NIGHTS.every(([night, first, second]) => log.text.includes(`${night} 前半夜 ${first}.、後半夜 ${second}.`)) && CLUE_ICON['shift-log'] === 'clipboard' && CLUE_PLACES.find(([id]) => id === 'room')[2].includes('shift-log') && GOAL_CLUES.jobs.includes('shift-log'), 'The shift log as a clue, with its picture, for the letters');
   assert.ok(secret.includes("learn('log'); clue('shift-log');"), 'Written in the clue book when the log is put right');
   // The rack: letters already in a pigeonhole stay there while something else is looked at.
-  assert.ok(secret.includes("const keep = () => { desk.rack = desk.sorted ? {} : { ...placed }; save(); };") && secret.includes('const was = desk.sorted ? mailFor(id) : desk.rack[id];'), 'Sorting half done is kept');
+  assert.ok(secret.includes("const keep = () => { desk.rack = desk.sorted ? {} : { ...placed }; save(); };") && secret.includes('const was = desk.sorted ? mailFor(id) : sortsTo(id, desk.rack[id]) ? desk.rack[id] : null;'), 'Sorting half done is kept');
   assert.equal(TASKS.length, 4);
 });
 await test('Santa 降臨小屋：走到窗台前，小屋彈出成立體的倒數日曆盒；24 格大小形狀各不相同、號碼不照順序，一天一扇，未來的只抖一下，打開的記在存檔', async () => {
@@ -818,7 +819,7 @@ await test('Santa 前半夜、後半夜說清楚：聖誕村早上六點換日�
   const { NOTEBOOK } = await import(pathToFileURL(path.join(project, 'js/data/cabin-clues.js')).href);
   const { flyer, MAIL } = await import(pathToFileURL(path.join(project, 'js/services/cabin-story.js')).href);
   const [secret, santa] = await Promise.all(['js/components/cabin-secret.js', 'js/santa.js'].map(name => fs.readFile(path.join(project, name), 'utf8')));
-  assert.ok(DUTY.lines[0].includes('聖誕村的一天從早上六點算起') && DUTY.lines[0].includes('前半夜 18:00～24:00，後半夜 00:00～06:00') && RACK.sign.includes('00:00～06:00 交給後半夜的人') && NOTEBOOK['rack-rule'].text === RACK.sign && NOTEBOOK.duty.text.includes('早上六點算起'), 'The rules say the day turns at six, and when each half is flown');
+  assert.ok(DUTY.lines[0].includes('前半夜 18:00～24:00，後半夜 00:00～06:00') && DUTY.lines[1].includes('過了 24:00 還算同一晚') && RACK.night('12/22', 1) === '12/22 晚・後半夜' && NOTEBOOK['rack-rule'].text === RACK.sign && NOTEBOOK.duty.text.includes('過了 24:00 還算同一晚'), 'The rules say when each half is flown, and past midnight is still that night; each postmark on the rack says its half');
   assert.deepEqual(LOG.spans, ['18:00～24:00', '00:00～06:00']);
   assert.ok(secret.includes("element('span', 'shift-span', element('span', 'shift-head', grid, half), LOG.spans[i])") && secret.includes("element('span', 'shift-date', grid, date);"), 'The shift log shows each half with its hours; each row is its date');
   assert.equal(flyer('12/21', '02:40'), 'O'); assert.ok(MAIL.every(([, date, time]) => flyer(date, time)), 'Every postmark falls in a night on the log');
@@ -1011,52 +1012,52 @@ await test('Santa 第四章：四件替身工作各有真的操作（餵食表�
   assert.deepEqual(FEED.lines.map(([time]) => time), FEED_TABLE.map(([time]) => time)); assert.ok(pulley.includes("clue('feed-table')") && NOTEBOOK['feed-table'], 'The table on the barn wall, read and written down');
   // The route on the desk, the sleigh loaded the other way round, the first stop on top.
   assert.ok(DESK_LETTERS.find(entry => entry.id === 'route').body.startsWith(ROUTE.join(' → ')) && desk.includes("if (current.entry.id === 'route') clue('route');"), 'The route note gives the stops in order, and goes in the clue book');
-  assert.ok(sleigh.includes('if (loadedRight(stack))') && SLEIGH.rule.includes('最上面') && !Object.values(SLEIGH).join('').includes('反'), 'The sleigh\'s rule is the narrow rack, never the answer');
+  assert.ok(sleigh.includes('if (!loadedRight(stack)) return;') && sleigh.includes("if ([...ROUTE].reverse()[stack.length] !== city)") && SLEIGH.rule.includes('最上面') && !Object.values(SLEIGH).join('').includes('反'), 'The sleigh\'s rule is the narrow rack, never the answer');
   assert.ok(sleigh.includes("if (!signedUp(volunteer) && !loaded()) return () => {};") && sleigh.includes('cabin.reindeerStep(true);') && sleigh.includes("cabin.sheetRect('sleigh', [.04, .35, .58, 1])"), 'The sleigh stands behind the reindeer: only a volunteer can tap it, he steps aside first, and only the part clear of him is tapped');
   assert.ok(paint.includes('sleigh: [{ loaded: true }]') && play.includes("if (progress.volunteer.tasks.includes('hay')) cabin.repaint('sleigh', { loaded: true });"), 'Loaded, the sleigh in the yard stays loaded');
   // The big gear: in the snow by the gearbox, to the pocket, into the box.
-  assert.ok(wheel.includes("bag.give('gear'") && wheel.includes("accepts: id => id === 'gear'") && wheel.includes('node.hidden = snow && !fitted()'), 'The big gear is picked up from the snow and put in the box from the pocket');
+  assert.ok(wheel.includes("take(progress.bag, 'gear'); spend(progress.bag, 'gear'); save();") && wheel.includes("accepts: id => id === 'gear'") && wheel.includes('node.hidden = snow && !fitted()') && wheel.includes("'stroke-dasharray': '3 2.4'") && wheel.includes("crank.classList.toggle('is-ready', Boolean(run.done) && !mended)"), 'The big gear lies half buried by the gearbox and is brushed out with a tap (one already in the pocket still fits); each peg shows the size that fits; all meshing, the crank lights up');
   // The slip: to the pocket from the register, onto the warm stone.
   assert.ok(secret.includes("bag.give('slip'") && hearth.includes('bag.target(stone,') && !hearth.includes('hearth-slip'), 'The blank slip goes in the pocket and onto the warm hearthstone');
   assert.deepEqual(Object.keys(JOBS), TASKS); assert.ok(JOBS.lichen[1].includes('餵食表') && JOBS.hay[1].includes('平安夜路線') && JOBS.letters[1].includes('挑一封'), 'Each job says where its puzzle is, not its answer');
   assert.ok(![feed, sleigh].some(code => code.includes('innerHTML')), 'Words only through textContent');
 });
-await test('Santa 弄濕的交接表：看墨水顏色與工作記號、對照別處的紀錄、照值班須知排除，補對才算讀過', async () => {
+await test('Santa 弄濕的交接表：先用吸墨器吸乾、放大鏡看記號；看墨水顏色與工作記號、對照夾在旁邊的紀錄；每一格寫上去就知道對錯', async () => {
   const read = name => fs.readFile(path.join(project, name), 'utf8');
-  const [secret, feed, css] = await Promise.all(['js/components/cabin-secret.js', 'js/components/cabin-feed.js', 'css/santa.css'].map(read));
+  const [secret, feed, desk, css] = await Promise.all(['js/components/cabin-secret.js', 'js/components/cabin-feed.js', 'js/components/cabin-desk.js', 'css/santa.css'].map(read));
   const { NIGHTS, LOG_ANSWER, LOG_GIVEN } = await import(pathToFileURL(path.join(project, 'js/services/cabin-story.js')).href);
-  const { INK, COLOUR_NAMES, MARKS, DUTY, REGISTER } = await import(pathToFileURL(path.join(project, 'js/data/cabin-secret.js')).href);
+  const { INK, COLOUR_NAMES, MARKS, DUTY, LOG, LOG_NOTES } = await import(pathToFileURL(path.join(project, 'js/data/cabin-secret.js')).href);
   const { SUBSTITUTES } = await import(pathToFileURL(path.join(project, 'js/components/cabin-art.js')).href);
   const { NOTEBOOK } = await import(pathToFileURL(path.join(project, 'js/data/cabin-clues.js')).href);
   assert.equal(INK.length, LOG_ANSWER.length); assert.equal(INK[LOG_GIVEN], 'clear');
-  // Every washed-out cell but one can be found elsewhere: 12/21's second half in the reindeer's care log, 12/24 in the barn
-  // note. The one with no record anywhere (12/22, second half) is left by the duty rules and the join years (node test).
-  const elimination = INK.findIndex((state, i) => state === 'washed' && NIGHTS[Math.floor(i / 2)][0] === '12/22');
-  assert.equal(elimination, 3, 'One cell, 12/22 second half, has no record anywhere');
-  INK.forEach((state, i) => { if (state !== 'washed' || i === elimination) return; const [date] = NIGHTS[Math.floor(i / 2)], who = LOG_ANSWER[i]; assert.ok(Object.values(NOTEBOOK).some(({ text }) => text.includes(date) && (text.includes(`${who}.`) || text.includes(COLOUR_NAMES[who]))) || (date === '12/24' && NOTEBOOK['barn-note'].text.includes(who === 'K' ? '藍' : '綠')), `${date} ${who}: a clue somewhere says so`); });
-  assert.ok(INK.filter(state => state === 'mark').length === 1 && NOTEBOOK.tags.text.includes(MARKS[LOG_ANSWER[INK.indexOf('mark')]][1]), 'One cell washed but for a work mark, the mark on its writer\'s name tag');
-  assert.ok(DUTY.lines.join('').includes('不能連著值兩段') && DUTY.lines.join('').includes('見習期') && REGISTER.rows.length === 5 && NOTEBOOK.duty && NOTEBOOK['register-years'], 'The duty rules and the join years are there to read, and go in the clue book');
-  assert.ok(![...DUTY.lines, DUTY.margin, DUTY.stuck, DUTY.title].join('').includes('替身'), 'The duty rules never say who they are for');
+  // Every washed-out cell is told by a note clipped beside the log: 12/21's second half in the reindeer's care log, 12/24 in
+  // the barn note (blue first, green answering). Nothing is left to be ruled out.
+  INK.forEach((state, i) => { if (state !== 'washed') return; const [date] = NIGHTS[Math.floor(i / 2)], who = LOG_ANSWER[i], note = NOTEBOOK[LOG_NOTES[i]]; assert.ok(note && note.text.includes(date) && (note.text.includes(`${who}.`) || note.text.includes(who === 'K' ? '藍' : '綠')), `${date} ${who}: the note beside it says so`); });
+  assert.ok(INK.filter(state => state === 'mark').every((state, n, marks) => marks.length === 2) && INK.every((state, i) => state !== 'mark' || NOTEBOOK.tags.text.includes(MARKS[LOG_ANSWER[i]][1])), 'Two cells washed but for a work mark, each mark on its writer\'s name tag');
+  assert.ok(DUTY.lines.length === 3 && ![...DUTY.lines, DUTY.stuck, DUTY.title].join('').includes('替身'), 'The duty rules are short, and never say who they are for');
   assert.ok(SUBSTITUTES.every(([char]) => COLOUR_NAMES[char] && NOTEBOOK.tags.text.includes(`${char} ${COLOUR_NAMES[char]}`)), 'The tags say each colour by name too');
   assert.ok(secret.includes("blot(ink, COLOURS[writer], index * 7 + 3)") && secret.includes("inked(cell, '0 0 80 44'"), 'A blot keeps its writer\'s colour; the ink is SVG');
-  assert.ok(secret.includes("if (!logSolved(log)) { note.textContent = LOG.wrong(logWrong(log));") && secret.includes("learn('log');") && secret.includes("if (id === 'tags' || id === 'rules') learn(id);"), 'Wrong, it says only how many; right, the log counts as read');
+  // Wet through until the blotter, the marks too small until the magnifier: both from the desk drawer, a slip says where.
+  assert.ok(secret.includes("tool('blotter', () => story.blotted, LOG.blot, LOG.blotFrom, blotDry); tool('magnifier', () => story.magnified, LOG.lens, LOG.lensFrom, magnify);") && secret.includes("accepts: id => id === 'blotter' || id === 'magnifier'") && desk.includes("[['magnifier', '放大鏡', '黃銅框的放大鏡'], ['blotter', '吸墨器', '搖擺式吸墨器']]") && css.includes('.shift-grid.is-wet') && css.includes('.shift-grid.is-small .shift-small'), 'The blotter dries the log, the magnifier reads its marks; both are in the desk drawer');
+  // Each initial checked as it goes in: the right one dries and stays; a wrong one runs away; after two, a hint if asked.
+  assert.ok(secret.includes('if (LOG_ANSWER[at] !== mark) {') && secret.includes("LOG.wrong(mark)") && secret.includes('if (misses >= 2) ask.hidden = false;') && LOG.help.washed('照顧紀錄').includes('照顧紀錄') && secret.includes("learn('log');") && secret.includes("if (id === 'tags' || id === 'rules') learn(id);"), 'Each cell is checked at once; a hint for the chosen cell only when asked for; right, the log counts as read');
   assert.ok(feed.includes("clue('care-log')") && css.includes('.shift-grid.is-solved .shift-mark { animation: shift-dry'), 'The care log goes in the clue book; put right, the ink dries back a row at a time');
 });
 await test('Santa 紅繩小鎖：空白紙條在烘熱的石板上浮出荷莉的字，密碼是雪花球底座的年份', async () => {
   const read = name => fs.readFile(path.join(project, name), 'utf8');
   const [secret, hearth, globe, css] = await Promise.all(['js/components/cabin-secret.js', 'js/components/cabin-hearth.js', 'js/components/cabin-globe.js', 'css/santa.css'].map(read));
   const { LOCK } = await import(pathToFileURL(path.join(project, 'js/services/cabin-story.js')).href), { RECORD, CORD } = await import(pathToFileURL(path.join(project, 'js/data/cabin-finale.js')).href), { REGISTER } = await import(pathToFileURL(path.join(project, 'js/data/cabin-secret.js')).href);
-  const { GOALS, NOTEBOOK } = await import(pathToFileURL(path.join(project, 'js/data/cabin-clues.js')).href);
+  const { SIDE, NOTEBOOK } = await import(pathToFileURL(path.join(project, 'js/data/cabin-clues.js')).href);
   assert.ok(RECORD.entry[0].startsWith(LOCK) && globe.includes(`'H. · ${LOCK}'`) && NOTEBOOK['globe-base'].text.includes(LOCK) && NOTEBOOK['hat-2003'].text.includes(LOCK) && REGISTER.rows.some(([mark, , year]) => mark === 'H' && String(year) === LOCK), 'The code is the year on the snow globe\'s base, in the smallest hat, by H. in the register and on the old record');
-  assert.ok(CORD.lemon.join('').includes('雪花球') && NOTEBOOK['lemon-note'].text.includes('雪花球') && GOALS.cord.hints.at(-1).includes(LOCK), 'The lemon writing points to the snow globe; the last hint gives the code');
+  assert.ok(CORD.lemon.join('').includes('雪花球') && NOTEBOOK['lemon-note'].text.includes('雪花球') && SIDE.cord.hints.at(-1).includes(LOCK), 'The lemon writing points to the snow globe; the last hint gives the code');
   assert.ok(!secret.includes('canUntie') && secret.includes('if (!opens(dials)) return;') && secret.includes("finale.unlocked = true; save();"), 'No jobs needed for the cord; only the code opens the lock, for good');
   assert.ok(secret.includes("paperLayer(padlock, '0 0 120 130', 'lock-shackle', lockShackle, BRASS)") && css.includes('.cord-lock.is-open .lock-shackle'), 'The lock is paper SVG, its shackle a piece that springs open');
   assert.ok(hearth.includes("accepts: id => id === 'slip' ? (cabin.lit || CORD.cold)") && hearth.includes("id === 'slip' ? CORD.fire") && hearth.includes("finale.slip = 'read'; save(); clue('lemon-note');") && css.includes('@keyframes lemon-ink'), 'Laid on the hearthstone the lit fire has warmed (not in the fire, not on a cold stone), the lemon writing comes up a character at a time');
 });
-await test('Santa 第二章：書櫃的謎題由火光金書脊、反寫吸墨器、四枚空白書籤、舊村子與英文紙條拼出，字幕不說答案', async () => {
+await test('Santa 第二章：書櫃的謎題由火光金書脊與搖椅上的英文紙條拼出（吸墨器、放大鏡留給交接表），字幕不說答案', async () => {
   const read = name => fs.readFile(path.join(project, name), 'utf8');
   const [hearth, desk, music, globe, books, play, scene, secret, art, inspectUi, css] = await Promise.all(['js/components/cabin-hearth.js', 'js/components/cabin-desk.js', 'js/components/cabin-musicbox.js', 'js/components/cabin-globe.js', 'js/components/cabin-books.js', 'js/components/cabin-play.js', 'js/components/cabin-scene.js', 'js/components/cabin-secret.js', 'js/components/cabin-art.js', 'js/components/cabin-inspect.js', 'css/santa.css'].map(read));
-  const { NOTEBOOK, GOALS, BOOKCASE_HINTS, GIFT_HINTS } = await import(pathToFileURL(path.join(project, 'js/data/cabin-clues.js')).href), { CHAIR, BELLS, GOING } = await import(pathToFileURL(path.join(project, 'js/data/cabin-secret.js')).href), { BLOTTER } = await import(pathToFileURL(path.join(project, 'js/data/cabin-items.js')).href);
+  const { NOTEBOOK, GOALS, BOOKCASE_HINTS, GIFT_HINTS } = await import(pathToFileURL(path.join(project, 'js/data/cabin-clues.js')).href), { CHAIR, BELLS, GOING } = await import(pathToFileURL(path.join(project, 'js/data/cabin-secret.js')).href), { ITEM_TEXT } = await import(pathToFileURL(path.join(project, 'js/data/cabin-items.js')).href);
   // The answer is nowhere: no letters to collect, the captions never spell it, the hints speak only of letters.
   assert.ok(!['letter-desk', 'letter-musicbox', 'letter-globe'].some(id => NOTEBOOK[id]) && !books.includes('books-found'), 'No letters hidden around the room, no tiles of found letters at the shelf');
   const captions = [hearth, desk, music, globe, play].join('').match(/say\('[^']*'\)/g) ?? [];
@@ -1064,8 +1065,9 @@ await test('Santa 第二章：書櫃的謎題由火光金書脊、反寫吸墨�
   assert.deepEqual(GOALS.bookcase.hints, BOOKCASE_HINTS); assert.equal(BOOKCASE_HINTS.length, 4); assert.ok(BOOKCASE_HINTS.at(-1).includes('M、O、R、E') && !BOOKCASE_HINTS.slice(0, -1).some(hint => /金色那幾本|那一本 R/.test(hint)), 'Four hints about letters; only the last says it');
   // Each piece of furniture gives one angle, and each needs what the yard gave (or the room).
   assert.ok(hearth.includes("accepts: id => id === 'matches'") && scene.includes('if (!hearth.lit || hearth.heat > 2.5) return false') && scene.includes('Math.max(hearth.lit ? 1 : 0') && hearth.includes("clue('letter-hearth')"), 'The weak fire lit by a match, for good; then the R and the gold spines in its light');
-  assert.ok(desk.includes("id === 'key' || '鑰匙孔很小") && desk.includes("bag.give('magnifier', from)") && desk.includes("onTurn: () => clue('blotter')") && BLOTTER.writing.replace('\n', ' ') === 'Look within our name.' && inspectUi.includes("element('p', 'inspect-mirror', face, back.mirror)") && css.includes('transform: scaleX(-1)'), 'The desk drawer opens to the little key: a magnifier, and the blotter\'s line written backwards');
-  assert.ok(!music.includes('musicbox-letter') && music.includes("clue('music-bookmarks')") && art.includes('for (const x of [28, 72]) ribbon(g, x, 11, 26, h * .6);') && art.includes("{ id: 'musicbox-bookmarks', w: BOOKMARKS.w, h: BOOKMARKS.h,") && art.includes('for (const x of SHELF_LAYOUT.slots) ribbon(paper'), 'Four blank gold bookmarks rise out of the music box beside its scene (in the scene, not laid over it), cut like the ribbons in the four empty places');
+  assert.ok(desk.includes("id === 'key' || '鑰匙孔很小") && desk.includes('bag.give(id, from)') && ITEM_TEXT.blotter && ITEM_TEXT.magnifier && GOALS.bookcase.hints === BOOKCASE_HINTS, 'The desk drawer opens to the little key: a magnifier and a blotter, both to the pocket');
+  const { GOAL_CLUES } = await import(pathToFileURL(path.join(project, 'js/data/cabin-clues.js')).href);
+  assert.deepEqual(GOAL_CLUES.bookcase, ['chair-note', 'letter-hearth'], 'The bookcase turns on the gold spines and the chair note only');
   assert.ok(music.includes("id === 'pin' ||") && music.includes("progress.placed.push('musicbox-catch')") && secret.includes("bag.give('pin'") && GIFT_HINTS.N.includes('撥針'), 'The music box drawer is caught until the brass pin from the postmark tray undoes it');
   assert.ok(globe.includes("accepts: id => id === 'magnifier'") && globe.includes("clue('globe-village'); clue('globe-base')") && !globe.includes("letter(parent, 'M',") && art.includes('The village as it was in 2003'), 'The globe holds the old village, read only with the magnifier');
   assert.deepEqual(CHAIR.lines, ["There's always room for more."]); assert.ok(NOTEBOOK['chair-note'].text.includes('留給更多'), 'The chair note in English, the clue book adds it in Chinese');
@@ -1085,8 +1087,8 @@ await test('Santa 分揀架：依郵戳時間對交接表分信，分好兩封�
   const read = name => fs.readFile(path.join(project, name), 'utf8');
   const [secret, desk, css] = await Promise.all(['js/components/cabin-secret.js', 'js/components/cabin-desk.js', 'css/santa.css'].map(read));
   const { JOBS, RACK } = await import(pathToFileURL(path.join(project, 'js/data/cabin-secret.js')).href), { NOTEBOOK } = await import(pathToFileURL(path.join(project, 'js/data/cabin-clues.js')).href);
-  assert.ok(JOBS.letters[1].includes('分揀架') && RACK.sign.includes('早上六點') && NOTEBOOK['rack-rule'].text === RACK.sign, 'The job says to start at the rack; its rule is on its sign and in the clue book');
-  assert.ok(desk.includes("pending(volunteer, 'letters') && desk.sorted ?") && secret.includes('const wrong = sortWrong(placed);') && secret.includes("gift('O');"), 'The rules check the sorting; only then do the new letters reach the desk; Ola\'s ornament is in the oldest envelope');
+  assert.ok(JOBS.letters[1].includes('分揀架') && RACK.sign.includes('郵戳') && NOTEBOOK['rack-rule'].text === RACK.sign, 'The job says to start at the rack; its rule is on its sign and in the clue book');
+  assert.ok(desk.includes("pending(volunteer, 'letters') && desk.sorted ?") && secret.includes('if (!sortsTo(id, mark)) {') && secret.includes('lit.forEach((cell, i) => cell.classList.toggle(\'is-lit\', i === at))') && secret.includes("gift('O');") && secret.includes('onLetters();'), 'Each letter is checked as it goes in, the shift log beside lights its cell; sorted, the new letters are answered right there (or at the desk); Ola\'s ornament is in the oldest envelope');
   assert.ok(secret.includes("else if (id === 'rack' && signedUp(volunteer)) sorting(page);") && !secret.slice(secret.indexOf('function sorting'), secret.indexOf('function showPiece')).includes('innerHTML'), 'The rack is for a signed-up substitute; words only through textContent');
   assert.ok(Object.values(RACK.places).every(place => place.length <= 3) && css.includes('.rack-letter[aria-pressed="true"]'), 'Short place names fit the envelope; a picked letter lifts');
 });
@@ -1122,7 +1124,7 @@ await test('Santa 支線不會被錯過：線索本裡的見面禮進度與提�
 await test('Santa 打磨（二）：信與名牌可以拖曳（放開被攔下也會結束）、音樂開著音梳也有聲、線改成紙雕筆觸', async () => {
   const read = name => fs.readFile(path.join(project, name), 'utf8');
   const [secret, sound, book, css] = await Promise.all(['js/components/cabin-secret.js', 'js/components/cabin-sound.js', 'js/components/cabin-notebook.js', 'css/santa.css'].map(read));
-  assert.ok(secret.includes("on(node, 'pointerup', end); on(node, 'pointercancel', end); on(node, 'lostpointercapture', end);") && secret.includes("draggable(letter, '.rack-slot, .rack-pile'") && secret.includes("draggable(pick, '.shift-cell'"), 'Letters and name tags can be dragged; a swallowed release still ends the drag');
+  assert.ok(secret.includes("on(node, 'pointerup', end); on(node, 'pointercancel', end); on(node, 'lostpointercapture', end);") && secret.includes("draggable(letter, '.rack-slot'") && secret.includes("draggable(pick, '.shift-cell'"), 'Letters and name tags can be dragged; a swallowed release still ends the drag');
   assert.ok(secret.includes('!node.contains(dragged)') && css.includes(':is(.rack-letter, .shift-pick) :is(.art-layer, img) { pointer-events: none; -webkit-user-drag: none;'), 'The drop finds what lies under the pointer, and the paper inside is never dragged off as an image');
   assert.ok(sound.includes('else if (on() && start())') && secret.includes("classList.add('shift-ring')") && !/\.shift-cell\[aria-pressed="true"\] \{ outline/.test(css), 'With the music on a tine still answers; the chosen cell is circled in pencil, not outlined');
   assert.ok(book.includes('const divider = parent => paperLayer(') && !/\.notebook-hints \{[^}]*border-top/.test(css), 'The clue book\'s parts are divided by a pencil line, not a ruled border');

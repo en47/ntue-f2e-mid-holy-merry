@@ -2,8 +2,9 @@
 // and wiped clean; the four sacks of spare presents nobody needed go back on its rack for the next time out. The rack is
 // narrow, so they go one on another, and at each stop only the top one can be got at. The route is on the desk (the work
 // note in the bundle): the first stop has to go on last. Tap a sack to put it on top of the rack, tap the top one to take it
-// back off; all four on, the rules check (cabin-story.js `loadedRight`). Loaded right, the job is stamped (the first
-// time, cabin-play.js) and the sleigh in the yard stands loaded from then on; wrong, the sacks come back off. The sleigh
+// back off. The route is clipped to the card, and each sack is checked as it goes on (one that does not belong at that
+// height slides straight back); all four on (cabin-story.js `loadedRight`), the job is stamped (the first time,
+// cabin-play.js) and the sleigh in the yard stands loaded from then on. The sleigh
 // stands behind the reindeer: for a volunteer he steps aside to make room (as he does once fed at his trough), and only
 // the part of the sleigh clear of him can be tapped. Before signing up there is nothing to load, and nothing to tap.
 import { paperLayer, shape } from './paper-art.js';
@@ -40,6 +41,9 @@ export function sleighGame({ layer, stage, cabin, say, sound, later, progress, o
     card?.remove(); sound.play('open'); say('');
     card = element('article', 'cabin-letter sleigh-card', layer); card.setAttribute('aria-label', SLEIGH.title);
     element('h3', 'chair-title', card, SLEIGH.title); element('p', 'sleigh-rule', card, SLEIGH.rule);
+    // The route from the desk, clipped to the card: first stop to last.
+    const route = element('ol', 'sleigh-route', card); route.setAttribute('aria-label', SLEIGH.route);
+    ROUTE.forEach((city, i) => { const stop = element('li', '', route, city); stop.style.setProperty('--tag', SACKS[city]); if (!i) element('small', '', stop, SLEIGH.first); if (i === ROUTE.length - 1) element('small', '', stop, SLEIGH.last); });
     const rack = element('ol', 'sleigh-rack', card); rack.setAttribute('aria-label', '雪橇的貨架（由下往上）');
     const pile = element('div', 'sleigh-pile', card);
     const note = element('p', 'secret-note', card, loaded() ? SLEIGH.loaded : SLEIGH.how);
@@ -64,14 +68,16 @@ export function sleighGame({ layer, stage, cabin, say, sound, later, progress, o
         on(node, 'click', () => put(city));
       }
     }
+    // Each sack is checked as it goes on: the one that belongs at this height stays; any other slides back off at once.
     function put(city) {
-      stack.push(city); sound.play('snap'); render();
+      if ([...ROUTE].reverse()[stack.length] !== city) {
+        sound.play('nope'); note.textContent = SLEIGH.wrong(ROUTE[0]);
+        const sack = pile.querySelector(`[data-city="${city}"]`); sack?.classList.remove('is-sliding'); void sack?.offsetWidth; sack?.classList.add('is-sliding');
+        return;
+      }
+      stack.push(city); sound.play('snap'); render(); note.textContent = SLEIGH.how;
       if (stack.length < ROUTE.length) return;
-      later(500, () => {
-        if (loadedRight(stack)) { stack = []; sound.play('cheer'); note.textContent = SLEIGH.done; say(SLEIGH.done); cabin.repaint('sleigh', { loaded: true }); onLoaded(); render(); return; }
-        sound.play('nope'); say(SLEIGH.wrong(ROUTE[0])); note.textContent = SLEIGH.wrong(ROUTE[0]);
-        later(900, () => { stack = []; sound.play('remove'); render(); });
-      });
+      later(500, () => { if (!loadedRight(stack)) return; stack = []; sound.play('cheer'); note.textContent = SLEIGH.done; say(SLEIGH.done); cabin.repaint('sleigh', { loaded: true }); onLoaded(); render(); });
     }
     const done = element('button', 'cabin-letter-close', card, '好 ✓'); done.type = 'button';
     on(done, 'click', () => { card.remove(); card = null; stack = []; sound.play('remove'); spot.focus({ preventScroll: true }); });

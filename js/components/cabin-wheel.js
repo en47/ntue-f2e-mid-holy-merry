@@ -7,6 +7,7 @@
 // lamps come on and it turns again. The rules (which gears mesh, how far the turning reaches) are in cabin-gears.js.
 import { paperLayer, shape } from './paper-art.js';
 import { BOARDS, PIECES, WHEEL, drive, link, radius } from '../services/cabin-gears.js';
+import { ever, holds, spend, take } from '../services/cabin-bag.js';
 import { showOrnament } from './cabin-ornaments.js';
 
 const PAPER = { paper: { scale: .5, grain: .4, shadow: .2 }, eager: true };
@@ -25,8 +26,8 @@ const CATCH = Math.PI * 3;
 // goes by the crank and by the wheel.
 const SIZE = { 8: '最小的', 12: '中等的', 15: '大的', 19: '最大的' };
 const hintsFor = ({ teeth }) => [
-  teeth.includes(19) ? '工具盒裡好像少了最大的那個……動力箱旁邊的雪地裡，是不是有東西在發亮？' : '這一次，最大的那個齒輪用不到。',
-  '齒輪要剛好咬在一起：太大會擠住，太小碰不到。從曲柄旁邊開始，一格一格接上去。',
+  teeth.includes(19) ? '最大的那個齒輪半埋在左下角的雪裡，點一下把它撥出來。' : '這一次，最大的那個齒輪用不到。',
+  '每根軸釘旁邊都印著一圈淡淡的虛線：放上跟虛線一樣大的齒輪，就剛好咬在一起。',
   `最靠近曲柄的那一格放${SIZE[teeth[2]]}齒輪，靠輪軸的那一格放${SIZE[teeth[0]]}，中間放${SIZE[teeth[1]]}。`,
 ];
 
@@ -49,14 +50,15 @@ function cog(teeth, colour) {
   };
 }
 // The panel behind: dark painted metal, rivets, the crank's mounting plate; the toolbox's inside.
-const panel = ({ pegs: PEGS, crank: CRANK }) => parent => {
+const panel = ({ pegs: PEGS, crank: CRANK, teeth: SIZES }) => parent => {
   shape('rect', { x: 0, y: 0, width: W, height: H, fill: '#2f3d48' }, parent);
   for (let x = 20; x < W; x += 20) shape('path', { d: `M${x} 0V128`, stroke: '#ffffff0d', 'stroke-width': .6 }, parent);
   for (let y = 20; y < 128; y += 20) shape('path', { d: `M0 ${y}H${W}`, stroke: '#ffffff0d', 'stroke-width': .6 }, parent);
   for (const [x, y] of [[6, 6], [194, 6], [6, 122], [194, 122]]) { shape('circle', { cx: x, cy: y, r: 2.6, fill: '#8b97a0' }, parent); shape('circle', { cx: x - .6, cy: y - .6, r: 1, fill: '#c9d2d8' }, parent); }
   shape('circle', { cx: CRANK.at[0], cy: CRANK.at[1], r: 20, fill: '#26313a' }, parent);
   shape('rect', { x: 58, y: 130, width: 140, height: 40, rx: 4, fill: '#3b2a24' }, parent);
-  // The three empty pegs: brass studs.
+  // Round each peg, the size of the gear that fits it, a faint dashed ring (worn into the paint), then the brass studs.
+  PEGS.forEach(([x, y], i) => shape('circle', { cx: x, cy: y, r: radius(SIZES[i]), fill: '#ffffff0a', stroke: '#e2c47a', 'stroke-width': 1.1, 'stroke-dasharray': '3 2.4', opacity: .7 }, parent));
   for (const [x, y] of PEGS) { shape('circle', { cx: x, cy: y, r: 5, fill: '#a37b34' }, parent); shape('circle', { cx: x, cy: y, r: 3.2, fill: '#e2c47a' }, parent); shape('circle', { cx: x - 1, cy: y - 1, r: 1, fill: '#fff1c2' }, parent); }
 };
 // In front: the toolbox's lip, and the snow drifted into the corner over the fallen gear.
@@ -132,7 +134,7 @@ export function wheelGame({ layer, stage, cabin, say, later, sound, bag, again =
   // Everything else scrolls within the case (when the screen is short), never over its frame.
   const inside = element('div', 'gearbox-body', box);
   const banner = element('h3', 'gearbox-banner', inside); paperLayer(banner, '0 0 300 72', '', ribbon, PAPER); element('span', 'gearbox-name', banner, '摩天輪動力箱');
-  const guide = element('p', 'gearbox-guide', inside, again ? '摩天輪轉得好好的。想再排一次齒輪，就把它們裝回三根軸釘上，再轉轉曲柄。' : '輪軸和曲柄之間少了齒輪。把齒輪裝到三根軸釘上，再轉轉右下角的曲柄。');
+  const guide = element('p', 'gearbox-guide', inside, again ? '摩天輪轉得好好的。想再排一次齒輪，就照軸釘旁的虛線大小裝回去，再轉轉曲柄。' : '輪軸和曲柄之間少了齒輪。照每根軸釘旁的虛線大小裝上齒輪，再轉轉右下角的曲柄。');
   const board = element('div', 'gearbox-board', inside);
   const place = (node, [x, y], size) => Object.assign(node.style, { left: `${(x - size) / W * 100}%`, top: `${(y - size) / H * 100}%`, width: `${size * 2 / W * 100}%`, height: `${size * 2 / H * 100}%` });
   paperLayer(element('span', 'gearbox-art', board), `0 0 ${W} ${H}`, '', panel(setup), PAPER);
@@ -148,16 +150,20 @@ export function wheelGame({ layer, stage, cabin, say, later, sound, bag, again =
     const peg = element('button', 'gearbox-peg', board); peg.type = 'button'; place(peg, at, 7);
     peg.setAttribute('aria-label', `軸釘${['一（靠輪軸）', '二（中間）', '三（靠曲柄）'][i]}`); return peg;
   });
-  // The big gear is in the box once it has been put there from the pocket; until then it lies in the snow, glinting.
-  const fitted = () => bag.ever('gear') && !bag.holds('gear');
+  // The big gear lies half buried in the snow at the corner, its teeth showing: a tap brushes the snow off and it is one of
+  // the loose gears from then on (never through the pocket; one picked up into it before still fits from there).
+  const fitted = () => ever(progress.bag, 'gear') && !holds(progress.bag, 'gear');
   const pieces = PIECES.map(({ id, teeth, snow }) => {
     const node = element('button', 'gearbox-piece', board); node.type = 'button'; node.hidden = snow && !fitted();
     paperLayer(node, `${-reach(teeth)} ${-reach(teeth)} ${reach(teeth) * 2} ${reach(teeth) * 2}`, '', cog(teeth, COLOURS[id]), GEAR);
     return { id, teeth, snow, node, peg: null, angle: 0 };
   });
-  const glint = element('button', 'gearbox-snow', board); glint.type = 'button'; glint.setAttribute('aria-label', '動力箱旁的雪地裡，有東西在發亮'); glint.hidden = bag.ever('gear');
-  place(glint, HOME.xl, reach(19));
-  on(glint, 'click', () => { const box = stage.getBoundingClientRect(), rect = glint.getBoundingClientRect(); glint.hidden = true; sound.play('remove'); bag.give('gear', { left: rect.left - box.left, top: rect.top - box.top, width: rect.width, height: rect.height }); });
+  const glint = element('button', 'gearbox-snow', board); glint.type = 'button'; glint.setAttribute('aria-label', '雪裡半埋著一個特大齒輪：撥出來'); glint.hidden = ever(progress.bag, 'gear');
+  place(glint, HOME.xl, reach(19)); paperLayer(element('span', 'gearbox-buried', glint), `${-reach(19)} ${-reach(19)} ${reach(19) * 2} ${reach(19) * 2}`, '', cog(19, COLOURS.xl), GEAR);
+  on(glint, 'click', () => {
+    take(progress.bag, 'gear'); spend(progress.bag, 'gear'); save(); glint.hidden = true; sound.play('remove');
+    const big = pieces.find(piece => piece.snow); big.node.hidden = false; later(80, () => sound.play('snap')); draw(); guide.textContent = '特大齒輪撥出來了，雪拍乾淨，可以用了。'; big.node.focus({ preventScroll: true });
+  });
   const forget = bag.target(board, {
     accepts: id => id === 'gear' || '這個裝不進動力箱。',
     use: () => { const big = pieces.find(piece => piece.snow); big.node.hidden = false; later(300, draw); return '特大齒輪放進工具盒了。'; },
@@ -185,7 +191,10 @@ export function wheelGame({ layer, stage, cabin, say, later, sound, bag, again =
       piece.node.setAttribute('aria-label', `${NAMES[piece.teeth]}（${piece.teeth} 齒）${piece.peg !== null ? `，裝在軸釘${'一二三'[piece.peg]}上` : '，在工具盒裡'}`);
     }
     pegs.forEach((peg, i) => peg.classList.toggle('is-ready', Boolean(selected) && selected.peg !== i));
-    const run = drive(teethOnPegs(), setup), chain = [{ at: CRANK.at, teeth: CRANK.teeth, angle: crankAngle }];
+    const run = drive(teethOnPegs(), setup);
+    // Every gear meshing: the crank lights up, ready to turn.
+    crank.classList.toggle('is-ready', Boolean(run.done) && !mended); handle.classList.toggle('is-ready', Boolean(run.done) && !mended);
+    const chain = [{ at: CRANK.at, teeth: CRANK.teeth, angle: crankAngle }];
     for (let k = 1; k < run.chain.length; k++) {
       const last = chain.at(-1), next = run.chain[k], toward = Math.atan2(next.at[1] - last.at[1], next.at[0] - last.at[0]);
       const angle = toward + Math.PI - (toward - last.angle) * last.teeth / next.teeth + Math.PI / next.teeth;
@@ -210,7 +219,7 @@ export function wheelGame({ layer, stage, cabin, say, later, sound, bag, again =
     const meets = near.map(other => link(me, other));
     if (meets.includes('jam')) { sound.play('nope'); flash(piece.node, 'is-jammed'); guide.textContent = `${NAMES[piece.teeth]}太大了，跟旁邊的齒輪擠在一起。`; }
     else if (meets.includes('mesh')) { sound.play('snap'); flash(piece.node, 'is-meshed'); guide.textContent = run.done ? '齒輪都接上了！轉轉曲柄試試看。' : `${NAMES[piece.teeth]}跟旁邊的齒輪咬上了。`; }
-    else { sound.play('drop'); guide.textContent = near.length ? `${NAMES[piece.teeth]}碰不到旁邊的齒輪，中間空了一截。` : `${NAMES[piece.teeth]}裝上去了。`; }
+    else { sound.play('drop'); if (near.length) flash(piece.node, 'is-loose'); guide.textContent = near.length ? `${NAMES[piece.teeth]}太小了，碰不到旁邊的齒輪，中間空了一截。` : `${NAMES[piece.teeth]}裝上去了。`; }
   }
   function home(piece) { piece.peg = null; selected = null; sound.play('drop'); draw(); }
 

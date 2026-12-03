@@ -45,14 +45,19 @@ export const STAY = { invite: '交接表最下面，2027 年聖誕季的夜班�
 // The world signpost in the yard: the only way home (ending A), and only for a visitor who knows the secret and is not
 // signed up; a volunteer finds a card hung on it; anyone else reads only what the signpost says.
 export const SIGNPOST = { title: '世界路標', home: '踏上回家的路', sure: '要離開聖誕村、踏上回家的路了嗎？村子的小秘密，會一直放在你心裡。', yes: '確定回家', no: '再逛逛', volunteer: '路標上掛著一張小卡：「替身要先在登記簿劃掉縮寫，才能踏上回家的路。」', close: '好 ✓' };
-// All four jobs done, back in the middle of the room: Santa asks, once, what comes next. Nothing ends until it is chosen
-// at the register or the shift log.
-export const ASK = {
-  question: '聖誕老人放下茶杯：「今天的收尾工作，你都做完了。想再看看這間小屋，還是準備繼續旅程呢？」',
-  options: [['explore', '繼續探索', '「慢慢逛，不急。小屋的門一直開著。」'], ['wish', '帶著願望離開', '「那就到小房間的登記簿，用你的章許一個願望吧。」'], ['stay', '自願留下', '「交接表最下面，明年的夜班還空著。簽上你的名字，下一個聖誕節，我們一起出發。」']],
-  wished: '「你已經許過願了。想留下來的話，交接表最下面，明年的夜班還空著。」',
+// The last choice, on a card of its own: Santa asks it once all four jobs are done (or when told you want to wish), and
+// whatever is chosen there, once confirmed, is told at once (no walking off to the register or the shift log).
+export const CHOICE = {
+  title: '最後的選擇',
+  four: '聖誕老人放下茶杯：「今天的收尾工作，你都做完了。想帶著一個願望回家，還是留下來，明年跟我們一起飛？」',
+  three: '聖誕老人笑了笑：「三個章，夠許一個願望了。想好了嗎？」',
+  wish: '帶著一個願望回家', stay: '留下來，簽下明年的夜班', later: '再逛逛', back: '換一個',
+  pick: '想許什麼願望？選一個。', stayNote: '做完四件收尾工作，才能簽下明年的夜班。',
 };
-
+// Asked of Santa in his talk (cabin-play.js): a wish, the last choice, or going home; what he says as the card opens.
+export const ASKS = { wish: '我想許願', choose: '我想好了', home: '我想回家', wishLine: '「好，我們來看看。」', homeLine: '「好。謝謝你幫我補好交接表。」' };
+// Going home from Santa's talk (ending A), asked once more, as at the signpost.
+export const HOME = { title: '踏上回家的路' };
 // The endings. A: you knew, and went home; B: a wish granted; C: staying on. Each is told once each time it is chosen, in
 // a little paper theatre of its own (cabin-ending.js), under its title in paper letters (`en`, from
 // scripts/build-title-glyphs.mjs).

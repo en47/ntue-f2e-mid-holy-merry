@@ -21,9 +21,9 @@ import { ornament } from './cabin-ornaments.js';
 import { polaroid } from './cabin-photo.js';
 import { endingStamps } from './cabin-ending-stamps.js';
 import { CLUE_ICON, clueIcon, goalPicture, postmark, stampArt, stampFrame } from './cabin-clue-art.js';
-import { CHAPTERS, GIFTS, TASKS, YARD, chaptersDone, goal, knowsSantas, points, signedUp } from '../services/cabin-story.js';
+import { CHAPTERS, GIFTS, TASKS, YARD, chaptersDone, goal, knowsSantas, points, sideGoal, signedUp } from '../services/cabin-story.js';
 import { ever } from '../services/cabin-bag.js';
-import { CLUE_PLACES, GIFT_HINTS, GIFT_ORDER, GOALS, GOAL_CLUES, NEXT, NOTEBOOK, RESTART, WONDER } from '../data/cabin-clues.js';
+import { CLUE_PLACES, GIFT_HINTS, GIFT_ORDER, GOALS, GOAL_CLUES, NEXT, NOTEBOOK, RESTART, SIDE, WONDER } from '../data/cabin-clues.js';
 import { JOBS, NOTES } from '../data/cabin-secret.js';
 import { resetProgress } from '../services/cabin-progress.js';
 
@@ -106,7 +106,7 @@ export function share(ends, room, joins = []) {
 }
 
 // `watch(kind)`: an ending pressed in the book's row of stamps (on "now", once one has been reached), the book shut first.
-export function mountNotebook(stage, { progress, save, sound, watch = () => {} }) {
+export function mountNotebook(stage, { progress, save, sound, watch = () => {}, go = () => {}, canGo = () => false }) {
   const button = element('button', 'notebook-button', stage); button.type = 'button'; button.setAttribute('aria-label', '線索本');
   paperLayer(button, '0 0 48 56', 'notebook-icon', cover, PAPER);
   const dot = element('span', 'notebook-new', button); dot.hidden = true;
@@ -118,6 +118,8 @@ export function mountNotebook(stage, { progress, save, sound, watch = () => {} }
   // The goal as it stood when the book was last opened: a new one's picture pops in as the book opens, once.
   let goalRead = goalNow, goalFresh = false;
   function check() {
+    // The note of what comes next stays until something more has been done (a few seconds on, so not the step it is about).
+    if (!jotting.hidden && Date.now() - jotted > 4000) jotting.hidden = true;
     const now = goal(progress); if (now === goalNow) return;
     goalNow = now; show(); dot.hidden = false;
     button.classList.remove('is-new'); void button.offsetWidth; button.classList.add('is-new');
@@ -134,13 +136,13 @@ export function mountNotebook(stage, { progress, save, sound, watch = () => {} }
   // comes next, for a few seconds: the goal's picture and its `task` (for the yard and the jobs, what is still left, by
   // name). It is the visitor's own jotting, the book being theirs; tapped, the book opens at "now".
   const jotting = element('button', 'notebook-next', stage); jotting.type = 'button'; jotting.hidden = true;
-  let nextTimer = 0;
+  let nextTimer = 0, jotted = 0;
   function remind() {
     if (card) return;
     const now = goal(progress), { bag, volunteer, finale } = progress;
     const text = now === 'yard' ? `${NEXT.yard}${YARD.filter(id => !ever(bag, id)).map(id => NEXT.places[id]).join('、')}。`
       : now === 'jobs' ? `${NEXT.jobs}${TASKS.filter(task => !volunteer.tasks.includes(task)).map(task => JOBS[task][0]).join('、')}。`
-        : now === 'wish' && points(volunteer) === TASKS.length && !finale.asked ? NEXT.asked : GOALS[now].task;
+        : now === 'choose' && !finale.asked ? NEXT.asked : GOALS[now].task;
     jotting.replaceChildren();
     const picture = element('span', 'goal-picture', jotting); picture.style.backgroundImage = goalPicture(now); picture.setAttribute('aria-hidden', 'true');
     element('span', 'notebook-next-text', jotting, text); jotting.setAttribute('aria-label', `接下來：${text}（打開線索本）`);
@@ -148,7 +150,7 @@ export function mountNotebook(stage, { progress, save, sound, watch = () => {} }
     const box = stage.getBoundingClientRect(), above = [button, stage.querySelector('.cabin-caption'), stage.querySelector('.chat-fold')].filter(node => node && !node.hidden && node.getClientRects().length);
     jotting.style.top = `${Math.max(...above.map(node => node.getBoundingClientRect().bottom - box.top)) + 10}px`;
     jotting.hidden = false; jotting.classList.remove('is-in'); void jotting.offsetWidth; jotting.classList.add('is-in'); sound.play('pick');
-    clearTimeout(nextTimer); nextTimer = setTimeout(() => { jotting.hidden = true; }, 9000);
+    jotted = Date.now(); clearTimeout(nextTimer); nextTimer = setTimeout(() => { jotting.hidden = true; }, 30000);
   }
   jotting.addEventListener('click', () => { clearTimeout(nextTimer); jotting.hidden = true; open(); });
   // A job done: its box is ticked in the book (stamped in as the book next opens), and the book hops.
@@ -195,11 +197,11 @@ export function mountNotebook(stage, { progress, save, sound, watch = () => {} }
   }
   // A hint for what the story is waiting on: one more line each time it is asked for. A pencil line parts it from what
   // comes before it on the page.
-  function hints(page, now) {
-    const lines = GOALS[now].hints, shown = progress.hints[now] ?? 0;
+  function hints(page, now, title = '卡住了嗎？') {
+    const lines = (GOALS[now] ?? SIDE[now]).hints, shown = progress.hints[now] ?? 0;
     if (page.children.length) divider(page);
     const help = element('section', 'notebook-hints', page); help.setAttribute('aria-live', 'polite');
-    element('h4', 'book-label', help, '卡住了嗎？');
+    element('h4', 'book-label', help, title);
     lines.slice(0, shown).forEach((hint, i) => element('p', 'notebook-hint-line', help, `${i + 1}. ${hint}`));
     if (shown < lines.length) {
       const ask = element('button', 'notebook-hint', help, shown ? '再給一點提示' : '卡住了？給我一點提示'); ask.type = 'button';
@@ -233,7 +235,7 @@ export function mountNotebook(stage, { progress, save, sound, watch = () => {} }
   // (what helps). Then each place's clues, and the gifts. A heading goes in one block with what comes first under it, so
   // a page never ends on a heading.
   function parts() {
-    const now = goal(progress), { title } = GOALS[now], list = [];
+    const now = goal(progress), side = sideGoal(progress), { title } = GOALS[now], list = [];
     const clues = (ids, head) => ids.map((id, i) => page => { if (!i) head(page); return sticker(page, id); });
     list.push(['now', [
       page => {
@@ -241,6 +243,8 @@ export function mountNotebook(stage, { progress, save, sound, watch = () => {} }
         const row = element('div', 'goal-row', head), picture = element('span', goalFresh ? 'goal-picture is-fresh' : 'goal-picture', row);
         picture.style.backgroundImage = goalPicture(now); picture.setAttribute('aria-hidden', 'true');
         const help = element('div', 'goal-words', row); element('h4', 'notebook-goal', help, title); element('p', 'notebook-task', help, GOALS[now].task);
+        // Take me there: the book shuts and the view goes where the goal is waited on.
+        if (canGo(now)) { const there = element('button', 'notebook-go', help, '帶我去 →'); there.type = 'button'; there.addEventListener('click', async () => { sound.play('pick'); await close(); go(now); }); }
         const last = chaptersDone(progress).at(-1), wonder = last === 'jobs' ? WONDER.jobs[progress.finale.twist ? 0 : 1] : WONDER[last];
         if (wonder) element('p', 'notebook-wonder', help, wonder);
         return head;
@@ -250,6 +254,12 @@ export function mountNotebook(stage, { progress, save, sound, watch = () => {} }
       ...(signedUp(progress.volunteer) ? jobs() : []),
       ...clues(found(GOAL_CLUES[now] ?? []), page => element('p', 'book-label', page, '用得上的線索')),
       page => hints(page, now),
+      // Beside the jobs, the old record book: its line, the way there, and its own hints.
+      ...(side ? [page => {
+        const box = element('section', 'notebook-side', page); element('p', 'notebook-task', box, SIDE[side].task);
+        if (canGo(side)) { const there = element('button', 'notebook-go', box, '帶我去 →'); there.type = 'button'; there.addEventListener('click', async () => { sound.play('pick'); await close(); go(side); }); }
+        return box;
+      }, page => hints(page, side, SIDE[side].title)] : []),
     ]]);
     for (const [id, name, ids] of CLUE_PLACES) { const here = found(ids); if (here.length) list.push([id, clues(here, page => element('h3', 'book-heading', page, name))]); }
     if (knowsSantas(progress.story.seen) || progress.ornaments.length) {

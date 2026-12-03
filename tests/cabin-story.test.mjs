@@ -40,19 +40,17 @@ test('the secret is known the moment the shift log is put right; the tags and th
   assert.equal(santaReturns({ home: false, opened: true, seen: ['tags', 'rules'] }), false, 'not before the log is put right');
   assert.equal(santaReturns({ home: true, opened: true, seen: ['log'] }), false, 'not when he is already home');
 });
-// Every way of writing the eight cells with the five name tags, checked against the evidence and the duty rules: only one
-// fits (docs/SANTA-PUZZLE-DESIGN.md §5). Looked at: the clear cell, two coloured blots, a spanner mark. Matched with notes
-// found elsewhere: the care log, the barn note's two inks, the route note. The rest by the duty rules: no one flies two
-// halves running (across midnight too), and a trainee (joined under five years before the 2026 season) flies one half.
-test('the wet shift log has exactly one answer, and it needs the duty rules and the join years', async () => {
-  const { LOG_ANSWER, SUBSTITUTES } = await import('../js/services/cabin-story.js'), { REGISTER } = await import('../js/data/cabin-secret.js');
-  const seen = { 0: 'E', 2: 'N', 4: 'H', 5: 'N', 1: 'O', 6: 'K', 7: 'H' };
-  const trainees = REGISTER.rows.filter(([, , year]) => 2026 - year < 5).map(([mark]) => mark);
-  assert.deepEqual(trainees.sort(), ['E', 'O']);
-  const fits = (log, rules) => log.every((mark, i) => !(i in seen) || seen[i] === mark) && (!rules || (log.every((mark, i) => i === 0 || mark !== log[i - 1]) && trainees.every(mark => log.filter(each => each === mark).length <= 1)));
-  const answers = rules => { const found = []; for (let n = 0; n < 5 ** 8; n++) { const log = Array.from({ length: 8 }, (_, i) => SUBSTITUTES[Math.floor(n / 5 ** i) % 5]); if (fits(log, rules)) found.push(log.join('')); } return found; };
-  assert.deepEqual(answers(true), [LOG_ANSWER.join('')], 'one answer with the rules');
-  assert.ok(answers(false).length > 1, 'without the duty rules and the join years, 12/22 second half could be anyone');
+// Every cell of the wet shift log can be told on its own (docs/SANTA-SIMPLIFY.md): looked at (the clear cell, a blot in its
+// writer's colour, a work mark) or read in a note clipped beside it; nothing needs ruling out.
+test('every cell of the wet shift log is told by what it shows or by a note beside it', async () => {
+  const { INK, LOG_NOTES, LOG_FILES } = await import('../js/data/cabin-secret.js');
+  assert.equal(INK.length, LOG_ANSWER.length);
+  assert.equal(INK.filter(state => state === 'clear').length, 1); assert.equal(INK.indexOf('clear'), LOG_GIVEN);
+  INK.forEach((state, i) => { if (state === 'washed') assert.ok(LOG_NOTES[i], `cell ${i} has its note`); else assert.equal(LOG_NOTES[i], undefined, `cell ${i} shows its writer`); });
+  const files = Object.fromEntries(LOG_FILES.map(([id, , lines]) => [id, lines.map(([text]) => text).join('')]));
+  for (const [cell, id] of Object.entries(LOG_NOTES)) assert.ok(files[id], `${id} is clipped beside the log`);
+  assert.match(files['care-log'], /12\/21 後半夜/); assert.match(files['barn-note'], /12\/24/);
+  assert.ok(INK.filter(state => state !== 'washed').length >= 5, 'more cells looked at than read');
 });
 test('volunteering: an initial of your own, four jobs, a point each the first time while signed up', async () => {
   const { TASKS, canSign, signedUp, points, pending, record } = await import('../js/services/cabin-story.js');
@@ -108,15 +106,24 @@ test('the clue book hints at the first thing the story is still waiting on', () 
   assert.equal(at(), 'room'); assert.equal(at({ story: { left: true } }), 'bookcase');
   assert.equal(at({ story: { opened: true, left: true, seen: ['tags', 'rules'] } }), 'log', 'the wet shift log first');
   assert.equal(at({ story: known }), 'join'); assert.equal(at({ story: known, finale: { endings: ['A'] } }), 'endings', 'went home: other endings');
-  assert.equal(at({ story: known, volunteer: signed(['hay']) }), 'jobs'); assert.equal(at({ story: known, volunteer: signed(['hay', 'lichen']) }), 'cord');
-  assert.equal(at({ story: known, volunteer: signed(['hay', 'lichen']), finale: { unlocked: true } }), 'reread', 'opened before the log was put right: read it again, no code to find');
-  assert.equal(at({ story: known, volunteer: signed(['hay', 'lichen']), finale: { twist: true } }), 'jobs');
+  assert.equal(at({ story: known, volunteer: signed(['hay']) }), 'jobs'); assert.equal(at({ story: known, volunteer: signed(['hay', 'lichen']) }), 'jobs', 'the old record book never stands in the way');
+  assert.equal(at({ story: known, volunteer: signed(['hay', 'lichen', 'wheel']) }), 'wish', 'three stamps: a wish, whether or not the old record was read');
+  assert.equal(at({ story: known, volunteer: signed(['hay', 'lichen', 'wheel', 'letters']) }), 'choose', 'all four: the last choice');
   assert.equal(at({ story: known, volunteer: signed(['hay', 'lichen', 'wheel']), finale: { twist: true } }), 'wish');
   assert.equal(at({ story: known, volunteer: signed(['hay', 'lichen', 'wheel']), finale: { twist: true, wish: 'snow', endings: ['B'], truth: true } }), 'endings');
   assert.equal(at({ story: known, volunteer: signed(['hay', 'lichen', 'wheel', 'letters']), finale: { twist: true, wish: 'snow', stayed: true, endings: ['A', 'B', 'C'], truth: true } }), 'done');
   assert.equal(at({ story: known, volunteer: signed(['hay', 'lichen', 'wheel', 'letters']), finale: { twist: true, wish: 'snow', stayed: true, endings: ['A', 'B', 'C'] } }), 'endings', 'the truth still to see');
   assert.equal(at({ story: known, finale: { twist: true, wish: 'snow', stayed: true, endings: ['A', 'B', 'C'], truth: true } }), 'done', 'all seen, then signed off: still done');
-  for (const id of ['yard', 'room', 'bookcase', 'log', 'secret', 'join', 'jobs', 'cord', 'reread', 'wish', 'endings', 'done']) assert.ok(GOALS[id]?.hints.length, `${id} has hints`);
+  for (const id of ['yard', 'room', 'bookcase', 'log', 'secret', 'join', 'jobs', 'wish', 'choose', 'endings', 'done']) assert.ok(GOALS[id]?.hints.length, `${id} has hints`);
+});
+test('the old record book is a side line beside the jobs, until it is understood', async () => {
+  const { sideGoal } = await import('../js/services/cabin-story.js'), { SIDE } = await import('../js/data/cabin-clues.js');
+  const known = { opened: true, left: true, seen: ['tags', 'log', 'rules'], told: true }, finale = { twist: false, unlocked: false };
+  assert.equal(sideGoal({ story: known, volunteer: { mark: '', tasks: [] }, finale }), null, 'not before signing up');
+  assert.equal(sideGoal({ story: known, volunteer: { mark: 'J', tasks: [] }, finale }), 'cord');
+  assert.equal(sideGoal({ story: known, volunteer: { mark: 'J', tasks: [] }, finale: { ...finale, unlocked: true } }), 'reread');
+  assert.equal(sideGoal({ story: known, volunteer: { mark: 'J', tasks: [] }, finale: { twist: true, unlocked: true } }), null);
+  for (const id of ['cord', 'reread']) assert.ok(SIDE[id]?.task && SIDE[id].hints.length, `${id} has its line and hints`);
 });
 test('the wet shift log: one cell still reads, the rest are written back in, and only the right initials put it right', () => {
   const blank = readLog();
@@ -136,14 +143,18 @@ test('the music box drawer opens to the order the substitutes first flew, as the
   assert.equal(playsOpen(['E', 'O', 'N', 'K', 'H']), true); assert.equal(playsOpen(['E', 'O', 'K', 'N', 'H']), false); assert.equal(playsOpen('EONKH'), false);
   assert.deepEqual(GIFTS, ['N', 'K', 'H', 'E', 'O'], 'a welcome ornament from each substitute');
 });
-test('the sorting rack: a letter goes to whoever was flying when it was postmarked; the day turns at six in the morning', () => {
+test('the sorting rack: a letter goes to whoever was flying when it was postmarked; the day turns at six in the morning', async () => {
+  const { cellOf, half, sortsTo } = await import('../js/services/cabin-story.js');
   assert.equal(flyer('12/21', '20:10'), 'E'); assert.equal(flyer('12/21', '02:40'), 'O', 'after midnight, the same date: the second half of 12/21');
   assert.equal(flyer('12/23', '04:05'), 'N'); assert.equal(flyer('12/21', '05:59'), 'O'); assert.equal(flyer('12/20', '22:00'), null, 'no night on the log');
+  assert.equal(half('01:15'), 1); assert.equal(half('19:50'), 0); assert.equal(cellOf('12/22', '01:15'), 3); assert.equal(cellOf('12/20', '22:00'), -1);
   assert.ok(MAIL.every(([, , time]) => Number(time.split(':')[0]) >= 18 || Number(time.split(':')[0]) < 6), 'every postmark is in a night');
+  assert.equal(MAIL.length + 2, 5, 'five letters in all'); assert.ok(MAIL.some(([, , time]) => half(time) === 1), 'one after midnight');
   assert.equal(mailFor('tomas'), 'you'); assert.equal(mailFor('aya'), 'you');
   const right = Object.fromEntries([...MAIL.map(([id]) => [id, mailFor(id)]), ['tomas', 'you'], ['aya', 'you']]);
-  assert.equal(sortWrong(right), 0); assert.equal(sortWrong({ ...right, m2: 'E' }), 1);
-  assert.deepEqual([...new Set(MAIL.map(([id]) => mailFor(id)))].sort(), ['E', 'H', 'K', 'N', 'O'], 'every substitute gets a letter');
+  assert.equal(sortWrong(right), 0); assert.equal(sortWrong({ ...right, m1: 'O' }), 1);
+  assert.equal(sortsTo('m4', 'K'), true); assert.equal(sortsTo('m4', 'N'), false, 'one at a time, there and then'); assert.equal(sortsTo('aya', 'you'), true);
+  assert.equal(new Set(MAIL.map(([id]) => mailFor(id))).size, MAIL.length, 'each to someone else');
 });
 test('two volunteer jobs as rules: the feeding table by the clock, the sleigh loaded the other way round', async () => {
   const { FEED_ORDER, feedsNext, ROUTE, loadedRight } = await import('../js/services/cabin-story.js');
@@ -185,9 +196,10 @@ test('stuck a while: one thing where the visitor is moves a little to show the w
   const signed = tasks => ({ mark: 'J', tasks });
   assert.equal(at({ story: known, volunteer: signed([]) }, 'yard'), 'reindeer'); assert.equal(at({ story: known, volunteer: signed(['lichen']) }, 'yard'), 'sleigh');
   assert.equal(at({ story: known, volunteer: signed(['lichen', 'hay']), finale: { twist: true } }, 'yard'), 'wheel');
-  assert.equal(at({ story: known, volunteer: signed([]) }, 'little'), 'register'); assert.equal(at({ story: known, volunteer: signed([]), desk: { sorted: true } }, 'room'), 'desk');
+  assert.equal(at({ story: known, volunteer: signed([]) }, 'little'), 'register'); assert.equal(at({ story: known, volunteer: signed([]), desk: { sorted: true } }, 'room'), 'door', 'the letters are answered at the rack, not the desk: the first job is out in the yard');
   assert.equal(at({ story: known, volunteer: signed(['lichen', 'hay', 'wheel']), finale: { twist: true, wish: 'snow', endings: ['B'] }, desk: { sorted: true } }, 'yard'), 'door', 'other endings, from the yard: the door');
-  assert.equal(at({ story: known, volunteer: signed(['lichen', 'hay']) }, 'little'), 'record'); assert.equal(at({ story: known, volunteer: signed(['lichen', 'hay']), finale: { unlocked: true } }, 'little'), 'record');
+  assert.equal(at({ story: known, volunteer: signed(['lichen', 'hay']) }, 'little'), 'register', 'the old record book never calls: it is a side line');
+  assert.equal(at({ story: known, volunteer: signed(['lichen', 'hay', 'wheel', 'letters']) }, 'room'), 'chair', 'all four: Santa has the last question');
   assert.equal(at({ story: known, volunteer: signed(['lichen', 'hay', 'wheel', 'letters']), finale: { twist: true, wish: 'snow', stayed: true, endings: ['A', 'B', 'C'], truth: true } }, 'little'), null, 'all done: nothing calls');
 });
 test('the story has got further when a goal moves on, a yard thing is found, a job is done or an ending seen; not for a clue', () => {

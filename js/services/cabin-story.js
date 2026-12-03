@@ -41,15 +41,20 @@ export const logWrong = log => log.filter((mark, i) => mark !== LOG_ANSWER[i]).l
 export const logSolved = log => logWrong(log) === 0;
 // The sorting rack, where the letters job starts: a letter goes to whoever was flying when it was postmarked, by the shift
 // log. The village's day turns at six in the morning, when the night shift hands over (data/cabin-secret.js DUTY), so a
-// postmark's date is its night: 18:00 to midnight is that night's first half, midnight to 06:00 its second. The two for the
-// new substitute go to them.
-export const MAIL = [['m1', '12/21', '20:10'], ['m2', '12/21', '02:40'], ['m3', '12/22', '22:30'], ['m4', '12/22', '01:15'], ['m5', '12/23', '19:50'], ['m6', '12/23', '04:05']];
+// postmark's date is its night: 18:00 to midnight is that night's first half, midnight to 06:00 its second (the rack prints
+// which half beside each postmark, `half`). Three letters from those nights, and the two for the new substitute.
+export const MAIL = [['m1', '12/21', '20:10'], ['m4', '12/22', '01:15'], ['m5', '12/23', '19:50']];
+export const half = time => Number(time.split(':')[0]) < 6 ? 1 : 0;
 export function flyer(date, time) {
-  const late = Number(time.split(':')[0]) < 6, night = NIGHTS.find(([day]) => day === date);
-  return night ? night[late ? 2 : 1] : null;
+  const night = NIGHTS.find(([day]) => day === date);
+  return night ? night[half(time) + 1] : null;
 }
+// Which cell of the shift log a postmark falls in (for the little copy of the log beside the rack), -1 for none.
+export const cellOf = (date, time) => { const night = NIGHTS.findIndex(([day]) => day === date); return night < 0 ? -1 : night * 2 + half(time); };
 export const mailFor = id => { const letter = MAIL.find(([each]) => each === id); return letter ? flyer(letter[1], letter[2]) : 'you'; };
 export const sortWrong = placed => Object.entries(placed).filter(([id, box]) => box !== mailFor(id)).length;
+// One letter put in a pigeonhole: right or not, there and then (a wrong one comes straight back out).
+export const sortsTo = (id, box) => mailFor(id) === box;
 // The music box's hidden drawer opens to its comb played in the order the substitutes first flew that season, as the
 // shift log has it (E, O, N, K, H).
 export const FLIGHT_ORDER = [...new Set(LOG_ANSWER)];
@@ -109,11 +114,13 @@ export function goal({ story, volunteer, finale, bag }) {
   if (!knowsSantas(story.seen)) return 'log';
   if (!story.told) return 'secret';
   if (!signedUp(volunteer)) return allEndings(finale) ? 'done' : finale.endings.length ? 'endings' : 'join';
-  // The old record opened before the shift log was put right: it is only to be read again.
-  if (!finale.twist) return points(volunteer) < 2 ? 'jobs' : finale.unlocked ? 'reread' : 'cord';
-  if (!finale.wish && !finale.stayed) return points(volunteer) >= WISH_COST ? 'wish' : 'jobs';
+  // The jobs, then the last choice (Santa asks it, on a card of its own); three stamps can already buy a wish.
+  if (!finale.wish && !finale.stayed) return points(volunteer) === TASKS.length ? 'choose' : points(volunteer) >= WISH_COST ? 'wish' : 'jobs';
   return allEndings(finale) ? 'done' : 'endings';
 }
+// Beside the jobs, never in their way: the old record book on the little room's desk, for the truer ending (`finale.twist`).
+// Not found open yet, its code to find (`cord`); opened before the shift log was put right, to be read again (`reread`).
+export const sideGoal = ({ story, volunteer, finale }) => !story.told || !signedUp(volunteer) || finale.twist ? null : finale.unlocked ? 'reread' : 'cord';
 // When the visitor seems stuck (cabin-play.js: a minute with nothing new and no card open), the one thing that shows the
 // way gives a little move of its own, never a word: in the place they are in (`place`: 'yard', 'room', or 'little', the
 // room behind the bookcase), or else the way there (the front door, the bookcase standing open). `used`: what has been
@@ -121,15 +128,15 @@ export function goal({ story, volunteer, finale, bag }) {
 // (the books are not to be touched while he is: the room's things send him out again first); `turn`: how many moves there
 // have been, to take the gold books in turn. The letters job starts at the rack: the register beside it lists the jobs.
 const GOLD = BOOK_IDS.filter((id, i) => 'MORE'.includes(LETTERS[i])), ROOM_THINGS = ['hearth', 'desk', 'musicbox', 'globe'];
-const BECKONS = { log: ['little', 'secret-log'], secret: ['room', 'chair'], join: ['little', 'register'], wish: ['little', 'register'], endings: ['little', 'register'], cord: ['little', 'record'], reread: ['little', 'record'] };
+const BECKONS = { log: ['little', 'secret-log'], secret: ['room', 'chair'], join: ['little', 'register'], wish: ['room', 'chair'], choose: ['room', 'chair'], endings: ['little', 'register'] };
 export function beckon(state, place, { used = new Set(), calling = false, home = false, turn = 0 } = {}) {
-  const { story, volunteer, bag, desk } = state, now = goal(state);
+  const { story, volunteer, bag } = state, now = goal(state);
   const at = ([where, id]) => where === place ? id : place === 'little' ? null : place === 'room' && where === 'little' ? 'bookcase' : 'door';
   if (now === 'yard') return at(['yard', { lichen: calling ? null : 'mailbox', key: holds(bag, 'lichen') ? 'reindeer' : 'trough', handle: 'snow-pile', matches: 'hoist-tag' }[YARD.find(id => !ever(bag, id))]]);
   if (now === 'room' || now === 'bookcase' && home) { const next = ROOM_THINGS.find(id => !used.has(id)); return at(['room', !next || used.size >= (story.left ? 1 : 2) ? 'chair' : next]); }
   if (now === 'bookcase') { const loose = GOLD.filter(id => !GAPS.includes(story.shelf.indexOf(id))); return at(['room', loose[turn % loose.length]]); }
   if (now === 'jobs') {
-    const jobs = TASKS.filter(task => !volunteer.tasks.includes(task)).map(task => ({ lichen: ['yard', 'reindeer'], hay: ['yard', 'sleigh'], letters: desk?.sorted ? ['room', 'desk'] : ['little', 'register'], wheel: ['yard', 'wheel'] })[task]);
+    const jobs = TASKS.filter(task => !volunteer.tasks.includes(task)).map(task => ({ lichen: ['yard', 'reindeer'], hay: ['yard', 'sleigh'], letters: ['little', 'register'], wheel: ['yard', 'wheel'] })[task]);
     return at(jobs.find(([where]) => where === place) ?? jobs[0]);
   }
   return BECKONS[now] ? at(BECKONS[now]) : null;
@@ -138,10 +145,9 @@ export function beckon(state, place, { used = new Set(), calling = false, home =
 // cabin-notebook.js): the goal, the yard's things found, the jobs done, the endings seen, and Santa's question asked.
 export const milestone = state => [goal(state), YARD.filter(id => ever(state.bag, id)).length, points(state.volunteer), state.finale.endings.length, Boolean(state.finale.asked)].join();
 // The clue book's five chapters, a stamp on its cover for each the story is past: the yard's things found, the bookcase
-// opened, the secret told, the substitute's work done far enough (the old record read again, or stamps enough for a
-// wish), and a choice made at the end. Someone who leaves without joining has the last without the fourth.
+// opened, the secret told, the substitute's work done far enough (stamps enough for a wish), and a choice made at the end. Someone who leaves without joining has the last without the fourth.
 export const CHAPTERS = ['yard', 'house', 'room', 'jobs', 'choice'];
 export const chaptersDone = ({ story, volunteer, finale, bag }) => CHAPTERS.filter(id => ({
   yard: yardDone(bag) || story.opened, house: story.opened, room: story.told,
-  jobs: signedUp(volunteer) && (finale.twist || points(volunteer) >= WISH_COST), choice: finale.endings.length > 0,
+  jobs: signedUp(volunteer) && points(volunteer) >= WISH_COST, choice: finale.endings.length > 0,
 })[id]);
