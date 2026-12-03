@@ -1,8 +1,8 @@
 // The visitor's pocket, as plain rules (cabin-bag.js in components draws it). Each thing in the village is picked up once.
-// A tool (the magnifier, the brass pin) stays in the pocket however often it is used; a thing used up (the lichen, the
+// A tool (the magnifier, the blotter, the brass pin) stays in the pocket however often it is used; a thing used up (the lichen, the
 // matches, the blank slip) is gone once it has done its job; a part (the key, the handle, the big gear) is left where it
 // fits, and can be seen there. Something used on the wrong thing comes straight back: only a use that works spends it.
-export const ITEMS = { lichen: 'spent', key: 'fitted', handle: 'fitted', matches: 'spent', magnifier: 'tool', pin: 'tool', slip: 'spent', gear: 'fitted' };
+export const ITEMS = { lichen: 'spent', key: 'fitted', handle: 'fitted', matches: 'spent', magnifier: 'tool', blotter: 'tool', pin: 'tool', slip: 'spent', gear: 'fitted' };
 export const ITEM_IDS = Object.keys(ITEMS);
 export const emptyBag = () => ({ held: [], used: [] });
 const ids = list => Array.isArray(list) ? [...new Set(list.filter(id => ITEM_IDS.includes(id)))] : [];

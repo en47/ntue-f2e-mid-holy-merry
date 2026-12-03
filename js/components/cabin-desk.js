@@ -5,15 +5,16 @@
 // stamp) and dropped into the mail sack (drag the envelope there, or press). A volunteer finds two new letters on top of
 // the bundle and writes their replies, choosing what to say. Sealed, postmarked and sent are kept (cabin-progress.js).
 // The drawer over the kneehole is locked, holly carved round its keyhole: the little key from the reindeer's trough opens
-// it and stays in the lock (cabin-bag.js). Inside lie a magnifier, to keep, and a rocker blotter to look at closely.
+// it and stays in the lock (cabin-bag.js). Inside lie a magnifier and a rocker blotter, both to keep (the shift log in
+// the little room needs them).
 import { paperLayer, shape } from './paper-art.js';
-import { inspect } from './cabin-inspect.js';
 import { ITEM_ART } from './cabin-items.js';
-import { BLOTTER } from '../data/cabin-items.js';
 import { inked } from './cabin-paper.js';
 import { DESK_LETTERS, REPLY, VOLUNTEER_LETTERS } from '../data/cabin-letters.js';
 import { NAMES } from '../data/cabin-secret.js';
 import { knowsSantas, pending, signedUp } from '../services/cabin-story.js';
+import { banner } from './cabin-banner.js';
+import { TITLES } from '../data/cabin-titles.js';
 
 const PAPER = { paper: { scale: .6, grain: .45, shadow: .2 }, eager: true };
 const CRAYON = { paper: { scale: .25, grain: .5, shadow: 0, rim: '#ffffff00' }, eager: true };
@@ -48,20 +49,6 @@ function sack(parent) {
   for (const x of [30, 44, 58, 72]) line(`M${x} 60Q${x - 2} 78 ${x} 96`, '#a37a4c', parent, 1.6);
   shape('rect', { x: 34, y: 62, width: 32, height: 22, rx: 3, fill: '#a84a42' }, parent);
   shape('path', { d: 'M38 66H62M38 72H58M38 78H54', stroke: '#fbf3df', 'stroke-width': 1.6 }, parent);
-}
-
-// The rocker blotter, each side in a 100 × 100 box: on top its rocker of turned wood with a brass knob; turned over, its
-// curved pad of blotting paper, soaked with ink stains (the writing on it is laid over in the site's hand, backwards).
-function rockerTop(parent) {
-  shape('path', { d: 'M10 64Q50 50 90 64V74Q50 60 10 74Z', fill: '#8f5a3c' }, parent);
-  shape('path', { d: 'M16 62Q50 40 84 62Q50 50 16 62Z', fill: '#a86b47' }, parent);
-  shape('rect', { x: 44, y: 34, width: 12, height: 18, rx: 4, fill: '#8f5a3c' }, parent);
-  shape('circle', { cx: 50, cy: 30, r: 9, fill: '#e0b04f' }, parent); shape('circle', { cx: 47, cy: 27, r: 3, fill: '#f4d98c' }, parent);
-}
-function rockerPad(parent) {
-  shape('path', { d: 'M6 30Q50 18 94 30V72Q50 84 6 72Z', fill: '#8f5a3c' }, parent);
-  shape('path', { d: 'M10 33Q50 22 90 33V69Q50 80 10 69Z', fill: '#f3ead6' }, parent);
-  for (const [d, o] of [['M18 40c6-2 10 2 16 0', .35], ['M66 70c5 1 9-1 14 0', .3], ['M70 38c4-1 7 1 10 0', .3]]) shape('path', { d, fill: 'none', stroke: '#7f93a6', 'stroke-width': 1.6, 'stroke-linecap': 'round', opacity: o }, parent);
 }
 
 export function deskGame({ layer, stage, cabin, say, later, sound, progress, save, bag, onUse = () => {}, onTask = () => {}, clue = () => {} }) {
@@ -117,7 +104,7 @@ export function deskGame({ layer, stage, cabin, say, later, sound, progress, sav
   let current = null;
   // The drawer over the kneehole: a real one in the scene (cabin-scene.js `drawer`), this button only where its front is.
   // Locked until the little key turns in it (and stays there); pulled out, it slides out of the desk with what is inside in
-  // view, and that comes up on a card too: the magnifier to take, the blotter to look at closely.
+  // view, and that comes up on a card too: the magnifier and the blotter to take.
   const unlocked = () => bag.ever('key') && !bag.holds('key');
   const drawer = element('button', 'desk-drawer', layer); drawer.type = 'button'; drawer.setAttribute('aria-label', '書桌中間的抽屜');
   drawer.classList.toggle('is-unlocked', unlocked());
@@ -131,22 +118,20 @@ export function deskGame({ layer, stage, cabin, say, later, sound, progress, sav
     if (drawer.classList.contains('is-open')) { card?.remove(); card = null; slide(false); sound.play('drop'); return; }
     slide(true); sound.play('open'); later(650, drawerCard);
   });
-  let looking = null, card = null;
+  let card = null;
   function drawerCard() {
     card?.remove(); card = element('article', 'cabin-letter drawer-card', layer); card.setAttribute('aria-label', '書桌抽屜裡');
-    element('h3', 'chair-title', card, '書桌抽屜裡');
+    banner(card, TITLES.deskDrawer);
     const things = element('div', 'drawer-things', card);
-    if (!bag.ever('magnifier')) {
-      const glass = element('button', 'drawer-thing', things); glass.type = 'button'; glass.setAttribute('aria-label', '黃銅框的放大鏡');
-      paperLayer(glass, '0 0 100 100', '', ITEM_ART.magnifier, PAPER); element('span', 'drawer-label', glass, '放大鏡');
-      on(glass, 'click', () => { const from = local(glass.getBoundingClientRect()); glass.remove(); bag.give('magnifier', from); cabin.drawer('desk', { inside: { taken: true } }); });
+    // The magnifier and the blotter, each to the pocket with a tap (both are tools: they stay there however often used).
+    const inside = () => ({ taken: bag.ever('magnifier'), blotter: bag.ever('blotter') });
+    for (const [id, name, label] of [['magnifier', '放大鏡', '黃銅框的放大鏡'], ['blotter', '吸墨器', '搖擺式吸墨器']]) {
+      if (bag.ever(id)) continue;
+      const thing = element('button', 'drawer-thing', things); thing.type = 'button'; thing.setAttribute('aria-label', `${label}：收進口袋`);
+      paperLayer(thing, '0 0 100 100', '', ITEM_ART[id], PAPER); element('span', 'drawer-label', thing, name);
+      on(thing, 'click', () => { const from = local(thing.getBoundingClientRect()); thing.remove(); bag.give(id, from); if (id === 'blotter') clue('blotter'); cabin.drawer('desk', { inside: inside() }); (things.firstElementChild ?? card.querySelector('.cabin-letter-close'))?.focus({ preventScroll: true }); });
     }
-    const rocker = element('button', 'drawer-thing', things); rocker.type = 'button'; rocker.setAttribute('aria-label', '搖擺式吸墨器：拿起來看看');
-    paperLayer(rocker, '0 0 100 100', '', rockerTop, PAPER); element('span', 'drawer-label', rocker, '吸墨器');
-    on(rocker, 'click', () => {
-      if (looking) return;
-      looking = inspect({ host: stage, sound, title: BLOTTER.name, draw: rockerTop, words: BLOTTER.look, back: { draw: rockerPad, words: BLOTTER.back, mirror: BLOTTER.writing }, from: local(rocker.getBoundingClientRect()), turn: '拖曳或用方向鍵可以轉動，按「翻過來」看底下。', flip: '翻過來', done: '放回抽屜 ✓', onTurn: () => clue('blotter'), onClose: () => { looking = null; } });
-    });
+    if (!things.children.length) element('p', 'secret-note', things, '抽屜裡空空的，放大鏡和吸墨器都在你的口袋裡。');
     const done = element('button', 'cabin-letter-close', card, '關上抽屜 ✓'); done.type = 'button';
     on(done, 'click', () => { card.remove(); card = null; slide(false); sound.play('drop'); drawer.focus({ preventScroll: true }); });
     (things.firstElementChild ?? done).focus({ preventScroll: true });
@@ -334,7 +319,7 @@ export function deskGame({ layer, stage, cabin, say, later, sound, progress, sav
 
   layout(); later(500, layout); later(1200, layout);
   const watch = new ResizeObserver(() => layout()); watch.observe(stage);
-  events.signal.addEventListener('abort', () => { forget(); looking?.close(); });
+  events.signal.addEventListener('abort', () => { forget(); });
   // Stepping away from the desk pushes its drawer shut.
   return () => { events.abort(); watch.disconnect(); if (drawer.classList.contains('is-open')) cabin.drawer('desk', { open: false }); };
 }

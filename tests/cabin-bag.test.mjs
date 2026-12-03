@@ -6,9 +6,9 @@ import { readProgress, writeProgress } from '../js/services/cabin-progress.js';
 const memory = (initial = {}) => { const data = { ...initial }; return { getItem: key => data[key] ?? null, setItem: (key, value) => { data[key] = String(value); }, data }; };
 
 test('every thing in the village is a tool, used up, or left where it fits', () => {
-  assert.deepEqual(ITEM_IDS, ['lichen', 'key', 'handle', 'matches', 'magnifier', 'pin', 'slip', 'gear']);
+  assert.deepEqual(ITEM_IDS, ['lichen', 'key', 'handle', 'matches', 'magnifier', 'blotter', 'pin', 'slip', 'gear']);
   for (const id of ITEM_IDS) assert.ok(['tool', 'spent', 'fitted'].includes(ITEMS[id]), id);
-  assert.deepEqual(ITEM_IDS.filter(id => ITEMS[id] === 'tool'), ['magnifier', 'pin']);
+  assert.deepEqual(ITEM_IDS.filter(id => ITEMS[id] === 'tool'), ['magnifier', 'blotter', 'pin']);
 });
 test('a thing is picked up once, and never again after it has been used', () => {
   const bag = emptyBag();

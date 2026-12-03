@@ -7,13 +7,15 @@ import { SUBSTITUTES, workMark } from './cabin-art.js';
 import { inked } from './cabin-paper.js';
 import { paperLayer, shape } from './paper-art.js';
 import { NOTEBOOK } from '../data/cabin-clues.js';
-import { CLUES, LOG_GIVEN, MAIL, NIGHTS, SUBSTITUTES as WHO, TASKS, canSign, canStay, canWish, knowsSantas, logSolved, logWrong, mailFor, opens, points, signedUp, sortWrong } from '../services/cabin-story.js';
-import { COLOUR_NAMES, DUTY, INK, JOBS, LOG, LOG_FILES, MARKS, NAMES, NEXT_SEASON, NOTES, RACK, REGISTER, RULES } from '../data/cabin-secret.js';
+import { CLUES, LOG_ANSWER, LOG_GIVEN, MAIL, NIGHTS, SUBSTITUTES as WHO, TASKS, canSign, canStay, canWish, cellOf, half, knowsSantas, logSolved, mailFor, opens, points, signedUp, sortsTo } from '../services/cabin-story.js';
+import { COLOUR_NAMES, DUTY, INK, JOBS, LOG, LOG_FILES, LOG_NOTES, MARKS, NAMES, NEXT_SEASON, NOTES, RACK, REGISTER, RULES } from '../data/cabin-secret.js';
 import { VOLUNTEER_LETTERS } from '../data/cabin-letters.js';
 import { polaroid } from './cabin-photo.js';
 import { showOrnament } from './cabin-ornaments.js';
 import { endingStamps } from './cabin-ending-stamps.js';
 import { CORD, PENCIL, RECORD, STAY, WISH, WISHES } from '../data/cabin-finale.js';
+import { banner } from './cabin-banner.js';
+import { TITLES } from '../data/cabin-titles.js';
 
 const element = (tag, className, parent, text) => { const node = document.createElement(tag); node.className = className; if (text) node.textContent = text; parent?.append(node); return node; };
 const noise = index => { const value = Math.sin(index * 12.9898) * 43758.5453; return value - Math.floor(value); };
@@ -54,7 +56,6 @@ const envelope = ([fill, edge], fresh) => paper => {
   shape('rect', { x: 92, y: 10, width: 18, height: 22, rx: 1, fill: fresh ? '#b5443c' : '#3f6653' }, paper); shape('rect', { x: 95, y: 13, width: 12, height: 16, fill: '#fbf3df', opacity: .5 }, paper);
 };
 const postmark = ink => { shape('circle', { cx: 34, cy: 42, r: 24, fill: 'none', stroke: '#3f4f5f', 'stroke-width': 1.8 }, ink); shape('circle', { cx: 34, cy: 42, r: 19, fill: 'none', stroke: '#3f4f5f', 'stroke-width': .9 }, ink); };
-const PILE = ['m4', 'tomas', 'm1', 'm6', 'm3', 'aya', 'm2', 'm5'];
 function stain(ink, seed) {
   shape('ellipse', { cx: 40 + noise(seed) * 4, cy: 22, rx: 30, ry: 13, fill: '#9fb3c4', opacity: .16 }, ink);
   shape('ellipse', { cx: 38, cy: 21, rx: 24, ry: 10, fill: 'none', stroke: '#9fb3c4', 'stroke-width': 1.2, opacity: .4 }, ink);
@@ -70,7 +71,7 @@ const THINGS = {
 
 // The end of the story starts here too (`onInvite`, `onTwist`, `onWish`, `onStay`: cabin-play.js): the register's old page,
 // a wish for three stamps, the early shift to sign (and then the visitor's own tag on the board's empty hook).
-export function secretGame({ layer, stage, cabin, say, later, sound, progress, save, bag, onKnow, onShut, join, quit, onInvite, onTwist, onWish, onStay, onReplay, clue = () => {}, gift = () => false }) {
+export function secretGame({ layer, stage, cabin, say, later, sound, progress, save, bag, onKnow, onShut, join, quit, onInvite, onTwist, onWish, onStay, onReplay, onLetters = () => {}, clue = () => {}, gift = () => false, first = null }) {
   const events = new AbortController(), on = (node, type, handler) => node.addEventListener(type, handler, { signal: events.signal });
   // A paper thing dragged by pointer: it follows the hand and, let go over a target (`over`, a selector), `drop` gets that
   // target; anywhere else it springs back. A press without moving is still a click. A release swallowed before it reaches
@@ -142,7 +143,7 @@ export function secretGame({ layer, stage, cabin, say, later, sound, progress, s
     // The words scroll within the page, never over the cover or the board round it.
     const page = element('div', 'secret-body', card);
     if (id === 'tags') {
-      element('h3', 'secret-title', page, '名牌');
+      banner(page, TITLES.tags);
       const list = element('ul', 'secret-tags', page);
       for (const [char, colour] of SUBSTITUTES) {
         const item = element('li', '', list), mark = element('span', 'secret-initial', item, `${char}.`); mark.style.color = colour;
@@ -152,7 +153,7 @@ export function secretGame({ layer, stage, cabin, say, later, sound, progress, s
       if (finale.stayed) { const item = element('li', 'is-you', list); element('span', 'secret-initial', item, volunteer.mark ? `${volunteer.mark}.` : ''); element('span', '', item, '你'); }
       element('p', 'secret-note', page, finale.stayed ? STAY.tag : NOTES.tags);
     } else if (id === 'log') {
-      element('h3', 'secret-title', page, LOG.title);
+      banner(page, TITLES.log);
       // The log on the left and the notes it needs clipped on beside it, on the right (one under the other on a phone):
       // all of it in sight together, nothing waiting further down to be scrolled to.
       const desk = element('div', 'shift-desk', page), main = element('div', 'shift-main', desk);
@@ -168,12 +169,11 @@ export function secretGame({ layer, stage, cabin, say, later, sound, progress, s
       }
     } else if (id === 'rules') {
       // The duty rules on the first page; the pages after, stuck with snowmelt until Santa has opened them for you.
-      element('h3', 'secret-title', page, DUTY.title);
+      banner(page, TITLES.duty);
       for (const line of DUTY.lines) element('p', 'secret-rule', page, line);
-      element('p', 'secret-note', page, DUTY.margin);
       if (!story.told) element('p', 'secret-note', page, DUTY.stuck);
       else {
-        element('h3', 'secret-title', page, RULES.title);
+        banner(page, TITLES.rules, { before: null });
         for (const line of RULES.lines) element('p', 'secret-rule', page, line);
         element('p', 'secret-note', page, finale.twist ? PENCIL : RULES.margin);
       }
@@ -199,7 +199,7 @@ export function secretGame({ layer, stage, cabin, say, later, sound, progress, s
   }
   // The smallest hat, Holly's: turned over, her welcome ornament is tucked inside, and something is stitched there too
   // small to read; the magnifier (from the pocket) reads it.
-  let forgetHat = () => {};
+  let forgetHat = () => {}, forgetLog = () => {};
   function hat(page) {
     const look = () => {
       if (progress.ornaments.includes('H')) showOrnament(page, 'H');
@@ -211,58 +211,99 @@ export function secretGame({ layer, stage, cabin, say, later, sound, progress, s
     const turn = element('button', 'register-sign', page, NOTES.hatLook); turn.type = 'button';
     on(turn, 'click', () => { turn.remove(); gift('H'); sound.play('open'); element('p', 'secret-note', page, NOTES.hatGift); look(); });
   }
-  // The shift log, wet: a grid of the four nights, first and second half. A cell is chosen, then a name tag below writes
-  // that initial in. A cell that still shows its writer (a blot in their colour, their work mark) dries the moment the right
-  // initial goes in, and stays. Filled in, the whole is checked by the rules (cabin-story.js): put right, the ink comes back
-  // and it counts as read; otherwise it says only how many cells are wrong. The notes the washed-out cells need are clipped
-  // on beside it (`desk`), the ones found so far to open and read as they look, the first already open, each line in its
-  // writer's ink (and its colour named, as the blots are); one not found yet is a blank slip.
+  // The shift log, wet: a grid of the four nights, first and second half. Wet through, nothing on it can be made out
+  // until the desk drawer's blotter has taken the water off (from the pocket, or the button that stands for it); the two
+  // cells washed out but for a work mark need the magnifier too. A cell is chosen, then a name tag below (its colour, its
+  // work mark, its name) writes that initial in: the right one dries there and then and stays; a wrong one runs and is
+  // gone. After two that would not dry, a hint for the chosen cell, if asked for. The notes the washed-out cells need are
+  // clipped on beside it (`desk`), the ones found so far to open and read as they look, each line in its writer's ink;
+  // one not found yet is a blank slip that says where it is. All in, the ink comes back and it counts as read.
   function shiftLog(page, desk = page) {
     const log = story.log, solved = () => logSolved(log);
+    // Anything written wrong before every cell was checked as it went in is gone again.
+    log.forEach((mark, i) => { if (mark && mark !== LOG_ANSWER[i]) log[i] = ''; });
     // Santa's slip, taped on above it.
     const pin = element('p', 'shift-pin', page), plea = element('span', '', pin, solved() ? LOG.pin.thanks : cabin.santaHome ? LOG.pin.home : LOG.pin.away);
     element('span', 'shift-pin-sign', pin, LOG.pin.sign);
-    const note = element('p', 'secret-note shift-note', page, solved() ? LOG.solved : LOG.how);
+    const note = element('p', 'secret-note shift-note', page, solved() ? LOG.solved : story.blotted ? LOG.how : LOG.wet);
     const grid = element('div', solved() ? 'shift-grid is-solved' : 'shift-grid', page); grid.setAttribute('role', 'group'); grid.setAttribute('aria-label', LOG.title);
+    const look = () => { grid.classList.toggle('is-wet', !story.blotted); grid.classList.toggle('is-small', !story.magnified); cells.forEach(cell => cell.show()); };
     element('span', 'shift-head', grid); LOG.halves.forEach((half, i) => element('span', 'shift-span', element('span', 'shift-head', grid, half), LOG.spans[i]));
-    let chosen = -1;
+    let chosen = -1, misses = 0;
     const cells = [];
+    const choose = index => { chosen = index; cells.forEach((each, i) => each.hasAttribute('aria-pressed') && each.setAttribute('aria-pressed', String(i === index))); };
     NIGHTS.forEach(([date], night) => {
       element('span', 'shift-date', grid, date);
       for (const half of [0, 1]) {
         // The blot keeps the colour of whoever really wrote there.
-        const index = night * 2 + half, state = INK[index], writer = NIGHTS[night][half + 1], legible = state === 'blot' || state === 'mark';
+        const index = night * 2 + half, state = INK[index], writer = NIGHTS[night][half + 1];
         const cell = element('button', 'shift-cell', grid); cell.type = 'button'; cell.dataset.ink = state; cells.push(cell);
         // Washed out but for a work mark: the stain, and the little mark its writer draws by their initial, its colour gone.
-        inked(cell, '0 0 80 44', ink => state === 'blot' ? blot(ink, COLOURS[writer], index * 7 + 3) : state === 'washed' ? stain(ink, index * 5 + 1) : state === 'mark' ? (stain(ink, index * 5 + 1), workMark(ink, MARKS[writer][0], 60, 24, 24, '#6c7178')) : null);
+        inked(cell, '0 0 80 44', ink => state === 'blot' ? blot(ink, COLOURS[writer], index * 7 + 3) : state === 'washed' || state === 'mark' ? stain(ink, index * 5 + 1) : null);
+        if (state === 'mark') inked(cell, '0 0 80 44', ink => workMark(ink, MARKS[writer][0], 40, 22, 26, '#6c7178')).classList.add('shift-small');
         inked(cell, '0 0 80 44', ink => shape('ellipse', { cx: 40, cy: 22, rx: 34, ry: 17, fill: 'none', stroke: '#b5443c', 'stroke-width': 2, transform: 'rotate(-4 40 22)' }, ink)).classList.add('shift-ring');
         const mark = element('span', 'shift-mark', cell);
-        const hint = state === 'blot' ? `暈開的${COLOUR_NAMES[writer]}色墨水` : state === 'washed' ? '整個洗掉了' : state === 'mark' ? `顏色洗掉了，只剩一個小小的${MARKS[writer][1]}記號` : '還看得清楚';
         if (state === 'blot') element('span', 'shift-ink', cell, `${COLOUR_NAMES[writer]}色`);
-        const dry = () => legible && log[index] === writer;
-        const show = () => { const value = log[index]; mark.textContent = value ? `${value}.` : ''; mark.style.color = value ? COLOURS[value] : ''; cell.classList.toggle('is-dry', dry()); cell.setAttribute('aria-label', `${date} ${LOG.halves[half]}（${LOG.spans[half]}）：${hint}${value ? `，寫著 ${value}.${dry() ? '（墨水乾了）' : ''}` : '，空著'}`); };
-        show(); cell.show = show; cell.dry = dry;
-        if (index === LOG_GIVEN || solved() || dry()) { cell.disabled = true; continue; }
+        const hint = () => !story.blotted && index !== LOG_GIVEN ? '濕答答的，看不清楚' : state === 'blot' ? `暈開的${COLOUR_NAMES[writer]}色墨水` : state === 'washed' ? '整個洗掉了' : state === 'mark' ? story.magnified ? `顏色洗掉了，只剩一個${MARKS[writer][1]}記號` : '只剩一個小小的記號，看不清楚' : '還看得清楚';
+        const show = () => { const value = log[index]; mark.textContent = value ? `${value}.` : ''; mark.style.color = value ? COLOURS[value] : ''; cell.classList.toggle('is-dry', Boolean(value)); cell.setAttribute('aria-label', `${date} ${LOG.halves[half]}（${LOG.spans[half]}）：${hint()}${value ? `，寫著 ${value}.` : '，空著'}`); };
+        show(); cell.show = show;
+        if (index === LOG_GIVEN || solved() || log[index]) { cell.disabled = true; continue; }
         cell.setAttribute('aria-pressed', 'false');
-        on(cell, 'click', () => { chosen = index; sound.play('pick'); cells.forEach((each, i) => each.hasAttribute('aria-pressed') && each.setAttribute('aria-pressed', String(i === index))); });
+        on(cell, 'click', () => { if (!story.blotted) { note.textContent = LOG.wet; sound.play('nope'); return; } choose(index); sound.play('pick'); });
       }
     });
+    look();
     if (solved()) return;
-    // The name tags to write with, and an eraser.
-    const picks = element('div', 'shift-picks', page);
-    const write = (mark, cell = chosen) => {
-      const empty = log.findIndex((value, i) => !value && i !== LOG_GIVEN), at = cell >= 0 ? cell : empty;
-      if (at < 0 || cells[at].disabled) return;
-      log[at] = mark; save(); cells[at].show(); sound.play(mark ? 'snap' : 'remove');
-      // The right initial where the writer still shows: the ink dries there and stays.
-      if (cells[at].dry()) { cells[at].disabled = true; cells[at].removeAttribute('aria-pressed'); later(250, () => sound.play('jingle')); }
-      // Next, the next empty cell.
-      const next = log.findIndex((value, i) => !value && i !== LOG_GIVEN);
-      chosen = next; cells.forEach((each, i) => each.hasAttribute('aria-pressed') && each.setAttribute('aria-pressed', String(i === next)));
-      if (next < 0) check();
+    // The two tools from the desk drawer, a button each while still needed: the one in the pocket to use, the other a slip
+    // saying where it is. Each can be dragged over from the pocket too.
+    const tools = element('div', 'shift-tools', page);
+    const tool = (id, done, label, from, use) => {
+      if (done()) return;
+      const have = bag.ever(id), button = element('button', have ? 'shift-tool' : 'shift-tool is-missing', tools); button.type = 'button'; button.dataset.tool = id;
+      paperLayer(element('span', 'shift-tool-art', button), '0 0 100 100', '', ITEM_ART[id], { paper: { scale: .4, grain: .45, shadow: .25 }, eager: true });
+      element('span', 'shift-tool-words', button, have ? label : LOG.missing(from));
+      if (!have) { button.disabled = true; return; }
+      on(button, 'click', () => { button.remove(); use(); });
     };
-    for (const mark of WHO) { const pick = element('button', 'shift-pick', picks, `${mark}.`); pick.type = 'button'; pick.style.color = COLOURS[mark]; pick.setAttribute('aria-label', `寫上 ${mark}.（${NAMES[mark]}）`); draggable(pick, '.shift-cell', cell => { pick.style.translate = ''; write(mark, cells.indexOf(cell)); }); on(pick, 'click', () => write(mark)); }
-    const erase = element('button', 'shift-pick shift-erase', picks, LOG.erase); erase.type = 'button';
+    const blotDry = () => { if (story.blotted) return; story.blotted = true; save(); sound.play('remove'); look(); note.textContent = LOG.blotted; tools.querySelector('[data-tool="blotter"]')?.remove(); later(1800, () => { if (!solved()) note.textContent = story.magnified ? LOG.how : LOG.small; }); };
+    const magnify = () => { if (story.magnified) return; story.magnified = true; save(); sound.play('pick'); look(); note.textContent = LOG.magnified; tools.querySelector('[data-tool="magnifier"]')?.remove(); later(1800, () => { if (!solved()) note.textContent = story.blotted ? LOG.how : LOG.wet; }); };
+    tool('blotter', () => story.blotted, LOG.blot, LOG.blotFrom, blotDry); tool('magnifier', () => story.magnified, LOG.lens, LOG.lensFrom, magnify);
+    if (!story.blotted && !bag.ever('blotter')) note.textContent = `${LOG.wet}${LOG.blotFrom}可以把水吸乾。`;
+    forgetLog(); forgetLog = bag.target(grid, { accepts: id => id === 'blotter' || id === 'magnifier' || '這個對交接表沒什麼用。', use: id => { if (id === 'blotter') blotDry(); else magnify(); } });
+    // The name tags to write with: each in its writer's colour, with their work mark and their name.
+    const picks = element('div', 'shift-picks', page);
+    const next = () => log.findIndex((value, i) => !value && i !== LOG_GIVEN);
+    const write = (mark, cell = chosen) => {
+      if (!story.blotted) { note.textContent = LOG.wet; sound.play('nope'); return; }
+      const at = cell >= 0 ? cell : next();
+      if (at < 0 || cells[at].disabled) return;
+      if (LOG_ANSWER[at] !== mark) {
+        // It runs and is gone.
+        misses += 1; sound.play('nope'); note.textContent = LOG.wrong(mark);
+        const ghost = element('span', 'shift-mark is-running', cells[at], `${mark}.`); ghost.style.color = COLOURS[mark]; later(900, () => ghost.remove());
+        if (misses >= 2) ask.hidden = false;
+        return;
+      }
+      log[at] = mark; save(); cells[at].show(); cells[at].disabled = true; cells[at].removeAttribute('aria-pressed'); sound.play('snap'); later(250, () => sound.play('jingle'));
+      note.textContent = LOG.right(mark); help.hidden = true;
+      choose(next());
+      if (chosen < 0) later(600, finish);
+    };
+    for (const mark of WHO) {
+      const pick = element('button', 'shift-pick', picks); pick.type = 'button'; pick.style.color = COLOURS[mark]; pick.setAttribute('aria-label', `寫上 ${mark}.（${NAMES[mark]}，${COLOUR_NAMES[mark]}色，${MARKS[mark][1]}記號）`);
+      element('span', 'shift-pick-initial', pick, `${mark}.`);
+      inked(element('span', 'shift-pick-mark', pick), '0 0 20 20', ink => workMark(ink, MARKS[mark][0], 10, 10, 18, COLOURS[mark]));
+      element('span', 'shift-pick-name', pick, NAMES[mark]);
+      draggable(pick, '.shift-cell', cell => { pick.style.translate = ''; write(mark, cells.indexOf(cell)); }); on(pick, 'click', () => write(mark));
+    }
+    // A hint for the chosen cell, only once asked for.
+    const ask = element('button', 'shift-ask', page, LOG.ask), help = element('p', 'secret-note shift-help', page); ask.type = 'button'; ask.hidden = help.hidden = true;
+    on(ask, 'click', () => {
+      const at = chosen >= 0 ? chosen : next(); if (at < 0) return;
+      const state = INK[at], writer = LOG_ANSWER[at], file = LOG_FILES.find(([id]) => id === LOG_NOTES[at]);
+      help.textContent = state === 'blot' ? LOG.help.blot(COLOUR_NAMES[writer]) : state === 'mark' ? LOG.help.mark(MARKS[writer][1]) : LOG.help.washed(file?.[1] ?? '');
+      help.hidden = false; sound.play('pick'); if (file) open(file[0]);
+    });
     const side = element('aside', 'shift-side', desk); side.setAttribute('aria-label', LOG.files); desk.classList.add('has-side');
     element('p', 'shift-side-title', side, LOG.files);
     const files = element('div', 'shift-files', side), reading = element('p', 'shift-read', side); reading.hidden = true;
@@ -274,35 +315,45 @@ export function secretGame({ layer, stage, cabin, say, later, sound, progress, s
         if (who) { line.style.color = COLOURS[who]; element('span', 'shift-ink', line, `${COLOUR_NAMES[who]}色`); }
       }
     };
+    const opens = {};
     let first = null;
     for (const [id, name, lines] of LOG_FILES) {
       const found = progress.clues.includes(id), file = element('button', found ? 'shift-file' : 'shift-file is-missing', files, name); file.type = 'button';
       if (!found) { file.disabled = true; element('span', 'shift-file-where', file, LOG.missing(NOTEBOOK[id].place)); continue; }
-      file.setAttribute('aria-pressed', 'false'); first ??= () => read(file, lines, true);
+      file.setAttribute('aria-pressed', 'false'); opens[id] = () => read(file, lines, true); first ??= opens[id];
       on(file, 'click', () => { sound.play('pick'); read(file, lines, file.getAttribute('aria-pressed') !== 'true'); });
     }
+    const open = id => opens[id]?.();
     first?.();
-    on(erase, 'click', () => { if (chosen >= 0 && log[chosen]) { log[chosen] = ''; save(); cells[chosen].show(); sound.play('remove'); } });
-    function check() {
-      if (!logSolved(log)) { note.textContent = LOG.wrong(logWrong(log)); sound.play('nope'); grid.classList.remove('is-wrong'); void grid.offsetWidth; grid.classList.add('is-wrong'); return; }
+    choose(story.blotted ? next() : -1);
+    function finish() {
+      if (!solved()) return;
       // Put right: the ink comes back a row at a time, and the log counts as read.
-      grid.classList.add('is-solved'); picks.remove(); side.remove(); desk.classList.remove('has-side'); cells.forEach(cell => { cell.disabled = true; cell.removeAttribute('aria-pressed'); });
+      grid.classList.add('is-solved'); picks.remove(); tools.remove(); ask.remove(); help.remove(); side.remove(); desk.classList.remove('has-side'); forgetLog();
       note.textContent = LOG.solved; plea.textContent = LOG.pin.thanks; sound.play('cheer'); learn('log'); clue('shift-log');
     }
   }
-  // The sorting rack, where the letters job starts: eight letters for six pigeonholes (N, K, H, E, O and the new
-  // substitute). Pick a letter, then a pigeonhole, and it flies in; picked again, it can go elsewhere, or back to the pile.
-  // All in, the rules check (cabin-story.js): the wrong ones bounce back out; right, the two new ones go to the desk, and
-  // in the oldest envelope is Ola's welcome ornament.
+  // The sorting rack, where the letters job starts: five letters for six pigeonholes (N, K, H, E, O and the new
+  // substitute). Pick a letter, then a pigeonhole: each postmark says which half of which night it is, and the shift log
+  // beside the rack lights that cell; a letter that is not that one's springs straight back out. All in, the two new ones
+  // are answered right there (one is enough for the job; the desk can answer them too), and in the oldest envelope is
+  // Ola's welcome ornament.
   function sorting(page) {
     const desk = progress.desk, placed = {}, cubbies = {};
     // The letters already in their pigeonholes stay there while you look at something else (`desk.rack`, kept in the save).
     const keep = () => { desk.rack = desk.sorted ? {} : { ...placed }; save(); };
-    element('h3', 'secret-title', page, RACK.title); element('p', 'secret-note rack-sign', page, RACK.sign); clue('rack-rule');
+    banner(page, TITLES.rack); element('p', 'secret-note rack-sign', page, RACK.sign); clue('rack-rule');
     const note = element('p', 'secret-note', page, desk.sorted ? RACK.sorted : RACK.how);
-    const rack = element('div', 'rack', page), pile = element('div', 'rack-pile', page);
+    const work = element('div', 'rack-work', page), main = element('div', 'rack-main', work);
+    const rack = element('div', 'rack', main), pile = element('div', 'rack-pile', main);
+    // The shift log as it was put right, small, beside the rack: the picked letter's cell lit.
+    const copy = element('div', 'rack-log', work); copy.setAttribute('aria-label', RACK.log); element('p', 'rack-log-title', copy, RACK.log);
+    const table = element('div', 'rack-log-grid', copy), lit = [];
+    element('span', '', table); LOG.halves.forEach(each => element('span', 'rack-log-head', table, each));
+    NIGHTS.forEach(([date, ...who]) => { element('span', 'rack-log-date', table, date); who.forEach(mark => { const cell = element('span', 'rack-log-cell', table, `${mark}.`); cell.style.color = COLOURS[mark]; lit.push(cell); }); });
+    const light = node => { const mail = node && MAIL.find(([each]) => each === node.dataset.id), at = mail ? cellOf(mail[1], mail[2]) : -1; lit.forEach((cell, i) => cell.classList.toggle('is-lit', i === at)); };
     let picked = null;
-    const choose = node => { picked = picked === node ? null : node; for (const each of page.querySelectorAll('.rack-letter')) each.setAttribute('aria-pressed', String(each === picked)); if (picked) sound.play('pick'); };
+    const choose = node => { picked = picked === node ? null : node; for (const each of page.querySelectorAll('.rack-letter')) each.setAttribute('aria-pressed', String(each === picked)); if (picked) sound.play('pick'); light(picked); };
     const move = (node, into) => {
       const before = node.getBoundingClientRect(); node.style.translate = ''; into.append(node); const after = node.getBoundingClientRect();
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches && after.width) node.animate([{ transform: `translate(${before.left - after.left}px, ${before.top - after.top}px) scale(${before.width / after.width})` }, { transform: 'none' }], { duration: 450, easing: 'cubic-bezier(.3,1.25,.5,1)' });
@@ -316,37 +367,75 @@ export function secretGame({ layer, stage, cabin, say, later, sound, progress, s
       slot.dataset.mark = mark;
       on(slot, 'click', () => { if (picked && !desk.sorted) put(picked, mark); });
     }
-    // Into a pigeonhole, or back to the pile; all in, the rules check.
-    function put(node, mark) { placed[node.dataset.id] = mark; keep(); move(node, cubbies[mark]); sound.play('snap'); if (picked) choose(picked); if (!pile.querySelector('.rack-letter')) later(550, check); }
-    function unput(node) { delete placed[node.dataset.id]; keep(); move(node, pile); sound.play('remove'); if (picked) choose(picked); }
-    on(pile, 'click', event => { if (picked && !pile.contains(picked) && event.target === pile) unput(picked); });
+    // Into the right pigeonhole it stays; into any other, it springs back to the pile.
+    function put(node, mark) {
+      const id = node.dataset.id, who = mark === 'you' ? volunteer.mark : mark;
+      if (!sortsTo(id, mark)) {
+        sound.play('nope'); note.textContent = RACK.wrong(who, !MAIL.some(([each]) => each === id)); node.style.translate = '';
+        node.classList.remove('is-bounced'); void node.offsetWidth; node.classList.add('is-bounced'); if (picked !== node) choose(node); return;
+      }
+      placed[id] = mark; keep(); move(node, cubbies[mark]); node.disabled = true; sound.play('snap'); note.textContent = RACK.right(who);
+      if (picked) choose(picked);
+      if (!pile.querySelector('.rack-letter')) later(550, sorted);
+    }
+    const PILE = ['m4', 'tomas', 'm1', 'aya', 'm5'];
     PILE.forEach((id, i) => {
       const mail = MAIL.find(([each]) => each === id), [date, time] = mail ? mail.slice(1) : ['12/25', '08:30'], fresh = !mail;
-      const was = desk.sorted ? mailFor(id) : desk.rack[id];
+      const was = desk.sorted ? mailFor(id) : sortsTo(id, desk.rack[id]) ? desk.rack[id] : null;
       const letter = element('button', 'rack-letter', was ? cubbies[was] : pile); letter.type = 'button'; letter.dataset.id = id; letter.setAttribute('aria-pressed', 'false');
-      letter.setAttribute('aria-label', `${RACK.places[id]}寄來的信，郵戳 ${date} ${time}${fresh ? `，寫著「${RACK.fresh}」` : ''}`);
+      letter.setAttribute('aria-label', `${RACK.places[id]}寄來的信，郵戳 ${date} ${time}${fresh ? `，寫著「${RACK.fresh}」` : `（${RACK.night(date, half(time))}）`}`);
       paperLayer(letter, '0 0 120 80', '', envelope(ENVELOPES[i % ENVELOPES.length], fresh), BRASS); inked(letter, '0 0 120 80', postmark);
       const text = element('span', 'rack-text', letter); element('span', 'rack-date', text, date); element('span', 'rack-time', text, time); element('span', 'rack-place', letter, fresh ? RACK.fresh : RACK.places[id]);
+      if (!fresh) element('span', half(time) ? 'rack-half is-late' : 'rack-half', letter, RACK.night(date, half(time)));
       if (fresh) letter.classList.add('is-fresh');
-      if (desk.sorted) { letter.disabled = true; placed[id] = mailFor(id); }
-      else {
-        if (was) placed[id] = was;
-        // Dragged onto a pigeonhole it goes in; onto the pile it comes back out (or, from the pile, just settles again).
-        draggable(letter, '.rack-slot, .rack-pile', target => { if (!target.classList.contains('rack-pile')) put(letter, target.dataset.mark); else if (pile.contains(letter)) letter.style.translate = ''; else unput(letter); });
-        on(letter, 'click', () => choose(letter));
-      }
+      if (was) { letter.disabled = true; placed[id] = was; return; }
+      // Dragged onto a pigeonhole it goes in (or springs back); anywhere else it settles back on the pile.
+      draggable(letter, '.rack-slot', target => put(letter, target.dataset.mark));
+      on(letter, 'click', () => choose(letter));
     });
     if (desk.sorted && progress.ornaments.includes('O')) showOrnament(page, 'O');
-    function check() {
-      const wrong = sortWrong(placed);
-      if (wrong) {
-        for (const node of [...rack.querySelectorAll('.rack-letter')]) if (placed[node.dataset.id] !== mailFor(node.dataset.id)) { delete placed[node.dataset.id]; move(node, pile); node.classList.remove('is-bounced'); void node.offsetWidth; node.classList.add('is-bounced'); }
-        note.textContent = RACK.wrong(wrong); sound.play('nope'); keep(); return;
-      }
-      desk.sorted = true; keep(); sound.play('cheer'); note.textContent = RACK.done; say(RACK.done);
-      for (const node of page.querySelectorAll('.rack-letter')) node.disabled = true;
-      if (!progress.ornaments.includes('O')) later(1000, () => { gift('O'); sound.play('open'); element('p', 'secret-note', page, RACK.gift); showOrnament(page, 'O'); });
+    const answer = element('section', 'rack-reply', page); answer.hidden = true;
+    if (desk.sorted) replies(answer);
+    function sorted() {
+      desk.sorted = true; keep(); sound.play('cheer'); note.textContent = RACK.done; say(RACK.done); light(null);
+      // Ola's ornament comes first, out of the oldest envelope; once it has settled, the reply opens below it (nothing is
+      // put in above what is being read).
+      const reply = () => { replies(answer); answer.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
+      if (progress.ornaments.includes('O')) { reply(); return; }
+      later(900, () => { gift('O'); sound.play('open'); const words = element('p', 'secret-note', null, RACK.gift); answer.before(words); showOrnament(page, 'O', answer).scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); later(1700, reply); });
     }
+  }
+  // The two letters for the new substitute, answered at the rack: pick one, pick what to say, and it goes. One sent does
+  // the job; after that both can still be answered, for their own sake.
+  function replies(section) {
+    const desk = progress.desk, sent = entry => desk.sent.includes(`reply-${entry.id}`);
+    section.hidden = false; section.replaceChildren();
+    element('h4', 'register-heading', section, RACK.reply);
+    const ask = element('p', 'secret-note', section, RACK.pick), letters = element('div', 'rack-replies', section), choices = element('div', 'compose-choices', section);
+    const send = element('button', 'register-sign', section, RACK.send); send.type = 'button'; send.hidden = true;
+    let entry = null, choice = -1;
+    for (const each of VOLUNTEER_LETTERS) {
+      const card = element('button', sent(each) ? 'rack-reply-letter is-sent' : 'rack-reply-letter', letters); card.type = 'button'; card.setAttribute('aria-pressed', 'false');
+      element('strong', '', card, each.from); element('span', '', card, each.body.split('\n').slice(1).join(''));
+      on(card, 'click', () => {
+        entry = each; choice = -1; sound.play('open');
+        for (const other of letters.children) other.setAttribute('aria-pressed', String(other === card));
+        ask.textContent = RACK.say(each.name); choices.replaceChildren(); send.hidden = false; send.disabled = true;
+        each.answers.forEach((line, i) => {
+          const option = element('button', 'compose-choice', choices, line); option.type = 'button'; option.setAttribute('aria-pressed', 'false');
+          on(option, 'click', () => { choice = i; sound.play('pick'); for (const other of choices.children) other.setAttribute('aria-pressed', String(other === option)); send.disabled = false; send.focus({ preventScroll: true }); });
+        });
+      });
+    }
+    on(send, 'click', () => {
+      if (!entry || choice < 0) return;
+      const id = `reply-${entry.id}`; if (!desk.sent.includes(id)) desk.sent.push(id); delete desk.answers[entry.id]; save();
+      sound.play('drop'); later(220, () => sound.play('jingle')); say(RACK.sent(entry.name));
+      ask.textContent = RACK.sent(entry.name); choices.replaceChildren(); send.hidden = true; entry = null;
+      for (const card of letters.children) { card.setAttribute('aria-pressed', 'false'); }
+      [...letters.children].forEach((card, i) => card.classList.toggle('is-sent', sent(VOLUNTEER_LETTERS[i])));
+      onLetters();
+    });
   }
   // The old record book's lock: four dials to turn (a tap, or the arrow keys). Its code opens it whenever it is found.
   function lock(page) {
@@ -374,7 +463,7 @@ export function secretGame({ layer, stage, cabin, say, later, sound, progress, s
   // An ending pressed in the register's row of stamps: watched (cabin-play.js tells it again).
   const watch = kind => { sound.play('pick'); onReplay(kind); };
   function register(card, from) {
-    element('h3', 'secret-title', card, REGISTER.title); element('p', 'register-season', card, REGISTER.season); clue('register-years');
+    banner(card, TITLES.register); element('p', 'register-season', card, REGISTER.season); clue('register-years');
     const list = element('ul', 'register-rows', card);
     const row = (mark, count, year, you = false) => {
       const item = element('li', you ? 'is-you' : '', list); item.dataset.hand = you ? 'you' : mark.toLowerCase();
@@ -446,12 +535,18 @@ export function secretGame({ layer, stage, cabin, say, later, sound, progress, s
         sign.disabled = false; sign.textContent = `${REGISTER.sign}：${char}.`;
       });
     }
-    on(sign, 'click', () => { if (!chosen) return; join(chosen); sound.play('thud'); open('register', from); say(REGISTER.welcome(chosen)); });
+    // Signed: the blank slip tucked in the new row goes straight into the pocket.
+    on(sign, 'click', () => {
+      if (!chosen) return; const box = stage.getBoundingClientRect(), rect = sign.getBoundingClientRect();
+      join(chosen); sound.play('thud');
+      if (finale.slip === 'none') { finale.slip = 'taken'; save(); clue('blank-slip'); bag.give('slip', { left: rect.left - box.left, top: rect.top - box.top, width: rect.width, height: rect.height }); }
+      open('register', from); say(REGISTER.welcome(chosen));
+    });
   }
   // The old record book: locked until its code is turned; open, Holly's record. Read with the secret known, it is understood
   // (the second twist, `onTwist`); read before, it is only a child's wish and a row of night shifts.
   function record(page) {
-    element('h3', 'secret-title', page, CORD.title);
+    banner(page, TITLES.record);
     if (!finale.unlocked) { lock(page); return; }
     const [date, mark, name, wish] = RECORD.entry;
     element('p', 'old-title', page, RECORD.title);
@@ -467,7 +562,7 @@ export function secretGame({ layer, stage, cabin, say, later, sound, progress, s
     else later(600, () => say(RECORD.surface));
   }
   function close(id, from) {
-    card?.remove(); card = null; forgetHat(); forgetHat = () => {}; sound.play('remove');
+    card?.remove(); card = null; forgetHat(); forgetHat = () => {}; forgetLog(); forgetLog = () => {}; sound.play('remove');
     // The name tags and the duty rules count as read once put back (the rules for substitutes too, once opened); the log
     // once it has been put right (above).
     if (id === 'tags') clue('tags');
@@ -487,5 +582,7 @@ export function secretGame({ layer, stage, cabin, say, later, sound, progress, s
   function glintRecord() { buttons.find(([each]) => each === 'record')?.[1].classList.toggle('is-glinting', finale.unlocked && !finale.twist && story.told); }
   const follow = () => { layout(); frame = requestAnimationFrame(follow); };
   follow(); glintRecord();
+  // Sent here to sign (Santa has just told you, cabin-play.js): the register opens by itself.
+  if (first) later(500, () => { const [, button] = buttons.find(([each]) => each === first) ?? []; if (button) open(first, button); });
   return () => { events.abort(); cancelAnimationFrame(frame); card?.remove(); };
 }

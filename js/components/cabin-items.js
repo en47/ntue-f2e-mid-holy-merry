@@ -1,6 +1,6 @@
 // The things in the visitor's pocket, cut from paper, each in a 100 × 100 box (the rules are in services/cabin-bag.js,
 // the words in data/cabin-items.js): a pouch of lichen, a little key, a wooden crank handle, a box of matches, a
-// magnifier, a brass pin, a blank slip and a big wooden gear. Also the pocket itself and the mitten that points at it once.
+// magnifier, a rocker blotter, a brass pin, a blank slip and a big wooden gear. Also the pocket itself and the mitten that points at it once.
 import { holly, shape } from './paper-art.js';
 
 const ring = (cx, cy, r, hole) => `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${r * 2} 0a${r} ${r} 0 1 0 ${-r * 2} 0ZM${cx - hole} ${cy}a${hole} ${hole} 0 1 1 ${hole * 2} 0a${hole} ${hole} 0 1 1 ${-hole * 2} 0Z`;
@@ -61,6 +61,14 @@ export const ITEM_ART = {
     shape('path', { d: ring(40, 40, 25, 18), fill: '#c9a14a', 'fill-rule': 'evenodd' }, g);
     shape('circle', { cx: 40, cy: 40, r: 18, fill: '#cfe3ec' }, g);
     shape('path', { d: 'M28 36Q31 27 41 25', fill: 'none', stroke: '#fbfdff', 'stroke-width': 4, 'stroke-linecap': 'round' }, g);
+  },
+  // The rocker blotter from the desk drawer: a rocker of turned wood with a brass knob, a strip of blotting paper under it.
+  blotter(g) {
+    shape('path', { d: 'M12 66Q50 54 88 66V74Q50 62 12 74Z', fill: '#f3ead6' }, g);
+    shape('path', { d: 'M10 60Q50 46 90 60V68Q50 54 10 68Z', fill: '#8f5a3c' }, g);
+    shape('path', { d: 'M16 58Q50 36 84 58Q50 46 16 58Z', fill: '#a86b47' }, g);
+    shape('rect', { x: 44, y: 30, width: 12, height: 18, rx: 4, fill: '#8f5a3c' }, g);
+    shape('circle', { cx: 50, cy: 26, r: 9, fill: '#e0b04f' }, g); shape('circle', { cx: 47, cy: 23, r: 3, fill: '#f4d98c' }, g);
   },
   pin(g) {
     shape('path', { d: 'M27 75L76 26', stroke: '#c9a14a', 'stroke-width': 5, 'stroke-linecap': 'round' }, g);

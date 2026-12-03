@@ -196,6 +196,8 @@ export function mountBag(stage, { progress, save, sound, say = () => {} }) {
     target(node, spec) { targets.set(node, spec); return () => { targets.delete(node); if (aimed === node) aim(null); }; },
     // Leaving a game: its places are forgotten and nothing stays held.
     clear() { targets.clear(); choose(null); },
+    // Folded back into the pocket (a card has just opened on a phone, where the row would lie over its last lines).
+    fold() { if (!open) return; open = false; choose(null); render(); },
     holds: id => holds(bag, id), ever: id => ever(bag, id),
     look: lookAt,
     destroy() { events.abort(); timers.forEach(clearTimeout); card?.close(); box.remove(); ring.remove(); cursor?.remove(); stage.querySelectorAll('.bag-ghost, .bag-scrap').forEach(node => node.remove()); },

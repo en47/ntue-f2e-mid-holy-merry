@@ -251,6 +251,8 @@ export const GOAL_ART = {
   },
   // Three stamps' worth: three gold stars.
   wish(g) { star(g, 10.5, 25, 7); star(g, 20, 14, 9); star(g, 29.5, 25, 7); },
+  // The last choice: a paper heart.
+  choose(g) { shape('path', { d: 'M20 34C9 26 4 19 6 13 8 7 15 6 20 12 25 6 32 7 34 13 36 19 31 26 20 34Z', fill: RED, ...EDGE }, g); },
   // The signpost in the yard, pointing two ways.
   endings(g) {
     shape('rect', { x: 18.5, y: 7, width: 3, height: 29, fill: WOOD_DARK }, g);

@@ -1221,9 +1221,9 @@ html.theatre-open { overflow: hidden; }
 .sleigh-rule { margin: 0 0 .6rem; font-family: var(--font-hand); font-size: var(--fs-small); line-height: 1.7; color: var(--ink); }
 /* The rack and the sacks on the snow side by side, so the card stays short enough for the stage (and scrolls if not). */
 .sleigh-card { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 1rem; max-height: calc(100% - 1.2rem); overflow-y: auto; }
-.sleigh-card > :not(.sleigh-rack, .sleigh-pile) { grid-column: 1 / -1; }
-.sleigh-rack { display: flex; flex-direction: column-reverse; gap: .1rem; width: 7.6rem; margin: 0 0 .6rem; padding: .3rem .4rem; list-style: none; border-bottom: 6px solid #8f3b36; }
-.sleigh-slot { display: grid; place-items: center; height: 3.8rem; }
+.sleigh-card > :not(.sleigh-stand, .sleigh-pile) { grid-column: 1 / -1; }
+.sleigh-rack { display: flex; flex-direction: column-reverse; gap: .1rem; width: 7.6rem; margin: 0; padding: .3rem .4rem; list-style: none; }
+.sleigh-slot { display: grid; place-items: start center; height: 4.5rem; }
 .sleigh-slot.is-empty { border-radius: 8px; background: #f3e6c8; opacity: .6; }
 .sleigh-pile { display: grid; grid-template-columns: repeat(2, auto); justify-content: center; gap: .2rem .6rem; margin: 0 0 .6rem; }
 .sleigh-sack { position: relative; width: 4rem; aspect-ratio: 100 / 80; margin-bottom: 1.1rem; padding: 0; border: 0; background: none; cursor: pointer; }
@@ -1234,7 +1234,7 @@ html.theatre-open { overflow: hidden; }
 .sleigh-tag { position: absolute; left: 50%; top: 100%; translate: -50% 0; color: var(--ink); font-size: var(--fs-small); font-weight: 700; white-space: nowrap; pointer-events: none; }
 @media (max-width: 700px) {
   .sleigh-rack { width: 6.4rem; }
-  .sleigh-slot { height: 3.3rem; }
+  .sleigh-slot { height: 4rem; }
   .sleigh-sack { width: 3.3rem; }
 }
 /* 降臨小屋（走到窗台前）：像立體書一樣彈出的倒數日曆盒（cabin-advent.js）。夜空、小屋、雪地、盒子四層前後錯開，
@@ -1442,6 +1442,8 @@ html.theatre-open { overflow: hidden; }
 .postcard-home { display: inline-block; text-decoration: none; }
 /* 第七階段：觸控螢幕上，畫面裡的小東西（抽屜裡的火柴與紙條、絞盤標籤、木柴、石板、書桌抽屜）點擊範圍至少 44px 見方；
    放大的是看不見的範圍，畫面不變。卡片裡的按鈕、跳過、結局章、降臨小屋的「全部關上」也至少 44px 高。 */
+/* 齒輪箱的軸釘和齒輪也一樣：手指點的範圍至少 44px（看不見的放大範圍）。 */
+@media (any-pointer: coarse) { .gearbox-peg::after, .gearbox-piece::after { content: ''; position: absolute; inset: min(0px, calc((100% - 44px) / 2)); } }
 @media (pointer: coarse) {
   :is(.play-target, .hearth-log, .desk-drawer, .musicbox-drawer)::after { content: ''; position: absolute; inset: min(0px, calc((100% - 44px) / 2)); }
   .advent-shut::after { content: ''; position: absolute; inset: min(0px, calc((100% - 44px) / 2)); }
@@ -1451,3 +1453,110 @@ html.theatre-open { overflow: hidden; }
   .register-endings > :is(span, button):not(:first-child) { width: 2.75rem; }
   .register-endings > .ending-truth:not(:first-child) { width: auto; min-height: 2.75rem; }
 }
+
+/* 2026-12 解謎簡化（docs/SANTA-SIMPLIFY.md）。
+   交接表：還沒吸乾時整張濕濕的，只剩記號的格子在放大鏡下才看得清楚；書桌抽屜的兩樣工具各一顆紙籤按鈕，還沒拿到的寫著在哪裡。 */
+.shift-grid.is-wet .shift-cell:not(:disabled) .ink-layer:not(.shift-ring) { filter: blur(3px); opacity: .55; }
+.shift-grid.is-wet .shift-cell:not(:disabled) { cursor: not-allowed; }
+.shift-grid.is-wet .shift-ink { visibility: hidden; }
+.shift-small { transition: transform .5s ease; }
+.shift-grid.is-small .shift-small { transform: scale(.3); }
+.shift-tools { display: flex; flex-wrap: wrap; gap: .45rem; margin: 0 0 .7rem; }
+.shift-tool { display: inline-flex; align-items: center; gap: .4rem; padding: .3rem .8rem .3rem .4rem; border: 0; border-radius: 0; background: transparent no-repeat 0 0 / 100% 100%; color: var(--ink); font-family: var(--font-hand); font-size: var(--fs-small); cursor: pointer; }
+.shift-tool:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+.shift-tool:disabled { cursor: default; color: var(--muted); }
+.shift-tool-art { position: relative; width: 2.2rem; aspect-ratio: 1; }
+.shift-tool-art .art-layer { position: absolute; inset: 0; width: 100%; height: 100%; }
+.shift-tool.is-missing .shift-tool-art { opacity: .35; filter: grayscale(1); }
+/* 名牌：縮寫（自己的顏色）、工作記號、名字，一眼對照得到格子。 */
+.shift-pick { display: inline-grid; grid-template-columns: auto auto; grid-template-rows: auto auto; align-items: center; column-gap: .3rem; }
+.shift-pick-initial { grid-row: 1; }
+.shift-pick-mark { position: relative; grid-row: 1; width: 1.1rem; aspect-ratio: 1; }
+.shift-pick-mark .ink-layer { position: absolute; inset: 0; width: 100%; height: 100%; }
+.shift-pick-name { grid-column: 1 / -1; color: var(--muted); font-family: var(--font-body); font-size: var(--fs-small); font-weight: 400; }
+.shift-mark.is-running { position: absolute; inset: 0; display: grid; place-items: center; animation: shift-run .9s ease-in forwards; pointer-events: none; }
+@keyframes shift-run { 30% { opacity: 1; filter: blur(0); } to { opacity: 0; filter: blur(4px); translate: 0 6px; } }
+.shift-ask { margin: 0 0 .5rem; padding: .3rem .9rem; border: 0; border-radius: 0; background: transparent no-repeat 0 0 / 100% 100%; color: var(--ink); font-family: var(--font-hand); font-size: var(--fs-small); cursor: pointer; }
+.shift-help { color: #3f6653; }
+@media (prefers-reduced-motion: reduce) { .shift-small { transition: none; } .shift-mark.is-running { animation: none; opacity: 0; } }
+/* 分揀架：郵戳旁寫著哪一晚的前／後半夜；右邊（手機在下面）是補好的交接表，挑起一封信，那一格就亮起來。 */
+.rack-work { display: grid; gap: .6rem 1rem; }
+@media (min-width: 700px) { .cabin .secret-card[data-thing="rack"] { width: min(46rem, calc(100% - 1.5rem)); } .rack-work { grid-template-columns: minmax(0, 1fr) 11rem; align-items: start; } }
+.rack-half { position: absolute; left: 4%; right: 4%; bottom: -1.3rem; color: #3f4f5f; font-family: var(--font-hand); font-size: var(--fs-small); text-align: center; white-space: nowrap; pointer-events: none; }
+.rack-half.is-late { color: #3f5a7a; font-weight: 700; }
+.rack-pile { row-gap: 1.6rem; padding-bottom: 1.4rem; }
+.rack-in .rack-half { display: none; }
+.rack-log { padding: .8rem .9rem .7rem; background: transparent no-repeat 0 0 / 100% 100%; }
+.rack-log-title { margin: 0 0 .3rem; color: var(--muted); font-family: var(--font-hand); font-size: var(--fs-small); }
+.rack-log-grid { display: grid; grid-template-columns: auto 1fr 1fr; gap: .15rem .4rem; align-items: center; font-family: var(--font-hand); font-size: var(--fs-small); }
+.rack-log-head { color: var(--muted); text-align: center; }
+.rack-log-cell { padding: .1rem 0; font-weight: 700; text-align: center; border-radius: 40%; transition: background-color .25s ease, scale .25s ease; }
+.rack-log-cell.is-lit { background: #f6dc8a; scale: 1.15; }
+.rack-reply { margin-top: .6rem; }
+.rack-replies { display: grid; gap: .5rem; margin: 0 0 .6rem; }
+@media (min-width: 700px) { .rack-replies { grid-template-columns: 1fr 1fr; } }
+.rack-reply-letter { display: grid; gap: .2rem; padding: .7rem .9rem; border: 0; border-radius: 0; background: transparent no-repeat 0 0 / 100% 100%; color: var(--ink); font-family: var(--font-hand); font-size: var(--fs-small); line-height: 1.6; text-align: left; cursor: pointer; }
+.rack-reply-letter[aria-pressed="true"] { translate: 0 -3px; filter: drop-shadow(0 4px 4px #3b2a2433); }
+.rack-reply-letter.is-sent strong::after { content: ' ✓'; color: #3f6653; }
+.rack-reply-letter:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+/* 雪橇：卡片上夾著平安夜路線（第一站到最後一站），疊錯的袋子當場滑回雪地。 */
+.sleigh-route { display: flex; flex-wrap: wrap; gap: .3rem .9rem; margin: 0 0 .7rem; padding: .55rem .9rem; list-style: none; background: transparent no-repeat 0 0 / 100% 100%; font-family: var(--font-hand); font-size: var(--fs-small); counter-reset: stop; }
+.sleigh-route li { display: grid; counter-increment: stop; }
+.sleigh-route li::before { content: counter(stop) '. '; color: var(--tag); font-weight: 700; }
+.sleigh-route small { color: var(--muted); font-size: var(--fs-small); }
+.sleigh-sack.is-sliding { animation: shift-wrong .45s ease; }
+@media (prefers-reduced-motion: reduce) { .sleigh-sack.is-sliding { animation: none; } }
+/* 摩天輪：特大齒輪半埋在雪裡（雪堆蓋住下半），齒輪都咬上時曲柄發亮。 */
+.gearbox-snow { background: none; animation: none; }
+.gearbox-buried { position: absolute; inset: 0; translate: 0 18%; }
+.gearbox-buried .art-layer { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gearbox-snow:hover .gearbox-buried { translate: 0 12%; }
+.gearbox-crank.is-ready { box-shadow: 0 0 0 3px #f1d68f, 0 0 18px 6px #ffe8a4aa; }
+.gearbox-piece.is-loose { animation: gear-jam .45s ease; filter: drop-shadow(0 0 8px #9fc3d8); }
+@media (prefers-reduced-motion: reduce) { .gearbox-piece.is-loose { animation: none; } }
+/* 壁爐：口袋裡有空白紙條、火也點著時，石板冒出一點熱氣。 */
+.hearth-stone.is-steaming::before, .hearth-stone.is-steaming::after { content: ''; position: absolute; bottom: 40%; width: 18%; height: 60%; border-radius: 40% 40% 30% 30%; background: #fff6; filter: blur(5px); pointer-events: none; }
+.hearth-stone.is-steaming::before { left: 30%; }
+.hearth-stone.is-steaming::after { left: 56%; }
+@media (prefers-reduced-motion: no-preference) { .hearth-stone.is-steaming::before, .hearth-stone.is-steaming::after { animation: stone-haze 2.6s ease-in-out infinite; } .hearth-stone.is-steaming::after { animation-delay: 1.3s; } }
+@keyframes stone-haze { from { opacity: 0; translate: 0 20%; } 50% { opacity: .8; } to { opacity: 0; translate: 0 -40%; } }
+/* 最後的選擇：一張信紙卡，每個選擇是一張紙籤；選了願望或留下，再確認一次就開始結局。 */
+.choice-card { width: min(26rem, calc(100% - 2rem)); }
+.choice-card .piece-words { margin: 0 0 .8rem; font-family: var(--font-hand); font-size: var(--fs-body); line-height: 1.8; color: var(--ink); }
+.choice-options { display: grid; gap: .5rem; justify-items: center; margin: 0 0 .4rem; }
+.choice-options .register-sign { margin: 0; }
+.choice-wishes { margin: 0 0 .6rem; }
+/* 線索本：「帶我去」紙籤、舊紀錄簿那一行支線。 */
+.notebook-go { margin: 0 0 .4rem; padding: .25rem .9rem; border: 0; border-radius: 0; background: transparent no-repeat 0 0 / 100% 100%; color: var(--ink); font-family: var(--font-hand); font-size: var(--fs-small); cursor: pointer; }
+.notebook-go:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+.notebook-side { margin: .6rem 0 0; }
+/* 字卡的標題：一條紅色紙緞帶（燕尾、一端冬青、一端金星），上面是英文招牌字；中文名字留給報讀軟體（cabin-banner.js）。 */
+.card-banner { position: relative; display: block; width: min(17rem, 100%); aspect-ratio: 320 / 70; margin: -.8rem auto .5rem; }
+.card-banner .art-layer { position: absolute; inset: 0; width: 100%; height: 100%; }
+.card-banner-words { position: absolute; left: 15%; right: 15%; top: 16%; bottom: 36%; display: grid; place-items: center; color: #fbf3df; font-family: var(--font-display); font-size: var(--fs-body); font-weight: 700; letter-spacing: .04em; line-height: 1; white-space: nowrap; text-shadow: 0 1px 0 #7f312c; }
+.secret-body > .card-banner:first-child, .shift-main > .card-banner:first-child { margin-top: -.3rem; }
+.gearbox-name { letter-spacing: .06em; }
+/* 雪橇：貨架站在紙雕雪橇上，最下面那袋的名字不再被橫條劃過。 */
+.sleigh-stand { display: grid; justify-items: center; margin: 0 0 .6rem; }
+.sleigh-base { position: relative; width: 8.4rem; aspect-ratio: 160 / 48; margin-top: -.3rem; }
+.sleigh-base .art-layer { position: absolute; inset: 0; width: 100%; height: 100%; }
+@media (max-width: 700px) { .sleigh-base { width: 7rem; } }
+/* 收尾工作的郵票：有卡片開著時蓋在卡片左下角（壓住卡片邊，不蓋標題和字）。 */
+.volunteer-stamp.is-on-card { right: auto; z-index: 9; width: 5rem; rotate: -8deg; }
+@media (max-width: 700px) { .volunteer-stamp.is-on-card { width: 4.4rem; } }
+/* 手機直拿時的橫放提示（rotate-hint.js）：村子上蓋一層淡淡的米白，中間一張字卡；紙雕小手機從直的轉成橫的，旁邊是紅鉛筆畫的弧線箭頭，
+   幾片紙雪花慢慢飄。只有手機那一層在轉（transform）；減少動態時手機直接橫躺、雪花不動。 */
+.turn-veil { position: absolute; inset: 0; z-index: 12; background: #fbf6ea8c; transition: opacity .4s ease; }
+.turn-veil.is-gone { opacity: 0; pointer-events: none; }
+.turn-card { width: min(19rem, calc(100% - 2rem)); text-align: center; }
+.turn-scene { position: relative; width: 9.5rem; aspect-ratio: 140 / 120; margin: .2rem auto .6rem; }
+.turn-scene .art-layer { position: absolute; inset: 0; width: 100%; height: 100%; }
+.turn-arrow { position: absolute; inset: 0; }
+.turn-phone { position: absolute; left: 30%; top: 8%; width: 30%; aspect-ratio: 60 / 100; transform-origin: 50% 50%; animation: turn-phone 3.6s ease-in-out infinite; }
+.turn-flake { position: absolute; top: 0; left: calc(8% + var(--i) * 36%); width: 1rem; aspect-ratio: 1; opacity: .9; animation: turn-flake 4.8s linear calc(var(--i) * -1.6s) infinite; }
+.turn-words { margin: 0 0 .8rem; color: var(--ink); font-family: var(--font-hand); font-size: var(--fs-body); line-height: 1.7; }
+.turn-skip { margin: 0 auto .2rem; }
+@keyframes turn-phone { 0%, 22% { rotate: 0deg; } 50%, 82% { rotate: 90deg; } 100% { rotate: 0deg; } }
+@keyframes turn-flake { from { translate: 0 -10%; rotate: 0deg; } to { translate: .6rem 640%; rotate: 160deg; } }
+@media (prefers-reduced-motion: reduce) { .turn-phone { animation: none; rotate: 90deg; } .turn-flake { animation: none; translate: 0 200%; } .turn-veil { transition: none; } }
+.turn-words span { display: inline-block; }

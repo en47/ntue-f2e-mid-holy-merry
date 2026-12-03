@@ -1,14 +1,16 @@
 // The barn's hay hoist. The rope over the pulley runs down to a winch on the wall, and the winch has lost its crank: a
 // repair tag hangs on it, and turned by hand it will not budge. The wooden handle from the snowman's snow fits its square
 // hub (from the pocket, cabin-bag.js). Turned round (dragged about the hub, or arrow keys), it winds the bale up as far
-// as the rope goes; at the top a catch holds it. Up there the bale no longer hides the drawer in the wall: pulled out, it
-// holds a box of matches and a note in two hands. Hooked and read stay kept (cabin-progress.js); the crank stays fitted.
+// as the rope goes; at the top a catch drops in by itself. Up there the bale no longer hides the drawer in the wall: it
+// slides out, holding a box of matches and a note in two hands. Hooked and read stay kept (cabin-progress.js); the crank stays fitted.
 // Pinned on the barn door: the reindeer's feeding table for Christmas morning (a volunteer job, cabin-feed.js),
 // ticked once he has been fed by it.
 import { paperLayer, shape } from './paper-art.js';
 import { HOIST, WINCH } from './cabin-art.js';
 import { ITEM_ART } from './cabin-items.js';
 import { FEED } from '../data/cabin-jobs.js';
+import { banner } from './cabin-banner.js';
+import { TITLES } from '../data/cabin-titles.js';
 
 const element = (tag, className, parent, text) => { const node = document.createElement(tag); node.className = className; if (text) node.textContent = text; parent?.append(node); return node; };
 // The note folded in the drawer, 100 × 100: cream paper folded twice, a line of blue writing showing on the top fold.
@@ -67,7 +69,7 @@ export function pulleyGame({ layer, stage, cabin, say, later, sound, progress, s
   }
   function settle() {
     const up = state.locked, ready = fitted() && !up;
-    crank.hidden = !ready; hint.hidden = !ready || pull > .05; hook.hidden = !(ready && pull >= 1);
+    crank.hidden = !ready; hint.hidden = !ready || pull > .05; hook.hidden = true;
     winch.hidden = up; drawer.hidden = !up; loosen.hidden = !up;
   }
   // Tried with no crank: it will not turn, and the tag on it swings.
@@ -77,7 +79,8 @@ export function pulleyGame({ layer, stage, cabin, say, later, sound, progress, s
     turn += by; set(pull + Math.abs(by) / (Math.PI * 2) * PER_TURN);
     if (pull >= 1) atTop();
   }
-  function atTop() { say('捲到頂了！乾草吊在半空中，把卡榫扣上就不會滑下來。'); settle(); hook.focus({ preventScroll: true }); }
+  // At the top the catch drops in by itself (a click), and the drawer the bale hid slides out.
+  function atTop() { say('捲到頂了！'); settle(); later(still() ? 0 : 450, () => { fasten(); later(still() ? 0 : 900, () => { if (!drawerOpen) openDrawer(); }); }); }
 
   const forget = bag.target(winch, {
     accepts: id => id === 'handle' || '這個裝不上絞盤。',
@@ -89,7 +92,7 @@ export function pulleyGame({ layer, stage, cabin, say, later, sound, progress, s
   on(table, 'click', () => {
     sheet?.remove(); sound.play('open'); clue('feed-table');
     sheet = element('article', 'cabin-letter feed-card', layer); sheet.setAttribute('aria-label', FEED.title);
-    element('h3', 'chair-title', sheet, FEED.title);
+    banner(sheet, TITLES.feed);
     const list = element('ul', 'feed-lines', sheet);
     for (const [time, food] of FEED.lines) { const item = element('li', fed() ? 'is-done' : '', list); element('span', 'feed-time', item, time); element('span', '', item, food); }
     element('p', 'feed-never', sheet, FEED.never); element('p', 'secret-note', sheet, fed() ? FEED.checked : FEED.note);
@@ -119,10 +122,12 @@ export function pulleyGame({ layer, stage, cabin, say, later, sound, progress, s
     if (!['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft', 'Enter', ' '].includes(event.key) || state.locked) return;
     event.preventDefault(); wind(Math.PI);
   });
-  on(hook, 'click', () => {
+  function fasten() {
+    if (state.locked) return;
     state.locked = true; save(); set(1); sound.play('snap'); settle();
-    say('卡榫扣上了，乾草穩穩吊在半空中。牆腳原本被擋住的地方，露出一個小抽屜。'); drawer.focus({ preventScroll: true });
-  });
+    say('喀！卡榫自己扣上了，乾草穩穩吊在半空中。牆腳原本被擋住的地方，露出一個小抽屜。'); drawer.focus({ preventScroll: true });
+  }
+  on(hook, 'click', fasten);
   // Pulled out, it slides out of the wall and what is inside comes up on a card (as the desk's drawer): the matchbox to take,
   // the folded note to read. Pushed back in when the card is put away, or before the bale is let down.
   let contents = null;
@@ -135,7 +140,7 @@ export function pulleyGame({ layer, stage, cabin, say, later, sound, progress, s
   }
   function drawerCard() {
     contents?.remove(); contents = element('article', 'cabin-letter drawer-card', layer); contents.setAttribute('aria-label', '乾草後面的抽屜裡');
-    element('h3', 'chair-title', contents, '乾草後面的抽屜裡');
+    banner(contents, TITLES.barnDrawer);
     const things = element('div', 'drawer-things', contents);
     if (!bag.ever('matches')) {
       const matches = element('button', 'drawer-thing drawer-matches', things); matches.type = 'button'; matches.setAttribute('aria-label', '抽屜裡的火柴盒');

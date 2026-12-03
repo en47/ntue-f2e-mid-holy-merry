@@ -10,8 +10,13 @@ export const ITEMS = [
   { id: 'tree', name: '聖誕樹' },
   { id: 'stocking', name: '聖誕襪' },
 ];
-// The crayons in their tin: soft Christmas colours, each named for screen readers.
-export const CRAYONS = [['#a8423b', '深紅'], ['#f4ead3', '奶油白'], ['#9db59a', '鼠尾草綠'], ['#3f6653', '松樹綠'], ['#e2b65a', '暖黃'], ['#9fbdd2', '淡藍'], ['#e9b6b0', '淺粉'], ['#a8744a', '焦糖棕'], ['#9a9894', '柔和灰'], ['#4a5f80', '夜空藍']];
+// The crayons in their tin: twelve soft Christmas colours, each with its name (read out, and on the slip under the tin)
+// and its English one.
+export const CRAYONS = [
+  ['#b03f37', '聖誕紅', 'Christmas Red'], ['#3f6653', '松綠', 'Pine Green'], ['#f4ead3', '奶油白', 'Cream'], ['#e2b65a', '暖金', 'Warm Gold'],
+  ['#fbfaf5', '雪白', 'Snow White'], ['#7a5238', '可可棕', 'Cocoa Brown'], ['#e2aaa3', '灰粉', 'Dusty Pink'], ['#9fbdd2', '冬藍', 'Winter Blue'],
+  ['#9db59a', '鼠尾草綠', 'Sage'], ['#b97c4a', '焦糖', 'Caramel'], ['#4a5f80', '夜藍', 'Night Blue'], ['#4a4245', '煤灰', 'Charcoal'],
+];
 export const VENDING = {
   button: name => `按下${name}的按鈕`,
   // The lever, and what the machine says (to screen readers only) as it goes.
@@ -21,23 +26,37 @@ export const VENDING = {
   short: '沒有拉到底，拉桿彈回去了。',
   drag: '拉桿要往下拖，一路拉到底再放開。',
   running: name => `${name}出發了。`,
-  drop: name => `${name}到舞台上了，點舞台把它拿出來。`,
+  drop: name => `${name}到舞台上了，點舞台把它拿出來，或按別的按鈕換一個。`,
   tray: name => `從舞台拿出${name}`,
-  desk: name => `著色桌上是${name}的線稿：選一支蠟筆，點一塊就塗上顏色。`,
+  desk: name => `工作桌上是${name}的線稿：選一支蠟筆，點一塊就塗上顏色。`,
   region: (name, i) => `${name}的第 ${i} 塊`,
   crayon: name => `${name}的蠟筆`,
-  crayons: '蠟筆',
-  undo: '復原', redo: '重做', reset: '重設', finish: '完成作品', save: '存成圖片', back: '回到販賣機',
-  finished: '完成了！可以存成圖片，或回到販賣機再挑一樣。',
+  crayons: '蠟筆盒',
+  undo: '復原', redo: '重做', reset: '重新上色', finish: '完成', save: '存成圖片', back: '回到市集', again: '再修改',
+  // The workshop: the shelf of works, the swatch cards, the stickers, a gentle word, the card when it is done.
+  // The shelf on the wall (two works the elves made, the newest of one's own) and the album it opens.
+  albumOpen: n => `打開作品集（${n} 件作品）`,
+  album: 'My Gallery', albumClose: '關上作品集', albumNew: '畫一張新的', albumBlank: name => `畫一張新的${name}`,
+  albumEmpty: '還沒有作品。從販賣機拿一樣，或在上面挑一張新的來畫吧。', albumDone: '完成', albumHalf: '畫到一半',
+  albumGo: '繼續畫', albumHere: '正在畫', albumDrop: '刪除', albumSure: '確定刪除？',
+  presets: '配色卡', cards: [['classic', '經典'], ['snowy', '雪夜'], ['candy', '糖果']], preset: name => `套用「${name}」配色`,
+  stickers: '貼紙・點一下再點畫紙', sticker: { star: '星星', flake: '雪花', holly: '冬青' }, stick: name => `拿起${name}貼紙`, holding: name => `拿著${name}貼紙：點畫紙貼上去，再按一次就放下。`,
+  empty: '先替它塗上一點顏色吧。', full: '貼紙已經貼滿了。', howTo: '選一支蠟筆，點一塊就塗上顏色',
+  doneTitle: '完成了！', doneLine: name => `${name}已經放上工坊的展示架了。`, finished: name => `${name}完成了，放上展示架。`,
   file: id => `holy-merry-${id}.png`,
   pick: '挑一樣來畫', failed: '3D 販賣機暫時無法顯示，可以直接挑一樣來畫。',
+  // Walking up to the machine from the street, and back.
+  near: '走近販賣機，選一樣來拉', away: '回到市集',
+  // The paper tag at the machine saying what to do next (shown, not read out: the status says it in full).
+  next: { idle: '先選一樣', chosen: '往下拉到底', ready: '點這裡去上色' },
 };
-// The advent calendar in its stand: any door may be opened (this page keeps no story date), each with a little paper
-// scene behind it (components/cabin-advent-scenes.js) and one line; `play` is what a tap on the scene does, read out.
+// The Advent House: any drawer may be pulled out (this page keeps no story date), each with a little thing in it that
+// brings up a card with its paper scene (components/cabin-advent-scenes.js) and one line; `play` is what a tap on the
+// scene does, read out.
 export const ADVENT = {
-  title: 'Advent Calendar', door: day => `第 ${day} 扇小門`,
+  title: 'Advent Calendar', door: day => `第 ${day} 個抽屜`, lift: '走近降臨曆小屋，看 24 個小抽屜', back: '回到市集', gift: day => `打開 12 月 ${day} 日的小卡`,
   // Each door's little picture inside (components/cabin-clue-art.js adventPicture).
-  art: ['room', 'sleigh', 'fell', 'reindeer', 'musicbox', 'boot', 'cake', 'gear', 'poinsettia', 'rack', 'gift-K', 'photo', 'candles', 'letter', 'card', 'hearth', 'gift-E', 'gift-N', 'gingerhouse', 'gift-H', 'moon', 'feed', 'sleigh', 'flight'], opened: day => `第 ${day} 扇小門，再看一次`, date: day => `12 月 ${day} 日`, close: '收好 ✓',
+  art: ['room', 'sleigh', 'fell', 'reindeer', 'musicbox', 'boot', 'cake', 'gear', 'poinsettia', 'rack', 'gift-K', 'photo', 'candles', 'letter', 'card', 'hearth', 'gift-E', 'gift-N', 'gingerhouse', 'gift-H', 'moon', 'feed', 'sleigh', 'flight'], opened: day => `第 ${day} 個抽屜，打開過了，再拉出來看一次`, date: day => `12 月 ${day} 日`, close: '收好 ✓',
   days: [
     { text: '降臨曆是從德國流行起來的：從 12/1 起每天開一扇窗，一路數到平安夜。', play: '打開小日曆的下一扇窗' },
     { text: '雪橇的鈴鐺擦得亮亮的，叮叮噹噹，整條街都聽得見。', play: '搖搖雪橇的鈴鐺' },

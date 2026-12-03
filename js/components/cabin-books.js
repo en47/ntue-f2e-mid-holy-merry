@@ -2,9 +2,8 @@
 // they can be taken down: drag a book (it follows the hand, lifted off the shelf) and let it go over a place, or tap a book
 // and then a place. A book goes into an empty place or swaps with the one there. When the four places left of the SANTA
 // picture book spell MORE (cabin-story.js decides, not the AI), those four books light up and the bookcase swings open.
-// Nothing here says which: the gold spines that gleam in the firelight, the blotter's backwards line, the music box's four
-// blank bookmarks (like the ribbons in the four empty places), the old village in the snow globe and the note on Santa's
-// chair each point a little of the way. Either R will do.
+// Nothing here says which: the gold spines that gleam in the firelight and the note on Santa's chair ("room for more")
+// point the way. Either R will do.
 import { GAPS, homeShelf, moveBook, solved } from '../services/cabin-story.js';
 import { BOOKCASE_HINTS } from '../data/cabin-clues.js';
 

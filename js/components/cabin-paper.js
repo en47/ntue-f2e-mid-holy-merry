@@ -53,11 +53,11 @@ const KINDS = [
   ['.envelope-stamp', 'stamp'],
   ['.envelope-wax', 'wax'],
   ['.compose-choice[aria-pressed="true"], .register-letter[aria-pressed="true"]', 'chosen'],
-  ['.compose-choice, .lemon-card', 'slip'],
+  ['.compose-choice, .lemon-card, .rack-reply-letter', 'slip'],
   ['.register-jobs .is-done .job-box, .notebook-jobs .is-done .job-box', 'tag'],
   ['.job-box', 'kraft'],
   ['.register-letter, .sack-count, .register-sign.is-quiet', 'pale'],
-  ['.cabin-letter:not(.secret-card)', 'letter'],
+  ['.cabin-letter:not(.secret-card)', 'card'],
   ['.chat-card', 'chatcard'],
   ['.chat-head', 'chathead'],
   ['.from-santa .chat-bubble', 'saysSanta'],
@@ -70,21 +70,27 @@ const KINDS = [
   ['.welcome-card', 'storycard'],
   // The Christmas Vending page's paper (vending.js mounts this there too): the coloring desk's buttons and crayon tin, the
   // advent calendar's doors and card, and the plain picker shown when the 3D machine cannot come.
-  ['.color-tool.is-main, .cal-close, .cal-face[data-tone="red"]', 'tag'],
-  ['.cal-face[data-tone="green"], .color-crayons', 'pine'],
+  ['.color-tool.is-main:not(.is-thing), .cal-close, .cal-face[data-tone="red"]', 'tag'],
+  ['.cal-face[data-tone="green"]', 'pine'],
+  // The craft booth's workshop: its name on a board, the shelf of works, the crayon's name slip, the swatch cards, the
+  // sticker tray, the pencilled note, the card once a work is done.
+  ['.shop-title, .shop-shelf', 'wood'],
+  ['.color-name, .shop-note', 'slip'],
+  ['.shop-card, .machine-tag', 'letter'],
+  ['.shop-preset', 'pale'],
   ['.cal-face[data-tone="gold"]', 'gold'],
   ['.cal-face[data-tone="kraft"]', 'kraft'],
   ['.cal-note', 'letter'],
   ['.vending-picker', 'note'],
-  ['.color-tool, .cal-back, .cal-inside, .vending-picker button', 'pale'],
+  ['.color-tool:not(.is-thing), .cal-back, .cal-inside, .vending-picker button', 'pale'],
   ['.feed-slip-box', 'kraft'],
-  ['.cabin-caption, .cabin-tip, .cabin-away, .books-found, .shift-pin, .shift-file, .notebook-next', 'pinned'],
+  ['.cabin-caption, .cabin-tip, .cabin-away, .books-found, .shift-pin, .shift-file, .notebook-next, .rack-log, .sleigh-route', 'pinned'],
   ['.gearbox-hint, .desk-guide', 'pine'],
   ['.feed-basket, .play-basket', 'wood'],
   ['.wardrobe-item[aria-pressed="true"], .bag-item[aria-pressed="true"]', 'picked'],
   ['.inspect-card', 'frame'],
   ['.wardrobe-tabs button[aria-pressed="true"], .cabin-back, .cabin-letter-close, .wardrobe-reset, .hoist-hook, .hoist-release, .chat-close, .chat-send, .books-tools button, .books-enter, .gearbox-actions button, .desk-actions button, .register-sign, .theatre-close, .notebook-close, .inspect-close', 'tag'],
-  ['.wardrobe-tabs button, .wardrobe-item, .cabin-explore button, .theatre-again, .theatre-skip, .notebook-hint, .shift-pick, .bag-item, .bag-look, .inspect-flip, .chair-flip', 'pale'],
+  ['.wardrobe-tabs button, .wardrobe-item, .cabin-explore button, .theatre-again, .theatre-skip, .notebook-hint, .notebook-go, .shift-pick, .shift-tool, .shift-ask, .bag-item, .bag-look, .inspect-flip, .chair-flip', 'pale'],
   // The clue book's boards, with the edges of the leaves lying on each (`data-kind` of them, up to three); the inside of
   // its cover is a board like the left (upper) one.
   ...LEAVES.flatMap(n => [
@@ -399,6 +405,15 @@ const OBJECTS = {
     cut(paper, `M${end} ${2 + j(1)}H${width - 2 + j(2)}V${bottom + j(3)}H${end}L14 ${mid}Z`, '#f3e3c3', '#c9ae80');
     shape('circle', { cx: end + 5, cy: mid, r: 4.6, fill: '#e2cc9f' }, paper); shape('circle', { cx: end + 5, cy: mid, r: 2.1, fill: '#7a5236' }, paper);
     ink(`M${end + 5} ${mid}C${end - 4} ${mid - 9} 9 ${mid - 9} 2 ${mid - 4}M${end + 5} ${mid}C${end - 6} ${mid + 5} 10 ${mid + 9} 3 ${mid + 8}`, '#b5443c', paper, 1.8);
+  },
+  // A card in the village: a cream page laid on a kraft one turned a little, so two papers show at its edge, and a tiny
+  // snowflake cut in the kraft's lower corner (its title is a red ribbon of its own, cabin-banner.js).
+  card(paper, width, height, seed) {
+    const bottom = height - SHADOW - 1, under = shape('g', { transform: `rotate(.9 ${width / 2} ${bottom / 2})` }, paper);
+    cut(under, rounded(5, 6, width - 5, bottom - 2, seed, 10), '#e6d3ad', '#bfa274');
+    cut(paper, rounded(9, 3, width - 10, bottom - 8, seed + 5, 9), '#fffcf4', '#e8dcc6');
+    const [x, y] = [14, bottom - 9];
+    ink([0, 60, 120].map(a => { const c = Math.cos(a * Math.PI / 180) * 4.2, n = Math.sin(a * Math.PI / 180) * 4.2; return `M${(x - c).toFixed(1)} ${(y - n).toFixed(1)}L${(x + c).toFixed(1)} ${(y + n).toFixed(1)}`; }).join(''), '#fbf3df', paper, 1.3);
   },
   // The first visit's story card (santa.js): a cream page laid on a kraft one a little larger, so the paper's thickness
   // shows at its edge, and a sprig of holly in a lower corner (the ribbon round its top is a paper of its own).

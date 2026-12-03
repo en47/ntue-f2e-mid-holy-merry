@@ -750,15 +750,17 @@ export function deskDrawerFront({ paper }, { width, height }, state = {}) {
   shape('circle', { cx: 100, cy: h / 2 - 13, r: 4.2, fill: 'none', stroke: '#d9a441', 'stroke-width': 2.2 }, g);
 }
 // Its floor, seen from above (the front edge at the bottom): bare boards, darker toward the back, the brass-rimmed
-// magnifier on the left (until it is taken: `taken`) and the rocker blotter on the right, both near the front so they show
-// as it slides out.
+// magnifier on the left (until it is taken: `taken`) and the rocker blotter on the right (until it is taken: `blotter`),
+// both near the front so they show as it slides out.
 export function deskDrawerInside({ paper }, { width, height }, state = {}) {
   const g = shape('g', { transform: `scale(${width / 100})` }, paper), h = 100 * height / width;
   shape('rect', { x: 0, y: 0, width: 100, height: h, fill: '#6b4430' }, g);
   shape('rect', { x: 0, y: 0, width: 100, height: h * .3, fill: '#553524' }, g);
   for (const x of [25, 50, 75]) shape('path', { d: `M${x} 0V${h}`, stroke: '#553524', 'stroke-width': .8 }, g);
-  shape('path', { d: `M60 ${h * .62}Q74 ${h * .54} 88 ${h * .62}V${h * .74}Q74 ${h * .66} 60 ${h * .74}Z`, fill: '#8f5a3c' }, g);
-  shape('rect', { x: 71, y: h * .6, width: 6, height: h * .06, rx: 2, fill: '#6b4430' }, g); shape('circle', { cx: 74, cy: h * .6, r: 3.4, fill: GOLD }, g);
+  if (!state.blotter) {
+    shape('path', { d: `M60 ${h * .62}Q74 ${h * .54} 88 ${h * .62}V${h * .74}Q74 ${h * .66} 60 ${h * .74}Z`, fill: '#8f5a3c' }, g);
+    shape('rect', { x: 71, y: h * .6, width: 6, height: h * .06, rx: 2, fill: '#6b4430' }, g); shape('circle', { cx: 74, cy: h * .6, r: 3.4, fill: GOLD }, g);
+  }
   if (state.taken) return;
   shape('rect', { x: 30, y: h * .7, width: 22, height: 4, rx: 2, fill: '#8f5a3c', transform: `rotate(24 30 ${h * .7})` }, g);
   shape('circle', { cx: 26, cy: h * .66, r: 9, fill: '#cfe3ec', stroke: '#c48f32', 'stroke-width': 2.6 }, g);

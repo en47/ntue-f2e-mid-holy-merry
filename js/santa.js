@@ -4,6 +4,7 @@ import { mountCabinChat } from './components/cabin-chat.js';
 import { paperLayer, shape } from './components/paper-art.js';
 import { star } from './components/paper-props.js';
 import { headingGlyphs } from './data/heading-glyphs.js';
+import { askToTurn } from './components/rotate-hint.js';
 
 // The cabin loads on its own: the page, title and footer work even when WebGL or the model does not.
 const stage = document.querySelector('#cabin-stage'), status = document.querySelector('#cabin-status'), away = document.querySelector('#cabin-away');
@@ -27,7 +28,7 @@ const chat = mountCabinChat(stage, { onOpen: () => play?.chat(), onNote: () => p
 // Corners already found stay found on this browser (a convenience: an empty store just starts over).
 // Ids no longer in the yard (the elf that used to sit in a fir) are dropped.
 let found = new Set(); try { found = new Set((JSON.parse(localStorage.getItem(FOUND)) || []).filter(id => SPOTS.includes(id))); } catch { /* start fresh */ }
-let cabin = null, play = null, generation = 0, enterTimer = 0;
+let cabin = null, play = null, generation = 0, enterTimer = 0, stopTurn = () => {};
 const progress = value => { stage.dataset.progress = String(Math.round(value * 100)); };
 const markExplore = () => explore.forEach(button => button.classList.toggle('is-found', found.has(button.dataset.spot)));
 
@@ -161,7 +162,8 @@ async function mountCabin(fly = true) {
     if (found.size) cabin.repaint('sign', { stars: found.size });
     play.restore([...found]);
     stage.dataset.state = 'ready'; stage.dataset.santa = 'home'; progress(1);
-    const arrive = () => cabin?.arrive().then(() => { showTip(); play?.arrived(); });
+    // On a phone held upright, a gentle word about turning it sideways comes first (rotate-hint.js); the welcome after.
+    const arrive = () => cabin?.arrive().then(() => { stopTurn = askToTurn(stage, () => { if (run === generation) { showTip(); play?.arrived(); } }); });
     if (document.documentElement.classList.contains('is-loading')) addEventListener('site-loader:done', arrive, { once: true }); else arrive();
     const welcome = status.textContent = '聖誕老人在屋裡烤火。點小屋就能推門進去，也可以左右轉轉，看看整座村子。';
     result.santa.then(home => {
@@ -178,6 +180,6 @@ async function mountCabin(fly = true) {
     if (run === generation) stage.setAttribute('aria-busy', 'false');
   }
 }
-window.addEventListener('pagehide', () => { generation++; clearTimeout(enterTimer); welcome?.stop(); play?.destroy(); play = null; cabin?.destroy(); cabin = null; });
+window.addEventListener('pagehide', () => { generation++; clearTimeout(enterTimer); stopTurn(); welcome?.stop(); play?.destroy(); play = null; cabin?.destroy(); cabin = null; });
 window.addEventListener('pageshow', event => { if (event.persisted) mountCabin(false); });
 mountCabin();

@@ -10,6 +10,8 @@ import { paperLayer } from './paper-art.js';
 import { MEALS, eat, full, mealsToday } from '../services/cabin-progress.js';
 import { FEED_ORDER, FEED_TABLE, feedsNext } from '../services/cabin-story.js';
 import { FEED } from '../data/cabin-jobs.js';
+import { banner } from './cabin-banner.js';
+import { TITLES } from '../data/cabin-titles.js';
 
 // The care log's lines, oldest first: O.'s in gold (O.'s colour, cabin-art.js), the rest in pencil; today's only once he
 // has had his lichen.
@@ -20,9 +22,9 @@ const centre = rect => ({ x: rect.left + rect.width / 2, y: rect.top + rect.heig
 const near = (point, rect, pad) => rect && point.x >= rect.left - pad && point.x <= rect.left + rect.width + pad && point.y >= rect.top - pad && point.y <= rect.top + rect.height + pad;
 
 // A volunteer owing him his care (`wants`) finds in the basket what the barn's feeding table lists (and the gingerbread):
-// he takes them only in the order of their times (cabin-story.js); a wrong one and the round starts again. Fed for the
+// he takes them only in the order of their times (cabin-story.js); a wrong one he turns down, and it goes back. Fed for the
 // job, it does not count among the day's meals, so it can be done even once he is full. Each food has its name tag hung
-// under it; once the table on the barn door has been read, a copy is pinned over the basket and ticked as he eats.
+// under it; a copy of the barn door's table is pinned over the basket and ticked as he eats.
 export function feedGame({ layer, stage, cabin, say, later, sound, progress, save, bag, onFound, burst, art, paper, wants = () => false, onTask = () => {}, clue = () => {} }) {
   const events = new AbortController(), on = (node, type, handler) => node.addEventListener(type, handler, { signal: events.signal });
   const at = event => { const box = stage.getBoundingClientRect(); return { x: event.clientX - box.left, y: event.clientY - box.top }; };
@@ -70,7 +72,8 @@ export function feedGame({ layer, stage, cabin, say, later, sound, progress, sav
   on(slip, 'click', () => {
     sound.play('open'); say('');
     const card = element('article', 'cabin-letter cabin-note care-log-card', layer); card.setAttribute('aria-label', LOG.title);
-    const lines = [['log-title', LOG.title], ['log-gold', LOG.gold], ['log-pencil', LOG.ginger], ...fed() ? [['log-pencil', LOG.today]] : []];
+    banner(card, TITLES.careLog);
+    const lines = [['log-gold', LOG.gold], ['log-pencil', LOG.ginger], ...fed() ? [['log-pencil', LOG.today]] : []];
     for (const [kind, text] of lines) element('p', `note-line ${kind}`, card).textContent = text;
     const back = element('button', 'cabin-letter-close', card); back.type = 'button'; back.textContent = LOG.back; clue('care-log');
     on(back, 'click', () => { card.remove(); sound.play('remove'); slip.focus({ preventScroll: true }); });
@@ -90,9 +93,9 @@ export function feedGame({ layer, stage, cabin, say, later, sound, progress, sav
 
   say(job ? FEED.start : bag.holds('lichen') ? '麋鹿聞到你口袋裡的地衣，抽了抽鼻子。牠身後有個餵食槽。' : '從籃子拿食物，拖到麋鹿嘴邊餵牠吃吧！');
   const tray = element('div', 'feed-tray', layer), meter = element('p', 'feed-meter', tray), basket = element('div', 'feed-basket', tray);
-  // On the job, the feeding table as it is pinned on the barn door (once read there): a box by each line, ticked as he eats
-  // it in its turn, all cleared when he shakes his head.
-  const table = job && progress.clues.includes('feed-table') ? element('div', 'feed-slip', null) : null;
+  // On the job, a copy of the feeding table on the barn door, pinned over the basket: a box by each line, ticked as he
+  // eats it in its turn.
+  const table = job ? element('div', 'feed-slip', null) : null;
   if (table) {
     tray.prepend(table); table.setAttribute('aria-hidden', 'true');
     element('p', 'feed-slip-title', table).textContent = FEED.title;
@@ -162,9 +165,10 @@ export function feedGame({ layer, stage, cabin, say, later, sound, progress, sav
 
   // The job's round: the next by the table's clock is eaten; anything else, he shakes his head and it starts again.
   function serve(kind, button, ghost, mouth) {
+    // Not yet: he shakes his head, that one goes back, and what he has eaten stays eaten.
     if (!feedsNext(served, kind)) {
-      served = []; cabin.reindeerAct('shake'); sound.play('refuse'); speak('嗯……現在還不是吃這個的時候。');
-      if (table) { table.querySelectorAll('.is-ticked').forEach(row => row.classList.remove('is-ticked')); shake(); }
+      cabin.reindeerAct('shake'); sound.play('refuse'); speak('嗯……現在還不是吃這個的時候。');
+      if (table) shake();
       fly(ghost, centre(local(button.getBoundingClientRect())), false); say(FEED.wrong); return;
     }
     served.push(kind); if (mouth) fly(ghost, centre(mouth), true); table?.querySelector(`[data-food="${kind}"]`).classList.add('is-ticked');

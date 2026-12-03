@@ -123,6 +123,8 @@ export function mountCabinChat(stage, { onOpen = () => {}, onNote = () => {} } =
     // He has something to say: the portrait calls until he has said it.
     call(on) { calling = on; panel.classList.toggle('is-calling', on); describe(); },
     show,
+    // Folded away once what was said leads somewhere else (to the register, home).
+    hide,
     destroy() { panel.remove(); },
     // While Santa is out the corner shows his note instead, and an open card folds away.
     setAway(out) {
