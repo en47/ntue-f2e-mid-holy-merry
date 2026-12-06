@@ -1,22 +1,27 @@
+import { isVisitor } from './firebase-client-core.js';
+
 export function createWishRepository(sdk, client) {
   const { auth, db } = client;
   const user = () => { if (!auth.currentUser) throw new Error('Sign in first'); return auth.currentUser; };
   const part = value => { if (typeof value !== 'string' || !value || value.includes('/')) throw new Error('Invalid document ID'); return value; };
   const privateRef = (uid, id) => sdk.doc(db, 'users', part(uid), 'wishes', part(id));
   const publicRef = id => sdk.doc(db, 'publicWishes', part(id));
+  const iso = value => value?.toDate?.().toISOString() ?? null;
   const plain = (snapshot, ownerUid) => snapshot.exists() ? {
     ...snapshot.data(), id: snapshot.id, ownerUid,
-    createdAt: snapshot.data().createdAt?.toDate().toISOString() ?? null,
+    createdAt: iso(snapshot.data().createdAt), ...(snapshot.data().repliedAt ? { repliedAt: iso(snapshot.data().repliedAt) } : {}),
   } : null;
+  // The one writing: an anonymous visitor, or the same one upgraded to Google (services/account-core.js).
+  const visitor = () => { const current = user(); if (!isVisitor(current)) throw new Error('Visitor session required'); return current; };
   const sameLetter = (a,b) => ['nickname','content','visibility'].every(k=>a[k]===b[k]);
   function draft(input) {
-    const current = user(); if (!current.isAnonymous) throw new Error('Anonymous visitor required');
+    const current = visitor();
     const nickname = input.nickname?.trim(), content = input.content?.trim(), visibility = input.visibility;
     if (!nickname || nickname.length > 20 || !content || content.length > 300 || !['private','public'].includes(visibility)) throw new Error('Invalid wish');
     return Object.freeze({ id: sdk.doc(sdk.collection(db, 'users', current.uid, 'wishes')).id, ownerUid: current.uid, nickname, content, visibility });
   }
   async function submitWish(letter) {
-    const current = user(); if (!current.isAnonymous || letter.ownerUid !== current.uid) throw new Error('Wish owner mismatch');
+    const current = visitor(); if (letter.ownerUid !== current.uid) throw new Error('Wish owner mismatch');
     const ref = privateRef(current.uid, letter.id);
     // A transaction fails offline instead of silently queueing a "successful" delivery.
     // Keep the same draft ID for a retry after an uncertain connection outcome.
@@ -77,5 +82,20 @@ export function createWishRepository(sdk, client) {
       else if(copy.exists())transaction.delete(published);
     });
   }
-  return { get uid(){return user().uid;}, draft, submitWish, latestWish, publicWishes, pendingWishes, wishesByStatus, reviewWish };
+  // My mailbox: every letter of mine (the newest first, as many as the rules let one read at once) with its state and
+  // Santa's reply if one has come.
+  async function myWishes() {
+    const uid = visitor().uid;
+    const result = await sdk.getDocsFromServer(sdk.query(sdk.collection(db,'users',uid,'wishes'),sdk.orderBy('createdAt','desc'),sdk.limit(60)));
+    return result.docs.map(snapshot => plain(snapshot, uid));
+  }
+  async function markReplyRead(id) { await sdk.updateDoc(privateRef(visitor().uid, id), { replyRead: true }); }
+  // Santa's reply, written by hand in the admin page: on the private original only; writing it again replaces it and
+  // it comes unread again.
+  async function replyToWish(uid, id, text) {
+    const reply = typeof text === 'string' ? text.trim() : '';
+    if (!reply || reply.length > 600) throw new Error('Invalid reply');
+    await sdk.updateDoc(privateRef(uid, id), { reply, repliedAt: sdk.serverTimestamp(), repliedBy: user().uid, replyRead: false });
+  }
+  return { get uid(){return user().uid;}, draft, submitWish, latestWish, publicWishes, pendingWishes, wishesByStatus, reviewWish, myWishes, markReplyRead, replyToWish };
 }

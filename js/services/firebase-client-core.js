@@ -4,15 +4,18 @@ export function localEmulatorTarget(hostname) {
   if (!['localhost', '127.0.0.1'].includes(hostname)) return null;
   return { config: { apiKey: 'emulator-only-key', projectId: 'demo-holy-merry' }, emulator: { host: '127.0.0.1', authPort: 9099, firestorePort: 8080 } };
 }
+// A visitor is an anonymous session, or one upgraded to (or signed in with) Google to keep its letters.
+export const isVisitor = user => Boolean(user && (user.isAnonymous || user.providerData?.some(each => each.providerId === 'google.com')));
 // SDK injection keeps the real client usable in both browser and emulator tests.
-export function createFirebaseClients(sdk, config, databaseId = '(default)', emulator = null) {
+// `prefix` names the apps (tests stand up more than one "device" in one process).
+export function createFirebaseClients(sdk, config, databaseId = '(default)', emulator = null, prefix = 'holy-merry') {
   if (emulator && !config.projectId.startsWith('demo-')) throw new Error('Emulators require a demo project');
   const instances = new Map(), pending = new Map();
   async function getClient(role = 'visitor') {
     if (!['visitor', 'admin'].includes(role)) throw new Error('Unknown Firebase role');
     if (pending.has(role)) return pending.get(role);
     const ready = (async () => {
-      const name = `holy-merry-${role}`;
+      const name = `${prefix}-${role}`;
       const app = sdk.getApps().find(a => a.name === name) || sdk.initializeApp(config, name);
       const auth = sdk.getAuth(app), db = sdk.getFirestore(app, databaseId);
       if (emulator) {
@@ -32,7 +35,7 @@ export function createFirebaseClients(sdk, config, databaseId = '(default)', emu
     visitorLogin = (async () => {
       const client = await getClient('visitor');
       if (!client.auth.currentUser) await sdk.signInAnonymously(client.auth);
-      if (!client.auth.currentUser.isAnonymous) throw new Error('Visitor must use an anonymous session');
+      if (!isVisitor(client.auth.currentUser)) throw new Error('Visitor must use an anonymous or Google session');
       return client;
     })();
     try { return await visitorLogin; } finally { visitorLogin = null; }

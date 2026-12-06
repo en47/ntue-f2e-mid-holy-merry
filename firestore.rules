@@ -8,6 +8,12 @@ service cloud.firestore {
     }
     function owner(uid) { return signedIn() && request.auth.uid == uid; }
     function bounded(max) { return request.query.limit != null && request.query.limit <= max; }
+    // Visitors write as an anonymous session, or the same session upgraded to Google to keep their letters (no email is
+    // stored in Firestore); an admin's email/password session never writes as a visitor.
+    function visitorProvider() { return request.auth.token.firebase.sign_in_provider in ['anonymous', 'google.com']; }
+    function validReply(d) {
+      return d.reply is string && d.reply.size() >= 1 && d.reply.size() <= 600 && d.reply.matches('(?s).*[^\\s].*');
+    }
     function validLetter(d) {
       return d.nickname is string && d.nickname.size() >= 1 && d.nickname.size() <= 20
         && d.nickname.matches('.*[^\\s].*')
@@ -31,7 +37,7 @@ service cloud.firestore {
     match /users/{uid}/wishes/{id} {
       allow get: if owner(uid) || admin();
       allow list: if (owner(uid) && bounded(60)) || (admin() && bounded(50));
-      allow create: if owner(uid) && request.auth.token.firebase.sign_in_provider == 'anonymous'
+      allow create: if owner(uid) && visitorProvider()
         && request.resource.data.keys().hasAll(['nickname', 'content', 'visibility', 'status', 'createdAt'])
         && request.resource.data.keys().hasOnly(['nickname', 'content', 'visibility', 'status', 'createdAt'])
         && validLetter(request.resource.data) && request.resource.data.status == 'pending'
@@ -44,6 +50,16 @@ service cloud.firestore {
             && matchesSource(publication(id), request.resource.data, uid))
           || (request.resource.data.status == 'rejected'
             && !existsAfter(/databases/$(database)/documents/publicWishes/$(id))));
+      // Santa's reply: written (or rewritten) by an admin, on the private original only, read by its owner alone; it
+      // leaves the letter and its review as they are, and comes unread.
+      allow update: if admin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reply', 'repliedAt', 'repliedBy', 'replyRead'])
+        && validReply(request.resource.data) && request.resource.data.repliedAt == request.time
+        && request.resource.data.repliedBy == request.auth.uid && request.resource.data.replyRead == false;
+      // The owner marks a reply read, and nothing else.
+      allow update: if owner(uid) && visitorProvider() && 'reply' in resource.data
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['replyRead'])
+        && request.resource.data.replyRead == true;
       allow delete: if false;
     }
     // Collection-group moderation reads require a server-verified admin claim.

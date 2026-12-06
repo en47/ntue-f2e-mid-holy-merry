@@ -1,0 +1,34 @@
+{
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      "firebase.hosting.json",
+      "firebase.final.json",
+      "firestore.rules",
+      "firestore.indexes.json",
+      "**/.*",
+      "**/*.log",
+      "**/.*/**",
+      "**/node_modules/**",
+      "docs/**",
+      "scripts/**",
+      "tests/**",
+      "tools/**",
+      "**/*.md",
+      "package.json",
+      "package-lock.json",
+      "screenshots/**",
+      "bug/**",
+      "assets/models/wish-tree.glb",
+      "assets/models/wish-elf.glb",
+      "assets/models/reindeer.glb",
+      "assets/models/santa-dance.glb",
+      "assets/models/santa-claus.glb",
+      "assets/models/santa-seated.glb",
+      "assets/santa claus.glb",
+      "assets/*music*.mp3"
+    ],
+    "site": "holymerry-final"
+  }
+}

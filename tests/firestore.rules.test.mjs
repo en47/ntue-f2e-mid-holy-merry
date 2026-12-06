@@ -98,3 +98,31 @@ test('pending private wish can be rejected without publication',async()=>{
   await assertSucceeds(updateDoc(ref(db),{status:'rejected',reviewedAt:serverTimestamp(),reviewedBy:'moderator'}));
   await assertFails(getDoc(ref(visitor('bob'))));await assertSucceeds(getDoc(ref(visitor('alice'))));
 });
+// 2026-12-06 Google 登入與聖誕老人回信（docs/LOGIN-REPLY.md）。
+const google=uid=>env.authenticatedContext(uid,{firebase:{sign_in_provider:'google.com'}}).firestore();
+const reply=(extra={})=>({reply:'親愛的小雪：收到你的信了。',repliedAt:serverTimestamp(),repliedBy:'moderator',replyRead:false,...extra});
+test('a visitor upgraded to Google writes and reads their own letters like an anonymous one',async()=>{
+  const db=google('alice');await assertSucceeds(setDoc(ref(db),letter()));
+  await assertSucceeds(getDocs(query(collection(db,'users','alice','wishes'),orderBy('createdAt','desc'),limit(60))));
+  await assertFails(setDoc(ref(google('bob')),letter()));
+});
+test('only an admin writes Santa\'s reply, on the private original, unread, without touching the letter',async()=>{
+  await create();
+  for(const db of [visitor('alice'),google('alice'),visitor('bob')])await assertFails(updateDoc(ref(db),reply()));
+  const m=moderator();
+  for(const extra of [{reply:''},{reply:'  \n '},{reply:'a'.repeat(601)},{reply:42},{repliedBy:'someone'},{replyRead:true},{repliedAt:Timestamp.fromMillis(1)},{content:'changed'},{status:'approved'}])await assertFails(updateDoc(ref(m),reply(extra)));
+  await assertSucceeds(updateDoc(ref(m),reply()));
+  await assertSucceeds(updateDoc(ref(m),reply({reply:'再寫一次也可以，又變成未讀。'})));
+});
+test('the owner alone reads the reply and may only mark it read',async()=>{
+  await create();await updateDoc(ref(moderator()),reply());
+  await assertFails(getDoc(ref(visitor('bob'))));
+  const db=visitor('alice');await assertSucceeds(getDoc(ref(db)));
+  for(const change of [{replyRead:false},{reply:'我自己改'},{replyRead:true,content:'changed'},{replyRead:true,repliedBy:'alice'}])await assertFails(updateDoc(ref(db),change));
+  await assertSucceeds(updateDoc(ref(db),{replyRead:true}));
+  await assertFails(updateDoc(ref(visitor('bob')),{replyRead:true}));
+});
+test('a letter without a reply cannot be marked read, and moderation still works beside replies',async()=>{
+  await create();await assertFails(updateDoc(ref(visitor('alice')),{replyRead:true}));
+  await updateDoc(ref(moderator()),reply());await assertSucceeds(approve());
+});

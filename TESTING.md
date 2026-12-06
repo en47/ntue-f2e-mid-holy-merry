@@ -1772,3 +1772,7 @@ node --experimental-vm-modules tests/smoke.mjs
 - 同日：存成圖片依裝置分流（`docs/SAVE-PICTURE.md`）：LINE 等內建瀏覽器與不能分享的 iPhone 跳出長按存圖的大圖卡，能分享的手機開系統分享選單，電腦直接下載。桌機下載與模擬 LINE 實測通過；`npm test` 通過（node:test 156 項）。iPhone 實機待測。
 - 同日：手機直拿的畫面比例（`docs/PHONE-FRAMING.md`）：Vending 填滿螢幕、分販賣機／街道／降臨曆三段推近，左右紙箭頭轉段，標題固定在上方；Santa 屋外推近小屋、上方加 Santa's Cabin 標題、兩個箭頭的「左右滑動」提示、郵筒在畫面外時信封停在邊緣指路。手機與桌機截圖確認、沒有頁面錯誤；`npm test` 通過。
 - 同日：Santa 解謎加標線（`docs/SANTA-GUIDES.md`）：第一次遇到絞盤、餵食籃、交接表工具、分信、雪橇、齒輪、曲柄、音樂盒鑰匙時，紙條寫怎麼操作、紅鉛筆虛線與虛線圈指到它，碰過就收起。電腦紙條放卡片外，手機從卡片自己的說明拉虛線（不蓋內容、不推版面）。SVG 圖層要用 hidden 屬性才藏得起來（原本留下殘影）。`check-santa-playthrough.mjs` 桌機與手機都通過（腳本先略過「轉成橫的」提示）；`npm test` 通過。
+
+## 2026-12-07 登入與回信的後端
+
+- `docs/LOGIN-REPLY.md`：匿名升級 Google（不存 email）、已有帳號時的衝突提醒與切換、登出、LINE 擋登入；我的信箱、管理員回信、標已讀；規則只新增。`npm run test:firebase` 23 項全部通過；`npm test` 通過。
