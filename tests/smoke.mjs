@@ -1420,7 +1420,7 @@ await test('game2：五關牌數、秒數、雙卡翻牌計數、錯配鎖定與
     assert.equal(env.root.dataset.state, 'level-completing');
     env.flush(500);
     assert.equal(env.root.dataset.state, index === 4 ? 'complete' : 'level-complete');
-    assert.ok(env.element('#modal-banner').src.endsWith(index === 4 ? '/win.PNG' : '/next.PNG'));
+    assert.ok(env.element('#modal-banner').src.endsWith(index === 4 ? '/images/game2/win.webp' : '/images/game2/next.webp'));
     if (index < 4) env.element('#modal-btn').dispatch('click');
   }
   assert.equal(env.root.events.filter(e => e.type === 'matching:complete').length, 1);
@@ -1434,7 +1434,7 @@ await test('game2：逾時重玩當關、Restart 回第一關與延遲回呼清�
   assert.equal(env.game.getState().level, 2);
   for (let i = 0; i < 40; i++) [...env.intervals.values()].forEach(callback => callback());
   assert.equal(env.root.dataset.state, 'timeout'); assert.equal(env.game.getState().remainingTime, 0);
-  assert.ok(env.element('#modal-banner').src.endsWith('/timeout.PNG'));
+  assert.ok(env.element('#modal-banner').src.endsWith('/images/game2/timeout.webp'));
   env.element('#modal-btn').dispatch('click'); assert.equal(env.game.getState().level, 2); assert.equal(env.game.getState().remainingTime, 40);
   env.element('#restart-btn').dispatch('click'); assert.equal(env.game.getState().level, 1); assert.equal(env.game.getState().remainingTime, 25);
   const board = env.element('#card-grid'); const first = board.children[0];

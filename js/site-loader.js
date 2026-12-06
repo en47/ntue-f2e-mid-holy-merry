@@ -71,6 +71,8 @@
     vending: function () { var stage = document.querySelector('#vending-stage'); return stage && stage.dataset.state !== 'loading'; },
     wish: function () { var scene = document.querySelector('#scene-loading'); if (!scene || !scene.hidden) return false; var room = scene.parentElement.dataset; return room.cloud !== undefined && Number(room.envelopes || 0) >= Number(room.cloud); },
   };
+  // The games sit in iframes below the first screen: they go on loading after the page shows (its own model is the wait).
+  var later = { game: true };
   function finish() {
     if (done) return; done = true; clearTimeout(timer);
     root.classList.remove('is-loading');
@@ -87,7 +89,7 @@
   function check() {
     var elapsed = Date.now() - started;
     if (steps.length) tread();
-    if (elapsed >= MAX_WAIT || (loaded && elapsed >= minimum && (ready[page] || function () { return true; })())) {
+    if (elapsed >= MAX_WAIT || ((loaded || later[page]) && elapsed >= minimum && (ready[page] || function () { return true; })())) {
       finish(); return;
     }
     timer = setTimeout(check, 120);

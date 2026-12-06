@@ -7,8 +7,9 @@ export const levelConfig = [
   { level: 4, pairs: 10, time: 70, gridClass: 'grid-lvl-4' },
   { level: 5, pairs: 12, time: 85, gridClass: 'grid-lvl-5' },
 ];
-const imageBase = new URL('../../vendor/game2/images/', import.meta.url);
-const image = filename => new URL(filename, imageBase).href;
+// WebP copies of the original's pictures (scripts/build-game-images.py); the names stay the original's.
+const imageBase = new URL('../../images/game2/', import.meta.url);
+const image = filename => new URL(filename.replace(/\.png$/i, '.webp'), imageBase).href;
 const giftNames = ['薑餅人', '聖誕襪', '水晶球', '冬青', '鈴鐺', '手套', '聖誕帽', '星星', '拐杖糖', '聖誕樹', '雪人', '聖誕球'];
 
 export function initChristmasMatchingGame(root) {

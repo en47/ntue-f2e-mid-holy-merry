@@ -129,7 +129,7 @@
 
 /* 卡牌背面：未開的禮物盒蓋 */
 .hm-matching .card-back {
-  background-image: url('../vendor/game2/images/蓋子.png');
+  background-image: url('../images/game2/蓋子.webp');
   background-size: contain;
   background-position: center;
   background-repeat: no-repeat;
@@ -138,7 +138,7 @@
 /* 卡牌正面：開箱底座 + 禮物物品 */
 .hm-matching .card-front {
   transform: rotateY(180deg);
-  background-image: url('../vendor/game2/images/盒子.png');
+  background-image: url('../images/game2/盒子.webp');
   background-size: contain;
   background-position: center;
   background-repeat: no-repeat;

@@ -18,6 +18,7 @@
       "package.json",
       "package-lock.json",
       "screenshots/**",
+      "bug/**",
       "assets/models/wish-tree.glb",
       "assets/models/wish-elf.glb",
       "assets/models/reindeer.glb",

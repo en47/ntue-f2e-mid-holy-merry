@@ -1763,3 +1763,9 @@ node --experimental-vm-modules tests/smoke.mjs
 
 - 依 `docs/SANTA-FLOW-REVIEW.md` 全部項目實作，說明在 `docs/SANTA-SIMPLIFY.md`：交接表先用吸墨器吸乾、放大鏡看記號、每格即時判斷、只剩三格要對照旁邊的紀錄；分信 5 封、郵戳標前／後半夜、旁邊交接表亮格、放錯當場彈回、在分揀架回信；絞盤自己扣上；餵食表與雪橇路線一直附在旁邊、做錯只退回那一步；特大齒輪半埋在雪裡點一下就能用、軸釘有正確大小的虛線圈；聖誕老人自己出門、自己回來、把登記簿帶給你；「我想回家」直接結局 A；四件做完是「最後的選擇」卡片；舊紀錄簿改成支線；線索本有「帶我去」。
 - `npm test` 通過（smoke 全組＋node:test 152 項）。`scripts/check-santa-playthrough.mjs` 已改成新流程。
+
+## 2026-12-06 老師回饋：載入速度
+
+- 新增 `scripts/check-load-speed.mjs`（模擬手機 CPU 慢 4 倍、4G、真的顯示卡，每頁 10 秒內）；說明在 `docs/LOAD-SPEED.md`。
+- Game：兩個遊戲的圖片改用 WebP（`scripts/build-game-images.py`，26 張 14.4 MB → 2.1 MB），載入畫面不再等下面的遊戲 iframe；8.5 秒 → 4.5 秒。兩個遊戲實際開始玩，圖片都正常、沒有 404。六頁都在 10 秒內。
+- `npm test` 通過（node:test 152 項）。
