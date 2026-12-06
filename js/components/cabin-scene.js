@@ -18,11 +18,11 @@ const RETURN_AFTER = 1600, PAPER_EDGE = 0xefe1c4, STONE = 0xd9d1c3, SNOWFIELD = 
 // Where each view stands and looks. `heading` turns the view left, `pitch` tips it down (radians). Outside, the eye stands
 // in the same spot on every screen, so the fair and the coast lie the same way round on a phone as on a desktop; a narrow
 // screen gets a wider lens instead (`span` is the least it must see across, between `fov` and `tallFov`), but a phone
-// held upright is drawn in (`tallSpan`, `tallPitch`) until the cabin fills its width as the other pages' pictures do, a
-// little low, under the page's title (santa.js). It may turn a quarter circle either way. Inside, it stands a few steps
+// held upright is drawn in (`tallSpan`, `tallPitch`) on the cabin and its name board beside it, turned a little left
+// (`tallHeading`) so the board, the page's title, is whole. It may turn a quarter circle either way. Inside, it stands a few steps
 // in from the door and turns all the way round, up to the rafters and down to the rug.
 const VIEWS = {
-  outside: { eye: [0, 2.2, 11.5], heading: 0, tallHeading: 0, pitch: .05, tallPitch: -.02, span: 56, tallSpan: 31, fov: 36, tallFov: 76, turn: Math.PI / 2, minPitch: -.12, maxPitch: .3 },
+  outside: { eye: [0, 2.2, 11.5], heading: 0, tallHeading: .1, pitch: .05, tallPitch: .07, span: 56, tallSpan: 33, fov: 36, tallFov: 76, turn: Math.PI / 2, minPitch: -.12, maxPitch: .3 },
   inside: { eye: INSIDE.eye, heading: INSIDE.heading, tallHeading: INSIDE.tallHeading, pitch: INSIDE.pitch, tallPitch: INSIDE.tallPitch, span: 92, fov: 58, tallFov: 80, turn: Infinity, minPitch: -1.1, maxPitch: 1.1 },
 };
 // Each corner of the yard is a view of its own: the camera steps up to it and holds still while you play there. `aside`
@@ -1229,7 +1229,9 @@ export async function mountCabin(stage, { onProgress = () => {}, onView = () => 
     else if (event.key === 'Home' && !trip) { goalHeading = home(); goalPitch = VIEWS[view].pitch; wake(); }
   });
 
-  ready = true; frameView();
+  // (placed before it counts as ready, so the view starts where this screen's settings put it: on a phone held upright,
+  // turned a little left to take in the name board; and coming out of the cabin later goes back there)
+  frameView(); ready = true; away = { heading: goalHeading, pitch: goalPitch };
   if (flying) {
     perched = true; eye.set(...ARRIVAL.eye); goalEye.copy(eye); heading = goalHeading = ARRIVAL.heading; pitch = goalPitch = ARRIVAL.pitch; fov = goalFov = ARRIVAL.fov;
   }

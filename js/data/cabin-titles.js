@@ -25,5 +25,4 @@ export const TITLES = {
   wish: ['Make a Wish', '許一個願望'],
   stay: ['Stay On', '留下來'],
   home: ['Going Home', '踏上回家的路'],
-  turn: ['Turn It Sideways', '把手機轉成橫的'],
 };

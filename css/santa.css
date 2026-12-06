@@ -1544,29 +1544,7 @@ html.theatre-open { overflow: hidden; }
 /* 收尾工作的郵票：有卡片開著時蓋在卡片左下角（壓住卡片邊，不蓋標題和字）。 */
 .volunteer-stamp.is-on-card { right: auto; z-index: 9; width: 5rem; rotate: -8deg; }
 @media (max-width: 700px) { .volunteer-stamp.is-on-card { width: 4.4rem; } }
-/* 手機直拿時的橫放提示（rotate-hint.js）：村子上蓋一層淡淡的米白，中間一張字卡；紙雕小手機從直的轉成橫的，旁邊是紅鉛筆畫的弧線箭頭，
-   幾片紙雪花慢慢飄。只有手機那一層在轉（transform）；減少動態時手機直接橫躺、雪花不動。 */
-.turn-veil { position: absolute; inset: 0; z-index: 12; background: #fbf6ea8c; transition: opacity .4s ease; }
-.turn-veil.is-gone { opacity: 0; pointer-events: none; }
-.turn-card { width: min(19rem, calc(100% - 2rem)); text-align: center; }
-.turn-scene { position: relative; width: 9.5rem; aspect-ratio: 140 / 120; margin: .2rem auto .6rem; }
-.turn-scene .art-layer { position: absolute; inset: 0; width: 100%; height: 100%; }
-.turn-arrow { position: absolute; inset: 0; }
-.turn-phone { position: absolute; left: 30%; top: 8%; width: 30%; aspect-ratio: 60 / 100; transform-origin: 50% 50%; animation: turn-phone 3.6s ease-in-out infinite; }
-.turn-flake { position: absolute; top: 0; left: calc(8% + var(--i) * 36%); width: 1rem; aspect-ratio: 1; opacity: .9; animation: turn-flake 4.8s linear calc(var(--i) * -1.6s) infinite; }
-.turn-words { margin: 0 0 .8rem; color: var(--ink); font-family: var(--font-hand); font-size: var(--fs-body); line-height: 1.7; }
-.turn-skip { margin: 0 auto .2rem; }
-@keyframes turn-phone { 0%, 22% { rotate: 0deg; } 50%, 82% { rotate: 90deg; } 100% { rotate: 0deg; } }
-@keyframes turn-flake { from { translate: 0 -10%; rotate: 0deg; } to { translate: .6rem 640%; rotate: 160deg; } }
-@media (prefers-reduced-motion: reduce) { .turn-phone { animation: none; rotate: 90deg; } .turn-flake { animation: none; translate: 0 200%; } .turn-veil { transition: none; } }
-.turn-words span { display: inline-block; }
-
-/* 手機直拿：鏡頭推近小屋，頁面標題 Santa's Cabin 放在上方置中（跟前四頁的大標題同一個位置，只在屋外）；觸控時小屋下方的兩個紙箭頭左右輕擺，告訴玩家可以左右滑動環顧。 */
-.cabin-heading { display: none; }
-.cabin-stage:has(.cabin-welcome, .cabin-letter, article.gearbox, .secret-card) .cabin-heading { visibility: hidden; }
-@media (max-width: 700px) and (orientation: portrait) {
-  .cabin-stage[data-view="outside"] .cabin-heading { position: absolute; z-index: 2; left: 50%; top: 2.4%; display: block; width: min(72%, 300px); margin: 0; translate: -50% 0; pointer-events: none; }
-}
+/* 每次進到這頁、載入完、鏡頭落下後：小屋下方兩個箭頭的紙卡左右輕擺，告訴玩家可以左右滑動（滑鼠是拖曳）環顧，碰一下或幾秒後收起，再接著歡迎卡或提示。手機直拿時鏡頭推近，連同木牌 Santa's Cabin 一起框進來當標題。 */
 .cabin-look { position: absolute; z-index: 3; left: 50%; bottom: 9%; display: grid; justify-items: center; gap: .2rem; translate: -50% 0; pointer-events: none; transition: opacity .5s ease; }
 .cabin-look.is-gone { opacity: 0; }
 .cabin-look-art { position: relative; display: block; width: 96px; aspect-ratio: 120 / 56; filter: drop-shadow(0 3px 2px #3a261b33); }
