@@ -76,7 +76,7 @@ const KINDS = [
   // sticker tray, the pencilled note, the card once a work is done.
   ['.shop-title, .shop-shelf', 'wood'],
   ['.color-name, .shop-note', 'slip'],
-  ['.shop-card, .machine-tag', 'letter'],
+  ['.shop-card, .shop-photo-card, .machine-tag', 'letter'],
   ['.shop-preset', 'pale'],
   ['.cal-face[data-tone="gold"]', 'gold'],
   ['.cal-face[data-tone="kraft"]', 'kraft'],

@@ -44,6 +44,8 @@ export const VENDING = {
   empty: '先替它塗上一點顏色吧。', full: '貼紙已經貼滿了。', howTo: '選一支蠟筆，點一塊就塗上顏色',
   doneTitle: '完成了！', doneLine: name => `${name}已經放上工坊的展示架了。`, finished: name => `${name}完成了，放上展示架。`,
   file: id => `holy-merry-${id}.png`,
+  // Where a download cannot reach the photos (an app's own browser, an iPhone that cannot share): the picture, large.
+  holdToSave: '長按圖片，選「加入照片」就能存到手機', holdDone: '好了', photoAlt: name => `塗好的${name}`,
   pick: '挑一樣來畫', failed: '3D 販賣機暫時無法顯示，可以直接挑一樣來畫。',
   // Walking up to the machine from the street, and back.
   near: '走近販賣機，選一樣來拉', away: '回到市集',

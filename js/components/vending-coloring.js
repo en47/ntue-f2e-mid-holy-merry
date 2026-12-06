@@ -14,6 +14,7 @@ import { NS, paperLayer, shape } from './paper-art.js';
 import { titleGlyphs } from '../data/title-glyphs.js';
 import { CRAYONS, ITEMS, VENDING } from '../data/vending.js';
 import { PAGES } from '../data/coloring-pages.js';
+import { savePicture } from '../services/save-picture.js';
 import { BLANK, MOST, STICKERS, dropWork, keepWork, newKey, presetFills, readWorks, touched, writeWorks } from '../services/vending-works.js';
 import { STICKER_ART, goBack, keepIt, rosette, albumPage, albumRibbon, albumSpread, bookmark, cross, emptyAlbum, pencil, photoCorners, query, washi, corkboard, crayon, doorSign, eraser, frame, lamp, lampGlow, paperFlake, peg, roomBulbs, seal, stand, stickerSheet, table, tinBack, tinFront, token, wall } from './vending-workshop-art.js';
 import { elf } from './vending-square-art.js';
@@ -397,7 +398,7 @@ export function mountWorkshop(host, { room: walls = null, onBack = () => {}, sou
   // Opens a sheet: a new one of `next` (as everything from the machine is), or the work called `key` as it was left. The
   // way in from the market plays the table's little show (`quick` skips it, as from the album).
   function open(next = null, { quick = false, key = null } = {}) {
-    clearTimeout(tidy); hold(null); album(false); card.hidden = true; host.classList.remove('is-done');
+    clearTimeout(tidy); hold(null); album(false); card.hidden = true; photo.hidden = true; made = null; host.classList.remove('is-done');
     const work = key ? works.find(each => each.key === key) : null;
     item = ITEMS.find(each => each.id === (work?.item ?? next)) ?? ITEMS[0];
     const page = PAGES[item.id];
@@ -421,7 +422,7 @@ export function mountWorkshop(host, { room: walls = null, onBack = () => {}, sou
     if (!touched(state)) { hint(VENDING.empty); return; }
     hold(null); finished = true; keep(); settle(); sound?.play('cheer'); status.textContent = VENDING.finished(item.name);
     host.classList.remove('is-done'); void host.offsetWidth; host.classList.add('is-done');
-    later(1500, () => { line.textContent = VENDING.doneLine(item.name); card.hidden = false; quiet(save); });
+    later(1500, () => { line.textContent = VENDING.doneLine(item.name); card.hidden = false; quiet(save); ready(); });
   });
   on(again, 'click', () => { card.hidden = true; host.classList.remove('is-done'); quiet(parts[0] ?? crayons[0]); });
   on(back, 'click', () => onBack());
@@ -431,9 +432,10 @@ export function mountWorkshop(host, { room: walls = null, onBack = () => {}, sou
     if (event.key === 'Escape' && holding) { event.preventDefault(); event.stopPropagation(); hold(null); }
   });
   // Saved as it looks: the paper (its own picture, grain and rim), then the drawing, stickers and stamp over it, three
-  // times the sheet's size.
-  on(save, 'click', async () => {
-    if (!item) return;
+  // times the sheet's size. Made as soon as the card comes up, so a phone's share sheet can open the moment 存成圖片 is
+  // tapped (services/save-picture.js); an app's own browser, or an iPhone that cannot share, gets it large to press and hold.
+  let made = null;
+  async function picture() {
     const scale = 3, canvas = document.createElement('canvas'); canvas.width = SHEET[0] * scale; canvas.height = SHEET[1] * scale;
     const context = canvas.getContext('2d'), under = paper.querySelector('img'), copy = art.cloneNode(true);
     copy.querySelector('.color-hover')?.remove(); copy.setAttribute('xmlns', NS); copy.setAttribute('width', canvas.width); copy.setAttribute('height', canvas.height);
@@ -441,15 +443,35 @@ export function mountWorkshop(host, { room: walls = null, onBack = () => {}, sou
     await Promise.all([under.decode(), over.decode()]);
     context.fillStyle = BLANK; context.fillRect(0, 0, canvas.width, canvas.height);
     context.drawImage(under, 0, 0, canvas.width, canvas.height); context.drawImage(over, 0, 0, canvas.width, canvas.height);
-    const link = document.createElement('a'); link.href = canvas.toDataURL('image/png'); link.download = VENDING.file(item.id); link.click(); sound?.play('jingle');
+    const blob = await new Promise(done => canvas.toBlob(done, 'image/png'));
+    return { file: new File([blob], VENDING.file(item.id), { type: 'image/png' }), url: canvas.toDataURL('image/png') };
+  }
+  const ready = () => { const id = item?.id; made = { id, picture: picture() }; made.picture.catch(() => { if (made?.id === id) made = null; }); };
+  // (on the page, not in the workshop: the workshop is moved about as it opens, which would carry a fixed veil with it)
+  const photo = element('div', 'shop-photo', host.closest('.vending') ?? document.body); photo.hidden = true; photo.setAttribute('role', 'dialog'); photo.setAttribute('aria-labelledby', `${id}-photo`);
+  const photoCard = element('div', 'shop-photo-card', photo), shot = element('img', 'shop-photo-picture', photoCard);
+  for (const [side, fill] of [['left', '#9fbdd2'], ['right', '#e2aaa3']]) paperLayer(element('span', `shop-card-tape is-${side}`, photoCard), '0 0 60 18', '', washi(fill), small);
+  const photoWords = element('p', 'shop-photo-words', photoCard, VENDING.holdToSave); photoWords.id = `${id}-photo`;
+  const photoDone = tool(VENDING.holdDone, 'color-tool is-main', photoCard);
+  const unphoto = () => { photo.hidden = true; shot.removeAttribute('src'); quiet(save); };
+  on(photoDone, 'click', unphoto);
+  on(photo, 'click', event => { if (event.target === photo) unphoto(); });
+  on(photo, 'keydown', event => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); unphoto(); } });
+  on(save, 'click', async () => {
+    if (!item) return;
+    if (made?.id !== item.id) ready();
+    const { file, url } = await made.picture;
+    const how = await savePicture(file);
+    if (how === 'hold') { shot.src = url; shot.alt = VENDING.photoAlt(item.name); photo.hidden = false; quiet(photoDone); }
+    if (how !== 'cancelled') sound?.play('jingle');
   });
   choose(0, true); show();
   return {
     open, get item() { return item?.id ?? null; },
     // Closed: it is left just as it is while the workshop folds away (it would jump back to the table and fade in again
     // on the way out), and put back to rights once it is out of sight.
-    close() { hold(null); album(false); clearTimeout(tidy); tidy = setTimeout(() => { card.hidden = true; host.classList.remove('is-done', 'is-arriving'); }, still.matches ? 0 : 700); },
+    close() { hold(null); album(false); clearTimeout(tidy); tidy = setTimeout(() => { card.hidden = photo.hidden = true; host.classList.remove('is-done', 'is-arriving'); }, still.matches ? 0 : 700); },
     focus: () => quiet(parts[0] ?? crayons[0]),
-    destroy() { events.abort(); clearTimeout(tidy); clearTimeout(noteTimer); timers.forEach(clearTimeout); host.replaceChildren(); walls?.replaceChildren(); },
+    destroy() { events.abort(); clearTimeout(tidy); clearTimeout(noteTimer); timers.forEach(clearTimeout); photo.remove(); host.replaceChildren(); walls?.replaceChildren(); },
   };
 }

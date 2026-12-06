@@ -232,7 +232,7 @@
 .shop-work.is-done .shop-stand { opacity: 1; }
 .shop-work.is-done .shop-glow { opacity: 1; }
 /* 紙張由 cabin-paper.js 依每個元素的大小畫好，蓋過上面的底色。 */
-.vending[data-paper] :is(.vending-picker, .vending-picker button, .cal-note, .cal-close, .color-tool, .color-name, .shop-preset, .shop-stickers, .shop-card, .shop-note, .shop-title, .shop-shelf) { background: transparent no-repeat 0 0 / 100% 100%; }
+.vending[data-paper] :is(.vending-picker, .vending-picker button, .cal-note, .cal-close, .color-tool, .color-name, .shop-preset, .shop-stickers, .shop-card, .shop-photo-card, .shop-note, .shop-title, .shop-shelf) { background: transparent no-repeat 0 0 / 100% 100%; }
 
 @media (prefers-reduced-motion: no-preference) {
   .market-flake { animation: market-snowfall 13s linear var(--delay) infinite; }
@@ -337,3 +337,13 @@
   .color-tool.is-back { grid-column: 1 / -1; }
   .shop-card { position: fixed; left: 50%; right: auto; top: auto; bottom: 1rem; translate: -50% 0; }
 }
+
+/* Where a download cannot reach the photos (LINE's own browser, an iPhone that cannot share): the picture, large, to press and hold. */
+.shop-photo { position: fixed; inset: 0; z-index: 900; display: grid; place-items: center; padding: 1rem; background: #2b1d14a6; }
+.shop-photo[hidden] { display: none; }
+.shop-photo-card { position: relative; display: grid; justify-items: center; gap: .8rem; width: min(22rem, 100%); max-height: calc(100svh - 2rem); padding: 1.4rem 1.1rem 1.1rem; text-align: center; }
+.shop-photo-card .shop-card-tape { z-index: 1; }
+.shop-photo-picture { position: relative; display: block; width: 100%; max-height: 62svh; object-fit: contain; -webkit-touch-callout: default; -webkit-user-select: auto; user-select: auto; pointer-events: auto; }
+.shop-photo-words { position: relative; margin: 0; color: #5b3d2e; font-family: var(--font-hand); font-size: var(--fs-body); line-height: 1.5; }
+.shop-photo .color-tool { position: relative; min-width: 8rem; min-height: 48px; }
+@media (prefers-reduced-motion: no-preference) { .shop-photo:not([hidden]) .shop-photo-card { animation: card-up .45s cubic-bezier(.2, .8, .3, 1.1); } }
