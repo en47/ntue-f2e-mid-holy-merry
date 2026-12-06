@@ -1776,3 +1776,4 @@ node --experimental-vm-modules tests/smoke.mjs
 ## 2026-12-07 登入與回信的後端
 
 - `docs/LOGIN-REPLY.md`：匿名升級 Google（不存 email）、已有帳號時的衝突提醒與切換、登出、LINE 擋登入；我的信箱、管理員回信、標已讀；規則只新增。`npm run test:firebase` 23 項全部通過；`npm test` 通過。
+- 同日：Vending 手機卡頓與當機（`docs/VENDING-SPEED.md`）：顯示卡記憶體 328 → 129 MB（手機縮物品材質、紙板、陰影圖）；畫紙拿掉所有 SVG 濾鏡（手繪抖動算進線條、蠟筆顆粒改成斑點圖）；物品載不到用紙雕立牌；完成後不再留白；手機不放結尾場景。截圖確認；`npm test` 通過；iPhone 實機待測。

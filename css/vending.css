@@ -316,7 +316,13 @@
   .vending { --street: calc(100vw / 1.25); height: var(--street); }
   /* 直拿：跟前四頁一樣，市集填滿螢幕（扣掉上方的標題列），一次看一段，標題固定在上方置中。 */
   @media (orientation: portrait) { .vending { --street: max(540px, calc(100svh - 90px)); } }
-  .vending[data-mode="workshop"], .vending.is-returning { height: auto; min-height: 1240px; }
+  .vending.is-returning { height: auto; min-height: 1240px; }
+  /* 在畫室裡：畫室排進頁面裡，頁面高度跟著畫室的內容走（原本固定至少 1240px，內容少時留白、多時最下面的貼紙被切掉）。 */
+  .vending[data-mode="workshop"]:not(.is-returning) { height: auto; min-height: 0; }
+  .vending[data-mode="workshop"]:not(.is-returning) .workshop { position: relative; inset: auto; overflow: visible; }
+  .vending-page:has(.vending[data-mode="workshop"]) .page-foreground { display: none; }
+  /* 手機：市集下方的結尾場景不放（市集已經填滿螢幕）。 */
+  .vending-page .page-foreground { display: none; }
   .market { inset: 0 0 auto; height: var(--street); }
   .workshop { position: absolute; overflow-y: auto; }
   .shop-room .shop-wall, .shop-room .shop-bulbs { height: 300px; }
@@ -337,7 +343,9 @@
   .color-crayons { width: min(19rem, 92vw); }
   .color-tools { grid-template-columns: repeat(2, minmax(7.5rem, auto)); }
   .color-tool.is-back { grid-column: 1 / -1; }
-  .shop-card { position: fixed; left: 50%; right: auto; top: auto; bottom: 1rem; translate: -50% 0; }
+  /* 完成時：工具區整個收掉（不只變透明，才不會留下一大片空白），完成卡接在畫紙下面（docs/VENDING-SPEED.md）。 */
+  .shop-card { position: relative; right: auto; top: auto; order: 2; translate: none; margin: 1.6rem auto 0; }
+  .shop-work.is-done :is(.shop-left, .shop-right, .shop-shelf) { display: none; }
 }
 
 /* Where a download cannot reach the photos (LINE's own browser, an iPhone that cannot share): the picture, large, to press and hold. */

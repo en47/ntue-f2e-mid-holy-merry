@@ -26,7 +26,12 @@ const element = (tag, className, parent) => { const node = document.createElemen
 // Cut a board: its drawing on paper (and what lies under the paper's edge), painted once into a picture `px` wide; `write`
 // may letter it afterwards (given the scale and the box cut).
 let cuts = 0;
+// On a phone the market is a small picture and a phone gives a page little memory for 3D: every board is cut at under
+// two thirds the size (well under half the memory) and never wider than 2048, which kept the page from running out of
+// memory when the workshop opened over it (docs/VENDING-SPEED.md); a larger screen keeps them whole.
+const SMALL_SCREEN = matchMedia('(max-width: 760px), (max-height: 500px)').matches, DETAIL = SMALL_SCREEN ? .62 : 1, MOST = SMALL_SCREEN ? 2048 : 4096;
 export async function cut({ box, draw, under }, { paper = PAPER, px = 1024, write } = {}) {
+  px = Math.max(16, Math.min(MOST, Math.round(px * DETAIL)));
   const svg = shape('svg', { viewBox: box.join(' ') });
   if (under) under(shape('g', {}, svg));
   draw(shape('g', paper ? { filter: paperFilter(svg, `market-${++cuts}`, paper) } : {}, svg));

@@ -15,6 +15,7 @@ import { titleGlyphs } from '../data/title-glyphs.js';
 import { CRAYONS, ITEMS, VENDING } from '../data/vending.js';
 import { PAGES } from '../data/coloring-pages.js';
 import { savePicture } from '../services/save-picture.js';
+import { speckPicture, waveredPage } from './hand-line.js';
 import { BLANK, MOST, STICKERS, dropWork, keepWork, newKey, presetFills, readWorks, touched, writeWorks } from '../services/vending-works.js';
 import { STICKER_ART, goBack, keepIt, rosette, albumPage, albumRibbon, albumSpread, bookmark, cross, emptyAlbum, pencil, photoCorners, query, washi, corkboard, crayon, doorSign, eraser, frame, lamp, lampGlow, paperFlake, peg, roomBulbs, seal, stand, stickerSheet, table, tinBack, tinFront, token, wall } from './vending-workshop-art.js';
 import { elf } from './vending-square-art.js';
@@ -106,6 +107,12 @@ function filters(art, id) {
   svg('feComposite', { in: 'specks', in2: 'SourceGraphic', operator: 'in', result: 'paper' }, flecks);
   const over = svg('feMerge', {}, flecks); svg('feMergeNode', { in: 'SourceGraphic' }, over); svg('feMergeNode', { in: 'paper' }, over);
 }
+// The sheet on the desk has no filters at all (a phone redraws filters on every touch, docs/VENDING-SPEED.md): its lines
+// come already wavered (hand-line.js) and the crayon's grain is one small picture of paper-coloured specks, tiled.
+function grainPattern(art, id) {
+  const defs = svg('defs', {}, art), pattern = svg('pattern', { id: `${id}-specks`, patternUnits: 'userSpaceOnUse', width: 128, height: 128 }, defs);
+  svg('image', { href: speckPicture(), width: 128, height: 128, preserveAspectRatio: 'none' }, pattern);
+}
 // A work in little (on the shelf, in the album): each part filled and edged in turn, the ink over them, its stickers, a
 // gold star once it is finished.
 function miniature(mini, page, work) {
@@ -121,11 +128,13 @@ const day = at => { const date = new Date(at); return `${date.getMonth() + 1}/${
 // The ink stamp pressed when the work is done: a little postmark-like frame with "Merry Christmas" in the Home title's
 // letters (paths, so a saved picture needs no font), a few stars, in red ink that took unevenly.
 function stamp(art, id) {
-  const group = svg('g', { class: 'color-stamp', transform: 'translate(262 404) rotate(-9)', filter: `url(#${id}-grain)` }, art);
+  const group = svg('g', { class: 'color-stamp', transform: 'translate(262 404) rotate(-9)' }, art);
   svg('rect', { x: -58, y: -26, width: 116, height: 52, rx: 9, fill: 'none', stroke: '#b5443c', 'stroke-width': 2.6, opacity: .86 }, group);
   svg('rect', { x: -53, y: -21, width: 106, height: 42, rx: 6, fill: 'none', stroke: '#b5443c', 'stroke-width': 1, opacity: .6 }, group);
   const words = svg('g', { transform: 'translate(-47 -20) scale(.124)', fill: '#b5443c', opacity: .88 }, group);
   for (const { d } of titleGlyphs) svg('path', { d }, words);
+  // (the ink took unevenly: the paper shows through it in specks)
+  svg('rect', { x: -60, y: -28, width: 120, height: 56, fill: `url(#${id}-specks)`, 'pointer-events': 'none' }, group);
   return group;
 }
 // A drawing coloured in (ICONS), with the same hand-drawn lines and crayon grain as on the desk, as SVG source.
@@ -264,7 +273,7 @@ export function mountWorkshop(host, { room: walls = null, onBack = () => {}, sou
   paperLayer(center, '0 0 400 100', 'shop-stand', stand, { paper: { scale: .4, grain: .45, shadow: .3 }, eager: true });
   const sheet = element('div', 'color-sheet', center), paper = paperLayer(sheet, `0 0 ${SHEET.join(' ')}`, 'color-paper', sheetPaper, { paper: { scale: .6, grain: .5, shadow: .26 }, eager: true });
   const art = svg('svg', { viewBox: `0 0 ${SHEET.join(' ')}`, class: 'color-drawing', 'aria-hidden': 'true' }, sheet);
-  filters(art, id);
+  grainPattern(art, id);
   const drawn = svg('g', { transform: `translate(${AT} ${AT})` }, art), mark = stamp(art, id);
   const note = element('p', 'shop-note', center); note.setAttribute('aria-hidden', 'true');
   const sparks = element('div', 'shop-sparks', center); sparks.setAttribute('aria-hidden', 'true');
@@ -375,10 +384,10 @@ export function mountWorkshop(host, { room: walls = null, onBack = () => {}, sou
   // line; the ink over them; the stickers over that.
   function build(page) {
     drawn.replaceChildren(); parts = [];
-    const sheetArt = svg('g', { class: 'color-parts', filter: `url(#${id}-hand)` }, drawn);
+    const shape = waveredPage(page), sheetArt = svg('g', { class: 'color-parts' }, drawn);
     const edge = d => { for (const [width, opacity, shift] of [[3, 1, 0], [1.3, .5, .9]]) svg('path', { d, fill: 'none', stroke: INK, 'stroke-width': width, opacity, transform: `translate(${shift} ${shift * .6})`, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'pointer-events': 'none' }, sheetArt); };
-    parts = page.parts.map((d, i) => {
-      const part = svg('path', { d, fill: BLANK, class: 'color-part', filter: `url(#${id}-flecks)`, tabindex: 0, role: 'button', 'aria-label': VENDING.region(item.name, i + 1) }, sheetArt);
+    parts = shape.parts.map((d, i) => {
+      const part = svg('path', { d, fill: BLANK, class: 'color-part', tabindex: 0, role: 'button', 'aria-label': VENDING.region(item.name, i + 1) }, sheetArt);
       on(part, 'keydown', event => {
         if (event.key !== 'Enter' && event.key !== ' ') return; event.preventDefault();
         if (holding) { const box = part.getBBox(); place(box.x + box.width / 2, box.y + box.height / 2); } else paint(i);
@@ -386,11 +395,12 @@ export function mountWorkshop(host, { room: walls = null, onBack = () => {}, sou
       edge(d);
       return part;
     });
+    svg('rect', { class: 'color-grain', width: 300, height: 360, fill: `url(#${id}-specks)`, 'pointer-events': 'none' }, drawn);
     hover = svg('path', { class: 'color-hover', fill: 'none', 'pointer-events': 'none' }, drawn);
-    lines = svg('g', { class: 'color-lines', fill: 'none', stroke: INK, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'pointer-events': 'none', filter: `url(#${id}-hand)` }, drawn);
+    lines = svg('g', { class: 'color-lines', fill: 'none', stroke: INK, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'pointer-events': 'none' }, drawn);
     for (const [width, opacity, shift] of [[3, 1, 0], [1.3, .5, .9]]) {
       const pass = svg('g', { 'stroke-width': width, opacity, transform: `translate(${shift} ${shift * .6})` }, lines);
-      for (const d of page.ink) svg('path', { d, ...(d.endsWith('Z') ? { fill: INK } : {}) }, pass);
+      shape.ink.forEach((d, n) => svg('path', { d, ...(page.ink[n].endsWith('Z') ? { fill: INK } : {}) }, pass));
     }
     stickers = svg('g', { class: 'color-stickers' }, drawn);
     art.removeAttribute('aria-hidden'); art.setAttribute('role', 'group'); art.setAttribute('aria-label', item.name);
@@ -422,7 +432,11 @@ export function mountWorkshop(host, { room: walls = null, onBack = () => {}, sou
     if (!touched(state)) { hint(VENDING.empty); return; }
     hold(null); finished = true; keep(); settle(); sound?.play('cheer'); status.textContent = VENDING.finished(item.name);
     host.classList.remove('is-done'); void host.offsetWidth; host.classList.add('is-done');
-    later(1500, () => { line.textContent = VENDING.doneLine(item.name); card.hidden = false; quiet(save); ready(); });
+    later(1500, () => {
+      line.textContent = VENDING.doneLine(item.name); card.hidden = false; quiet(save); ready();
+      // (a phone: the card comes under the sheet, so the workshop is brought up to show the two together)
+      if (innerWidth <= 760) (walls?.closest('.workshop') ?? host).scrollIntoView({ block: 'start', behavior: still.matches ? 'auto' : 'smooth' });
+    });
   });
   on(again, 'click', () => { card.hidden = true; host.classList.remove('is-done'); quiet(parts[0] ?? crayons[0]); });
   on(back, 'click', () => onBack());

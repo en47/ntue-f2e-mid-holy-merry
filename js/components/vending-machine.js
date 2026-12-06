@@ -15,6 +15,7 @@ import { GLTFLoader } from '../../vendor/three/examples/jsm/loaders/GLTFLoader.j
 import { MeshoptDecoder } from '../../vendor/three/examples/jsm/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from '../../vendor/three/examples/jsm/environments/RoomEnvironment.js';
 import { MACHINE, buildMachine } from './vending-papercraft.js';
+import { drawingSvg } from './vending-coloring.js';
 import { ITEMS, VENDING } from '../data/vending.js';
 import { DELIVERY, angle, bulbs as brightness, lit, next, pull } from '../services/vending-lever.js';
 
@@ -38,6 +39,40 @@ function fading(material, fade) {
   return material;
 }
 
+// A phone keeps less in memory for 3D (docs/VENDING-SPEED.md): the little things' pictures (2048 across, four or five
+// to each) are kept at half that on a small screen, a quarter of the memory; at their size there no one can tell.
+const SMALL_SCREEN = matchMedia('(max-width: 760px), (max-height: 500px)').matches, PICTURE = SMALL_SCREEN ? 1024 : 4096, WAIT = 10000;
+function shrink(model) {
+  const done = new Set();
+  model.traverse(node => {
+    if (!node.isMesh) return;
+    for (const material of [node.material].flat()) for (const value of Object.values(material)) {
+      if (!value?.isTexture || done.has(value)) continue; done.add(value);
+      const image = value.image, wide = image?.width ?? 0, high = image?.height ?? 0;
+      if (Math.max(wide, high) <= PICTURE) continue;
+      const k = PICTURE / Math.max(wide, high), canvas = document.createElement('canvas');
+      canvas.width = Math.round(wide * k); canvas.height = Math.round(high * k);
+      canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+      image.close?.(); value.image = canvas; value.needsUpdate = true;
+    }
+  });
+  return model;
+}
+// A thing whose model did not come: its picture from the machine's button, on a paper card standing in its cell.
+function standIn(id) {
+  return new Promise(resolve => {
+    const image = new Image(), group = new THREE.Group();
+    image.onload = () => {
+      const canvas = document.createElement('canvas'); canvas.width = 300; canvas.height = 360; canvas.getContext('2d').drawImage(image, 0, 0, 300, 360);
+      const map = new THREE.CanvasTexture(canvas); map.colorSpace = THREE.SRGBColorSpace;
+      const card = new THREE.Mesh(new THREE.PlaneGeometry(.3, .36), new THREE.MeshBasicMaterial({ map, transparent: true, alphaTest: .35, toneMapped: false, side: THREE.DoubleSide }));
+      card.userData.material = card.material; group.add(card);
+      resolve(group);
+    };
+    image.onerror = () => resolve(group);
+    image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(drawingSvg(id))}`;
+  });
+}
 export function mountMachine(stage, { world, place, onState = () => {}, sound = null } = {}) {
   const still = matchMedia('(prefers-reduced-motion: reduce)'), events = new AbortController(), on = (node, type, handler) => node.addEventListener(type, handler, { signal: events.signal });
   const renderer = world.renderer, scale = place.height / MACHINE.bounds[3];
@@ -53,7 +88,7 @@ export function mountMachine(stage, { world, place, onState = () => {}, sound = 
   // The key light throws the card's soft shadows; its reach is the machine's (all the way back), in the street's metres.
   const sky = new THREE.HemisphereLight('#c9d6ea', '#efe8dc', 2.1); world.scene.add(sky);
   const key = new THREE.DirectionalLight('#fff3e6', 2.5); key.position.set(-1.3, 1.9, 2.2); rig.add(key, key.target);
-  key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 3; key.shadow.bias = -.0004; key.shadow.normalBias = .004 * scale;
+  key.castShadow = true; key.shadow.mapSize.setScalar(SMALL_SCREEN ? 1024 : 2048); key.shadow.radius = 3; key.shadow.bias = -.0004; key.shadow.normalBias = .004 * scale;
   Object.assign(key.shadow.camera, { left: -1.4 * scale, right: 1.5 * scale, top: 2.1 * scale, bottom: -1 * scale, near: .5 * scale, far: 7 * scale }); key.shadow.camera.updateProjectionMatrix();
   const rim = new THREE.DirectionalLight('#a9c2ee', .5); rim.position.set(2, 1.2, -1); rig.add(rim, rim.target);
   // A warm light over the stage, on only while the thing is shown there (as strong, at the machine's size, as it was made).
@@ -75,7 +110,7 @@ export function mountMachine(stage, { world, place, onState = () => {}, sound = 
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   // Each little thing as Tripo3D shows it, a little less glossy: none of the metal its texture hints at, a satin finish.
   const matte = model => { model.traverse(node => { if (node.isMesh) { Object.assign(node.material, { metalness: 0, metalnessMap: null, roughness: .72, roughnessMap: null, envMap: room, envMapIntensity: .9 }); node.castShadow = node.receiveShadow = true; node.userData.material = node.material; } }); return model; };
-  const load = name => loader.loadAsync(`assets/models/${name}-web.glb`).then(({ scene: model }) => matte(model));
+  const load = name => loader.loadAsync(`assets/models/${name}-web.glb`).then(({ scene: model }) => shrink(matte(model)));
   // Scaled to stand MACHINE.item tall and centred in a holder, which is what moves.
   const fit = model => { const box = new THREE.Box3().setFromObject(model), height = box.getSize(new THREE.Vector3()).y; model.scale.setScalar(MACHINE.item / height); box.setFromObject(model); model.position.sub(box.getCenter(new THREE.Vector3())); const holder = new THREE.Group(); holder.add(model); return holder; };
   const home = id => cells[id].stand.clone().setY(cells[id].stand.y + MACHINE.item / 2);
@@ -98,9 +133,24 @@ export function mountMachine(stage, { world, place, onState = () => {}, sound = 
   }
   function fail() { stage.dataset.state = 'failed'; onState('failed', null); }
 
-  Promise.all(ITEMS.map(({ id }) => load(`vending-${id}`))).then(models => {
-    ITEMS.forEach(({ id }, i) => { const thing = fit(models[i]); thing.position.copy(home(id)); machine.group.add(thing); things.set(id, thing); });
-    draw(); set('idle');
+  // Each thing on its own: one whose model does not come (or not within WAIT) stands in its cell as a paper picture (the
+  // one on its button) so the machine works at once; if the model comes later it takes its place while the thing is
+  // still in its cell.
+  const standIns = new Set(); let ended = false;
+  const settle = (id, model) => {
+    const old = things.get(id), thing = fit(model); thing.position.copy(old?.position ?? home(id));
+    if (old) { machine.group.remove(old); old.traverse(node => { node.geometry?.dispose(); node.material?.map?.dispose(); node.material?.dispose?.(); }); }
+    machine.group.add(thing); things.set(id, thing); draw();
+  };
+  Promise.all(ITEMS.map(({ id }) => {
+    const real = load(`vending-${id}`);
+    return Promise.race([real, new Promise((_, late) => setTimeout(late, WAIT))]).catch(() => {
+      real.then(model => { if (ended || !standIns.has(id) || chosen === id) return; standIns.delete(id); settle(id, model); }, () => {});
+      standIns.add(id); return standIn(id);
+    });
+  })).then(models => {
+    ITEMS.forEach(({ id }, i) => settle(id, models[i]));
+    set('idle');
   }).catch(() => { stop(); fail(); });
 
   // Wherever the street's view shows the machine, the hit areas and the crest's glows follow what they cover on the page
@@ -357,7 +407,7 @@ export function mountMachine(stage, { world, place, onState = () => {}, sound = 
   function animate(end) { until = Math.max(until, end); if (!stepping && !held) { stepping = true; world.animate(step); } }
   const refresh = () => animate(performance.now());
   function stop() {
-    events.abort(); clearTimeout(sway); moves.clear(); held = true; offFrame(); world.scene.remove(rig, sky); machine.dispose(); shade.dispose();
+    ended = true; events.abort(); clearTimeout(sway); moves.clear(); held = true; offFrame(); world.scene.remove(rig, sky); machine.dispose(); shade.dispose();
     for (const thing of things.values()) thing.traverse(node => { if (node.isMesh) { node.geometry.dispose(); for (const value of Object.values(node.userData.material)) if (value?.isTexture) value.dispose(); node.userData.material.dispose(); } });
     for (const mesh of [ground, spill]) { mesh.geometry.dispose(); mesh.material.dispose(); }
     key.shadow.dispose(); room.dispose(); stage.querySelectorAll('.machine-hit, .machine-bulb').forEach(node => node.remove());
