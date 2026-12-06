@@ -1,0 +1,22 @@
+<main class="santa-main" id="main">
+<section class="cabin" aria-labelledby="cabin-title">
+  <div class="cabin-backdrop" aria-hidden="true"></div>
+  <!-- The visible title is the name board hanging at the house's front-left corner; this heading names the page for screen readers. -->
+  <h1 class="sr-only" id="cabin-title" lang="en">Santa's Cabin</h1>
+  <div class="cabin-stage" id="cabin-stage" data-state="loading" data-progress="0" data-view="outside" aria-busy="true">
+    <span class="santa-placeholder-host" data-santa-placeholder aria-hidden="true"></span>
+    <button class="cabin-gesture" type="button" aria-label="聖誕村：左右拖曳環顧四周，點小屋推門進去，點院子裡的東西看看；按 Enter 進屋或回到屋外" aria-describedby="cabin-status"></button>
+    <button class="cabin-back" id="cabin-back" type="button" hidden>← 回到小屋</button>
+    <p class="cabin-tip" id="cabin-tip" hidden>左右拖曳環顧村子，點小屋推門進去</p>
+    <p class="cabin-away" id="cabin-away" hidden>我去餵麋鹿了，馬上回來！</p>
+    <p class="cabin-error">3D 小屋暫時無法顯示。</p>
+  </div>
+  <!-- The same corners for keyboard and screen-reader visitors; the list shows itself once focus reaches it. -->
+  <nav class="cabin-explore" aria-label="探索聖誕村">
+    <button type="button" data-spot="inside">走進屋裡</button><button type="button" data-spot="hearth">到壁爐前添柴</button><button type="button" data-spot="desk">到書桌前讀信</button><button type="button" data-spot="musicbox">轉音樂盒的發條</button><button type="button" data-spot="globe">搖一搖雪花球</button><button type="button" data-spot="shelf">看看書櫃</button><button type="button" data-look="left">轉向遊樂場</button><button type="button" data-look="back">看小屋和雪山</button><button type="button" data-look="right">轉向海邊</button><button type="button" data-spot="mailbox">郵筒</button><button type="button" data-spot="reindeer">麋鹿</button><button type="button" data-spot="snowman">雪人</button><button type="button" data-spot="stable">馴鹿小屋</button><button type="button" data-touch="world-sign">世界路標</button>
+  </nav>
+  <p class="sr-only" id="cabin-status" role="status" aria-live="polite"></p>
+  <noscript><p class="cabin-noscript">請啟用 JavaScript，才能走進聖誕老人的小屋。</p></noscript>
+</section>
+</main>
+<div class="page-foreground" data-foreground="santa" data-tone="snow" aria-hidden="true"></div>

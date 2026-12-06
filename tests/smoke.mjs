@@ -1,12 +1,22 @@
 // 不需要套件；選用測試：node --experimental-vm-modules tests/smoke.mjs
 // 以可控制的 DOM / 時間替身驗證狀態轉換，不取代真實瀏覽器視覺檢查。
-import fs from 'node:fs/promises';
+import realFs from 'node:fs/promises';
 import path from 'node:path';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
 const project = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+// 2026-12-07 起網站是 Vite + React（docs/REACT-SHELL.md）：六頁的 HTML 檔不在了，每頁的內容是 src/pages/markup/<頁>.html，
+// 標題、樣式表、body 的 class 與載入畫面主題在 src/pages/pages.json，導覽在 src/components/SiteHeader。讀舊頁面檔名時，
+// 由這些真正的來源組回一份頁面（body 屬性、樣式表、頁面內容），檢查內容的測試照舊有效。
+const LEGACY_PAGES = { 'index.html': 'home', 'intro.html': 'intro', 'game.html': 'game', 'wish.html': 'wish', 'vending.html': 'vending', 'santa.html': 'santa' };
+async function composePage(name) {
+  const meta = JSON.parse(await realFs.readFile(path.join(project, 'src/pages/pages.json'), 'utf8'))[name];
+  const markup = await realFs.readFile(path.join(project, 'src/pages/markup', `${name}.html`), 'utf8');
+  return `<title>${meta.title}</title>\n${(meta.preload ?? []).map(href => `<link rel="modulepreload" href="${href}">`).join('\n')}\n${meta.css.map(href => `<link rel="stylesheet" href="${href}">`).join('\n')}\n<body class="${meta.bodyClass}" data-loader="${meta.loader}">\n${markup}</body>\n`;
+}
+const fs = { ...realFs, readFile: async (file, ...rest) => { const legacy = typeof file === 'string' && LEGACY_PAGES[path.relative(project, file)]; return legacy ? composePage(legacy) : realFs.readFile(file, ...rest); } };
 if (!vm.SourceTextModule) throw new Error('請使用 node --experimental-vm-modules tests/smoke.mjs');
 // 本機引用檢查前先去掉 ?v= 快取破壞參數與 #fragment；外部協定、protocol-relative 與純片段一律跳過。
 const localRef = value => {
@@ -82,7 +92,7 @@ export function environment(overrides = {}) {
 const results = [];
 async function test(name, run) { await run(); results.push(name); console.log(`PASS ${name}`); }
 
-await test('全部模組語法、HTML 本機資源及六頁導覽', async () => {
+await test('全部模組語法、頁面本機資源及六頁導覽（React Router）', async () => {
   async function walk(dir) {
     for (const entry of await fs.readdir(dir, { withFileTypes: true })) {
       const filename = path.join(dir, entry.name);
@@ -91,27 +101,37 @@ await test('全部模組語法、HTML 本機資源及六頁導覽', async () => 
     }
   }
   await walk(path.join(project, 'js'));
-  for (const page of ['index.html', 'intro.html', 'game.html', 'wish.html', 'vending.html', 'santa.html']) {
-    const html = await fs.readFile(path.join(project, page), 'utf8');
-    for (const target of ['index.html', 'intro.html', 'game.html', 'wish.html', 'vending.html', 'santa.html']) assert.ok(html.includes(`href="${target}"`));
-    assert.equal((html.match(/aria-current="page"/g) ?? []).length, 1);
+  // 導覽：頁首的六張吊牌對到路由的六個網址；每頁都由 React Router 載入，沒有另外的 HTML 檔。
+  const header = await fs.readFile(path.join(project, 'src/components/SiteHeader/SiteHeader.jsx'), 'utf8'), router = await fs.readFile(path.join(project, 'src/router.jsx'), 'utf8');
+  const ROUTES = { home: '/', intro: '/intro', game: '/game', wish: '/wish', vending: '/vending', santa: '/santa' };
+  for (const [name, route] of Object.entries(ROUTES)) {
+    assert.ok(header.includes(`['${route}', '`), `${name} 在導覽裡`);
+    if (route !== '/') assert.ok(router.includes(`path: '${route.slice(1)}'`), `${route} 是路由`);
+    await assert.rejects(realFs.access(path.join(project, `${name === 'home' ? 'intro' : name}.html`)), `${name} 沒有舊的 HTML 檔`);
+  }
+  assert.ok(router.includes("{ index: true, lazy: page(() => import('./pages/Home.jsx')) }") && router.includes("path: '*'"), 'Home is the index; anything else is the not-found page');
+  // 每頁的內容：本機資源都存在（/ 開頭的是路由）、ID 不重複；index.html 是 Vite 的入口。
+  const shell = await realFs.readFile(path.join(project, 'index.html'), 'utf8');
+  assert.ok(shell.includes('<div id="root"></div>') && shell.includes('<script type="module" src="/src/main.jsx"></script>') && shell.includes('<script src="/js/site-loader.js"></script>'));
+  for (const name of Object.keys(ROUTES)) {
+    const html = await realFs.readFile(path.join(project, 'src/pages/markup', `${name}.html`), 'utf8');
+    assert.ok(!/site-header|site-footer|music-widget|info-dialog/.test(html), `${name}: the frame is React's, not the page's`);
     for (const match of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
       const file = localRef(match[1]);
-      if (file) await fs.access(path.resolve(project, file));
+      if (!file) continue;
+      if (Object.values(ROUTES).includes(file)) continue;
+      await fs.access(path.resolve(project, file.replace(/^\//, '')));
     }
     const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
-    assert.equal(new Set(ids).size, ids.length, `${page}: duplicate IDs`);
+    assert.equal(new Set(ids).size, ids.length, `${name}: duplicate IDs`);
   }
 });
-await test('快取版本：每頁的 CSS、入口與內部模組版本都對應目前檔案內容', async () => {
+await test('快取版本：管理頁、兩個遊戲文件與 Game 頁的 iframe 版本都對應目前檔案內容（其餘由 Vite 依內容命名）', async () => {
   const { PAGES, stamp } = await import(pathToFileURL(path.join(project, 'scripts/stamp-modules.mjs')).href);
   for (const page of PAGES) {
     const html = await fs.readFile(path.join(project, page), 'utf8');
     assert.equal(html, await stamp(html, page), `${page} 的版本過期，請執行 node scripts/stamp-modules.mjs`);
   }
-  const home = await fs.readFile(path.join(project, 'index.html'), 'utf8');
-  const { imports } = JSON.parse(home.match(/<script type="importmap">(.*)<\/script>/)[1]);
-  for (const file of ['home-scene', 'paper-art', 'flip-counter', 'characters-scene']) assert.match(imports[`./js/components/${file}.js`], /\?v=[0-9a-f]{10}$/);
   const adminMap = JSON.parse((await fs.readFile(path.join(project, 'admin.html'), 'utf8')).match(/<script type="importmap">(.*)<\/script>/)[1]).imports;
   for (const file of ['firebase-client', 'firebase-client-core', 'wish-repository-core']) assert.match(adminMap[`./js/services/${file}.js`], /\?v=[0-9a-f]{10}$/);
   // The matching game is its own document inside an iframe, so it needs its own versions or phones keep the old game.
@@ -124,6 +144,9 @@ await test('快取版本：每頁的 CSS、入口與內部模組版本都對應�
   for (const frame of ['vendor/game1-frameless/index.html', 'games/christmas-matching.html']) assert.match(host, new RegExp(`src="${frame.replaceAll('.', '\\.')}\\?v=[0-9a-f]{10}"`), frame);
   const flying = await fs.readFile(path.join(project, 'vendor/game1-frameless/index.html'), 'utf8');
   for (const file of ['style.css', 'rules.js', 'game.js']) assert.match(flying, new RegExp(`="${file.replace('.', '\\.')}\\?v=[0-9a-f]{10}"`), file);
+  // A page's own stylesheets are linked when it opens, with the build's mark.
+  const legacy = await fs.readFile(path.join(project, 'src/components/LegacyPage/LegacyPage.jsx'), 'utf8');
+  assert.ok(legacy.includes('link.href = `/${href}?v=${__BUILD__}`;') && legacy.includes("sheets.forEach(({ link }) => link.remove())"));
 });
 await test('Firebase 模擬器：只有本機主機名稱啟用，且一定換成 demo 專案', async () => {
   const { localEmulatorTarget, createFirebaseClients } = await import(pathToFileURL(path.join(project, 'js/services/firebase-client-core.js')).href);
@@ -151,7 +174,7 @@ await test('Santa 小屋：壓縮坐姿模型、封閉紙雕小屋與聖誕村�
   assert.ok(scene.includes('santa-seated-web.glb') && !scene.includes("santa-seated.glb'") && scene.includes('setMeshoptDecoder'));
   assert.ok(scene.includes('maxYaw: .24') && scene.includes('maxPitch: .1'), 'Head turns stay small: larger angles crease the beard');
   assert.ok(scene.includes('prefers-reduced-motion') && scene.includes('forceContextLoss') && scene.includes('IntersectionObserver') && !scene.includes('innerHTML'));
-  assert.ok(entry.includes("'pagehide'") && entry.includes('event.persisted') && entry.includes('dataset.progress'));
+  assert.ok(entry.includes('export function mount() {') && entry.includes('teardowns.push(') && entry.includes('dataset.progress'), 'Mounted and unmounted by its React page; the loader follows the real progress');
   assert.ok(art.includes('export const BOARDS') && art.includes('paper-props.js') && !art.includes('innerHTML'));
   const html = await fs.readFile(path.join(project, 'santa.html'), 'utf8'), loader = await fs.readFile(path.join(project, 'js/site-loader.js'), 'utf8');
   assert.ok(html.includes(">Santa's Cabin</h1>") && html.includes('class="cabin-gesture" type="button" aria-label=') && html.includes('data-santa-placeholder'));
@@ -183,9 +206,9 @@ await test('Santa 小屋：壓縮坐姿模型、封閉紙雕小屋與聖誕村�
   assert.ok(!village.includes('innerHTML') && !village.includes("from 'three'"), 'The village is paper art only; the scene builds it');
   assert.ok(art.includes("wall('front-out'") && art.includes("wall('front-in'") && art.includes("rig: 'door'") && art.includes('export const ROOM_PROPS'), 'The house is closed, with a door that opens and things to tap inside');
   assert.ok(scene.includes('turn: Infinity') && scene.includes('function walk(') && scene.includes('world.visible') && scene.includes('away.heading'), 'Inside turns all the way round; walking out faces the way you came in');
-  assert.ok(scene.includes("walk('fly'") && entry.includes("'site-loader:done'") && entry.includes('mountCabin(false)'), 'The first visit flies down over the village once the loader is gone; a page from the cache does not');
+  assert.ok(scene.includes("walk('fly'") && entry.includes("'site-loader:done'") && entry.includes('async function mountCabin(fly = true)'), 'The first visit flies down over the village once the loader is gone; a page from the cache does not');
   const cottage = await fs.readFile(path.join(project, 'js/components/wish-cottage.js'), 'utf8');
-  assert.ok(cottage.includes("invite.href = 'santa.html'"), 'The Wish cottage is the same house: whoever answers asks you in');
+  assert.ok(cottage.includes("invite.href = '/santa'"), 'The Wish cottage is the same house: whoever answers asks you in');
   const loaderCss = await fs.readFile(path.join(project, 'css/loader.css'), 'utf8'), trek = loaderCss.slice(loaderCss.indexOf('.loader-trek'), loaderCss.indexOf('@media (max-width: 480px)'));
   assert.ok(loader.includes("'#cabin-stage'") && loader.includes('dataset.progress') && loader.includes('trek-step'), 'The footprints fill in with the real download');
   const frames = [...trek.matchAll(/@keyframes trek-[\w-]+ \{(.*)\}$/gm)].map(match => match[1]), properties = frames.flatMap(body => [...body.matchAll(/([\w-]+):/g)].map(match => match[1]));
@@ -430,7 +453,7 @@ await test('Santa 第五章最終選擇：世界路標回家、許願與早班�
   assert.ok(play.includes('if (canStay(progress.volunteer, finale) && !finale.asked && cabin.santaHome) { later(900, () => choose(true)); return; }') && play.includes('if (auto) { if (finale.asked) return; finale.asked = true; save(); }') && play.includes("node = element('article', 'cabin-letter choice-card', layer)") && play.includes('sure(STAY.sure, STAY.yes, STAY.no, stay)') && play.includes('sure(WISH.sure(wish.name), WISH.yes, WISH.no, () => grant(wish.id))'), 'All four jobs done, Santa asks once by himself, on a card: the wish or staying on, each confirmed once, told there and then');
   assert.ok(secret.includes('confirm(sign, STAY, ') && secret.includes('confirm(make, { ...WISH, sure: WISH.sure(') && secret.includes('endingStamps(card, finale, watch);') && stamps.includes("for (const kind of [...ENDING_KINDS, 'truth'])") && css.includes('.register-sign[hidden] { display: none; }'), 'The wish and the early shift are each confirmed; the register stamps A, B, C and a gold star for the truth');
   assert.ok(art.includes("SUBSTITUTES[i]?.[0] ?? (state.mine ? 'mine' : null)") && secret.includes('finale.stayed ? NOTES.hatsMine : NOTES.hats'), 'Staying on, your hat hangs on the sixth peg');
-  assert.ok(card.includes("import { holly, rasterize, shape, paperFilter } from './paper-art.js';") && card.includes("canvas.toDataURL('image/png')") && card.includes('link.download = POSTCARD.file(kind)') && card.includes("home.href = 'index.html'") && !card.includes('innerHTML'), 'The postcard is cut from paper, saved as the very PNG shown, and leads back Home');
+  assert.ok(card.includes("import { holly, rasterize, shape, paperFilter } from './paper-art.js';") && card.includes("canvas.toDataURL('image/png')") && card.includes('link.download = POSTCARD.file(kind)') && card.includes("home.href = '/'") && !card.includes('innerHTML'), 'The postcard is cut from paper, saved as the very PNG shown, and leads back Home');
   assert.ok(play.includes('if (!replay) card = postcard({') && play.includes("theatre = null; card = null; cleanup();"), 'A postcard after each ending reached (not after a replay); leaving clears it');
 });
 await test('Santa 第七階段：觸控點擊範圍至少 44px、手指放開的容許範圍、舊紀錄簿先開過的提示、遮擋檢查與存檔恢復驗收', async () => {
@@ -703,12 +726,12 @@ await test('Santa 降臨小屋第二版：開過的日子可以再看；英文�
   // On a phone the window rises on a card when a door is opened, and is put away with 收好.
   assert.ok(box.includes("const raise = () => { if (!compact.matches) return; card.classList.add('is-up'); };") && css.includes('.advent-card.is-up { visibility: visible; transform: none; }') && paper.includes("['.advent-link, .advent-fold', 'tag']"), 'The phone\'s card rises and goes down again');
   // Only the countries the Intro map has are linked, each to its own postcard; Intro opens it from the address.
-  assert.ok(WINDOWS.every(({ intro }) => !intro || introCultures.some(culture => culture.id === intro)) && box.includes('link.href = `intro.html#${country.id}`;'), 'Links go to a country on the map');
+  assert.ok(WINDOWS.every(({ intro }) => !intro || introCultures.some(culture => culture.id === intro)) && box.includes('link.href = `/intro#${country.id}`;'), 'Links go to a country on the map');
   assert.ok(intro.includes("const linked=introCultures.find(culture=>culture.id===location.hash.slice(1));") && intro.includes("addEventListener('site-loader:done',visit,{once:true})") && scroll.includes('return { open: () => set(true),'), 'Intro unrolls the map and opens the linked postcard once the page shows');
   // The three countries planned on 11/6: Finland (Santa Claus Village, on to the Santa page), the United Kingdom (cracker), Mexico (piñata).
   assert.deepEqual(['finland', 'uk', 'mexico'].filter(id => introCultures.some(culture => culture.id === id) && postcardScenes[id]), ['finland', 'uk', 'mexico']);
   assert.equal(introCultures.length, Object.keys(postcardScenes).length);
-  assert.ok(postcards.includes("const link=$('link');if(link){link.hidden=!country.link;") && introHtml.includes('<a class="intro-post-link" data-post="link" href="santa.html" hidden></a>') && introHtml.includes('九個裝飾球標出九個地方'), 'Finland\'s postcard leads to the Santa page; the map says nine');
+  assert.ok(postcards.includes("const link=$('link');if(link){link.hidden=!country.link;") && introHtml.includes('<a class="intro-post-link" data-post="link" href="/santa" hidden></a>') && introHtml.includes('九個裝飾球標出九個地方'), 'Finland\'s postcard leads to the Santa page; the map says nine');
   assert.ok(map.includes("shape('path', { d: BRITAIN, fill: LAND }, parent);") && map.includes("['iceland', 'uk', 'finland', 'taiwan', 'japan', 'newzealand', 'brazil', 'mexico', 'canada']") && introCss.includes(".intro-map-pin[data-country='uk']::after { top:auto;bottom:calc(100% - 4px); }"), 'Britain on the map, the sleigh\'s route through every stop, the British label clear of Iceland\'s');
 });
 await test('Santa 降臨小屋第三版：盒蓋米色紙上的字排成格子、四邊留一樣的白；「全部關上」把打開的窗關回去重開；手機螢幕矮時盒子縮小、門上的號碼跟著縮小', async () => {
@@ -830,7 +853,7 @@ await test('Santa 開場是一張立體書故事卡：緞帶標題和聖誕早�
   const [santa, css, paper] = await Promise.all(['js/santa.js', 'css/santa.css', 'js/components/cabin-paper.js'].map(read));
   assert.ok(santa.includes("card = el('div', 'welcome-card', sign), banner = el('div', 'welcome-banner', card);"), 'The ribbon and its words belong to the card');
   assert.ok(santa.includes('const OPENING = { first: .6, read: 9, fold: .7, quick: .4 };') && santa.includes("at(OPENING.first, () => { step('open'); tell(); });") && santa.includes('const done = () => { sign.remove(); follow(); };') && santa.includes('stopLook = lookAround('), 'It stands, is read, then folds away; the envelope comes after; the arrows to look round come first, every visit');
-  assert.ok(santa.includes("stage.addEventListener('pointerdown', () => fold(true), { signal: events.signal }); document.addEventListener('keydown', () => fold(true), { signal: events.signal });"), 'A touch or a key folds it at once');
+  assert.ok(santa.includes("stage.addEventListener('pointerdown', () => fold(true), { signal: events.signal }); listen(document, 'keydown', () => fold(true), { signal: events.signal });"), 'A touch or a key folds it at once');
   assert.ok(css.includes('.cabin-welcome { --card: clamp(19rem, 28vw, 25rem); position: absolute; z-index: 3; inset: 0; pointer-events: none; }') && css.includes('.cabin-welcome[data-step="close"]:not(.is-quick) .welcome-card { pointer-events: none; }') && css.includes('.welcome-banner { position: absolute; left: -11.3%;'), 'Only the standing card takes a touch; the ribbon sits on its top edge');
   const moves = css.slice(css.indexOf('@media (prefers-reduced-motion: no-preference) {\n  .cabin-welcome { transition'));
   assert.ok(moves.indexOf('welcome-stand 1s') > 0 && moves.indexOf('welcome-stand 1s') < moves.indexOf('\n}\n') && css.includes('@keyframes welcome-fold'), 'It stands up and folds down like a pop-up page, only without reduced motion');
@@ -842,7 +865,7 @@ await test('第五頁 Christmas Market：黃昏雪地的老城聖誕市集（照
   const { ITEMS, CRAYONS, ADVENT, VENDING } = await import(pathToFileURL(path.join(project, 'js/data/vending.js')).href);
   // 2026-11-24: the page became a Christmas market street under a wooden arcade; the coloring desk is a workshop entered
   // from the machine's stage alone (the craft booth that also led there is gone).
-  assert.ok(html.includes('data-loader="vending"') && html.includes('data-foreground="vending" data-tone="snow"') && html.includes('<a href="vending.html" aria-current="page">Vending</a>') && html.includes('id="vending-stage" data-state="loading"') && html.includes('id="workshop" hidden') && !html.includes('craft-booth') && !html.includes('machine-dais') && html.includes('<title>Christmas Market — Holy Merry!</title>'), 'Its own page in the navigation, loader and snowy ground; the street and the workshop; the machine stands on the cobbles, no dais');
+  assert.ok(html.includes('data-loader="vending"') && html.includes('data-foreground="vending" data-tone="snow"') && (await fs.readFile(path.join(project, 'src/components/SiteHeader/SiteHeader.jsx'), 'utf8')).includes("['/vending', 'Vending']") && html.includes('id="vending-stage" data-state="loading"') && html.includes('id="workshop" hidden') && !html.includes('craft-booth') && !html.includes('machine-dais') && html.includes('<title>Christmas Market — Holy Merry!</title>'), 'Its own page in the navigation, loader and snowy ground; the street and the workshop; the machine stands on the cobbles, no dais');
   assert.deepEqual(ITEMS.map(item => item.id), ['gingerbread', 'snowman', 'tree', 'stocking']); assert.ok(CRAYONS.length >= 9 && CRAYONS.every(crayon => crayon.length === 3) && ADVENT.days.length === 24 && ADVENT.art.length === 24);
   for (const name of ['vending-machine', ...ITEMS.flatMap(({ id }) => [`vending-${id}`, `vending-${id}-button`])]) await fs.access(path.join(project, `assets/models/${name}-web.glb`));
   // 2026-11-24: the machine is a slot machine of card (no Tripo machine or button models any more); a paper button picks,
@@ -1181,8 +1204,10 @@ await test('首頁壓縮模型：骨架與動畫和原檔一致，體積明顯�
   assert.ok(scene.includes('santa-dance-web.glb') && scene.includes('reindeer-web.glb') && scene.includes('setMeshoptDecoder'));
 });
 await test('背景音樂：六頁選單一致、不寫死 autoplay、壓縮音檔與清單相符、原檔保留', async () => {
-  const blocks = []; for (const page of ['index', 'intro', 'game', 'wish', 'vending', 'santa']) { const html = await fs.readFile(path.join(project, `${page}.html`), 'utf8'); blocks.push(html.match(/<div class="music-widget">[\s\S]*?<\/audio>\s*<\/div>/)[0]); assert.ok(!html.includes('music-file') && !/<audio[^>]*autoplay/.test(html), page); }
-  assert.equal(new Set(blocks).size, 1, 'The widget markup must stay identical on every page');
+  // One music widget for the whole visit (React mounts it once, so the song goes on from page to page); no page has its own.
+  const widget = await fs.readFile(path.join(project, 'src/components/MusicWidget.jsx'), 'utf8'), app = await fs.readFile(path.join(project, 'src/App.jsx'), 'utf8');
+  assert.ok(widget.includes('<div className="music-widget">') && widget.includes('<audio id="site-audio" preload="none" />') && !widget.includes('autoPlay') && widget.includes('const music = mountMusic(); return () => music.destroy();') && app.includes('<MusicWidget />'));
+  for (const page of ['index', 'intro', 'game', 'wish', 'vending', 'santa']) { const html = await fs.readFile(path.join(project, `${page}.html`), 'utf8'); assert.ok(!html.includes('music-widget') && !html.includes('<audio'), page); }
   const manifest = JSON.parse(await fs.readFile(path.join(project, 'docs/AUDIO-ASSETS.json'), 'utf8'));
   assert.equal(manifest.tracks.length, 5);
   for (const track of manifest.tracks) {
@@ -1242,14 +1267,17 @@ await test('Loading：六頁各自主題、有時間上限、頁面動畫等它�
   const js = await fs.readFile(path.join(project, 'js/site-loader.js'), 'utf8'), css = await fs.readFile(path.join(project, 'css/loader.css'), 'utf8');
   for (const [page, kind] of [['index', 'home'], ['intro', 'intro'], ['game', 'game'], ['wish', 'wish'], ['vending', 'vending'], ['santa', 'santa']]) {
     const html = await fs.readFile(path.join(project, `${page}.html`), 'utf8');
-    assert.ok(html.includes(`data-loader="${kind}"`), page); assert.match(html, /<body[^>]*>\s*<script src="js\/site-loader\.js/, 'Runs before the page paints');
+    assert.ok(html.includes(`data-loader="${kind}"`), page);
     assert.ok(new RegExp(`\\b${kind}: (function|')`).test(js), kind);
   }
   assert.ok(js.includes('MAX_WAIT') && css.includes('animation-play-state: paused') && css.includes('prefers-reduced-motion'));
+  // One document now: its first script picks the page's loader from the address, then the loader runs before anything paints.
+  const shell = await realFs.readFile(path.join(project, 'index.html'), 'utf8');
+  assert.match(shell, /<body>\s*<!--[^>]*-->\s*<script>\(function \(\) \{ var pages = \{ '\/': 'home', '\/intro': 'intro', '\/game': 'game', '\/wish': 'wish', '\/vending': 'vending', '\/santa': 'santa' \};[^<]*<\/script>\s*<script src="\/js\/site-loader\.js"><\/script>/, 'Runs before the page paints');
   assert.ok(js.includes('room.cloud !== undefined') && js.includes('room.envelopes'), 'Wish waits for the letters as well as the tree');
   const wishHtml = await fs.readFile(path.join(project, 'wish.html'), 'utf8'), sdk = await fs.readFile(path.join(project, 'js/services/firebase-sdk.js'), 'utf8');
   const sdkVersion = sdk.match(/firebasejs\/([\d.]+)\//)[1]; assert.equal(wishHtml.match(/rel="modulepreload" href="[^"]*firebasejs\/[\d.]+/g).length, 3); assert.ok(!wishHtml.match(/firebasejs\/[\d.]+/g).some(item => !item.endsWith(sdkVersion)), 'Preloads must match the SDK version');
-  const wishJs = await fs.readFile(path.join(project, 'js/wish.js'), 'utf8'); assert.ok(wishJs.indexOf('\nconnectCloud();') < wishJs.indexOf('\nstartScene();') && (wishJs.match(/room\.dataset\.cloud=/g) ?? []).length === 2, 'A failed mailbox must still release the loader');
+  const wishJs = await fs.readFile(path.join(project, 'js/wish.js'), 'utf8'); assert.ok(wishJs.indexOf('\n  connectCloud();') > 0 && wishJs.indexOf('\n  connectCloud();') < wishJs.indexOf('\n  startScene();') && (wishJs.match(/room\.dataset\.cloud=/g) ?? []).length === 2, 'A failed mailbox must still release the loader');
   assert.ok(!(await fs.readFile(path.join(project, 'admin.html'), 'utf8')).includes('site-loader'));
   assert.ok(!js.includes('.png') && !js.includes('<img') && !css.includes('url('), 'The loader must paint without waiting for any download');
 });
@@ -1281,8 +1309,9 @@ await test('倒數：跨日、台灣時區、聖誕日與下一年度', async ()
   assert.equal(midnight.isChristmas, true); assert.equal(midnight.seconds, 0);
   assert.equal(countdown(new Date('2026-12-25T23:59:59+08:00')).isChristmas, true);
   assert.equal(countdown(new Date('2026-12-26T00:00:00+08:00')).year, 2027);
-  env.window.dispatch('pagehide'); assert.equal(env.intervals.size, 0);
-  env.window.dispatch('pageshow', { persisted: true }); assert.equal(env.intervals.size, 1);
+  // Mounted by the Home page (React) and unmounted when it closes: the clock stops, and starts again on the next visit.
+  const { mount } = await env.evaluate('js/home.js'); const unmount = mount(); assert.equal(env.intervals.size, 1);
+  unmount(); assert.equal(env.intervals.size, 0); mount(); assert.equal(env.intervals.size, 1);
   const santa = env.element('#santa-dialogue'); const old = santa.textContent;
   env.element('.storybook').dispatch('character:speak',{detail:{character:'santa'}}); assert.notEqual(santa.textContent, old);
 });
@@ -1469,7 +1498,7 @@ await test('兩份 GLB、七張原畫完整性、內嵌材質與 Three.js 依賴
   const upstream = JSON.parse(await fs.readFile(path.join(project, 'vendor/three/UPSTREAM.json'), 'utf8'));
   for (const [file, hash] of Object.entries(upstream.files)) assert.equal(createHash('sha256').update(await fs.readFile(path.join(project, 'vendor/three', file))).digest('hex'), hash);
   const html = await fs.readFile(path.join(project, 'index.html'), 'utf8');
-  assert.ok(html.includes('"three":"./vendor/three/build/three.module.js"'));
+  assert.ok((await fs.readFile(path.join(project, 'vite.config.js'), 'utf8')).includes("resolve: { alias: { three: fileURLToPath(new URL('./vendor/three/build/three.module.js', import.meta.url)) } }"), 'Every page takes Three.js from the vendored copy');
   assert.ok(!html.includes('<model-viewer')); assert.ok(!html.includes('CHARACTER PLACEHOLDER'));
   const source = await fs.readFile(path.join(project, 'js/components/characters-scene.js'), 'utf8');
   assert.equal((source.match(/new THREE.WebGLRenderer/g) ?? []).length, 1);
@@ -1669,7 +1698,7 @@ await test('首頁 3D 初始化失敗：可見錯誤／重試、避免重複掛�
 });
 await test('繪本對話：隨機不連續重複、互斥、五秒收起、手動關閉及生命週期', async () => {
   const env = environment(); env.sandbox.Math = Object.assign(Object.create(Math), {random:() => 0});
-  await env.evaluate('js/home.js');
+  const unmountHome = (await env.evaluate('js/home.js')).mount();
   const root = env.element('.storybook');
   const speak = character => root.dispatch('character:speak',{detail:{character}});
   const santa = env.element('#santa-letter'), reindeer = env.element('#reindeer-letter');
@@ -1687,9 +1716,9 @@ await test('繪本對話：隨機不連續重複、互斥、五秒收起、手�
   assert.equal(env.element('[data-model-slot="santa"]').getAttribute('aria-expanded'),'false');
   assert.equal(env.element('[data-model-slot="santa"]').focused,true);
   env.element('#replay-story').click(); assert.equal(reindeer.hidden,true);
-  speak('santa'); env.window.dispatch('pagehide'); assert.equal(env.timeouts.size,0); assert.equal(santa.hidden,true);
+  speak('santa'); unmountHome(); assert.equal(env.timeouts.size,0); assert.equal(santa.hidden,true);
   assert.equal(root.listeners['character:speak'].length,0);
-  env.window.dispatch('pageshow',{persisted:true}); assert.equal(root.listeners['character:speak'].length,1);
+  (await env.evaluate('js/home.js')).mount(); assert.equal(root.listeners['character:speak'].length,1);
 });
 await test('真實動畫：Santa 精確 1–4 秒、麋鹿原地舞步與後腳固定', async () => {
   const env = environment(); const THREE = await env.evaluate('vendor/three/build/three.module.js');
@@ -1766,7 +1795,7 @@ await test('V5：遮罩對位與本機 SVG 資源、原生角色按鈕、移除�
   assert.ok(!html.includes('data-model-action="play"')); assert.ok(!html.includes('data-model-action="reset"'));
   assert.equal((html.match(/<button[^>]*data-model-slot=/g)??[]).length,2);
   assert.equal((html.match(/class="christmas-letter /g)??[]).length,2);
-  assert.ok(html.includes('href="intro.html">Explore the Story')); assert.ok(html.includes('href="wish.html">Make a Wish'));
+  assert.ok(html.includes('href="/intro">Explore the Story')); assert.ok(html.includes('href="/wish">Make a Wish'));
   assert.ok(!css.includes('.speech-bubble'));
   for(const match of css.matchAll(/url\(['"]?([^)'"\s]+)['"]?\)/g)) {
     const file = localRef(match[1]);
@@ -1799,17 +1828,18 @@ await test('最終紙雕清理：新素材完整性、單一村落、三種樹�
   const homeScene=await fs.readFile(path.join(project,'js/components/home-scene.js'),'utf8');
   const gameScene=await fs.readFile(path.join(project,'js/components/game-scene.js'),'utf8');
   for (const page of [html,gameHtml]) assert.ok(!/images\/(storybook|games\/hero)\//.test(page),'Paper scenes must not load raster art');
-  assert.ok(html.includes('data-title-art')); assert.ok(html.includes('js/home-scene.js'));
+  assert.ok(html.includes('data-title-art')); assert.ok((await fs.readFile(path.join(project, 'src/pages/Home.jsx'), 'utf8')).includes("import('../../js/home-scene.js')"));
   // 兩頁都是無樹的切面雪山，但 Game 用自己的配色與排列，背景不重複。
   const peaks=homeScene.match(/function mountains\(parent\) \{[\s\S]*?\n\}/)?.[0];
   const gamePeaks=gameScene.match(/function mountains\(parent\) \{[\s\S]*?\n\}/)?.[0];
   assert.ok(peaks?.includes('facetedPeak(parent')&&gamePeaks?.includes('PEAK_TONES')); assert.ok(!peaks.includes('pine(')&&!gamePeaks.includes('pine('));
   const peakAt=source=>[...source.matchAll(/facetedPeak\(parent, (\d+)/g)].map(match=>match[1]).join(); assert.notEqual(peakAt(peaks),peakAt(gamePeaks));
   // 按鈕與信紙的紙雕只是底圖：連結與文字仍是真實 HTML，底圖不可攔截點擊所需的語意。
-  assert.ok(/<a class="paper-button" href="intro\.html">Explore the Story/.test(html)); assert.ok(/<a class="paper-button cream" href="wish\.html">Make a Wish/.test(html));
+  assert.ok(/<a class="paper-button" href="\/intro">Explore the Story/.test(html)); assert.ok(/<a class="paper-button cream" href="\/wish">Make a Wish/.test(html));
   assert.ok(html.includes('聖誕老人的小信')&&html.includes('麋鹿的小信')); assert.ok(homeScene.includes('buttonArt(')&&homeScene.includes('airmailLetter('));
   assert.ok(css.includes('.paper-button:hover')&&css.includes('.paper-button:active')&&css.includes('.paper-button:focus-visible'));
-  for (const page of ['index.html', 'intro.html', 'game.html', 'wish.html', 'vending.html', 'santa.html']) { const text = (await fs.readFile(path.join(project, page), 'utf8')); assert.ok(text.includes("Holy Moly! It's Christmas!"), page); assert.ok(!/HANDMADE/.test(text), page); }
+  assert.ok((await fs.readFile(path.join(project, 'src/components/SiteHeader/SiteHeader.jsx'), 'utf8')).includes("Holy Moly! It's Christmas!"), 'The one header says it on every page');
+  for (const page of ['index.html', 'intro.html', 'game.html', 'wish.html', 'vending.html', 'santa.html']) { const text = (await fs.readFile(path.join(project, page), 'utf8')); assert.ok(!/HANDMADE/.test(text), page); }
   assert.ok(homeScene.includes('mountTagline(') && html.includes('data-tagline-art'));
   // 遊戲框只是外圍裝飾：不擋點擊，也不能改動面板內距。
   const gameCss=await fs.readFile(path.join(project,'css/game.css'),'utf8');

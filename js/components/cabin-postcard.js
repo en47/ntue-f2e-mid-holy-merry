@@ -82,7 +82,7 @@ export function postcard({ host, kind, truth = false, mark = '', sound, onClose 
   const picture = element('img', 'postcard-image', sheet); picture.alt = [...(truth ? POSTCARD.truth : POSTCARD.lines[kind]), truth ? POSTCARD.sign.truth : POSTCARD.sign[kind]].join(' ');
   const actions = element('div', 'postcard-actions', sheet);
   const save = element('button', 'register-sign', actions, POSTCARD.save); save.type = 'button'; save.disabled = true;
-  const home = element('a', 'register-sign postcard-home', actions, POSTCARD.home); home.href = 'index.html';
+  const home = element('a', 'register-sign postcard-home', actions, POSTCARD.home); home.href = '/';
   const stay = element('button', 'cabin-letter-close', sheet, POSTCARD.stay); stay.type = 'button';
   let url = '';
   render({ kind, truth, mark }).then(data => { url = data; picture.src = data; save.disabled = false; }).catch(error => { console.error('Postcard failed', error); save.hidden = true; });

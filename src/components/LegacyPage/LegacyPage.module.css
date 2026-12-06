@@ -1,0 +1,2 @@
+/* The wrapper adds no box of its own: the page's markup lays out as it did straight under <body>. */
+.page { display: contents; }

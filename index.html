@@ -1,122 +1,19 @@
 <!doctype html>
 <html lang="zh-Hant">
-
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#dfeef3">
-  <meta name="description" content="Holy Merry! 聖誕小天地：聖誕故事、節日遊戲與屬於你的願望信封。">
-  <title>Home — Holy Merry!</title>
-  <link rel="icon"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='14' fill='%23ad3c3b'/%3E%3Ctext x='20' y='29' text-anchor='middle' font-size='29' fill='%23fffbed' font-family='Georgia'%3Eh%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="css/shared.css?v=361f6c6647">
-  <link rel="stylesheet" href="css/loader.css?v=dd9387a358">
-  <link rel="stylesheet" href="css/home.css?v=d8a60e7301">
-  <link rel="preload" href="assets/fonts/mountains-of-christmas-700.woff2" as="font" type="font/woff2" crossorigin>
-  <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","./js/components/back-to-top.js":"./js/components/back-to-top.js?v=0f43fbd21d","./js/components/character-animation.js":"./js/components/character-animation.js?v=2079acb64f","./js/components/character-motion.js":"./js/components/character-motion.js?v=415952dfff","./js/components/characters-scene.js":"./js/components/characters-scene.js?v=8b22bdfbc8","./js/components/flip-counter.js":"./js/components/flip-counter.js?v=3ca6209e8f","./js/components/foreground-toys.js":"./js/components/foreground-toys.js?v=8ec8373180","./js/components/home-scene.js":"./js/components/home-scene.js?v=ad5b7f229f","./js/components/info-dialog.js":"./js/components/info-dialog.js?v=6ea5fbc23b","./js/components/music-player.js":"./js/components/music-player.js?v=bcb3ab1242","./js/components/nav-lights.js":"./js/components/nav-lights.js?v=de2c05f127","./js/components/page-foreground.js":"./js/components/page-foreground.js?v=add5ef0484","./js/components/page-prefetch.js":"./js/components/page-prefetch.js?v=b845785d3d","./js/components/paper-art.js":"./js/components/paper-art.js?v=f0722c5277","./js/components/paper-burst.js":"./js/components/paper-burst.js?v=beaf043adf","./js/components/paper-props.js":"./js/components/paper-props.js?v=451f560414","./js/components/pond-snowman.js":"./js/components/pond-snowman.js?v=5fc6636682","./js/components/santa-head.js":"./js/components/santa-head.js?v=b3456004fc","./js/components/santa-placeholder.js":"./js/components/santa-placeholder.js?v=8c938caad4","./js/data/contact.js":"./js/data/contact.js?v=1e249d29e2","./js/data/dialogues.js":"./js/data/dialogues.js?v=e73556173f","./js/data/faq.js":"./js/data/faq.js?v=05dd1e4623","./js/data/music-tracks.js":"./js/data/music-tracks.js?v=00ef109c3c","./js/data/nav-string.js":"./js/data/nav-string.js?v=23b0fc3b7d","./js/data/paper-envelope-style.js":"./js/data/paper-envelope-style.js?v=c5c7ce17e7","./js/data/prefetch-assets.js":"./js/data/prefetch-assets.js?v=4b34d0540a","./js/data/tagline-glyphs.js":"./js/data/tagline-glyphs.js?v=c97336cb7a","./js/data/title-glyphs.js":"./js/data/title-glyphs.js?v=677b830c80"}}</script>
-  <script type="module" src="js/shared.js?v=d2805c572c"></script>
-  <script type="module" src="js/home-scene.js?v=7c2a8aaa37"></script>
-  <script type="module" src="js/home.js?v=251946a203"></script>
-  <script type="module" src="js/santa-model.js?v=ab8274e941"></script>
+  <meta name="description" content="Holy Merry! 紙雕聖誕節：讀故事、玩小遊戲、寫信給聖誕老人、逛聖誕市集，再到聖誕老人的小屋坐坐。">
+  <title>Holy Merry! — Holy Moly! It's Christmas!</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='14' fill='%23ad3c3b'/%3E%3Ctext x='20' y='29' text-anchor='middle' font-size='29' fill='%23fffbed' font-family='Georgia'%3Eh%3C/text%3E%3C/svg%3E">
+  <script type="module" src="/src/main.jsx"></script>
 </head>
-
-<body class="home-page" data-loader="home">
-  <script src="js/site-loader.js?v=4acac23f08"></script>
-  <a class="skip-link" href="#main">跳至主要內容</a>
-  <header class="site-header">
-    <div class="shell header-inner">
-      <a class="brand" href="index.html" aria-label="Holy Merry! 首頁"><span class="brand-mark"
-          aria-hidden="true">h</span><span><span class="brand-name">Holy Merry!</span><span class="brand-small">Holy Moly! It's Christmas!</span></span></a>
-      <button class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="site-nav">選單 ☰</button>
-      <nav class="site-nav" id="site-nav" aria-label="主要導覽"><a href="index.html" aria-current="page">Home</a><a
-          href="intro.html">Intro</a><a href="game.html">Game</a><a href="wish.html">Wish</a><a href="vending.html">Vending</a><a href="santa.html">Santa</a></nav>
-    </div>
-  </header>
-  <main id="main" class="storybook" aria-label="Holy Merry! 立體聖誕繪本">
-    <div class="paper-texture" aria-hidden="true"></div>
-    <div class="countdown" aria-label="聖誕節倒數">
-      <span id="countdown-label">距離聖誕節，還有</span>
-      <div class="countdown-units" role="timer" aria-live="off">
-        <span class="flip-unit"><strong data-unit="days" aria-hidden="true">--</strong><small>天</small></span>
-        <span class="flip-unit" data-tone="green"><strong data-unit="hours" aria-hidden="true">--</strong><small>時</small></span>
-        <span class="flip-unit"><strong data-unit="minutes" aria-hidden="true">--</strong><small>分</small></span>
-        <span class="flip-unit" data-tone="green"><strong data-unit="seconds" aria-hidden="true">--</strong><small>秒</small></span>
-      </div>
-      <button type="button" class="countdown-tap" id="countdown-tap" aria-label="翻動倒數牌，撒出紙片"></button>
-    </div>
-    <h1 class="storybook-title"><span class="sr-only">Merry Christmas</span><span class="title-motion" data-title-art></span><span class="story-tagline" data-tagline-art aria-hidden="true"></span></h1>
-    <p class="sr-only">Holy Moly! It's Christmas!</p>
-    <div class="story-stage" id="story-stage">
-      <section class="characters" id="characters" aria-label="和聖誕夥伴聊聊天">
-        <article id="santa-card" class="character character-santa" aria-label="聖誕老人">
-          <button type="button" class="character-stage" data-model-slot="santa" data-state="loading"
-            data-animation="character-santa" aria-label="點擊聖誕老人，閱讀聖誕小信" aria-describedby="character-help"
-            aria-controls="santa-letter" aria-expanded="false" aria-busy="true">
-            <span class="model-fallback"><span class="santa-placeholder-host" data-santa-placeholder></span><span>聖誕老人正在趕來…</span><progress max="100" value="0" role="progressbar"
-                aria-label="聖誕老人載入進度"></progress></span>
-            <span class="stage-key-hint">按 Enter 閱讀小信</span>
-          </button>
-          <div class="model-recovery">
-            <p class="model-status" id="santa-model-status" role="status">準備載入聖誕老人。</p>
-            <button class="asset-retry" data-model-action="retry" hidden>重試載入</button>
-          </div>
-        </article>
-        <article id="reindeer-card" class="character character-reindeer" aria-label="麋鹿">
-          <button type="button" class="character-stage" data-model-slot="reindeer" data-state="loading"
-            data-animation="character-reindeer" aria-label="點擊麋鹿，閱讀聖誕小信" aria-describedby="character-help"
-            aria-controls="reindeer-letter" aria-expanded="false" aria-busy="true">
-            <span class="model-fallback"><span>麋鹿正在趕來…</span><progress max="100" value="0" role="progressbar"
-                aria-label="麋鹿載入進度"></progress></span>
-            <span class="stage-key-hint">按 Enter 閱讀小信</span>
-          </button>
-          <div class="model-recovery">
-            <p class="model-status" id="reindeer-model-status" role="status">準備載入麋鹿。</p>
-            <button class="asset-retry" data-model-action="retry" hidden>重試載入</button>
-          </div>
-        </article>
-      </section>
-    </div>
-    <button type="button" class="christmas-letter left" id="santa-letter" aria-label="收起聖誕小信"
-      aria-describedby="santa-dialogue" hidden><span class="letter-body"><span class="letter-from">聖誕老人的小信</span><span class="letter-copy"
-          id="santa-dialogue"></span><small>輕點收起</small></span></button>
-    <button type="button" class="christmas-letter right" id="reindeer-letter" aria-label="收起聖誕小信"
-      aria-describedby="reindeer-dialogue" hidden><span class="letter-body"><span class="letter-from">麋鹿的小信</span><span class="letter-copy"
-          id="reindeer-dialogue"></span><small>輕點收起</small></span></button>
-    <p class="sr-only" id="dialogue-announcer" role="status" aria-live="polite"></p>
-    <div class="story-actions"><a class="paper-button" href="intro.html">Explore the Story <span
-          aria-hidden="true">→</span></a><a class="paper-button cream" href="wish.html">Make a Wish <span
-          aria-hidden="true">↗</span></a></div>
-    <p class="story-hint" id="character-help">點點聖誕夥伴，收一封暖暖的小信。<span class="sr-only">按 Enter 或空白鍵開信，左右方向鍵旋轉，P
-        暫停或繼續動畫；Escape 收起信紙。手機上下滑動可捲動頁面。</span></p>
-    <button class="replay" id="replay-story" aria-label="重新播放紙雕展開動畫">↻ 重播開場</button>
-    <noscript>
-      <p class="no-script">請啟用 JavaScript，讓聖誕夥伴登場。你仍可使用導覽探索故事與願望。</p>
-    </noscript>
-  </main>
-  <div class="page-foreground" data-foreground="home" aria-hidden="true"></div>
-  <footer class="site-footer">
-    <div class="shell footer-inner">
-      <div class="footer-links"><button class="text-button" data-info="accessibility">Site
-          Accessibility</button><span>/</span><button class="text-button" data-info="faq">FAQ</button></div>
-      <p>© 2026 Holy Merry! <span aria-hidden="true">✧</span></p>
-      <div><button class="text-button" data-info="contact">Contact us</button>
-      </div>
-    </div>
-  </footer>
-  <div class="music-widget">
-    <section class="music-panel" id="music-panel" hidden aria-labelledby="music-title">
-      <h2 id="music-title" lang="en">Christmas Songs</h2>
-      <fieldset class="music-options"><legend class="sr-only">選擇背景音樂</legend><div id="music-options"></div></fieldset>
-      <fieldset class="music-modes" id="music-modes"><legend class="sr-only">播放方式</legend><label><input type="radio" name="music-mode" value="next"><span>自動下一首</span></label><label><input type="radio" name="music-mode" value="repeat"><span>重複這首</span></label></fieldset>
-      <label class="music-volume" for="music-volume">音量</label><input id="music-volume" type="range" min="0" max="1" step=".05" value=".3">
-      <p class="hint" id="music-status" role="status">音樂已關閉。</p>
-    </section><button class="music-toggle" id="music-toggle" type="button" aria-expanded="false" aria-controls="music-panel" aria-label="開啟音樂選單"></button><audio id="site-audio" preload="none"></audio>
-  </div>
-  <dialog id="info-dialog" aria-labelledby="info-title"><button class="dialog-close" data-close-dialog
-      aria-label="關閉說明">×</button>
-    <h2 id="info-title"></h2>
-    <p id="info-content"></p>
-  </dialog>
+<body>
+  <!-- Which page's paper-cut loader to show is read from the address before anything paints (js/site-loader.js). -->
+  <script>(function () { var pages = { '/': 'home', '/intro': 'intro', '/game': 'game', '/wish': 'wish', '/vending': 'vending', '/santa': 'santa' }; var path = location.pathname.replace(/\/+$/, '') || '/'; document.body.dataset.loader = pages[path] || 'home'; }());</script>
+  <script src="/js/site-loader.js"></script>
+  <div id="root"></div>
+  <noscript><p style="padding: 2rem; text-align: center;">請啟用 JavaScript，才能進入 Holy Merry! 的聖誕節。</p></noscript>
 </body>
-
 </html>

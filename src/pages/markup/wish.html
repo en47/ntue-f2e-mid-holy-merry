@@ -1,0 +1,61 @@
+<main id="main">
+<section class="wish-room" id="wish-room" aria-labelledby="room-title">
+  <header class="room-heading"><h1 id="room-title">The Wish Room</h1></header>
+  <div class="room-sky" aria-hidden="true"></div>
+  <form class="wish-letter" id="wish-form">
+    <div class="letter-content">
+    <h2 lang="en">Dear Santa,</h2>
+    <img class="letter-stamp" id="letter-stamp" src="images/wish/stamp-star.svg" alt="" width="120" height="144">
+    <label for="nickname">From <span>你的暱稱</span></label>
+    <input id="nickname" name="nickname" maxlength="20" autocomplete="nickname" placeholder="聖誕老人該怎麼稱呼你？" required>
+    <label for="wish-content">My Christmas Wish</label>
+    <textarea id="wish-content" name="wish" maxlength="300" autocomplete="off" placeholder="今年，我希望……" required aria-describedby="wish-privacy wish-counter"></textarea>
+    <div class="letter-signature"><span lang="en">With love, ♡</span><fieldset class="stamp-picker"><legend class="sr-only">選一張聖誕郵票</legend><label><input type="radio" name="stamp" value="star" checked><img src="images/wish/stamp-star.svg" alt="星星郵票" width="120" height="144"></label><label><input type="radio" name="stamp" value="tree"><img src="images/wish/stamp-tree.svg" alt="聖誕樹郵票" width="120" height="144"></label><label><input type="radio" name="stamp" value="snow"><img src="images/wish/stamp-snow.svg" alt="雪花郵票" width="120" height="144"></label><label><input type="radio" name="stamp" value="bell"><img src="images/wish/stamp-bell.svg" alt="鈴鐺郵票" width="120" height="144"></label><label><input type="radio" name="stamp" value="gift"><img src="images/wish/stamp-gift.svg" alt="禮物郵票" width="120" height="144"></label></fieldset><span id="wish-counter">0 / 300</span></div>
+    <label class="wish-public-choice"><input id="wish-public" type="checkbox" name="publish"><span>我同意這封願望通過審核後公開。</span></label>
+    <div class="letter-actions"><button class="letter-send" type="submit" disabled>摺信並寄送 ↗</button><small id="wish-privacy">未勾選為私人信件，僅本人及管理員可讀。<br>公開願望需先通過審核。</small></div>
+    <p class="status" id="wish-status" role="status"></p>
+    </div>
+    <section class="delivery-receipt" id="delivery-receipt" hidden aria-labelledby="receipt-title">
+      <img src="images/wish/envelope-paper.svg" alt="紅色蠟封的聖誕信封" width="1024" height="680">
+      <h2 id="receipt-title" tabindex="-1">願望收到了</h2>
+      <p id="receipt-message">願望已由雲端確認收到。</p>
+      <button class="letter-send" id="wish-again" type="button">再寫一封</button>
+    </section>
+  </form>
+  <figure class="stocking-station" id="stocking-station">
+    <img src="images/wish/stocking-post.svg" alt="掛在雪地木勾上的紅色聖誕襪" width="240" height="340"><span class="stocking-swing" aria-hidden="true"><img src="images/wish/stocking-sock.svg" alt="" width="240" height="340"><img src="images/wish/stocking-cuff.svg" alt="" width="240" height="340"></span>
+    
+  </figure>
+  <div class="wish-tree-space" id="wish-tree-space">
+    <button class="tree-gesture" id="tree-gesture" type="button" aria-label="旋轉聖誕樹：橫向拖曳，或使用左右方向鍵" aria-describedby="tree-hint"></button>
+    <p class="tree-hint" id="tree-hint">左右拖曳聖誕樹，看看樹上的願望</p>
+  </div>
+  <div class="elf-lane" id="elf-lane" aria-hidden="true"></div>
+  <div class="scene-loading" id="scene-loading" role="status"><span id="scene-progress">正在打開聖誕小屋……</span><button id="scene-retry" type="button" hidden>重新載入模型</button></div>
+  <button class="elf-hit" id="elf-character" type="button" hidden aria-pressed="false" aria-label="精靈：點一下停下來互動" aria-describedby="elf-interaction-hint"></button>
+  <span class="elf-instructions" id="elf-interaction-hint">點一下精靈切換待機，快速點兩下跳舞，也可直接左右拖曳旋轉；放開約兩秒後慢慢回正，再點一下恢復活動。互動時也能使用方向鍵，直向手勢可捲動頁面。</span>
+  <p class="delivery-feedback" id="delivery-feedback" role="status" tabindex="-1" hidden><svg class="delivery-snowflake" id="delivery-snowflake" viewBox="0 0 40 40" aria-hidden="true" hidden><g fill="none" stroke="#86aebd" stroke-width="2" stroke-linecap="round"><path d="M20 3v34M5 11l30 18M5 29l30-18M14 7l6 6 6-6M14 33l6-6 6 6M6 17l9 1-3-9M34 23l-9-1 3 9M6 23l9-1-3 9M34 17l-9 1 3-9"/></g><circle cx="20" cy="20" r="3" fill="#d4b16a"/></svg><span id="delivery-message"></span></p>
+    <svg class="room-edge" viewBox="0 0 1440 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0 26C90 12 170 34 262 24S430 6 540 22s190 18 300 4 176-20 292-2 208 20 308 2V48H0Z"/></svg>
+</section>
+<section class="sr-only" aria-label="聖誕樹上的願望">
+  <p id="cloud-status" role="status">正在連接聖誕信箱……</p>
+  <p>聖誕樹上的願望 <span id="cloud-wish-total">0 封</span></p>
+  <ul id="cloud-envelope-list" aria-label="樹上的願望信封"></ul>
+</section>
+<dialog id="wish-dialog" class="wish-reader" aria-labelledby="wish-dialog-title">
+  <div class="reader-stage">
+    <div class="reader-envelope" aria-hidden="true"></div>
+    <article class="reader-letter" tabindex="-1">
+      <p class="reader-greeting" lang="en" aria-hidden="true">Dear Santa,</p>
+      <h2 class="sr-only" id="wish-dialog-title"></h2>
+      <img class="reader-stamp" id="wish-dialog-stamp" alt="" width="120" height="144">
+      <p class="reader-postmark"><span>北極郵局</span><span id="wish-dialog-date"></span></p>
+      <p class="reader-message" id="wish-dialog-content"></p>
+      <p class="reader-sign" aria-hidden="true"><span lang="en">With love,</span> <span id="wish-dialog-sign"></span></p>
+      <div class="reader-footer"><p class="reader-note" id="wish-dialog-privacy"></p><button class="reader-close" type="button"><span>收起信紙</span></button></div>
+    </article>
+  </div>
+</dialog>
+<noscript><p class="shell">請啟用 JavaScript，以載入聖誕樹、精靈及保存願望。</p></noscript>
+</main>
+<div class="page-foreground" data-foreground="wish" data-tone="night" aria-hidden="true"></div>

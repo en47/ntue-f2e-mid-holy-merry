@@ -136,6 +136,8 @@ export function mountSnowDoodle(room) {
   const watch = () => { observer.observe(room, { box: 'border-box' }); observer.observe(form, { box: 'border-box' }); };
   watch();
   mouse.addEventListener('change', place);
-  window.addEventListener('pagehide', () => { observer.disconnect(); clear(); });
-  window.addEventListener('pageshow', event => { if (event.persisted) { watch(); place(); } });
+  const leave = () => { observer.disconnect(); clear(); }, back = event => { if (event.persisted) { watch(); place(); } };
+  window.addEventListener('pagehide', leave); window.addEventListener('pageshow', back);
+  // Released when the Wish page closes (React, docs/REACT-SHELL.md): it no longer outlives its room.
+  return { destroy() { leave(); mouse.removeEventListener('change', place); window.removeEventListener('pagehide', leave); window.removeEventListener('pageshow', back); } };
 }

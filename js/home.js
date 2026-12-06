@@ -19,28 +19,6 @@ export function getChristmasCountdown(now = new Date()) {
   total %= 3600;
   return { days, hours, minutes: Math.floor(total / 60), seconds: total % 60, isChristmas, year };
 }
-const counters = Object.fromEntries(['days', 'hours', 'minutes', 'seconds'].map(unit => [unit, mountFlipCounter(document.querySelector(`[data-unit="${unit}"]`))]));
-function updateCountdown() {
-  const result = getChristmasCountdown();
-  for (const [unit, counter] of Object.entries(counters)) counter.set(String(result[unit]).padStart(2, '0'));
-  // The cards are hidden from screen readers; this reads as one sentence and changes once a minute.
-  document.querySelector('.countdown-units').setAttribute('aria-label', `${result.days} 天 ${result.hours} 時 ${result.minutes} 分`);
-  document.querySelector('#countdown-label').textContent = result.isChristmas ? '聖誕快樂！今天就是聖誕節。' : `距離 ${result.year} 聖誕節，還有`;
-}
-document.querySelector('#countdown-tap').addEventListener('click', event => {
-  Object.values(counters).forEach(counter => counter.flip());
-  burstPaper(event.currentTarget.parentElement);
-});
-updateCountdown();
-let countdownTimer = setInterval(updateCountdown, 1000);
-window.addEventListener('pagehide', () => clearInterval(countdownTimer));
-
-// While Home is on screen, fetch the big Game and Wish files in the background; leaving Home stops it.
-const stopPrefetch = prefetchLater();
-window.addEventListener('pagehide', stopPrefetch);
-window.addEventListener('pageshow', event => {
-  if (event.persisted) { updateCountdown(); countdownTimer = setInterval(updateCountdown, 1000); }
-});
 // 所有對話共用一個狀態，快速連點也不會產生重疊泡泡。
 export function mountStorybook(root) {
   if (!root) return { destroy() {} };
@@ -111,7 +89,26 @@ export function mountStorybook(root) {
   replay();
   return { destroy() { clear(); cleanups.forEach(cleanup => cleanup()); root.classList.remove('is-opening'); } };
 }
-let storybook = document.querySelector('.storybook');
-let storyController = storybook ? mountStorybook(storybook) : null;
-window.addEventListener('pagehide', () => { storyController?.destroy(); storyController = null; });
-window.addEventListener('pageshow', event => { if (event.persisted && storybook) storyController = mountStorybook(storybook); });
+
+// Mounted by the React page when Home opens, unmounted when it closes (docs/REACT-SHELL.md): the countdown, the
+// background fetch of the big Game and Wish files, and the storybook of characters.
+export function mount() {
+  const counters = Object.fromEntries(['days', 'hours', 'minutes', 'seconds'].map(unit => [unit, mountFlipCounter(document.querySelector(`[data-unit="${unit}"]`))]));
+  function updateCountdown() {
+    const result = getChristmasCountdown();
+    for (const [unit, counter] of Object.entries(counters)) counter.set(String(result[unit]).padStart(2, '0'));
+    // The cards are hidden from screen readers; this reads as one sentence and changes once a minute.
+    document.querySelector('.countdown-units').setAttribute('aria-label', `${result.days} 天 ${result.hours} 時 ${result.minutes} 分`);
+    document.querySelector('#countdown-label').textContent = result.isChristmas ? '聖誕快樂！今天就是聖誕節。' : `距離 ${result.year} 聖誕節，還有`;
+  }
+  document.querySelector('#countdown-tap').addEventListener('click', event => {
+    Object.values(counters).forEach(counter => counter.flip());
+    burstPaper(event.currentTarget.parentElement);
+  });
+  updateCountdown();
+  const countdownTimer = setInterval(updateCountdown, 1000);
+  // While Home is on screen, fetch the big Game and Wish files in the background; leaving Home stops it.
+  const stopPrefetch = prefetchLater();
+  const storybook = document.querySelector('.storybook'), storyController = storybook ? mountStorybook(storybook) : null;
+  return () => { clearInterval(countdownTimer); stopPrefetch(); storyController?.destroy(); };
+}

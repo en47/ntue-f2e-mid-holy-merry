@@ -1,0 +1,65 @@
+{
+  "home": {
+    "title": "Home — Holy Merry!",
+    "description": "Holy Merry! 聖誕小天地：聖誕故事、節日遊戲與屬於你的願望信封。",
+    "css": [
+      "css/home.css"
+    ],
+    "bodyClass": "home-page",
+    "loader": "home"
+  },
+  "intro": {
+    "title": "聖誕故事與世界文化 — Holy Merry!",
+    "description": "Holy Merry! 聖誕小天地：聖誕故事、節日遊戲與屬於你的願望信封。",
+    "css": [
+      "css/game.css",
+      "css/intro.css"
+    ],
+    "bodyClass": "intro-body",
+    "loader": "intro"
+  },
+  "game": {
+    "title": "Game — Holy Merry!",
+    "description": "Holy Merry! 聖誕小天地：聖誕故事、節日遊戲與屬於你的願望信封。",
+    "css": [
+      "css/game.css",
+      "css/game-hero.css"
+    ],
+    "bodyClass": "games-body",
+    "loader": "game"
+  },
+  "wish": {
+    "title": "Wish — Holy Merry!",
+    "description": "Holy Merry! 聖誕小天地：聖誕故事、節日遊戲與屬於你的願望信封。",
+    "css": [
+      "css/wish.css",
+      "css/wish-delivery.css",
+      "css/wish-cloud.css"
+    ],
+    "bodyClass": "wish-page",
+    "loader": "wish",
+    "preload": [
+      "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js",
+      "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js",
+      "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js"
+    ]
+  },
+  "vending": {
+    "title": "Christmas Market — Holy Merry!",
+    "description": "Holy Merry! 聖誕市集：雪夜的市集街道上，一台復古拉霸販賣機、有 24 個小抽屜的降臨曆小屋，和替聖誕小東西上色的手作工坊。",
+    "css": [
+      "css/vending.css"
+    ],
+    "bodyClass": "vending-page",
+    "loader": "vending"
+  },
+  "santa": {
+    "title": "聖誕老人的小屋 — Holy Merry!",
+    "description": "Holy Merry! 聖誕老人的小屋：走進紙雕立體小屋，拖著轉轉看聖誕老人坐在搖椅上烤火。",
+    "css": [
+      "css/santa.css"
+    ],
+    "bodyClass": "santa-page",
+    "loader": "santa"
+  }
+}

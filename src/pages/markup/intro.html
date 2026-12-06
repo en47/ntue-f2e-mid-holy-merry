@@ -1,0 +1,34 @@
+<main class="shell intro-main" id="main">
+<section class="intro-story-section" aria-label="三章聖誕立體故事書" id="intro-storybook" tabindex="0">
+<div class="intro-story-bg" aria-hidden="true"></div>
+<h1 class="sr-only" lang="en">Christmas Story</h1>
+ <div class="intro-book-shell" data-book="shell"><div class="intro-book" data-book="book" data-state="closed">
+  <div class="intro-copy-stack" data-book="copies"></div>
+  <div class="intro-page intro-picture"><div class="intro-scene" data-book="scene" role="group" aria-label="第一章的立體紙雕場景"></div></div>
+  <div class="intro-spine" aria-hidden="true"></div><div class="intro-turn" data-book="turn" aria-hidden="true"><div class="intro-turn-front" data-book="front"></div><div class="intro-turn-back" data-book="back"></div></div>
+  <button class="intro-cover" data-book="cover" type="button" aria-label="翻開聖誕故事書"><span class="intro-cover-front" data-book="cover-front"><span class="intro-cover-hint" aria-hidden="true">點一下，翻開故事</span></span><span class="intro-cover-back" data-book="cover-back"><span class="intro-cover-inside" data-book="cover-inside"></span><span class="intro-cover-page" data-book="cover-page"></span></span></button>
+ </div></div>
+ <nav class="intro-book-controls" data-book="controls" aria-label="故事書翻頁" hidden><button class="intro-tag" data-book="prev" type="button" disabled>← 上一章</button><span class="intro-count" data-book="count" role="status" aria-live="polite" aria-atomic="true">01 / 03</span><button class="intro-tag" data-book="next" type="button">下一章 →</button><span class="intro-swipe-hint" data-book="hint" aria-hidden="true"></span><button class="intro-replay" data-book="replay" type="button">再看一次紙雕 ↻</button><button class="intro-replay" data-book="close" type="button">合上書 ↶</button><button class="intro-tag" data-book="gift" type="button" hidden>送出神祕金幣禮物 ✧</button></nav>
+ <p class="intro-scene-caption sr-only" data-book="caption"></p></section>
+<section class="intro-cultures" id="christmas-cultures" aria-labelledby="culture-title">
+ <div class="intro-harbor" aria-hidden="true"><div class="harbor-sea"></div></div>
+ <div class="intro-scroll-stage" data-scroll="stage" data-state="rolled">
+  <div class="intro-letter" data-scroll="letter"><h2 id="culture-title">世界各地的聖誕節</h2><p>翻過三個故事，下一站，看看世界各地怎麼迎接聖誕。</p><button class="intro-tag intro-letter-open" data-scroll="open" type="button">展開聖誕地圖 →</button></div>
+  <div class="intro-map-sheet" data-scroll="sheet"><div class="intro-map-canvas" role="group" aria-label="手繪世界地圖，亞洲在左、美洲在右，九個裝飾球標出九個地方"><div id="intro-map-points"></div></div></div>
+  <button class="intro-roller intro-roller-start" data-scroll="toggle" type="button" aria-label="展開或收起世界地圖" aria-expanded="false"><span class="intro-roller-ribbon" aria-hidden="true">點我展開</span></button>
+  <button class="intro-roller intro-roller-end" data-scroll="toggle" type="button" aria-label="展開或收起世界地圖" aria-expanded="false" tabindex="-1"></button>
+ </div>
+ <div class="intro-map-actions"><div id="intro-country-shortcuts" class="intro-country-shortcuts" aria-label="選擇聖誕文化國家"></div><button class="intro-replay" data-scroll="fold" type="button" hidden>收起地圖 ↶</button></div>
+</section>
+<dialog class="intro-postcard" id="culture-dialog" aria-labelledby="intro-post-title" aria-describedby="intro-post-description">
+ <button class="intro-post-close" data-post="close" aria-label="關閉明信片" type="button">×</button>
+ <header class="intro-post-head"><span class="intro-post-country" data-post="country"></span><h2 id="intro-post-title" data-post="title" tabindex="-1"></h2></header>
+ <button class="intro-post-art" data-post="art" type="button"></button>
+ <p class="intro-post-result" data-post="result" role="status" aria-live="polite" aria-atomic="true"></p>
+ <p class="intro-post-description" id="intro-post-description" data-post="description"></p>
+ <button class="intro-tag intro-post-action" data-post="action" type="button"><span data-post="action-label"></span></button>
+ <a class="intro-post-link" data-post="link" href="/santa" hidden></a>
+</dialog>
+<noscript><p>請啟用 JavaScript，翻閱三章紙雕故事並探索九國文化明信片。</p></noscript>
+</main>
+<div class="page-foreground" data-foreground="intro" aria-hidden="true"></div>

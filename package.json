@@ -5,19 +5,33 @@
   "scripts": {
     "test": "node --experimental-vm-modules tests/smoke.mjs && node --experimental-vm-modules --test tests/wish-cloud.test.mjs tests/elf.test.mjs tests/wish-interaction.test.mjs tests/intro.test.mjs tests/nav-lights.test.mjs tests/music.test.mjs tests/flying-rules.test.mjs tests/home-motion.test.mjs tests/coaster.test.mjs tests/snow-doodle.test.mjs tests/prefetch.test.mjs tests/cabin-progress.test.mjs tests/cabin-story.test.mjs tests/cabin-gears.test.mjs tests/cabin-bag.test.mjs tests/cabin-advent.test.mjs tests/vending-lever.test.mjs tests/vending-works.test.mjs tests/save-picture.test.mjs tests/perspective.test.mjs tests/advent-layout.test.mjs tests/market-camera.test.mjs tests/market-view.test.mjs tests/market-layout.test.mjs",
     "admin:local": "node scripts/seed-local-admin.mjs",
-    "test:firebase": "firebase emulators:exec --only firestore,auth --project demo-holy-merry \"node --test --test-concurrency=1 tests/firestore.rules.test.mjs tests/firebase.integration.test.mjs tests/login-reply.integration.test.mjs\""
+    "test:firebase": "firebase emulators:exec --only firestore,auth --project demo-holy-merry \"node --test --test-concurrency=1 tests/firestore.rules.test.mjs tests/firebase.integration.test.mjs tests/login-reply.integration.test.mjs\"",
+    "dev": "vite",
+    "build": "node scripts/stamp-modules.mjs && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4173"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "5.0.2",
     "@gltf-transform/core": "^4.5.1",
     "@gltf-transform/extensions": "^4.5.1",
     "@gltf-transform/functions": "^4.5.1",
+    "@vitejs/plugin-react": "^6.3.1",
     "firebase": "12.19.0",
     "firebase-admin": "14.5.0",
     "firebase-tools": "15.34.2",
     "meshoptimizer": "^1.3.0",
     "opentype.js": "^2.0.0",
     "playwright": "^1.64.1",
-    "sharp": "^0.35.5"
+    "sharp": "^0.35.5",
+    "vite": "^8.4.1"
+  },
+  "dependencies": {
+    "@reduxjs/toolkit": "^2.16.0",
+    "@tanstack/react-query": "^5.108.6",
+    "framer-motion": "^15.0.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-redux": "^9.3.1",
+    "react-router-dom": "^7.18.7"
   }
 }

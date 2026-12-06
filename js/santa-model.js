@@ -67,5 +67,8 @@ export function mountCharacterScene(root, { loadScene = () => import('./componen
     },
   };
 }
-const root = document.querySelector('#characters');
-if (root) mountCharacterScene(root);
+// Mounted by the React page when Home opens, unmounted when it closes (docs/REACT-SHELL.md).
+export function mount() {
+  const scene = mountCharacterScene(document.querySelector('#characters'));
+  return () => scene.destroy();
+}

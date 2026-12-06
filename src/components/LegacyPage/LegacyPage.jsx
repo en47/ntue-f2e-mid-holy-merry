@@ -1,0 +1,37 @@
+// One of the six pages as it was built before React (docs/REACT-SHELL.md): its markup (src/pages/markup), its own
+// stylesheets, and its scenes and games (the modules in js/, each exporting mount()). Opening the page links its
+// stylesheets, puts its markup in, and mounts its modules once both are ready; leaving it unmounts them (each releases
+// what it held: timers, observers, Three.js) and takes its stylesheets away again, so no page's styles reach another.
+import { useEffect, useRef } from 'react';
+import PAGES from '../../pages/pages.json';
+import { mountForeground } from '../../../js/components/page-foreground.js';
+import { mountSantaPlaceholders } from '../../../js/components/santa-placeholder.js';
+import styles from './LegacyPage.module.css';
+
+function stylesheet(href) {
+  const link = document.createElement('link');
+  link.rel = 'stylesheet'; link.href = `/${href}?v=${__BUILD__}`; link.dataset.page = '';
+  const ready = new Promise(done => { link.onload = link.onerror = done; });
+  document.head.append(link);
+  return { link, ready };
+}
+export default function LegacyPage({ name, markup, load }) {
+  const host = useRef(null), page = PAGES[name];
+  useEffect(() => {
+    let left = false, unmounts = [];
+    const body = document.body, before = body.className;
+    body.className = page.bodyClass; body.dataset.loader = page.loader; document.title = page.title;
+    document.querySelector('meta[name="description"]')?.setAttribute('content', page.description);
+    const sheets = page.css.map(stylesheet);
+    // (the Wish page starts downloading the Firebase SDK at once, alongside its own modules)
+    const preloads = (page.preload ?? []).map(href => { const link = document.createElement('link'); link.rel = 'modulepreload'; link.href = href; link.crossOrigin = ''; document.head.append(link); return link; });
+    Promise.all([load(), ...sheets.map(sheet => sheet.ready)]).then(([modules]) => {
+      if (left) return;
+      mountForeground(host.current.querySelector('.page-foreground')); mountSantaPlaceholders();
+      unmounts = [modules].flat().map(module => module.mount());
+    });
+    // (a page that fails to let go is reported, but never takes the frame and the next page down with it)
+    return () => { left = true; for (const unmount of unmounts) { try { unmount?.(); } catch (error) { console.error(`Leaving ${name}`, error); } } sheets.forEach(({ link }) => link.remove()); preloads.forEach(link => link.remove()); body.className = before; };
+  }, [name, page, load]);
+  return <div className={styles.page} ref={host} dangerouslySetInnerHTML={{ __html: markup }} />;
+}

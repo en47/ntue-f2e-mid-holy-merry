@@ -37,7 +37,7 @@ test('three chapters: common architecture datum, offset backgrounds, original as
  assert.ok(!introStories[2].pieces.some(p=>/village|bethlehem/.test(p.id)));
 });
 test('page text and paper art: raster chapters are gone and the map keeps its nine pins',async()=>{
- const html=await fs.readFile('intro.html','utf8'),css=await fs.readFile('css/intro.css','utf8');
+ const html=await fs.readFile('src/pages/markup/intro.html','utf8'),css=await fs.readFile('css/intro.css','utf8');
  assert.ok(!/images\/intro\//.test(html+css),'Intro no longer loads the raster originals');
  for(const id of ['cover','close','controls'])assert.ok(html.includes(`data-book="${id}"`),id);
  for(const id of ['stage','sheet','letter','fold'])assert.ok(html.includes(`data-scroll="${id}"`),id);

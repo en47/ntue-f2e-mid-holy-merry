@@ -1,0 +1,2 @@
+/* 手機版不放 Footer（老師回饋）：三個說明改放在選單最下面。 */
+@media (max-width: 700px) { .footer { display: none; } }

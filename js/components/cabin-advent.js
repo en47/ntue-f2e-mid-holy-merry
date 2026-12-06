@@ -261,7 +261,7 @@ export function adventGame({ layer, stage, cabin, sound, progress, save }) {
   const paper = element('div', 'advent-paper', side), page = element('div', 'advent-page', paper);
   paperLayer(page, '0 0 80 92', '', calendarPage, PAPER); element('span', 'advent-month', page, '12 月'); const shownDay = element('span', 'advent-date', page);
   const note = element('p', 'advent-note', paper); note.setAttribute('aria-live', 'polite');
-  const foot = element('div', 'advent-foot', paper), link = element('a', 'advent-link', foot); link.href = 'intro.html'; link.hidden = true;
+  const foot = element('div', 'advent-foot', paper), link = element('a', 'advent-link', foot); link.href = '/intro'; link.hidden = true;
   const tally = element('div', 'advent-tally', paper), count = element('p', 'advent-count', tally);
   element('span', 'advent-count-lead', count, `${ADVENT.countLead} `); const tallied = count.appendChild(document.createTextNode(''));
   const shut = element('button', 'advent-shut', tally, ADVENT.shut); shut.type = 'button'; shut.setAttribute('aria-label', ADVENT.shutLabel);
@@ -323,7 +323,7 @@ export function adventGame({ layer, stage, cabin, sound, progress, save }) {
   function tell(text, intro = '', day = showing || 1) {
     note.textContent = text; cardNote.textContent = text;
     const country = introCultures.find(culture => culture.id === intro);
-    link.hidden = !country; if (country) { link.textContent = ADVENT.intro(country.name); link.href = `intro.html#${country.id}`; }
+    link.hidden = !country; if (country) { link.textContent = ADVENT.intro(country.name); link.href = `/intro#${country.id}`; }
     turnTo(day);
   }
   const slots = new Map(), doors = new Map();

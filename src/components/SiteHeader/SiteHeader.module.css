@@ -1,0 +1,2 @@
+/* The header's own rules beyond the shared ones (css/shared.css styles the tags nav-lights draws). */
+.header { position: relative; z-index: 30; }

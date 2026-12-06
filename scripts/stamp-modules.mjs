@@ -7,7 +7,11 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const project = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // Iframe documents come first: the host page versions each frame from the frame's already-stamped file.
-export const PAGES = ['vendor/game1-frameless/index.html', 'games/christmas-matching.html', 'index.html', 'intro.html', 'game.html', 'wish.html', 'vending.html', 'santa.html', 'admin.html'];
+// The six pages are a Vite + React app now (Vite names its files by their content, docs/REACT-SHELL.md); what is still
+// served as it is: the admin page, the two games' own documents, and the Game page's iframes (in its markup).
+export const PAGES = ['vendor/game1-frameless/index.html', 'games/christmas-matching.html', 'admin.html', 'src/pages/markup/game.html'];
+// Markup with only iframes to version (no head of its own).
+const FRAMES = new Set(['src/pages/markup/game.html']);
 // The flying game keeps its own classic scripts beside the page, so only those plain references are versioned.
 const PLAIN = new Set(['vendor/game1-frameless/index.html']);
 // A page in a subfolder reaches js/ and css/ through ../, and its import map resolves from that folder.
@@ -46,8 +50,9 @@ async function stampFrames(html) {
   return next;
 }
 
-export async function stamp(html, page = 'index.html') {
+export async function stamp(html, page = 'admin.html') {
   if (PLAIN.has(page)) return stampPlain(html, page);
+  if (FRAMES.has(page)) return stampFrames(html);
   const prefix = prefixOf(page), base = prefix || './', at = prefix.replaceAll('.', '\\.');
   const entries = [...html.matchAll(new RegExp(`<script type="module" src="${at}(js\\/[^"?]+)`, 'g'))].map(match => match[1]);
   const modules = new Set();

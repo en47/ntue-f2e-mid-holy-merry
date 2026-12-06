@@ -76,7 +76,7 @@ export function mountCottage(room) {
   const guest = document.createElement('div'); guest.className = 'cottage-guest'; guest.setAttribute('aria-hidden', 'true');
   const status = document.createElement('p'); status.className = 'sr-only'; status.setAttribute('role', 'status');
   // Once someone has answered, a paper tag leads into the cabin; it stays so the way in is never a race.
-  const invite = document.createElement('a'); invite.className = 'cottage-invite'; invite.href = 'santa.html'; invite.textContent = '明天早上來坐坐 →'; invite.hidden = true;
+  const invite = document.createElement('a'); invite.className = 'cottage-invite'; invite.href = '/santa'; invite.textContent = '明天早上來坐坐 →'; invite.hidden = true;
   house.append(smoke, guest, door, invite); room.append(status);
   const timers = new Set(), later = (ms, fn) => timers.add(setTimeout(fn, ms));
   let busy = false, lastGuest = -1;

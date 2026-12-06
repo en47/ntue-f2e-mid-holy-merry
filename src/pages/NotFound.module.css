@@ -1,0 +1,3 @@
+.page { display: grid; place-items: center; min-height: 60vh; padding: 3rem 1rem; }
+.note { max-width: 22rem; padding: 2rem 1.6rem; text-align: center; color: var(--ink); background: var(--cream); border-radius: 6px; box-shadow: 0 6px 0 -2px #dccaa9; rotate: -1deg; }
+.big { margin: 0 0 .4rem; color: var(--red); font: 700 var(--fs-title)/1.1 var(--font-display); }

@@ -1,0 +1,62 @@
+<main id="main" class="storybook" aria-label="Holy Merry! 立體聖誕繪本">
+    <div class="paper-texture" aria-hidden="true"></div>
+    <div class="countdown" aria-label="聖誕節倒數">
+      <span id="countdown-label">距離聖誕節，還有</span>
+      <div class="countdown-units" role="timer" aria-live="off">
+        <span class="flip-unit"><strong data-unit="days" aria-hidden="true">--</strong><small>天</small></span>
+        <span class="flip-unit" data-tone="green"><strong data-unit="hours" aria-hidden="true">--</strong><small>時</small></span>
+        <span class="flip-unit"><strong data-unit="minutes" aria-hidden="true">--</strong><small>分</small></span>
+        <span class="flip-unit" data-tone="green"><strong data-unit="seconds" aria-hidden="true">--</strong><small>秒</small></span>
+      </div>
+      <button type="button" class="countdown-tap" id="countdown-tap" aria-label="翻動倒數牌，撒出紙片"></button>
+    </div>
+    <h1 class="storybook-title"><span class="sr-only">Merry Christmas</span><span class="title-motion" data-title-art></span><span class="story-tagline" data-tagline-art aria-hidden="true"></span></h1>
+    <p class="sr-only">Holy Moly! It's Christmas!</p>
+    <div class="story-stage" id="story-stage">
+      <section class="characters" id="characters" aria-label="和聖誕夥伴聊聊天">
+        <article id="santa-card" class="character character-santa" aria-label="聖誕老人">
+          <button type="button" class="character-stage" data-model-slot="santa" data-state="loading"
+            data-animation="character-santa" aria-label="點擊聖誕老人，閱讀聖誕小信" aria-describedby="character-help"
+            aria-controls="santa-letter" aria-expanded="false" aria-busy="true">
+            <span class="model-fallback"><span class="santa-placeholder-host" data-santa-placeholder></span><span>聖誕老人正在趕來…</span><progress max="100" value="0" role="progressbar"
+                aria-label="聖誕老人載入進度"></progress></span>
+            <span class="stage-key-hint">按 Enter 閱讀小信</span>
+          </button>
+          <div class="model-recovery">
+            <p class="model-status" id="santa-model-status" role="status">準備載入聖誕老人。</p>
+            <button class="asset-retry" data-model-action="retry" hidden>重試載入</button>
+          </div>
+        </article>
+        <article id="reindeer-card" class="character character-reindeer" aria-label="麋鹿">
+          <button type="button" class="character-stage" data-model-slot="reindeer" data-state="loading"
+            data-animation="character-reindeer" aria-label="點擊麋鹿，閱讀聖誕小信" aria-describedby="character-help"
+            aria-controls="reindeer-letter" aria-expanded="false" aria-busy="true">
+            <span class="model-fallback"><span>麋鹿正在趕來…</span><progress max="100" value="0" role="progressbar"
+                aria-label="麋鹿載入進度"></progress></span>
+            <span class="stage-key-hint">按 Enter 閱讀小信</span>
+          </button>
+          <div class="model-recovery">
+            <p class="model-status" id="reindeer-model-status" role="status">準備載入麋鹿。</p>
+            <button class="asset-retry" data-model-action="retry" hidden>重試載入</button>
+          </div>
+        </article>
+      </section>
+    </div>
+    <button type="button" class="christmas-letter left" id="santa-letter" aria-label="收起聖誕小信"
+      aria-describedby="santa-dialogue" hidden><span class="letter-body"><span class="letter-from">聖誕老人的小信</span><span class="letter-copy"
+          id="santa-dialogue"></span><small>輕點收起</small></span></button>
+    <button type="button" class="christmas-letter right" id="reindeer-letter" aria-label="收起聖誕小信"
+      aria-describedby="reindeer-dialogue" hidden><span class="letter-body"><span class="letter-from">麋鹿的小信</span><span class="letter-copy"
+          id="reindeer-dialogue"></span><small>輕點收起</small></span></button>
+    <p class="sr-only" id="dialogue-announcer" role="status" aria-live="polite"></p>
+    <div class="story-actions"><a class="paper-button" href="/intro">Explore the Story <span
+          aria-hidden="true">→</span></a><a class="paper-button cream" href="/wish">Make a Wish <span
+          aria-hidden="true">↗</span></a></div>
+    <p class="story-hint" id="character-help">點點聖誕夥伴，收一封暖暖的小信。<span class="sr-only">按 Enter 或空白鍵開信，左右方向鍵旋轉，P
+        暫停或繼續動畫；Escape 收起信紙。手機上下滑動可捲動頁面。</span></p>
+    <button class="replay" id="replay-story" aria-label="重新播放紙雕展開動畫">↻ 重播開場</button>
+    <noscript>
+      <p class="no-script">請啟用 JavaScript，讓聖誕夥伴登場。你仍可使用導覽探索故事與願望。</p>
+    </noscript>
+  </main>
+  <div class="page-foreground" data-foreground="home" aria-hidden="true"></div>
