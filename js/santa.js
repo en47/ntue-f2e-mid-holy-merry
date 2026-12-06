@@ -6,6 +6,7 @@ import { star } from './components/paper-props.js';
 import { headingGlyphs } from './data/heading-glyphs.js';
 import { askToTurn } from './components/rotate-hint.js';
 import { mountTitleArt } from './components/title-art.js';
+import { mountGuides } from './components/cabin-guides.js';
 
 // The cabin loads on its own: the page, title and footer work even when WebGL or the model does not.
 const stage = document.querySelector('#cabin-stage'), status = document.querySelector('#cabin-status'), away = document.querySelector('#cabin-away');
@@ -32,7 +33,7 @@ const chat = mountCabinChat(stage, { onOpen: () => play?.chat(), onNote: () => p
 // Corners already found stay found on this browser (a convenience: an empty store just starts over).
 // Ids no longer in the yard (the elf that used to sit in a fir) are dropped.
 let found = new Set(); try { found = new Set((JSON.parse(localStorage.getItem(FOUND)) || []).filter(id => SPOTS.includes(id))); } catch { /* start fresh */ }
-let cabin = null, play = null, generation = 0, enterTimer = 0, stopTurn = () => {};
+let cabin = null, play = null, guides = null, generation = 0, enterTimer = 0, stopTurn = () => {};
 const progress = value => { stage.dataset.progress = String(Math.round(value * 100)); };
 const markExplore = () => explore.forEach(button => button.classList.toggle('is-found', found.has(button.dataset.spot)));
 
@@ -183,6 +184,7 @@ async function mountCabin(fly = true) {
     if (run !== generation) return;
     const result = await build(stage, { onProgress: progress, onView, onTouch: (id, note) => { if (id === 'wheel' && play?.wheelOpen) play.enter('wheel'); else if (id === 'world-sign') play?.signpost(note); else if (id === 'santa') play?.chat(); else if (id === 'sleigh' && play?.canLoad) play.loadSleigh(); else if (note) play?.note(note, id); }, isCurrent: () => run === generation, fly: fly && roomy.matches });
     if (!result || run !== generation) { result?.destroy(); return; }
+    guides?.destroy(); guides = mountGuides(stage);
     cabin = result; play = mountPlay(stage, cabin, { onFound, announce: text => { status.textContent = text; }, onSanta: state => { if (state === 'away' || state === 'home') chat.setAway(state === 'away'); }, talk: chat });
     if (found.size) cabin.repaint('sign', { stars: found.size });
     play.restore([...found]);
@@ -205,6 +207,6 @@ async function mountCabin(fly = true) {
     if (run === generation) stage.setAttribute('aria-busy', 'false');
   }
 }
-window.addEventListener('pagehide', () => { generation++; clearTimeout(enterTimer); stopTurn(); welcome?.stop(); play?.destroy(); play = null; cabin?.destroy(); cabin = null; });
+window.addEventListener('pagehide', () => { generation++; clearTimeout(enterTimer); stopTurn(); guides?.destroy(); guides = null; welcome?.stop(); play?.destroy(); play = null; cabin?.destroy(); cabin = null; });
 window.addEventListener('pageshow', event => { if (event.persisted) mountCabin(false); });
 mountCabin();

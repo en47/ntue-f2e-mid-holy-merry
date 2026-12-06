@@ -85,7 +85,7 @@ const KINDS = [
   ['.market-turn', 'pale'],
   ['.color-tool:not(.is-thing), .cal-back, .cal-inside, .vending-picker button', 'pale'],
   ['.feed-slip-box', 'kraft'],
-  ['.cabin-caption, .cabin-tip, .cabin-away, .books-found, .shift-pin, .shift-file, .notebook-next, .rack-log, .sleigh-route', 'pinned'],
+  ['.cabin-guide, .cabin-caption, .cabin-tip, .cabin-away, .books-found, .shift-pin, .shift-file, .notebook-next, .rack-log, .sleigh-route', 'pinned'],
   ['.gearbox-hint, .desk-guide', 'pine'],
   ['.feed-basket, .play-basket', 'wood'],
   ['.wardrobe-item[aria-pressed="true"], .bag-item[aria-pressed="true"]', 'picked'],

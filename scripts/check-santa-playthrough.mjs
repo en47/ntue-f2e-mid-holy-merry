@@ -12,6 +12,8 @@ const BASE = process.env.BASE ?? 'http://127.0.0.1:5511', w = Number(process.env
 if (SHOTS) await fs.mkdir(SHOTS, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const page = await (await browser.newContext({ viewport: { width: w, height: h }, isMobile: mobile, hasTouch: mobile })).newPage(), errors = [], log = { push: line => console.log(line) };
+// 手機直拿的「轉成橫的」提示在這裡先當作看過（它有自己的檢查），流程照常走。
+await page.addInitScript(() => { try { sessionStorage.setItem('holy-merry:cabin:turn', '1'); } catch { /* 無 */ } });
 const audit = auditor(page, { mobile, width: w, script: 'playthrough' });
 page.on('pageerror', e => { errors.push(String(e)); console.log('PAGE ERROR', String(e)); });
 const wait = ms => page.waitForTimeout(ms);
