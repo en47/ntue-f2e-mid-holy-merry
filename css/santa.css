@@ -1560,3 +1560,21 @@ html.theatre-open { overflow: hidden; }
 @keyframes turn-flake { from { translate: 0 -10%; rotate: 0deg; } to { translate: .6rem 640%; rotate: 160deg; } }
 @media (prefers-reduced-motion: reduce) { .turn-phone { animation: none; rotate: 90deg; } .turn-flake { animation: none; translate: 0 200%; } .turn-veil { transition: none; } }
 .turn-words span { display: inline-block; }
+
+/* 手機直拿：鏡頭推近小屋，頁面標題 Santa's Cabin 放在上方置中（跟前四頁的大標題同一個位置，只在屋外）；觸控時小屋下方的兩個紙箭頭左右輕擺，告訴玩家可以左右滑動環顧。 */
+.cabin-heading { display: none; }
+.cabin-stage:has(.cabin-welcome) .cabin-heading { visibility: hidden; }
+@media (max-width: 700px) and (orientation: portrait) {
+  .cabin-stage[data-view="outside"] .cabin-heading { position: absolute; z-index: 2; left: 50%; top: 2.4%; display: block; width: min(72%, 300px); margin: 0; translate: -50% 0; pointer-events: none; }
+}
+.cabin-look { position: absolute; z-index: 3; left: 50%; bottom: 9%; display: grid; justify-items: center; gap: .2rem; translate: -50% 0; pointer-events: none; transition: opacity .5s ease; }
+.cabin-look.is-gone { opacity: 0; }
+.cabin-look-art { position: relative; display: block; width: 96px; aspect-ratio: 120 / 56; filter: drop-shadow(0 3px 2px #3a261b33); }
+.cabin-look-words { color: var(--ink); font-size: var(--fs-small); text-shadow: 0 0 6px #fffbed, 0 0 2px #fffbed; }
+.cabin-stage:not([data-view="outside"]) .cabin-look { display: none; }
+@media (prefers-reduced-motion: no-preference) { .cabin-look-art { animation: look-sway 1.6s ease-in-out .4s 3; } }
+@keyframes look-sway { 25% { translate: -8px 0; } 75% { translate: 8px 0; } }
+/* 郵筒在畫面外（手機推近時）：信封停在那一側的邊緣，旁邊一個小紙箭頭指向郵筒。 */
+.mail-marker[data-edge]:not([data-edge=""])::after { content: ''; position: absolute; top: 50%; width: 0; height: 0; border-block: 7px solid transparent; translate: 0 -50%; }
+.mail-marker[data-edge="left"]::after { left: -9px; border-right: 9px solid #b5443c; }
+.mail-marker[data-edge="right"]::after { right: -9px; border-left: 9px solid #b5443c; }

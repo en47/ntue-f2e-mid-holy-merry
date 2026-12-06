@@ -33,6 +33,9 @@ const heading = page.querySelector('.vending-heading');
   paperLayer(sign, SIGN_VIEW.join(' '), 'market-sign-board', signBoard, { paper: { scale: .8, grain: .4, shadow: .25, rim: '#f7efe2' }, eager: true }); }
 let signAt = '';
 function hangSign() {
+  // (a phone held upright sees the square a part at a time: there the title stays at the top, as on the other pages)
+  if (world.stops > 1) { if (signAt !== 'pinned') { signAt = 'pinned'; heading.classList.add('is-pinned'); heading.style.cssText = ''; } return; }
+  heading.classList.remove('is-pinned');
   const [x, z] = SIGN.at, left = world.project([x - SIGN.width / 2, SIGN.foot + SIGN.height, z]), right = world.project([x + SIGN.width / 2, SIGN.foot, z]);
   const at = [left.x, left.y, right.x - left.x, right.y - left.y].map(value => value.toFixed(1)).join(' ');
   if (at === signAt) return; signAt = at;
@@ -80,9 +83,25 @@ function away() {
 }
 lift.addEventListener('click', up); shut.addEventListener('click', away);
 document.addEventListener('keydown', event => { if (event.key === 'Escape' && atMachine && shop.hidden && !event.defaultPrevented) { event.preventDefault(); away(); } });
+// A phone held upright sees the square a part at a time (vending-scene.js `turn`): two paper arrows at its sides turn
+// the view to the next part, the machine first; one leads nowhere at either end. Not while at the machine or the house.
+const turns = document.createElement('div'); turns.className = 'market-turns'; turns.hidden = true; market.append(turns);
+const turnButtons = [[-1, 'left', VENDING.turnLeft, 'M16 5 8 13l8 8'], [1, 'right', VENDING.turnRight, 'M10 5l8 8-8 8']].map(([by, side, label, d]) => {
+  const button = document.createElement('button'); button.type = 'button'; button.className = `market-turn is-${side}`; button.setAttribute('aria-label', label);
+  const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  icon.setAttribute('viewBox', '0 0 26 26'); icon.setAttribute('aria-hidden', 'true'); path.setAttribute('d', d); icon.append(path); button.append(icon);
+  button.addEventListener('click', () => { if (!world) return; world.turn(by); sound?.play('whoosh'); showTurns(); });
+  turns.append(button); return button;
+});
+function showTurns() {
+  const many = (world?.stops ?? 1) > 1 && world.mode === 'street' && !atMachine && shop.hidden && page.dataset.view !== 'advent';
+  if (turns.hidden === many) turns.hidden = !many;
+  if (many) { turnButtons[0].hidden = world.stop === 0; turnButtons[1].hidden = world.stop === world.stops - 1; }
+}
 function watchMachine() {
   stage.inert = true;
   offs.push(world.onFrame(hangSign));
+  offs.push(world.onFrame(showTurns));
   offs.push(world.onFrame(() => {
     const next = atMachine && !leaving && !stage.inert && shop.hidden ? TAG_AT[machine?.state] : null;
     tag.hidden = !next;

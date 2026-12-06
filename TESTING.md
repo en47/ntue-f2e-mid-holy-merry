@@ -1770,3 +1770,4 @@ node --experimental-vm-modules tests/smoke.mjs
 - Game：兩個遊戲的圖片改用 WebP（`scripts/build-game-images.py`，26 張 14.4 MB → 2.1 MB），載入畫面不再等下面的遊戲 iframe；8.5 秒 → 4.5 秒。兩個遊戲實際開始玩，圖片都正常、沒有 404。六頁都在 10 秒內。
 - `npm test` 通過（node:test 152 項）。
 - 同日：存成圖片依裝置分流（`docs/SAVE-PICTURE.md`）：LINE 等內建瀏覽器與不能分享的 iPhone 跳出長按存圖的大圖卡，能分享的手機開系統分享選單，電腦直接下載。桌機下載與模擬 LINE 實測通過；`npm test` 通過（node:test 156 項）。iPhone 實機待測。
+- 同日：手機直拿的畫面比例（`docs/PHONE-FRAMING.md`）：Vending 填滿螢幕、分販賣機／街道／降臨曆三段推近，左右紙箭頭轉段，標題固定在上方；Santa 屋外推近小屋、上方加 Santa's Cabin 標題、兩個箭頭的「左右滑動」提示、郵筒在畫面外時信封停在邊緣指路。手機與桌機截圖確認、沒有頁面錯誤；`npm test` 通過。

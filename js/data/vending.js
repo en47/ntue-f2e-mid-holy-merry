@@ -49,6 +49,8 @@ export const VENDING = {
   pick: '挑一樣來畫', failed: '3D 販賣機暫時無法顯示，可以直接挑一樣來畫。',
   // Walking up to the machine from the street, and back.
   near: '走近販賣機，選一樣來拉', away: '回到市集',
+  // A phone held upright: the arrows that turn the view along the square.
+  turnLeft: '往左看', turnRight: '往右看',
   // The paper tag at the machine saying what to do next (shown, not read out: the status says it in full).
   next: { idle: '先選一樣', chosen: '往下拉到底', ready: '點這裡去上色' },
 };

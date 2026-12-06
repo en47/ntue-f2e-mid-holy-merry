@@ -5,6 +5,7 @@ import { paperLayer, shape } from './components/paper-art.js';
 import { star } from './components/paper-props.js';
 import { headingGlyphs } from './data/heading-glyphs.js';
 import { askToTurn } from './components/rotate-hint.js';
+import { mountTitleArt } from './components/title-art.js';
 
 // The cabin loads on its own: the page, title and footer work even when WebGL or the model does not.
 const stage = document.querySelector('#cabin-stage'), status = document.querySelector('#cabin-status'), away = document.querySelector('#cabin-away');
@@ -22,6 +23,9 @@ function fitSideways() {
 }
 mountCabinBackdrop(document.querySelector('.cabin-backdrop'));
 mountCabinPaper(document.querySelector('.cabin'));
+// On a phone held upright the view is drawn in on the cabin and its name board is out of sight: the page's title stands
+// above it in paper letters, as on the other pages (css/santa.css shows it there, outdoors only).
+{ const title = document.createElement('p'); title.className = 'cabin-heading'; title.textContent = "Santa's Cabin"; stage.append(title); title.lang = 'en'; title.setAttribute('aria-hidden', 'true'); mountTitleArt(title, 'santas-cabin'); }
 // Talking with Santa in the room: his portrait in the corner, and the card his preset lines open in (cabin-chat.js).
 const chat = mountCabinChat(stage, { onOpen: () => play?.chat(), onNote: () => play?.chairNote() });
 
@@ -73,6 +77,25 @@ function showTip() {
   tip.hidden = false;
   const hide = () => tip.classList.add('is-gone');
   stage.addEventListener('pointerdown', hide, { once: true }); setTimeout(hide, 8000);
+  lookAround();
+}
+// On a touch screen, once the village is clear: two paper arrows under the cabin, swaying, say the view turns left and
+// right (a swipe). Once a visit; gone at the first touch or after a few seconds.
+const LOOK = 'holy-merry:cabin:look', touch = matchMedia('(pointer: coarse)');
+function arrows(g) {
+  shape('path', { d: 'M8 6H112Q120 6 120 14V42Q120 50 112 50H8Q0 50 0 42V14Q0 6 8 6Z', fill: '#fbf3df' }, g);
+  shape('path', { d: 'M30 34Q60 14 90 34', fill: 'none', stroke: '#b5443c', 'stroke-width': 4, 'stroke-linecap': 'round' }, g);
+  shape('path', { d: 'M24 24L28 36 40 34M96 24L92 36 80 34', fill: 'none', stroke: '#b5443c', 'stroke-width': 4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
+  shape('circle', { cx: 60, cy: 38, r: 4, fill: '#3f6653' }, g);
+}
+function lookAround() {
+  if (!touch.matches || stage.dataset.view !== 'outside') return;
+  try { if (sessionStorage.getItem(LOOK) === '1') return; sessionStorage.setItem(LOOK, '1'); } catch { /* show it anyway */ }
+  const hint = el('div', 'cabin-look', stage); hint.setAttribute('aria-hidden', 'true');
+  paperLayer(el('span', 'cabin-look-art', hint), '0 0 120 56', '', arrows, PAPER);
+  el('span', 'cabin-look-words', hint, '左右滑動，看看四周');
+  const gone = () => { hint.classList.add('is-gone'); setTimeout(() => hint.remove(), 600); };
+  stage.addEventListener('pointerdown', gone, { once: true }); setTimeout(gone, 6500);
 }
 // The welcome, a story card standing up over the village like the first page of a pop-up book once the camera has come
 // down: a cream page laid on a kraft one (its thickness shows at the edge), a red ribbon wrapped round its top with the
@@ -126,8 +149,10 @@ function welcomeIn() {
   let frame = 0, told = false;
   const follow = () => {
     const box = stage.dataset.view === 'outside' ? cabin?.sheetRect('mailbox', [.3, .15, .7, .15]) : null;
-    const shown = Boolean(box && box.left + box.width > 0 && box.left < stage.clientWidth && box.top > 0 && box.top < stage.clientHeight);
-    marker.hidden = !shown; if (shown) Object.assign(marker.style, { left: `${box.left + box.width / 2}px`, top: `${box.top}px` });
+    // (out to one side, as on a phone drawn in on the cabin: it waits at that edge, pointing the way, and still opens it)
+    const shown = Boolean(box && box.top > 0 && box.top < stage.clientHeight), x = box ? box.left + box.width / 2 : 0, edge = 34, side = x < edge ? 'left' : x > stage.clientWidth - edge ? 'right' : '';
+    marker.hidden = !shown; marker.dataset.edge = side;
+    if (shown) Object.assign(marker.style, { left: `${Math.min(stage.clientWidth - edge, Math.max(edge, x))}px`, top: `${side ? stage.clientHeight * .56 : box.top}px` });
     frame = requestAnimationFrame(follow);
   };
   const tell = () => { if (!told) { told = true; status.textContent = WELCOME_LINES.flat().join(''); } };
@@ -138,7 +163,7 @@ function welcomeIn() {
   at(OPENING.first + OPENING.read, () => fold(false));
   function fold(quick) {
     timers.forEach(clearTimeout); events.abort(); tell();
-    const done = () => { sign.remove(); follow(); };
+    const done = () => { sign.remove(); follow(); lookAround(); };
     if (motion.matches) { done(); return; }
     sign.classList.toggle('is-quick', quick); step('close'); at(quick ? OPENING.quick : OPENING.fold, done);
   }

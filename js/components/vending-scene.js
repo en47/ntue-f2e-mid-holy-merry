@@ -239,15 +239,34 @@ export function mountScene(host, front) {
   const flakes = element('div', 'market-flakes', front);
   for (let i = 0; i < 7; i++) { const flake = element('i', 'market-flake', flakes); flake.style.left = `${30 + (i * 37 + 11) % 44}%`; flake.style.setProperty('--delay', `${-((i * 1.9) % 12)}s`); flake.style.setProperty('--drift', `${(i % 3 - 1) * 18}px`); }
 
-  // The view: where the eye is, which way it looks.
-  const home = () => ({ eye: [...VIEW.eye], heading: VIEW.heading, pitch: VIEW.pitch });
+  // The view: where the eye is, which way it looks. A phone held upright is too narrow to take the square in at once:
+  // it sees it in three stops (the machine with its lamp and chalkboard, the lane, the Advent House), each drawn in until
+  // its things fill the width as the other pages' pictures do, a little below the middle (the title sits above); ‹ ›
+  // turn between them (`turn`, vending.js). A wider screen sees it all from the one view.
+  const STOPS = [[LAMP_AT, MACHINE_AT, EASEL_AT], null, [HOUSE_AT]], FILL = .84, UPRIGHT = .8, TURN = 900;
+  const upright = () => camera.aspect < UPRIGHT;
+  let stop = 0;
+  function rest() {
+    const base = lens(camera.aspect, LENS), group = upright() ? STOPS[stop] : null;
+    if (!group) return { eye: [...VIEW.eye], heading: VIEW.heading, pitch: VIEW.pitch, fov: base / DEG };
+    const [ex, ey, ez] = VIEW.eye; let low = Infinity, high = -Infinity, top = 0, far = 0;
+    for (const { at: [x, z], width, height } of group) {
+      const dx = x - ex, dz = z - ez, flat = Math.hypot(dx, dz), middle = Math.atan2(dx, -dz), half = Math.atan(width / 2 / flat);
+      low = Math.min(low, middle - half); high = Math.max(high, middle + half); top = Math.max(top, height); far = Math.max(far, flat);
+    }
+    const fov = Math.min(base, Math.max(8 * DEG, 2 * Math.atan(Math.tan((high - low) / FILL / 2) / camera.aspect)));
+    return { eye: [ex, ey, ez], heading: (low + high) / 2, pitch: Math.atan2(ey - top / 2, far) - Math.atan(.18 * Math.tan(fov / 2)), fov: fov / DEG };
+  }
+  const home = () => { const { eye: at, heading: h, pitch: p } = rest(); return { eye: at, heading: h, pitch: p }; };
   const eye = new THREE.Vector3(), look = new THREE.Vector3();
   let heading = VIEW.heading, pitch = VIEW.pitch, mode = 'street', trip = null;
   eye.set(...VIEW.eye);
   function frame() {
     const width = host.clientWidth || 1, height = host.clientHeight || 1, aspect = width / height;
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, sharpest)); renderer.setSize(width, height, false);
-    camera.aspect = aspect; if (mode === 'street' && !trip) camera.fov = lens(aspect, LENS) / DEG; camera.updateProjectionMatrix();
+    camera.aspect = aspect;
+    if (mode === 'street' && !trip) { const view = rest(); camera.fov = view.fov; heading = view.heading; pitch = view.pitch; }
+    camera.updateProjectionMatrix();
   }
   function place() {
     camera.position.copy(eye);
@@ -342,13 +361,25 @@ export function mountScene(host, front) {
           const fov = Math.max(8 * DEG, Math.min(base * DEG, 2 * Math.atan(Math.max(to.size / 2 * H / seen, (to.wide ?? 0) / 2 / camera.aspect) / dist)));
           target = { eye: [ex, ey, ez], heading: Math.atan2(dx, -dz), pitch: Math.atan2(ey - ly, flat) + Math.atan((H / 2 - middle) / (H / 2) * Math.tan(fov / 2)) };
           zoom = [camera.fov, fov / DEG];
-        } else { target = home(); zoom = [camera.fov, base]; }
+        } else { target = home(); zoom = [camera.fov, rest().fov]; }
         mode = to ? 'near' : 'leaving'; host.dataset.mode = mode;
         const back = !to, arrive = () => { if (back) { mode = 'street'; host.dataset.mode = mode; } done(); };
         if (motion.matches) { eye.set(...target.eye); heading = target.heading; pitch = target.pitch; camera.fov = zoom[1]; camera.updateProjectionMatrix(); trip = null; arrive(); wake(); return; }
         trip = { from: now, to: target, back: true, start: performance.now(), length: WALK, done: arrive, zoom };
         wake();
       });
+    },
+    // The phone's stops: which one it is at, how many there are (one on a wider screen), and a turn to the next one
+    // either way (it says which stop it ends at).
+    get stop() { return upright() ? stop : 0; },
+    get stops() { return upright() ? STOPS.length : 1; },
+    turn(by) {
+      if (!upright() || mode !== 'street') return this.stop;
+      const next = Math.max(0, Math.min(STOPS.length - 1, stop + by)); if (next === stop) return stop;
+      const from = { eye: camera.position.toArray(), heading, pitch }, before = camera.fov; stop = next; const view = rest();
+      if (motion.matches) { heading = view.heading; pitch = view.pitch; camera.fov = view.fov; camera.updateProjectionMatrix(); trip = null; wake(); return stop; }
+      trip = { from, to: home(), back: true, start: performance.now(), length: TURN, done: () => {}, zoom: [before, view.fov] };
+      wake(); return stop;
     },
     destroy() {
       disposed = true; cancelAnimationFrame(ticking); clearTimeout(idle); clearTimeout(lateLight); events.abort(); resizing.disconnect(); watch.disconnect();

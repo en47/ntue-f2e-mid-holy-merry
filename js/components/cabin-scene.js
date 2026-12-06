@@ -17,11 +17,12 @@ const HEAD = { maxYaw: .24, maxPitch: .1 };
 const RETURN_AFTER = 1600, PAPER_EDGE = 0xefe1c4, STONE = 0xd9d1c3, SNOWFIELD = 0xfff9eb, HAZE = 0xf3e7dd, SEA = 0x7fa6bf;
 // Where each view stands and looks. `heading` turns the view left, `pitch` tips it down (radians). Outside, the eye stands
 // in the same spot on every screen, so the fair and the coast lie the same way round on a phone as on a desktop; a narrow
-// screen gets a wider lens instead (`span` is the least it must see across, between `fov` and `tallFov`), and looks a touch
-// left to keep the name sign in. It may turn a quarter circle either way. Inside, it stands a few steps in from the door and
-// turns all the way round, up to the rafters and down to the rug.
+// screen gets a wider lens instead (`span` is the least it must see across, between `fov` and `tallFov`), but a phone
+// held upright is drawn in (`tallSpan`, `tallPitch`) until the cabin fills its width as the other pages' pictures do, a
+// little low, under the page's title (santa.js). It may turn a quarter circle either way. Inside, it stands a few steps
+// in from the door and turns all the way round, up to the rafters and down to the rug.
 const VIEWS = {
-  outside: { eye: [0, 2.2, 11.5], heading: 0, tallHeading: .12, pitch: .05, span: 56, fov: 36, tallFov: 76, turn: Math.PI / 2, minPitch: -.12, maxPitch: .3 },
+  outside: { eye: [0, 2.2, 11.5], heading: 0, tallHeading: 0, pitch: .05, tallPitch: -.02, span: 56, tallSpan: 31, fov: 36, tallFov: 76, turn: Math.PI / 2, minPitch: -.12, maxPitch: .3 },
   inside: { eye: INSIDE.eye, heading: INSIDE.heading, tallHeading: INSIDE.tallHeading, pitch: INSIDE.pitch, tallPitch: INSIDE.tallPitch, span: 92, fov: 58, tallFov: 80, turn: Infinity, minPitch: -1.1, maxPitch: 1.1 },
 };
 // Each corner of the yard is a view of its own: the camera steps up to it and holds still while you play there. `aside`
@@ -662,7 +663,7 @@ export async function mountCabin(stage, { onProgress = () => {}, onView = () => 
   function goalFor(name) {
     const t = blend(), aspect = (stage.clientWidth || 1) / (stage.clientHeight || 1), settings = settingsOf(name);
     if (settings.eye) {
-      const lens = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(settings.span / 2)) / aspect));
+      const span = lerp(settings.tallSpan ?? settings.span, settings.span, t), lens = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(span / 2)) / aspect));
       return { eye: new THREE.Vector3(...settings.eye), heading: lerp(settings.tallHeading ?? settings.heading, settings.heading, t), pitch: lerp(settings.tallPitch ?? settings.pitch, settings.pitch, t), fov: THREE.MathUtils.clamp(lens, settings.fov, settings.tallFov) };
     }
     const aim = new THREE.Vector3(...settings.target), reach = lerp(settings.tallDistance, settings.distance, t);
