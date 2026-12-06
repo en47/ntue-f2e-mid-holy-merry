@@ -149,6 +149,12 @@ export function drawingSvg(id) {
 }
 
 
+// Worked out ahead (while the machine delivers it), so the sheet opens at once: the page's wavered lines (hand-line.js).
+export function prepareSheet(id) {
+  const page = PAGES[id]; if (!page) return;
+  const work = () => { try { waveredPage(page); } catch { /* worked out when the sheet opens instead */ } };
+  if ('requestIdleCallback' in window) requestIdleCallback(work, { timeout: 1500 }); else setTimeout(work, 200);
+}
 export function mountWorkshop(host, { room: walls = null, onBack = () => {}, sound = null } = {}) {
   const events = new AbortController(), on = (node, type, handler) => node.addEventListener(type, handler, { signal: events.signal }), id = `color-${++count}`, still = matchMedia('(prefers-reduced-motion: reduce)');
   const timers = new Set(), later = (ms, fn) => { const timer = setTimeout(() => { timers.delete(timer); fn(); }, still.matches ? 0 : ms); timers.add(timer); };

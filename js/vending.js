@@ -15,7 +15,7 @@ import { createSound } from './components/cabin-sound.js';
 import { mountScene } from './components/vending-scene.js';
 import { mountMachine } from './components/vending-machine.js';
 import { mountAdvent } from './components/vending-advent.js';
-import { mountWorkshop } from './components/vending-coloring.js';
+import { mountWorkshop, prepareSheet } from './components/vending-coloring.js';
 import { MACHINE, SIGN } from './services/market-layout.js';
 import { ITEMS, VENDING } from './data/vending.js';
 
@@ -129,6 +129,7 @@ function start() {
   advent = mountAdvent(page.querySelector('#advent-stand'), { world, sound, onLift: near => { if (near) page.dataset.view = 'advent'; else delete page.dataset.view; } });
   // What the machine is doing, read out: a pick, the delivery setting off, the thing on the stage; or why the lever did not go.
   machine = mountMachine(stage, { world, place: MACHINE, sound, onState: (state, id, note) => {
+    if (state === 'running' && id) prepareSheet(id);
     const words = note ? VENDING[note] : { chosen: VENDING.chosen, running: VENDING.running, ready: VENDING.drop }[state];
     if (words) status.textContent = typeof words === 'function' ? words(nameOf(id)) : words;
     if (state === 'failed') offer();

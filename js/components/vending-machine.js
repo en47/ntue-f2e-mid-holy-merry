@@ -137,7 +137,7 @@ export function mountMachine(stage, { world, place, onState = () => {}, sound = 
   // one on its button) so the machine works at once; if the model comes later it takes its place while the thing is
   // still in its cell.
   const standIns = new Set(); let ended = false;
-  const settle = (id, model) => {
+  const putInCell = (id, model) => {
     const old = things.get(id), thing = fit(model); thing.position.copy(old?.position ?? home(id));
     if (old) { machine.group.remove(old); old.traverse(node => { node.geometry?.dispose(); node.material?.map?.dispose(); node.material?.dispose?.(); }); }
     machine.group.add(thing); things.set(id, thing); draw();
@@ -145,11 +145,11 @@ export function mountMachine(stage, { world, place, onState = () => {}, sound = 
   Promise.all(ITEMS.map(({ id }) => {
     const real = load(`vending-${id}`);
     return Promise.race([real, new Promise((_, late) => setTimeout(late, WAIT))]).catch(() => {
-      real.then(model => { if (ended || !standIns.has(id) || chosen === id) return; standIns.delete(id); settle(id, model); }, () => {});
+      real.then(model => { if (ended || !standIns.has(id) || chosen === id) return; standIns.delete(id); putInCell(id, model); }, () => {});
       standIns.add(id); return standIn(id);
     });
   })).then(models => {
-    ITEMS.forEach(({ id }, i) => settle(id, models[i]));
+    ITEMS.forEach(({ id }, i) => putInCell(id, models[i]));
     set('idle');
   }).catch(() => { stop(); fail(); });
 
