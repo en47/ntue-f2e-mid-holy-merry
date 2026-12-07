@@ -80,3 +80,7 @@ html.is-loading body > :not(.site-loader), html.is-loading body > :not(.site-loa
 .trek-step.is-on { background: #8a5a3c; }
 @media (max-width: 480px) { .cradle, .loader-word { scale: .78; } }
 @media (prefers-reduced-motion: reduce) { .site-loader * { animation: none !important; } .loader-envelope { offset-distance: 50%; } .trek-step { transition: none; } }
+
+/* 整張圖輕輕浮動：只動 transform，由合成執行緒負責，頁面在背後建場景時（主執行緒忙）也不會停住（docs/VENDING-SPEED.md）。 */
+@media (prefers-reduced-motion: no-preference) { .loader-stage .loader-art { animation: loader-float 2.4s ease-in-out infinite alternate; will-change: transform; } }
+@keyframes loader-float { from { transform: translateY(0) rotate(-.6deg); } to { transform: translateY(-6px) rotate(.6deg); } }

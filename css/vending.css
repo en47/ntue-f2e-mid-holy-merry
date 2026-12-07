@@ -368,3 +368,6 @@
 .vending-heading.is-pinned { left: 50%; top: 2.4%; width: min(66%, 270px); height: auto; translate: -50% 0; }
 @media (prefers-reduced-motion: no-preference) { .market-turn:not([hidden]) { animation: turn-nudge 2.4s ease-in-out 1.2s 2; } .market-turn.is-left { --nudge: -5px; } .market-turn.is-right { --nudge: 5px; } }
 @keyframes turn-nudge { 30%, 60% { translate: var(--nudge, 0) -50%; } 45% { translate: 0 -50%; } }
+
+/* 畫室預熱：市集打開後在看不見的狀態畫一次，第一次點進畫室不用從頭畫紙雕（docs/VENDING-SPEED.md）。 */
+.workshop.is-warming[hidden] { display: block; opacity: .001; pointer-events: none; }

@@ -30,6 +30,17 @@ let cuts = 0;
 // two thirds the size (well under half the memory) and never wider than 2048, which kept the page from running out of
 // memory when the workshop opened over it (docs/VENDING-SPEED.md); a larger screen keeps them whole.
 const SMALL_SCREEN = matchMedia('(max-width: 760px), (max-height: 500px)').matches, DETAIL = SMALL_SCREEN ? .62 : 1, MOST = SMALL_SCREEN ? 2048 : 4096;
+// The heavy part of cutting a board (painting the picture into its canvas, sending it to the graphics card) waits its
+// turn: a little of it each frame (BUDGET ms), so the loader and everything else keep moving while the market is cut,
+// instead of the page standing still until all of it is done (docs/VENDING-SPEED.md). The pictures decode side by side.
+const BUDGET = 10;
+let gate = Promise.resolve(), frameStart = 0;
+export function slot() {
+  const mine = gate.then(async () => {
+    if (performance.now() - frameStart > BUDGET) { await new Promise(done => requestAnimationFrame(() => done())); frameStart = performance.now(); }
+  });
+  gate = mine; return mine;
+}
 export async function cut({ box, draw, under }, { paper = PAPER, px = 1024, write } = {}) {
   px = Math.max(16, Math.min(MOST, Math.round(px * DETAIL)));
   const svg = shape('svg', { viewBox: box.join(' ') });
@@ -37,6 +48,7 @@ export async function cut({ box, draw, under }, { paper = PAPER, px = 1024, writ
   draw(shape('g', paper ? { filter: paperFilter(svg, `market-${++cuts}`, paper) } : {}, svg));
   const image = rasterize(svg);
   await image.decode();
+  await slot();
   const canvas = document.createElement('canvas');
   canvas.width = px; canvas.height = Math.round(px * box[3] / box[2]);
   const context = canvas.getContext('2d');
@@ -66,7 +78,7 @@ export function mountScene(host, front) {
     const map = keep(textures, new THREE.CanvasTexture(canvas)); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = anisotropy;
     if (repeat) { map.wrapS = map.wrapT = THREE.RepeatWrapping; map.repeat.set(...repeat); }
     // Sent to the graphics card now, while the page settles, not on the first frame it shows in (mid-walk, a stutter).
-    if (!disposed) renderer.initTexture(map);
+    if (!disposed) slot().then(() => { if (!disposed) renderer.initTexture(map); });
     return map;
   };
   const glows = [];

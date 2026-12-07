@@ -129,11 +129,32 @@ export function mount() {
   }
 
   let world = null, sound = null, machine = null, advent = null, workshop = null, timer = 0;
-  function start() {
+  // The workshop's paper (its walls, table, crayons, tools: pictures of paper a phone draws slowly the first time) is
+  // drawn once, unseen, a little after the market has opened, so tapping the thing on the stage opens it at once.
+  let warmTimer = 0;
+  function warm() {
+    clearTimeout(warmTimer);
+    warmTimer = setTimeout(() => {
+      if (!shop.hidden || !document.body.contains(shop)) return;
+      shop.classList.add('is-warming');
+      requestAnimationFrame(() => requestAnimationFrame(() => shop.classList.remove('is-warming')));
+    }, 2500);
+  }
+  teardowns.push(() => clearTimeout(warmTimer));
+  // Built a part at a time, a frame between each (the workshop, the street, the Advent House, the machine), so the page's
+  // loader keeps moving while it is all put up; leaving midway stops it there.
+  let run = 0;
+  const breath = () => new Promise(done => requestAnimationFrame(() => setTimeout(done, 0)));
+  async function start() {
+    const mine = ++run;
     sound = createSound();
     workshop = mountWorkshop(shop.querySelector('.shop-work'), { room: shop.querySelector('.shop-room'), sound, onBack: leaveShop });
+    if (document.documentElement.classList.contains('is-loading')) listen(window, 'site-loader:done', warm, { once: true }); else warm();
+    await breath(); if (mine !== run) return;
     try { world = mountScene(page.querySelector('.vending-scene'), page.querySelector('.market-front')); } catch (error) { console.error('The market could not be drawn', error); stage.dataset.state = 'failed'; offer(); return; }
+    await breath(); if (mine !== run) return;
     advent = mountAdvent(page.querySelector('#advent-stand'), { world, sound, onLift: near => { if (near) page.dataset.view = 'advent'; else delete page.dataset.view; } });
+    await breath(); if (mine !== run) return;
     // What the machine is doing, read out: a pick, the delivery setting off, the thing on the stage; or why the lever did not go.
     machine = mountMachine(stage, { world, place: MACHINE, sound, onState: (state, id, note) => {
       if (state === 'running' && id) prepareSheet(id);
@@ -173,7 +194,7 @@ export function mount() {
   // The page leaves and comes back through the back-forward cache: everything holding a WebGL context or timers goes, and
   // is built again.
   function stop() {
-    clearTimeout(timer); offs.forEach(off => off()); offs = []; machine?.destroy(); advent?.destroy(); workshop?.destroy(); sound?.destroy(); world?.destroy();
+    run++; clearTimeout(timer); offs.forEach(off => off()); offs = []; machine?.destroy(); advent?.destroy(); workshop?.destroy(); sound?.destroy(); world?.destroy();
     machine = advent = workshop = sound = world = null; signAt = ''; atMachine = leaving = false; lift.hidden = false; shut.hidden = true; stage.inert = false;
     shop.hidden = true; market.inert = false; page.dataset.mode = 'market'; delete page.dataset.view;
   }
