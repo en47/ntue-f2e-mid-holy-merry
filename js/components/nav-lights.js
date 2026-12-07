@@ -44,7 +44,8 @@ function buildTags(links, toggle) {
 export function mountNavLights(nav) {
   const header = nav.closest('.site-header'), links = [...nav.querySelectorAll('a')];
   const current = links.find(link => link.getAttribute('aria-current') === 'page'), toggle = header?.querySelector('.menu-toggle');
-  if (!header || !current) return { destroy() {} };
+  // (a page that is none of the six, as the mailbox: the tags hang just the same, no light comes on)
+  if (!header || !links.length) return { destroy() {} };
   buildTags(links, toggle); nav.classList.add('is-strung');
   const string = document.createElement('div'); string.className = 'nav-string'; string.setAttribute('aria-hidden', 'true');
   const wire = document.createElementNS(NS, 'svg'), path = document.createElementNS(NS, 'path');
@@ -79,7 +80,7 @@ export function mountNavLights(nav) {
       const rect = toggle.getBoundingClientRect();
       toggle.style.setProperty('--cord', `${Math.max(8, rect.top - box.top - wireHeight(pins, shape, rect.left + rect.width / 2 - box.left))}px`);
     }
-    if (!current.classList.contains('is-waiting')) lightCurrent();
+    if (current && !current.classList.contains('is-waiting')) lightCurrent();
   }
   function lightCurrent() { nearestBulbs(bulbs, tagCenter(current), 4).forEach(bulb => bulb.node.classList.add('is-lit')); }
 
@@ -119,8 +120,8 @@ export function mountNavLights(nav) {
       later(() => current.classList.remove('is-arriving'), 600);
     }, path.length * step);
   }
-  const page = current.getAttribute('href'), last = remember(page);
-  const previous = last !== page && !motion.matches ? links.find(link => link.getAttribute('href') === last) : null;
+  const page = current?.getAttribute('href') ?? null, last = page ? remember(page) : null;
+  const previous = page && last !== page && !motion.matches ? links.find(link => link.getAttribute('href') === last) : null;
   if (previous) { current.classList.add('is-waiting'); previous.classList.add('was-current'); }
   layout();
   const resize = new ResizeObserver(layout); resize.observe(header);

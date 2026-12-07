@@ -16,7 +16,7 @@
   .menu :global(.site-nav.is-strung .nav-label) { font-size: var(--fs-body); }
   :global(.js-ready) .menu :global(.site-nav:not(.is-open)) { display: none; }
   .notes { display: grid; justify-items: center; gap: 8px; margin-top: 10px; }
-  .note { min-width: 128px; min-height: 44px; padding: .45rem 1rem; color: var(--ink); font-size: var(--fs-small); background: #fbf3df; border: 0; border-radius: 6px; box-shadow: 0 2px 0 -1px #dccaa9, 0 4px 10px #3a261b1f; cursor: pointer; }
+  .note { display: grid; place-items: center; text-decoration: none; min-width: 128px; min-height: 44px; padding: .45rem 1rem; color: var(--ink); font-size: var(--fs-small); background: #fbf3df; border: 0; border-radius: 6px; box-shadow: 0 2px 0 -1px #dccaa9, 0 4px 10px #3a261b1f; cursor: pointer; }
   .note:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
 }
 /* 手機橫放：螢幕矮，標題列縮小，不放副標。 */

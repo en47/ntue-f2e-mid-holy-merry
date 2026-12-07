@@ -1,0 +1,37 @@
+/* 我的信箱：米白信紙、紙膠帶、紅色郵戳色的標籤，延續全站的紙雕信紙樣子（docs/MAILBOX.md）。 */
+.page { width: min(44rem, calc(100% - 2rem)); margin: 0 auto; padding: 2.4rem 0 5rem; color: var(--ink); }
+.head { margin-bottom: 1.4rem; text-align: center; }
+.title { margin: 0; color: var(--red); font: 700 var(--fs-title)/1.1 var(--font-display); }
+.lead { margin: .4rem 0 0; color: var(--muted); font-size: var(--fs-body); }
+.pass { position: relative; margin: 0 auto 1.6rem; padding: 1.4rem 1.4rem 1.3rem; background: #fbf3df; border-radius: 6px; box-shadow: 0 2px 0 -1px #dccaa9, 0 10px 24px #3a261b1a; rotate: -.6deg; }
+.pass::before { content: ''; position: absolute; top: -.55rem; left: 50%; width: 5.5rem; height: 1.2rem; translate: -50% 0; rotate: 2deg; background: #9fbdd2cc; }
+.passStamp { position: absolute; top: .8rem; right: 1rem; margin: 0; padding: .1rem .5rem; color: #b5443c; font: 700 var(--fs-small) var(--font-display); border: 2px solid #b5443c99; border-radius: 4px; rotate: 6deg; opacity: .85; }
+.passTitle { margin: 0 6.5rem .4rem 0; font-size: var(--fs-body); }
+.passText { margin: 0 0 1rem; font-size: var(--fs-small); line-height: 1.7; }
+.primary, .secondary { min-height: 44px; padding: .5rem 1.3rem; font: 600 var(--fs-small) var(--font-body); border: 0; border-radius: 8px; cursor: pointer; }
+.primary { color: var(--cream); background: var(--red); box-shadow: 0 3px 0 var(--red-dark); }
+.secondary { color: var(--ink); background: #efe4cc; box-shadow: 0 3px 0 #d6c6a4; }
+.primary:disabled, .secondary:disabled { opacity: .6; cursor: progress; }
+.notice { margin: 0 0 1.4rem; padding: 1rem 1.2rem; font-size: var(--fs-small); line-height: 1.7; background: #fffaf0; border-left: 4px solid var(--red); border-radius: 4px; box-shadow: 0 6px 16px #3a261b14; }
+.notice p { margin: 0 0 .8rem; }
+.noticeActions { display: flex; flex-wrap: wrap; gap: .6rem; }
+.list { display: grid; gap: 1rem; }
+.empty { text-align: center; color: var(--muted); font-size: var(--fs-small); }
+.letter { padding: 1rem 1.2rem 1.1rem; background: #fffdf6; border-radius: 4px; box-shadow: 0 1px 0 #e7dcc4, 0 8px 18px #3a261b12; }
+.letter:nth-child(2n) { rotate: .4deg; } .letter:nth-child(2n + 1) { rotate: -.3deg; }
+.open { rotate: 0deg !important; box-shadow: 0 1px 0 #e7dcc4, 0 14px 30px #3a261b22; }
+.letterHead { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .7rem; width: 100%; min-height: 44px; padding: 0; color: inherit; font: inherit; text-align: left; background: none; border: 0; cursor: pointer; }
+.letterHead:focus-visible { outline: 2px solid var(--red); outline-offset: 4px; border-radius: 4px; }
+.date { color: var(--muted); font-size: var(--fs-small); }
+.tag { padding: .1rem .55rem; font-size: var(--fs-small); border-radius: 99px; }
+.public { color: #2f5a45; background: #dcebdf; } .waiting { color: #7a5618; background: #f6e7c4; } .quiet { color: #5b4a3f; background: #ece3d6; }
+.replied { display: inline-flex; align-items: center; gap: .35rem; margin-left: auto; color: var(--red); font-size: var(--fs-small); font-weight: 600; }
+.dot { width: .55rem; height: .55rem; background: var(--red); border-radius: 50%; }
+.from { margin: .5rem 0 .2rem; color: var(--muted); font-size: var(--fs-small); }
+.content { margin: 0; font-size: var(--fs-body); line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
+.clamped { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.reply { margin-top: 1rem; padding: 1rem 1.1rem; background: #fbf3df; border-top: 2px dashed #d8c29a; border-radius: 0 0 4px 4px; }
+.replyHead { margin: 0 0 .4rem; color: var(--red); font: 700 var(--fs-body) var(--font-display); }
+.replyText { margin: 0; font-size: var(--fs-body); line-height: 1.9; white-space: pre-wrap; overflow-wrap: anywhere; }
+.replySign { margin: .7rem 0 0; text-align: right; color: var(--muted); font-size: var(--fs-small); }
+@media (max-width: 700px) { .page { padding-top: 1.6rem; } .passTitle { margin-right: 0; padding-top: 1.4rem; } }

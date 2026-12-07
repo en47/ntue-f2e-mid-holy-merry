@@ -10,7 +10,7 @@ export default function SiteFooter() {
     <footer className={`site-footer ${styles.footer}`}><div className="shell footer-inner">
       <div className="footer-links"><button className="text-button" type="button" onClick={note('accessibility')}>Site Accessibility</button><span>/</span><button className="text-button" type="button" onClick={note('faq')}>FAQ</button></div>
       <p>© 2026 Holy Merry! <span aria-hidden="true">✧</span></p>
-      <div><button className="text-button" type="button" onClick={note('contact')}>Contact us</button></div>
+      <div className="footer-links"><a className="text-button" href="/mailbox">My Mailbox</a><span>/</span><button className="text-button" type="button" onClick={note('contact')}>Contact us</button></div>
     </div></footer>
   );
 }

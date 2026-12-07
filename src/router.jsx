@@ -13,6 +13,7 @@ export const router = createBrowserRouter([
       { path: 'wish', lazy: page(() => import('./pages/Wish.jsx')) },
       { path: 'vending', lazy: page(() => import('./pages/Vending.jsx')) },
       { path: 'santa', lazy: page(() => import('./pages/Santa.jsx')) },
+      { path: 'mailbox', lazy: page(() => import('./pages/Mailbox.jsx')) },
       { path: '*', lazy: page(() => import('./pages/NotFound.jsx')) },
     ],
   },

@@ -2,7 +2,7 @@
 // Exact hostnames only: a production domain or a look-alike such as localhost.example.com never matches.
 export function localEmulatorTarget(hostname) {
   if (!['localhost', '127.0.0.1'].includes(hostname)) return null;
-  return { config: { apiKey: 'emulator-only-key', projectId: 'demo-holy-merry' }, emulator: { host: '127.0.0.1', authPort: 9099, firestorePort: 8080 } };
+  return { config: { apiKey: 'emulator-only-key', projectId: 'demo-holy-merry', authDomain: 'demo-holy-merry.firebaseapp.com' }, emulator: { host: '127.0.0.1', authPort: 9099, firestorePort: 8080 } };
 }
 // A visitor is an anonymous session, or one upgraded to (or signed in with) Google to keep its letters.
 export const isVisitor = user => Boolean(user && (user.isAnonymous || user.providerData?.some(each => each.providerId === 'google.com')));

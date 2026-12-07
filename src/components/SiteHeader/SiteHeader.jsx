@@ -32,6 +32,7 @@ function MenuNotes() {
     <AnimatePresence>
       {open && (
         <motion.div className={styles.notes} key="notes" initial="hidden" animate="shown" exit="hidden" variants={{ shown: { transition: { staggerChildren: .06, delayChildren: .3 } } }}>
+          <motion.a href="/mailbox" lang="en" className={styles.note} variants={{ hidden: { opacity: 0, y: -14, rotate: -4 }, shown: { opacity: 1, y: 0, rotate: 0, transition: { type: 'spring', stiffness: 420, damping: 22 } } }}>My Mailbox</motion.a>
           {NOTES.map(([topic, name]) => (
             <motion.button key={topic} type="button" lang="en" className={styles.note} onClick={() => dispatch(showInfo(topic))}
               variants={{ hidden: { opacity: 0, y: -14, rotate: -4 }, shown: { opacity: 1, y: 0, rotate: 0, transition: { type: 'spring', stiffness: 420, damping: 22 } } }}>{name}</motion.button>
