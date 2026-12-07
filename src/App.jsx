@@ -2,7 +2,8 @@
 // footer, the music, the footer's notes. Links inside the old pages' markup to the site's own addresses are followed by
 // the router, so the music goes on and nothing reloads; a link to a part of the page scrolls to it smoothly.
 import { useEffect } from 'react';
-import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useOutlet } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
 import { useDispatch } from 'react-redux';
 import SiteHeader from './components/SiteHeader/SiteHeader.jsx';
 import SiteFooter from './components/SiteFooter/SiteFooter.jsx';
@@ -13,7 +14,7 @@ import { mountBackToTop } from '../js/components/back-to-top.js';
 
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 export default function App() {
-  const navigate = useNavigate(), { pathname } = useLocation(), dispatch = useDispatch();
+  const navigate = useNavigate(), { pathname } = useLocation(), dispatch = useDispatch(), outlet = useOutlet();
   useEffect(() => {
     const follow = event => {
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -33,14 +34,18 @@ export default function App() {
     document.addEventListener('click', follow);
     return () => document.removeEventListener('click', follow);
   }, [navigate]);
-  // A new page starts at its top (or at the part its address names) with the menu folded.
-  useEffect(() => { dispatch(closeMenu()); if (!location.hash) scrollTo({ top: 0, behavior: 'instant' }); }, [pathname, dispatch]);
+  // The menu folds as soon as a page is chosen; the new page starts at its top (or at the part its address names) once the
+  // old one has faded away (below).
+  useEffect(() => { dispatch(closeMenu()); }, [pathname, dispatch]);
   useEffect(() => { const button = mountBackToTop(); return () => button.destroy(); }, []);
   return (
     <>
       <a className="skip-link" href="#main">跳至主要內容</a>
       <SiteHeader />
-      <Outlet />
+      {/* Between pages: the old page fades out (and only then lets go of its scenes), the new one fades in (Framer Motion). */}
+      <AnimatePresence mode="wait" initial={false} onExitComplete={() => { if (!location.hash) scrollTo({ top: 0, behavior: 'instant' }); }}>
+        <motion.div key={pathname} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .22, ease: 'easeOut' }}>{outlet}</motion.div>
+      </AnimatePresence>
       <SiteFooter />
       <MusicWidget />
       <InfoDialog />
