@@ -1,0 +1,28 @@
+/* 管理頁：和全站一樣的米白信紙與紅色按鈕；50 封信用簡單的卡片，捲動輕快。 */
+.page { width: min(56rem, calc(100% - 2rem)); margin: 0 auto; padding: 2rem 0 5rem; color: var(--ink); }
+.title { margin: 0 0 1.2rem; text-align: center; color: var(--red); font: 700 var(--fs-title)/1.2 var(--font-body); }
+.card { display: grid; gap: .9rem; width: min(24rem, 100%); margin: 0 auto; padding: 1.6rem; background: #fbf3df; border-radius: 6px; box-shadow: 0 2px 0 -1px #dccaa9, 0 10px 24px #3a261b1a; }
+.cardTitle { margin: 0; font-size: var(--fs-body); }
+.field { display: grid; gap: .35rem; font-size: var(--fs-small); }
+.field input, .field textarea { width: 100%; padding: .55rem .7rem; font: var(--fs-body) var(--font-body); color: var(--ink); background: #fffdf6; border: 1px solid #d8c8a8; border-radius: 6px; }
+.field textarea { resize: vertical; line-height: 1.7; }
+.primary, .quiet { min-height: 44px; padding: .45rem 1.1rem; font: 600 var(--fs-small) var(--font-body); border: 0; border-radius: 8px; cursor: pointer; }
+.primary { color: var(--cream); background: var(--red); box-shadow: 0 3px 0 var(--red-dark); }
+.quiet { color: var(--ink); background: #efe4cc; box-shadow: 0 3px 0 #d6c6a4; }
+.primary:disabled, .quiet:disabled { opacity: .55; cursor: not-allowed; }
+.status { min-height: 1.6em; margin: .4rem 0; color: var(--red); font-size: var(--fs-small); white-space: pre-line; }
+.panel { display: grid; gap: .6rem; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.tabs { display: flex; gap: .4rem; margin-right: auto; }
+.tabs button { min-height: 44px; padding: .4rem 1rem; font: 600 var(--fs-small) var(--font-body); color: var(--ink); background: #fbf3df; border: 0; border-radius: 99px; box-shadow: 0 2px 0 #dccaa9; cursor: pointer; }
+.tabs button[aria-pressed='true'] { color: var(--cream); background: var(--red); box-shadow: 0 2px 0 var(--red-dark); }
+.check { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; font-size: var(--fs-small); }
+.hint { margin: 0; color: var(--muted); font-size: var(--fs-small); }
+.list { display: grid; gap: .8rem; margin: 0; padding: 0; list-style: none; }
+.letter { padding: 1rem 1.2rem; background: #fffdf6; border-radius: 4px; box-shadow: 0 1px 0 #e7dcc4, 0 6px 14px #3a261b10; overflow: hidden; }
+.nickname { margin: 0; font-size: var(--fs-body); }
+.meta { margin: .2rem 0 .5rem; color: var(--muted); font-size: var(--fs-small); }
+.content { margin: 0 0 .6rem; font-size: var(--fs-body); line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
+.answered { margin: 0 0 .6rem; padding: .6rem .8rem; font-size: var(--fs-small); line-height: 1.7; white-space: pre-wrap; background: #fbf3df; border-left: 3px solid var(--red); }
+.actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.reply { display: grid; gap: .5rem; width: 100%; }

@@ -9,7 +9,8 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('.', import.meta.url));
 // What the pages fetch by path, copied whole; minus the original models kept only for the tests (as the hosting
 // ignore list has it) and anything hidden.
-const STATIC = ['assets', 'images', 'vendor', 'games', 'js', 'css', 'admin', 'admin.html'];
+// (the admin page is the React route /admin now; the old admin.html stays in the repository for the midterm site)
+const STATIC = ['assets', 'images', 'vendor', 'games', 'js', 'css'];
 const SKIP = [/\/\./, /assets\/models\/(wish-tree|wish-elf|reindeer|santa-dance|santa-claus|santa-seated)\.glb$/, /assets\/santa claus\.glb$/, /assets\/[^/]*music[^/]*\.mp3$/];
 function copyStatic() {
   return {

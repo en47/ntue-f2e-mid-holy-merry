@@ -28,7 +28,7 @@ export default function App() {
         target.scrollIntoView({ block: 'start', behavior: still() ? 'instant' : 'smooth' });
         return;
       }
-      if (!href.startsWith('/') || href.startsWith('//') || /^\/(admin|games|vendor|images|assets)\b/.test(href)) return;
+      if (!href.startsWith('/') || href.startsWith('//') || /^\/(games|vendor|images|assets)\b/.test(href)) return;
       event.preventDefault(); navigate(href);
     };
     document.addEventListener('click', follow);
