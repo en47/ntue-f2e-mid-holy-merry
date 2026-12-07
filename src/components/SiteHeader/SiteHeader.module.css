@@ -1,2 +1,33 @@
 /* The header's own rules beyond the shared ones (css/shared.css styles the tags nav-lights draws). */
 .header { position: relative; z-index: 30; }
+.menu { display: contents; }
+.notes { display: none; }
+.veil { display: none; }
+
+/* 手機（直拿或橫放）：選單吊牌從右上的「選單」吊牌下面垂成一直排，每張至少 50px 高、150px 寬（老師回饋：直的吊牌、
+   按鈕加大）；最下面掛三張說明小吊牌（手機不放 Footer）。 */
+@media (max-width: 700px), (max-height: 500px) and (orientation: landscape) {
+  /* (a soft paper veil over the page while the menu is open; a tap on it folds the menu) */
+  .veil { position: fixed; inset: 0; z-index: 0; display: block; background: #fbf6eadb; }
+  .menu { position: absolute; top: calc(100% - 10px); right: max(.6rem, env(safe-area-inset-right)); z-index: 60; display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+  .menu > * { pointer-events: auto; }
+  .menu :global(.site-nav.is-strung) { --tag-width: 150px; --tag-height: 50px; position: relative; width: 168px; flex-direction: column; align-items: center; justify-content: flex-start; gap: 14px; padding: 16px 0 4px; }
+  .menu :global(.site-nav.is-strung)::before { inset: 0 auto 26px 50%; width: 1.6px; height: auto; translate: -50% 0; }
+  .menu :global(.site-nav.is-strung .nav-label) { font-size: var(--fs-body); }
+  :global(.js-ready) .menu :global(.site-nav:not(.is-open)) { display: none; }
+  .notes { display: grid; justify-items: center; gap: 8px; margin-top: 10px; }
+  .note { min-width: 128px; min-height: 44px; padding: .45rem 1rem; color: var(--ink); font-size: var(--fs-small); background: #fbf3df; border: 0; border-radius: 6px; box-shadow: 0 2px 0 -1px #dccaa9, 0 4px 10px #3a261b1f; cursor: pointer; }
+  .note:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+}
+/* 手機橫放：螢幕矮，標題列縮小，不放副標。 */
+@media (max-height: 500px) and (orientation: landscape) {
+  .header :global(.header-inner) { min-height: 56px; padding-block: .35rem; flex-wrap: nowrap; }
+  .header :global(.brand-small) { display: none; }
+  .header :global(.brand-mark) { width: 30px; height: 33px; }
+  /* (too low for one column: two columns of tags, the notes in a row under them) */
+  .menu { position: fixed; top: 54px; }
+  .menu :global(.site-nav.is-strung.is-open) { --tag-height: 42px; display: grid; grid-template-columns: repeat(2, 150px); width: auto; gap: 8px 14px; padding-top: 14px; }
+  .menu :global(.site-nav.is-strung)::before { display: none; }
+  .notes { grid-auto-flow: column; gap: 8px; margin-top: 8px; }
+  .note { min-width: 0; }
+}

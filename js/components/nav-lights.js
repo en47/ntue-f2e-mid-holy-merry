@@ -7,7 +7,8 @@ import { NAV_STRING, nearestBulbs, stringBulbs, stringPins, travelBulbs, wireHei
 const NS = 'http://www.w3.org/2000/svg', LAST_PAGE = 'holy-merry:nav:last';
 const COLOURS = ['#ef6f5e', '#f4c668', '#7fce9a', '#7cb8ec', '#f4c668'];
 const TRAVEL_MS = 720, STEP_MS = 60, REVEAL_MS = 350, KICK = .8, NEIGHBOUR_KICK = .24, ARRIVAL_KICK = .55;
-const compact = matchMedia('(max-width: 700px)'), motion = matchMedia('(prefers-reduced-motion: reduce)');
+// (a phone, held either way: the menu folds into its tag)
+const compact = matchMedia('(max-width: 700px), (max-height: 500px) and (orientation: landscape)'), motion = matchMedia('(prefers-reduced-motion: reduce)');
 
 function remember(page) {
   try { const last = sessionStorage.getItem(LAST_PAGE); sessionStorage.setItem(LAST_PAGE, page); return last; }
