@@ -953,6 +953,19 @@ await test('畫室 React 版（12/8）：先點一塊圈起來（紅色虛線慢
   assert.ok(css.includes('". paper ." minmax(0, 1fr) "crayons paper tools" auto "presets paper stickers" auto ". paper ." minmax(0, 1fr)') && css.includes('[data-panel="stickers"] { grid-area: stickers; align-self: start;') && css.includes('.studio-tools { display: grid; grid-area: tools; align-self: end;'), 'Both sides sit in the middle of the sheet\'s height; the sticker sheet under the tools, not in the corner');
   assert.ok(!/font-size:\s*[\d.]+(px|rem|em)/.test(css) && !studio.includes('innerHTML'), 'Only the site\'s three type sizes; no innerHTML');
 });
+await test('PWA（12/9）：可以加到主畫面、斷網也打得開看過的頁面；音樂與 Firestore 不進快取、舊 .html 網址交給伺服器轉址', async () => {
+  const read = name => fs.readFile(path.join(project, name), 'utf8');
+  // (realFs: index.html as it is, the Vite entry, not the home page the older tests read under that name)
+  const [config, register, main, hosting] = await Promise.all(['vite.config.js', 'src/pwa.js', 'src/main.jsx', 'firebase.final.json'].map(read)), html = await realFs.readFile(path.join(project, 'index.html'), 'utf8');
+  assert.ok(config.includes("import { VitePWA } from 'vite-plugin-pwa';") && config.includes("display: 'standalone'") && config.includes("purpose: 'maskable'") && config.includes("navigateFallback: '/index.html'") && config.includes('/\\.[a-z0-9]+$/i') && config.includes('/\\.(mp3|m4a|ogg|wav)$/i.test(url.pathname), handler: \'NetworkOnly\'') && !/firestore\.googleapis|identitytoolkit/.test(config), 'A standalone app with a maskable icon; any address opens the app, but no file\'s; the music and Firebase\'s requests are never kept');
+  // Each matcher is copied into sw.js as text: it may use nothing defined around it.
+  const matchers = [...config.matchAll(/urlPattern: (\([^)]*\) => [^\n]*?), handler/g)].map(match => match[1]);
+  assert.ok(matchers.length >= 5 && matchers.every(text => !/\b(same|pattern)\(|\bpattern\./.test(text)), 'Every runtime matcher stands on its own');
+  for (const name of ['icon-192.png', 'icon-512.png', 'maskable-512.png', 'apple-touch-icon.png']) await fs.access(path.join(project, 'public/icons', name));
+  assert.ok(register.includes('import.meta.env.PROD') && register.includes("new Workbox('/sw.js'") && !register.includes('location.reload') && main.includes('registerApp();') && html.includes('<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">'), 'Registered in a build only, never reloading the page in use; an iPhone has its own icon');
+  const headers = JSON.parse(hosting).hosting.headers;
+  assert.ok(['/sw.js', '/manifest.webmanifest'].every(source => headers.some(rule => rule.source === source && rule.headers.some(h => h.value === 'no-cache'))), 'The worker and the manifest are always asked for afresh');
+});
 await test('Santa 12/25 是聖誕季的收尾日：加入是見習、四件收尾工作、留下是簽明年的夜班；不再說平安夜前收到或明天早上出發', async () => {
   const read = name => fs.readFile(path.join(project, name), 'utf8');
   const components = (await fs.readdir(path.join(project, 'js/components'))).filter(name => name.startsWith('cabin-') && !name.startsWith('cabin-advent')).map(name => `js/components/${name}`);

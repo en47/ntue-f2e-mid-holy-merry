@@ -1791,3 +1791,9 @@ node --experimental-vm-modules tests/smoke.mjs
 - 照預覽實作（`docs/STUDIO-REACT.md`）：先點一塊圈起來再挑蠟筆、或先拿蠟筆直接塗；新版面；貼紙紙卡移到右邊中間，和工具排在一起。
 - 在開發伺服器的真頁面實測（桌機 1440、1100，iPhone 13 直拿與橫拿）：圈選、取消、換色、拿著蠟筆直接塗、點空白處取消、放回蠟筆、貼紙貼上／撕下／Esc 放下、配色卡、復原／重做、作品集開關、完成卡與蓋章、存進瀏覽器的作品都正確。
 - `npm test` 通過（smoke 新增畫室一組；node:test 156 項）；`npm run build` 成功。
+
+## 2026-12-09 PWA
+
+- `docs/PWA.md`：vite-plugin-pwa；紙雕「h」App 圖示；網頁與程式預先存，模型、字型、圖片用過就存；音樂與 Firestore 不存；舊 `.html` 網址照樣由伺服器轉址。
+- 打包版實測（iPhone 13 模擬）：Service Worker 接手、斷網重開首頁與 Intro 正常、首頁模型從快取載入；Chrome 回報可安裝、manifest 無錯誤。
+- `npm test` 通過（smoke 新增 PWA 一組；node:test 156 項）。

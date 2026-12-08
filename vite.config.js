@@ -3,6 +3,7 @@
 // two games' own documents, the admin page) are copied into the build as they are.
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { VitePWA } from 'vite-plugin-pwa';
 import { cp, readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
@@ -26,8 +27,50 @@ const build = Date.now().toString(36);
 function markLoader() {
   return { name: 'mark-loader', transformIndexHtml: html => html.replace('src="/js/site-loader.js"', `src="/js/site-loader.js?v=${build}"`) };
 }
+// An app one can put on the home screen and open again without a connection (docs/PWA.md). Kept ahead: the frame (the
+// page, Vite's files, the icons). Kept as they are used: the pages' own files (models, pictures, scripts, styles, the
+// games), shown from the copy at once and refreshed behind it; Vite's models and fonts once fetched; the Firebase SDK by its fixed version. Never kept: the
+// music (a phone asks for it a piece at a time) and sign-in and the letters (Firestore). The app's page stands in for any
+// address of the site, but not for a file's (the old .html addresses, which the server sends on; the games' documents).
+// (each matcher is written into sw.js as its own text, so it may use nothing from around it)
+function pwa() {
+  return VitePWA({
+    injectRegister: false, registerType: 'autoUpdate', filename: 'sw.js', manifestFilename: 'manifest.webmanifest',
+    includeAssets: [],
+    manifest: {
+      id: '/', name: 'Holy Merry! 紙雕聖誕節', short_name: 'Holy Merry!', lang: 'zh-Hant', dir: 'ltr',
+      description: '讀聖誕故事、玩小遊戲、寫信給聖誕老人、逛聖誕市集，再到聖誕老人的小屋坐坐。',
+      start_url: '/', scope: '/', display: 'standalone', background_color: '#f7efe2', theme_color: '#dfeef3',
+      icons: [
+        { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+        { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+        { src: '/icons/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+      ],
+      shortcuts: [
+        { name: '寫信給聖誕老人', short_name: 'Wish', url: '/wish', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] },
+        { name: '聖誕市集', short_name: 'Market', url: '/vending', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] },
+        { name: '我的信箱', short_name: 'Mailbox', url: '/mailbox', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] },
+      ],
+    },
+    workbox: {
+      globPatterns: ['index.html', '_app/**/*.{js,css}', 'icons/*.png'],
+      navigateFallback: '/index.html',
+      navigateFallbackDenylist: [/\.[a-z0-9]+$/i, /^\/(vendor|games|assets|images|css|js|_app|icons)\//],
+      cleanupOutdatedCaches: true, clientsClaim: true, skipWaiting: true,
+      maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
+      runtimeCaching: [
+        { urlPattern: ({ url, sameOrigin }) => sameOrigin && /\.(mp3|m4a|ogg|wav)$/i.test(url.pathname), handler: 'NetworkOnly' },
+        // (Vite's other files: models, fonts, the elves' motions; their names change with them, so a kept copy is always right)
+        { urlPattern: ({ url, sameOrigin }) => sameOrigin && /^\/_app\/.+\.(glb|json|woff2?|png|webp|jpe?g)$/i.test(url.pathname), handler: 'CacheFirst', options: { cacheName: 'app-files', expiration: { maxEntries: 40 }, cacheableResponse: { statuses: [200] } } },
+        { urlPattern: ({ url, sameOrigin }) => sameOrigin && /^\/(js|css)\//.test(url.pathname), handler: 'StaleWhileRevalidate', options: { cacheName: 'site-code', expiration: { maxEntries: 120, maxAgeSeconds: 30 * 86400 } } },
+        { urlPattern: ({ url, sameOrigin }) => sameOrigin && /^\/(assets|images|vendor|games)\//.test(url.pathname), handler: 'StaleWhileRevalidate', options: { cacheName: 'site-files', expiration: { maxEntries: 400, maxAgeSeconds: 30 * 86400 }, cacheableResponse: { statuses: [200] } } },
+        { urlPattern: ({ url }) => url.origin === 'https://www.gstatic.com' && url.pathname.startsWith('/firebasejs/'), handler: 'CacheFirst', options: { cacheName: 'firebase-sdk', expiration: { maxEntries: 20 }, cacheableResponse: { statuses: [0, 200] } } },
+      ],
+    },
+  });
+}
 export default defineConfig({
-  plugins: [react(), copyStatic(), markLoader()],
+  plugins: [react(), copyStatic(), markLoader(), pwa()],
   // The pages' own stylesheets are linked as they open (src/components/LegacyPage), with this build's mark for freshness.
   define: { __BUILD__: JSON.stringify(build) },
   resolve: { alias: { three: fileURLToPath(new URL('./vendor/three/build/three.module.js', import.meta.url)) } },

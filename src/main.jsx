@@ -6,6 +6,7 @@ import { RouterProvider } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
 import { store } from './store/index.js';
 import { router } from './router.jsx';
+import { registerApp } from './pwa.js';
 import '../css/shared.css';
 import '../css/loader.css';
 
@@ -15,6 +16,7 @@ addEventListener('vite:preloadError', event => {
   try { if (sessionStorage.getItem('holy-merry:reloaded') === __BUILD__) return; sessionStorage.setItem('holy-merry:reloaded', __BUILD__); } catch (error) { return; }
   event.preventDefault(); location.reload();
 });
+registerApp();
 const queries = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, retry: 1, refetchOnWindowFocus: false } } });
 createRoot(document.querySelector('#root')).render(
   <Provider store={store}>
