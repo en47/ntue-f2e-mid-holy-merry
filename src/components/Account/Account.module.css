@@ -4,12 +4,14 @@
 .button:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
 .face { position: absolute; inset: 0; }
 .guest { opacity: .82; filter: saturate(.4); }
-.isGuest::after { content: '登入'; position: absolute; left: 50%; bottom: -1.15rem; translate: -50% 0; color: var(--red); font-size: var(--fs-small); font-weight: 700; white-space: nowrap; }
+.isGuest[aria-expanded='true']::after { opacity: 0; }
+.isGuest::after { transition: opacity .2s; content: '登入'; position: absolute; left: 50%; bottom: -1.15rem; translate: -50% 0; color: var(--red); font-size: var(--fs-small); font-weight: 700; white-space: nowrap; }
 .dot { position: absolute; top: 1px; right: 1px; width: 13px; height: 13px; border-radius: 50%; background: #c0443b; box-shadow: 0 0 0 2.5px #fbf3df; }
-.card { position: absolute; z-index: 70; top: calc(100% + 16px); right: -6px; width: 264px; padding: 1.2rem 1.1rem 1rem; color: var(--ink); text-align: left; transform-origin: 80% -30px; }
+.card { --hang: 232px; position: absolute; z-index: 70; top: calc(100% + 16px); right: -6px; width: 264px; padding: 1.2rem 1.1rem 1rem; color: var(--ink); text-align: left; transform-origin: var(--hang) -30px; }
 .paper { position: absolute; inset: 0; z-index: -1; filter: drop-shadow(0 10px 14px #3a261b2e); }
-.string { position: absolute; top: -22px; width: 1.5px; height: 26px; background: #4f6a62; }
-.left { right: 46px; } .right { right: 18px; }
+.string { position: absolute; top: -24px; width: 1.5px; height: 30px; background: #4f6a62; }
+.string::after { content: ''; position: absolute; left: 50%; bottom: -3px; width: 7px; height: 7px; translate: -50% 0; border-radius: 50%; background: #d9a441; box-shadow: inset -1px -1px 0 #a8782a, 0 1px 1px #3a261b40; }
+.left { left: calc(var(--hang) - 14px); } .right { left: calc(var(--hang) + 13px); }
 .top { display: flex; align-items: center; gap: .8rem; padding-bottom: .8rem; margin-bottom: .5rem; border-bottom: 1.5px solid #eadcc0; }
 .big { position: relative; flex: 0 0 64px; height: 64px; }
 .big :global(.art-layer), .pickFace :global(.art-layer) { position: absolute; inset: 0; }

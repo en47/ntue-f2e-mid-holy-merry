@@ -2,7 +2,7 @@
 // visitor's own avatar once signed in, with a red dot when Santa has replied and it is not read). Pressed, a paper card
 // hangs from it on two strings: who they are, 我的信箱 (and how many new replies), 換頭像 (six paper avatars), 登出 —
 // or, for a guest, 用 Google 登入.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useDispatch, useSelector } from 'react-redux';
 import { useLocation } from 'react-router-dom';
@@ -26,7 +26,19 @@ export default function Account() {
   const who = useAccount(open || knownVisitor() || pathname === '/mailbox'), google = who.data?.kind === 'google';
   const letters = useMyWishes(who.data?.uid), unread = letters.data?.filter(wish => wish.reply && !wish.replyRead).length ?? 0;
   const avatar = useAvatar(who.data), save = useSaveAvatar(who.data?.uid), session = useSignIn(), [picking, setPicking] = useState(false), [hop, setHop] = useState(0);
-  const root = useRef(null);
+  const root = useRef(null), card = useRef(null);
+  // The card hangs under the avatar, as near the middle as the screen allows; its two strings come down from either
+  // side of the avatar's middle wherever the card had to move to.
+  useLayoutEffect(() => {
+    if (!open) return;
+    const place = () => {
+      const node = card.current, button = root.current?.querySelector('button'); if (!node || !button) return;
+      const face = button.getBoundingClientRect(), holder = root.current.getBoundingClientRect(), width = node.offsetWidth, middle = face.left + face.width / 2;
+      const left = Math.min(innerWidth - width - 8, Math.max(8, middle - width / 2));
+      node.style.left = `${left - holder.left}px`; node.style.right = 'auto'; node.style.setProperty('--hang', `${middle - left}px`);
+    };
+    place(); addEventListener('resize', place); return () => removeEventListener('resize', place);
+  }, [open]);
   useEffect(() => { dispatch(closeCard()); }, [pathname, dispatch]);
   useEffect(() => { if (!open) { setPicking(false); session.dismiss(); } }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
@@ -45,7 +57,7 @@ export default function Account() {
       </motion.button>
       <AnimatePresence>
         {open && (
-          <motion.div className={styles.card} role="dialog" aria-label="我的帳號" initial={{ opacity: 0, y: -18, rotate: -3 }} animate={{ opacity: 1, y: 0, rotate: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ type: 'spring', stiffness: 380, damping: 16 }}>
+          <motion.div ref={card} className={styles.card} role="dialog" aria-label="我的帳號" initial={{ opacity: 0, y: -18, rotate: -3 }} animate={{ opacity: 1, y: 0, rotate: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ type: 'spring', stiffness: 380, damping: 16 }}>
             <PaperArt box="0 0 260 300" draw={CARD} paper={SOFT} fit="none" className={styles.paper} />
             <i className={`${styles.string} ${styles.left}`} /><i className={`${styles.string} ${styles.right}`} />
             <div className={styles.top}>
