@@ -10,8 +10,8 @@
   <script type="module" src="/src/main.jsx"></script>
 </head>
 <body>
-  <!-- Which page's paper-cut loader to show is read from the address before anything paints (js/site-loader.js). -->
-  <script>(function () { var pages = { '/': 'home', '/intro': 'intro', '/game': 'game', '/wish': 'wish', '/vending': 'vending', '/santa': 'santa' }; var path = location.pathname.replace(/\/+$/, '') || '/'; document.body.dataset.loader = pages[path] || 'home'; }());</script>
+  <!-- Which page's paper-cut loader to show is read from the address before anything paints (js/site-loader.js); any other page (the mailbox, the admin page) has nothing to wait for. -->
+  <script>(function () { var pages = { '/': 'home', '/intro': 'intro', '/game': 'game', '/wish': 'wish', '/vending': 'vending', '/santa': 'santa' }; var path = location.pathname.replace(/\/+$/, '') || '/'; document.body.dataset.loader = pages[path] || 'page'; }());</script>
   <script src="/js/site-loader.js"></script>
   <div id="root"></div>
   <noscript><p style="padding: 2rem; text-align: center;">請啟用 JavaScript，才能進入 Holy Merry! 的聖誕節。</p></noscript>
