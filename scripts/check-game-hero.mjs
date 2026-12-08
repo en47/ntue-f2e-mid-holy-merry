@@ -57,7 +57,7 @@ await reduced.goto(url, { waitUntil: 'networkidle' });
 await reduced.waitForTimeout(1800);
 const home = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
 await home.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
-await home.waitForFunction(() => !document.querySelector('.storybook').classList.contains('is-preparing') && document.querySelector('.storybook').classList.contains('is-opening'), null, { timeout: 60000 });
+await home.waitForFunction(() => !document.querySelector('.storybook')?.classList.contains('is-preparing') && document.querySelector('.storybook')?.classList.contains('is-opening'), null, { timeout: 60000 });
 for (const at of [100, 600, 1100, 1700, 2600]) {
   await home.evaluate(time => document.querySelector('.storybook').getAnimations({ subtree: true }).forEach(animation => { if (animation.animationName === 'pop-up') { animation.pause(); animation.currentTime = time; } }), at);
   await home.screenshot({ path: path.join(outDir, `home-opening-${String(at).padStart(4, '0')}.png`) });
