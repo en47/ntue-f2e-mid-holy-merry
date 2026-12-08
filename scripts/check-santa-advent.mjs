@@ -8,12 +8,12 @@
 // 地圖展開、芬蘭的明信片打開。盒子在舞台裡，每扇門都夠大可以點，門上的號碼都在門裡。手機另外用矮一點的螢幕（瀏覽器的網址列
 // 佔掉一截，390×664）看一次：盒子縮小，下面的蓋子整條看得到，號碼仍在門裡，「全部關上」點得到。
 // 用 Playwright 的假時鐘換日子。只讀寫這個瀏覽器的 localStorage，不連任何雲端。
-// 先啟動：python3 -m http.server 5511 --bind 127.0.0.1
-// 執行：BASE=http://127.0.0.1:5511 node scripts/check-santa-advent.mjs（WIDTH=390 HEIGHT=844 是手機；SHOTS=資料夾 會存截圖）
+// 先啟動：npm run build && npm run preview（打包版，http://127.0.0.1:4173）
+// 執行：node scripts/check-santa-advent.mjs（WIDTH=390 HEIGHT=844 是手機；SHOTS=資料夾 會存截圖）
 import { chromium } from 'playwright';
 import fs from 'node:fs/promises';
 
-const BASE = process.env.BASE ?? 'http://127.0.0.1:5511', w = Number(process.env.WIDTH ?? 1440), h = Number(process.env.HEIGHT ?? 900), mobile = w < 800, SHOTS = process.env.SHOTS;
+const BASE = process.env.BASE ?? 'http://127.0.0.1:4173', w = Number(process.env.WIDTH ?? 1440), h = Number(process.env.HEIGHT ?? 900), mobile = w < 800, SHOTS = process.env.SHOTS;
 if (SHOTS) await fs.mkdir(SHOTS, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const errors = [], broken = [];
@@ -55,7 +55,7 @@ async function visit(day, record = {}, height = h) {
   const context = await browser.newContext({ viewport: { width: w, height }, isMobile: mobile, hasTouch: mobile });
   page = await context.newPage(); page.on('pageerror', e => { broken.push(String(e)); console.log('PAGE ERROR', String(e)); });
   await page.clock.install({ time: new Date(day) });
-  await page.goto(`${BASE}/santa.html`);
+  await page.goto(`${BASE}/santa`);
   await page.evaluate(record => { localStorage.clear(); localStorage.setItem('holy-merry:cabin:v1', JSON.stringify(record)); }, record); await page.reload();
   await page.waitForFunction(() => !document.querySelector('.site-loader') && document.querySelector('#cabin-stage').dataset.state === 'ready', null, { timeout: 120000 });
   await page.evaluate(() => document.querySelector('.cabin').scrollIntoView()); await wait(2500);
@@ -97,7 +97,7 @@ if (mobile) check(!(await scene()).card, '手機：按收好，卡片放下');
 await press(door(6)); await wait(300);
 check((await doors())[5] === 'later' && (await note()).includes('還沒到'), '12/5：第 6 扇只會抖，說還沒到');
 await press(door(3)); await wait(2600);
-check(await page.evaluate(() => { const link = document.querySelector('.advent-link'); return !link.hidden && link.getAttribute('href') === 'intro.html#finland' && link.textContent.includes('芬蘭') && link.getBoundingClientRect().width > 0; }), '12/3 那扇（芬蘭）有吊牌，連到 Intro 的芬蘭');
+check(await page.evaluate(() => { const link = document.querySelector('.advent-link'); return !link.hidden && link.getAttribute('href') === '/intro#finland' && link.textContent.includes('芬蘭') && link.getBoundingClientRect().width > 0; }), '12/3 那扇（芬蘭）有吊牌，連到 Intro 的芬蘭');
 await putAway();
 await press(door(1)); await wait(2600);
 check(await page.evaluate(() => document.querySelector('.advent-link').hidden) && (await note()).includes('德國'), '12/1 那扇（德國，地圖上沒有）不連到 Intro');

@@ -1,14 +1,14 @@
 // Santa 頁從空白存檔整套玩一遍：院子（郵筒包裹、餵食槽鑰匙、雪堆把手、絞盤與抽屜）、屋裡（火柴點火、鑰匙開抽屜拿放大鏡和吸墨器、音樂盒、放大鏡看雪花球）、書櫃、弄濕的交接表、聖誕老人回來說明、加入、四件替身工作（餵食表、裝雪橇、分信回一封、雪地的齒輪）、空白紙條放在熱石板上、紅繩舊紀錄簿、
 // 五位替身的見面禮與聖誕樹，最後走到結局 B＋真相、C＋真相（都要再確認），走出小屋不觸發，到世界路標確認回家才是 A；每個結局後有紀念明信片。每一步都按頁面上的按鈕或拖曳，不改存檔。只讀寫這個瀏覽器的
 // localStorage，不連任何雲端。
-// 先啟動：python3 -m http.server 5511 --bind 127.0.0.1
-// 執行：BASE=http://127.0.0.1:5511 node scripts/check-santa-playthrough.mjs（WIDTH=390 HEIGHT=844 是手機；SHOTS=資料夾 會存截圖；
+// 先啟動：npm run build && npm run preview（打包版，http://127.0.0.1:4173）
+// 執行：node scripts/check-santa-playthrough.mjs（WIDTH=390 HEIGHT=844 是手機；SHOTS=資料夾 會存截圖；
 // RELOAD=1 會在每一章結束時重新整理頁面，從存檔接著玩，檢查存檔恢復）
 import { chromium } from 'playwright';
 import fs from 'node:fs/promises';
 import { auditor } from './santa-audit.mjs';
 
-const BASE = process.env.BASE ?? 'http://127.0.0.1:5511', w = Number(process.env.WIDTH ?? 1440), h = Number(process.env.HEIGHT ?? 900), mobile = w < 800, SHOTS = process.env.SHOTS;
+const BASE = process.env.BASE ?? 'http://127.0.0.1:4173', w = Number(process.env.WIDTH ?? 1440), h = Number(process.env.HEIGHT ?? 900), mobile = w < 800, SHOTS = process.env.SHOTS;
 if (SHOTS) await fs.mkdir(SHOTS, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const page = await (await browser.newContext({ viewport: { width: w, height: h }, isMobile: mobile, hasTouch: mobile })).newPage(), errors = [], log = { push: line => console.log(line) };
@@ -43,7 +43,7 @@ async function checkpoint(name, resume = async () => {}) {
 }
 const leaveTheatre = async () => { await page.evaluate(() => [...document.querySelectorAll('.theatre-close')].at(-1)?.click()); await wait(1200); };
 
-await page.goto(`${BASE}/santa.html`);
+await page.goto(`${BASE}/santa`);
 await page.evaluate(() => localStorage.clear()); await page.reload();
 await page.waitForFunction(() => !document.querySelector('.site-loader') && document.querySelector('#cabin-stage').dataset.state === 'ready', null, { timeout: 120000 });
 await page.evaluate(() => document.querySelector('.cabin').scrollIntoView()); await wait(1500);

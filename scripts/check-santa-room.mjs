@@ -4,13 +4,13 @@
 // 出門，搖椅上是英文紙條；用另一本 R 拼出 MORE 也能打開書櫃。用錯的東西一律彈回，字幕從不說出答案。重新整理後火還燒著、
 // 抽屜還開著；最後用一份舊存檔（音樂盒抽屜打開過、書櫃也開過）確認讀得進來。手機尺寸用真的觸控事件。
 // 只讀寫這個瀏覽器的 localStorage，不連任何雲端。
-// 先啟動：python3 -m http.server 5511 --bind 127.0.0.1
-// 執行：BASE=http://127.0.0.1:5511 node scripts/check-santa-room.mjs（WIDTH=390 HEIGHT=844 是手機；SHOTS=資料夾 會存截圖）
+// 先啟動：npm run build && npm run preview（打包版，http://127.0.0.1:4173）
+// 執行：node scripts/check-santa-room.mjs（WIDTH=390 HEIGHT=844 是手機；SHOTS=資料夾 會存截圖）
 import { chromium } from 'playwright';
 import fs from 'node:fs/promises';
 import { auditor } from './santa-audit.mjs';
 
-const BASE = process.env.BASE ?? 'http://127.0.0.1:5511', w = Number(process.env.WIDTH ?? 1440), h = Number(process.env.HEIGHT ?? 900), mobile = w < 800, SHOTS = process.env.SHOTS;
+const BASE = process.env.BASE ?? 'http://127.0.0.1:4173', w = Number(process.env.WIDTH ?? 1440), h = Number(process.env.HEIGHT ?? 900), mobile = w < 800, SHOTS = process.env.SHOTS;
 if (SHOTS) await fs.mkdir(SHOTS, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const context = await browser.newContext({ viewport: { width: w, height: h }, isMobile: mobile, hasTouch: mobile }), page = await context.newPage(), errors = [];
@@ -40,7 +40,7 @@ const spot = async id => { await page.evaluate(id => document.querySelector(`.ca
 const openPocket = async () => { if (await page.evaluate(() => document.querySelector('.cabin-bag').dataset.open === 'false')) await tap('.bag-pocket'); };
 const toRoom = async () => { for (let i = 0; i < 3 && (await page.evaluate(() => document.querySelector('#cabin-stage').dataset.view)) !== 'inside'; i++) { await press('.cabin-back:not([hidden])'); await wait(5000); } };
 async function load(record) {
-  await page.goto(`${BASE}/santa.html`);
+  await page.goto(`${BASE}/santa`);
   await page.evaluate(record => { localStorage.clear(); localStorage.setItem('holy-merry:cabin:v1', JSON.stringify(record)); }, record); await page.reload();
   await page.waitForFunction(() => !document.querySelector('.site-loader') && document.querySelector('#cabin-stage').dataset.state === 'ready', null, { timeout: 120000 });
   await page.evaluate(() => document.querySelector('.cabin').scrollIntoView()); await wait(1500);

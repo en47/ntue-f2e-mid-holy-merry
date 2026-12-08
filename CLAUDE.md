@@ -11,8 +11,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## 常用指令
 
 ```sh
-# 預覽（必須走 HTTP，ES modules 無法以 file:// 載入）
-python3 -m http.server 5500 --bind 127.0.0.1    # 或 VS Code Live Server 開 index.html
+# 預覽（React 單頁網站：/intro、/santa 這類網址要靠 Vite，python http.server 打不開）
+npm run dev                                       # 開發伺服器 http://127.0.0.1:5173（沒有 Service Worker）
+npm run build && npm run preview                  # 打包版 http://127.0.0.1:4173；scripts/check-*.mjs 預設連這個
 
 npm ci                      # 僅測試需要（Node.js 22+）
 npm test                    # tests/smoke.mjs ＋ package.json 列出的所有 node:test 檔
@@ -21,11 +22,11 @@ npm run test:firebase       # Firestore 規則與整合測試，需 Java 21 與 
 # 單獨執行
 node --experimental-vm-modules tests/smoke.mjs                 # 全部通過才結束；本身無法篩選單一組
 node --experimental-vm-modules --test tests/intro.test.mjs     # 需要這個旗標，否則會出現 SourceTextModule 錯誤
-BASE=http://127.0.0.1:5511 node scripts/check-firebase-e2e.mjs # 瀏覽器實測 Firebase，需先啟動模擬器與網站；會清空模擬器資料
+node scripts/check-firebase-e2e.mjs                           # 瀏覽器實測 Firebase，需先啟動模擬器與 npm run dev；會清空模擬器資料
 node --test --test-name-pattern 'waypoints' tests/elf.test.mjs  # node:test 檔可依名稱過濾（名稱為英文）
 ```
 
-`tests/*.html`（`game-viewport.html`、`wish-drag.html`、`elf-clips-preview.html` …）是人工瀏覽器量測／預覽台，要透過上述 HTTP 伺服器開啟，不在 `npm test` 內。
+`tests/*.html`（`game-viewport.html`、`wish-drag.html`、`elf-clips-preview.html` …）是人工瀏覽器量測／預覽台，要透過 `npm run dev` 開啟（打包版不含 `tests/`），不在 `npm test` 內。
 
 ## 架構重點
 

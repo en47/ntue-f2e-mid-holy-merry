@@ -1,9 +1,9 @@
-// Game Hero 動態檢查（需先啟動本機伺服器）：進場連拍、搖擺、花圈 Hover、按鈕捲動與減少動態。
+// Game Hero 動態檢查（先啟動 npm run preview，或用 BASE 指定）：進場連拍、搖擺、花圈 Hover、按鈕捲動與減少動態。
 import { chromium } from 'playwright';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const outDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'screenshots');
-const url = 'http://127.0.0.1:5500/game.html';
+const BASE = process.env.BASE ?? 'http://127.0.0.1:4173', url = `${BASE}/game`;
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
 await page.goto(url, { waitUntil: 'domcontentloaded' });
@@ -56,7 +56,7 @@ const reduced = await (await browser.newContext({ viewport: { width: 1440, heigh
 await reduced.goto(url, { waitUntil: 'networkidle' });
 await reduced.waitForTimeout(1800);
 const home = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
-await home.goto('http://127.0.0.1:5500/index.html', { waitUntil: 'domcontentloaded' });
+await home.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
 await home.waitForFunction(() => !document.querySelector('.storybook').classList.contains('is-preparing') && document.querySelector('.storybook').classList.contains('is-opening'), null, { timeout: 60000 });
 for (const at of [100, 600, 1100, 1700, 2600]) {
   await home.evaluate(time => document.querySelector('.storybook').getAnimations({ subtree: true }).forEach(animation => { if (animation.animationName === 'pop-up') { animation.pause(); animation.currentTime = time; } }), at);

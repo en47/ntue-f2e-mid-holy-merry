@@ -1,4 +1,4 @@
-// 量首頁緞帶是否壓到角色（需先啟動本機伺服器）：只留 3D 畫布、舞台填洋紅，連拍取跳舞時的最高點。
+// 量首頁緞帶是否壓到角色（先啟動 npm run preview，或用 BASE 指定）：只留 3D 畫布、舞台填洋紅，連拍取跳舞時的最高點。
 import { chromium } from 'playwright';
 
 const sizes = [[1440, 684], [1440, 900], [1366, 768], [1280, 720], [1920, 1080], [1024, 768], [900, 700], [820, 700], [768, 1024], [768, 700], [700, 800], [616, 700], [616, 900], [601, 700], [430, 932], [390, 664], [375, 812]];
@@ -19,7 +19,7 @@ const firstInk = (png, box) => reader.evaluate(async ([data, box]) => {
 let bad = 0;
 for (const [width, height] of sizes) {
   const page = await browser.newPage({ viewport: { width, height } });
-  await page.goto(`${process.env.BASE ?? 'http://127.0.0.1:5500'}/index.html`);
+  await page.goto(`${process.env.BASE ?? 'http://127.0.0.1:4173'}/`);
   await page.waitForFunction(() => [...document.querySelectorAll('[data-model-slot]')].every(slot => slot.dataset.state === 'ready'), null, { timeout: 150000 });
   await page.waitForTimeout(4500);
   const { ribbon, box } = await page.evaluate(() => {

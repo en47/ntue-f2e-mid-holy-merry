@@ -1,11 +1,11 @@
 // 全部在本機模擬器上操作網站的 Firebase 功能；任何連往正式 Firebase 的請求都會被攔下並回報。
 // 先啟動：npx firebase emulators:start --only auth,firestore --project demo-holy-merry
-//         python3 -m http.server 5511 --bind 127.0.0.1
-// 執行：BASE=http://127.0.0.1:5511 node scripts/check-firebase-e2e.mjs
+//         npm run dev（開發伺服器，http://127.0.0.1:5173；連線檢查頁 tests/firebase-connection.html 只有它有）
+// 執行：node scripts/check-firebase-e2e.mjs
 import { chromium } from 'playwright';
 import fs from 'node:fs/promises';
 
-const BASE = process.env.BASE ?? 'http://127.0.0.1:5511', PROJECT = 'demo-holy-merry', OUT = 'screenshots/firebase';
+const BASE = process.env.BASE ?? 'http://127.0.0.1:5173', PROJECT = 'demo-holy-merry', OUT = 'screenshots/firebase';
 const AUTH = 'http://127.0.0.1:9099', STORE = `http://127.0.0.1:8080/v1/projects/${PROJECT}/databases/(default)/documents`;
 const OWNER = { Authorization: 'Bearer owner' };
 const report = [], blocked = [], consoleErrors = [];
@@ -45,7 +45,7 @@ let shot = 0;
 const snap = (page, name) => page.screenshot({ path: `${OUT}/${String(++shot).padStart(2, '0')}-${name}.png` });
 const cloudText = page => page.locator('#cloud-status').textContent();
 async function openWish(page) {
-  await page.goto(`${BASE}/wish.html`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`${BASE}/wish`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => !document.querySelector('.site-loader'), null, { timeout: 30000 });
   await page.waitForFunction(() => { const t = document.querySelector('#cloud-status')?.textContent ?? ''; return t.startsWith('已連接') || t.includes('尚未連接') || t.includes('暫時無法'); }, null, { timeout: 40000 });
 }
@@ -164,53 +164,59 @@ await snap(named.page, 'connection-tool');
 await named.context.close();
 for (const name of ['動畫測試', '斷線']) for (const doc of (await wishesInStore()).filter(d => str(d, 'nickname') === name)) await fetch(`http://127.0.0.1:8080/v1/${doc.name}`, { method: 'DELETE', headers: OWNER });
 
-// 5. 管理員頁
+// 5. 管理員頁（React 版 /admin，docs/ADMIN-REACT.md）：狀態列寫「N 封信。」，分頁是待審核／已公開／未公開
 const admin = await open('管理員');
-await admin.page.goto(`${BASE}/admin.html`);
-const login = async (email, password) => { await admin.page.waitForFunction(() => !document.querySelector('#admin-login button').disabled, null, { timeout: 20000 }); await admin.page.fill('#admin-email', email); await admin.page.fill('#admin-password', password); await admin.page.click('#admin-login button'); };
-const adminStatus = () => admin.page.locator('#admin-status').textContent();
+await admin.page.goto(`${BASE}/admin`);
+const login = async (email, password) => {
+  await admin.page.getByRole('heading', { name: '管理員登入' }).waitFor({ timeout: 20000 });
+  await admin.page.getByLabel('Email').fill(email); await admin.page.getByLabel('密碼').fill(password); await admin.page.getByRole('button', { name: '登入', exact: true }).click();
+};
+const adminStatus = async () => (await admin.page.locator('main [role="status"]').allTextContents()).join(' ');
+const waitStatus = text => admin.page.waitForFunction(text => [...document.querySelectorAll('main [role="status"]')].some(node => node.textContent.includes(text)), text, { timeout: 15000 }).catch(() => {});
+const signedIn = () => admin.page.getByRole('button', { name: '登出' }).isVisible();
 await login('moderator@example.test', 'wrong-password');
-await admin.page.waitForFunction(() => document.querySelector('#admin-status').textContent.includes('登入失敗'), null, { timeout: 15000 }).catch(() => {});
-note('Admin：密碼錯誤被拒絕', (await adminStatus()).includes('登入失敗') && await admin.page.locator('#admin-panel').isHidden(), await adminStatus());
+await waitStatus('登入失敗');
+note('Admin：密碼錯誤被拒絕', (await adminStatus()).includes('登入失敗') && !(await signedIn()), await adminStatus());
 await snap(admin.page, 'admin-wrong-password');
 await login('someone@example.test', 'plain-pass-123');
-await admin.page.waitForFunction(() => document.querySelector('#admin-status').textContent.includes('尚未授予'), null, { timeout: 15000 }).catch(() => {});
-note('Admin：沒有 admin claim 的帳號進不去', (await adminStatus()).includes('尚未授予') && await admin.page.locator('#admin-panel').isHidden(), (await adminStatus()).slice(0, 30));
+await waitStatus('尚未授予');
+note('Admin：沒有 admin claim 的帳號進不去', (await adminStatus()).includes('尚未授予') && !(await signedIn()), (await adminStatus()).slice(0, 30));
 await snap(admin.page, 'admin-not-authorised');
 await login('moderator@example.test', 'admin-pass-123');
-await admin.page.waitForFunction(() => /已讀取|沒有待審|資料庫|索引|未完成/.test(document.querySelector('#admin-status').textContent), null, { timeout: 15000 }).catch(() => {});
-note('Admin：管理員登入並讀到 3 封待審', (await adminStatus()) === '已讀取 3 封待審信件。', await adminStatus());
+await waitStatus('3 封信。');
+note('Admin：管理員登入並讀到 3 封待審', (await adminStatus()) === '3 封信。', await adminStatus());
 await snap(admin.page, 'admin-queue');
-const item = name => admin.page.locator('#admin-wishes li', { hasText: name });
+const item = name => admin.page.locator('main li', { hasText: name });
 note('Admin：私人信的「核准公開」按鈕停用', await item('小華').getByRole('button', { name: '核准公開' }).isDisabled());
 await item('小明').getByRole('button', { name: '核准公開' }).click();
-await admin.page.waitForFunction(() => document.querySelector('#admin-status').textContent === '已讀取 2 封待審信件。', null, { timeout: 15000 }).catch(() => {});
-note('Admin：核准後佇列剩 2 封', (await adminStatus()) === '已讀取 2 封待審信件。', await adminStatus());
+await waitStatus('2 封信。');
+note('Admin：核准後佇列剩 2 封', (await adminStatus()) === '2 封信。', await adminStatus());
 await item('小美').getByRole('button', { name: '拒絕' }).click();
-await admin.page.waitForFunction(() => document.querySelector('#admin-status').textContent === '已讀取 1 封待審信件。', null, { timeout: 15000 }).catch(() => {});
+await waitStatus('1 封信。');
 await item('小華').getByRole('button', { name: '拒絕' }).click();
-await admin.page.waitForFunction(() => document.querySelector('#admin-status').textContent === '目前沒有待審信件。', null, { timeout: 15000 }).catch(() => {});
-note('Admin：拒絕後佇列清空', (await adminStatus()) === '目前沒有待審信件。', await adminStatus());
+await waitStatus('0 封信。');
+note('Admin：拒絕後佇列清空', (await adminStatus()) === '0 封信。', await adminStatus());
 await snap(admin.page, 'admin-queue-empty');
 stored = await wishesInStore();
 const byName = name => stored.find(d => str(d, 'nickname') === name);
 note('模擬器：審核狀態與審核者寫入', str(byName('小明'), 'status') === 'approved' && str(byName('小美'), 'status') === 'rejected' && str(byName('小明'), 'reviewedBy') === adminUser.uid);
 const published = await publicInStore();
 note('模擬器：只有核准的公開信進 publicWishes', published.length === 1 && str(published[0], 'nickname') === '小明' && str(published[0], 'ownerUid') === projectSeen.uid, `${published.length} 封`);
-await admin.page.reload(); await admin.page.waitForTimeout(1500);
-note('Admin：重新整理後維持登入（同分頁工作階段）', await admin.page.locator('#admin-panel').isVisible());
-await admin.page.click('#admin-signout'); await admin.page.waitForTimeout(500);
-note('Admin：登出後回到登入表單', (await adminStatus()) === '已登出。' && await admin.page.locator('#admin-login').isVisible(), await adminStatus());
+await admin.page.reload(); await admin.page.getByRole('button', { name: '登出' }).waitFor({ timeout: 15000 }).catch(() => {});
+note('Admin：重新整理後維持登入（同分頁工作階段）', await signedIn());
+await admin.page.getByRole('button', { name: '登出' }).click();
+await admin.page.getByRole('heading', { name: '管理員登入' }).waitFor({ timeout: 10000 }).catch(() => {});
+note('Admin：登出後回到登入表單', await admin.page.getByRole('heading', { name: '管理員登入' }).isVisible());
 await snap(admin.page, 'admin-signed-out');
-await admin.page.reload(); await admin.page.waitForTimeout(1500);
-note('Admin：登出後重新整理不會自動登入', await admin.page.locator('#admin-panel').isHidden());
+await admin.page.reload(); await admin.page.waitForTimeout(2500);
+note('Admin：登出後重新整理不會自動登入', !(await signedIn()) && await admin.page.getByRole('heading', { name: '管理員登入' }).isVisible());
 
-// 5b. 全部願望：已公開／已拒絕分頁，撤回與重新同意都要真的進出隨機庫
+// 5b. 已公開／未公開分頁，撤回與重新同意都要真的進出隨機庫；回信寫在私人原件上
 await login('moderator@example.test', 'admin-pass-123');
-await admin.page.waitForFunction(() => document.querySelector('#admin-status').textContent === '目前沒有待審信件。', null, { timeout: 15000 }).catch(() => {});
-const tab = async (name, text) => { await admin.page.locator('.admin-tabs').getByRole('button', { name }).click(); await admin.page.waitForFunction(text => document.querySelector('#admin-status').textContent === text, text, { timeout: 15000 }).catch(() => {}); };
-await tab('已公開', '已讀取 1 封已公開願望。');
-note('Admin：已公開分頁列出 1 封', (await admin.page.locator('#admin-wishes li').count()) === 1, await adminStatus());
+await waitStatus('0 封信。');
+const tab = async (name, text) => { await admin.page.getByRole('group', { name: '信件狀態' }).getByRole('button', { name }).click(); await waitStatus(text); };
+await tab('已公開', '1 封信。');
+note('Admin：已公開分頁列出 1 封', (await admin.page.locator('main li').count()) === 1, await adminStatus());
 await snap(admin.page, 'admin-published');
 admin.page.once('dialog', dialog => dialog.dismiss());
 await admin.page.getByRole('button', { name: '撤回公開' }).click();
@@ -225,9 +231,16 @@ const fresh = await open('訪客E', { reducedMotion: 'reduce' });
 await openWish(fresh.page);
 const freshLabels = async () => { await openWish(fresh.page); return (await fresh.page.locator('#cloud-envelope-list button').allTextContents()).sort(); };
 note('Wish：新訪客只看到已核准的 1 封', JSON.stringify(await freshLabels()) === '["小明"]');
+await item('小明').getByRole('button', { name: '寫回信' }).click();
+await item('小明').locator('textarea').fill('親愛的小明：今年一定會下雪。');
+await item('小明').getByRole('button', { name: '寄出回信' }).click();
+await admin.page.waitForFunction(() => document.querySelector('main li')?.textContent.includes('回信：'), null, { timeout: 15000 }).catch(() => {});
+stored = await wishesInStore();
+note('Admin：回信寫進私人原件、標成未讀', str(byName('小明'), 'reply') === '親愛的小明：今年一定會下雪。' && byName('小明').fields?.replyRead?.booleanValue === false && str(byName('小明'), 'repliedBy') === adminUser.uid);
+note('模擬器：回信不會進公開副本', !(await publicInStore()).some(doc => doc.fields?.reply));
 admin.page.once('dialog', dialog => dialog.accept());
 await admin.page.getByRole('button', { name: '撤回公開' }).click();
-await admin.page.waitForFunction(() => document.querySelector('#admin-status').textContent === '目前沒有已公開願望。', null, { timeout: 15000 }).catch(() => {});
+await waitStatus('0 封信。');
 stored = await wishesInStore();
 note('模擬器：撤回後公開副本刪除、原信保留並改為 rejected', (await publicInStore()).length === 0 && str(byName('小明'), 'status') === 'rejected' && str(byName('小明'), 'content') === '希望今年下雪');
 note('Wish：撤回後訪客看不到那封信', (await freshLabels()).length === 0);
@@ -237,21 +250,21 @@ await first.page.waitForTimeout(300);
 const ownerNotice = await first.page.locator('#wish-dialog-privacy').textContent();
 note('Wish：本人仍看得到自己的信，並被告知未公開', ownerNotice.includes('未通過'), ownerNotice);
 await first.page.keyboard.press('Escape');
-await tab('已拒絕', '已讀取 3 封已拒絕願望。');
-note('Admin：已拒絕分頁列出全部 3 封', (await admin.page.locator('#admin-wishes li').count()) === 3, await adminStatus());
+await tab('未公開', '3 封信。');
+note('Admin：未公開分頁列出全部 3 封', (await admin.page.locator('main li').count()) === 3, await adminStatus());
 await snap(admin.page, 'admin-rejected');
 note('Admin：私人信不能重新同意', await item('小華').getByRole('button', { name: '重新同意' }).isDisabled());
 await item('小美').getByRole('button', { name: '重新同意' }).click();
-await admin.page.waitForFunction(() => document.querySelector('#admin-status').textContent === '已讀取 2 封已拒絕願望。', null, { timeout: 15000 }).catch(() => {});
+await waitStatus('2 封信。');
 await item('小明').getByRole('button', { name: '重新同意' }).click();
-await admin.page.waitForFunction(() => document.querySelector('#admin-status').textContent === '已讀取 1 封已拒絕願望。', null, { timeout: 15000 }).catch(() => {});
+await waitStatus('1 封信。');
 stored = await wishesInStore();
 note('模擬器：重新同意後回到 approved 並進入隨機庫', (await publicInStore()).length === 2 && str(byName('小美'), 'status') === 'approved' && str(byName('小明'), 'status') === 'approved', `${(await publicInStore()).length} 封`);
 note('Wish：重新同意的信回到樹上（撤回過也可以）', JSON.stringify(await freshLabels()) === '["小明","小美"]');
-await tab('已公開', '已讀取 2 封已公開願望。');
+await tab('已公開', '2 封信。');
 await snap(admin.page, 'admin-republished');
 await fresh.context.close();
-await admin.page.click('#admin-signout'); await admin.page.waitForTimeout(400);
+await admin.page.getByRole('button', { name: '登出' }).click(); await admin.page.waitForTimeout(400);
 stored = await wishesInStore();
 
 // 7. 權限規則：實際嘗試，並確認該通過的確實通過
@@ -306,14 +319,12 @@ await expect('管理員假造不對應原件的公開信', commit(adminToken, [{
 await expect('匿名帳號即使有 admin claim 也不算管理員', json(`${STORE}:runQuery`, { method: 'POST', headers: bearer(anonymousAdminToken), body: JSON.stringify(groupQuery(10)) }), false);
 note('上一項的 token 確實帶 admin claim（測試本身有效）', JSON.parse(Buffer.from(anonymousAdminToken.split('.')[1], 'base64url')).admin === true);
 
-// 8. 其他頁面不該碰 Firebase
+// 8. 其他頁：右上角頭像會匿名登入、讀自己的頭像（12/8 起每頁都有），但不會寫信或讀別人的信
 const other = await open('其他頁', { reducedMotion: 'reduce' });
-for (const name of ['index.html', 'intro.html', 'game.html']) {
-  const calls = []; const listen = request => { if (/127\.0\.0\.1:(9099|8080)/.test(request.url())) calls.push(request.url()); };
-  other.page.on('request', listen);
-  await other.page.goto(`${BASE}/${name}`, { waitUntil: 'load' }); await other.page.waitForTimeout(1500);
-  other.page.off('request', listen);
-  note(`${name}：不連 Firebase`, calls.length === 0, `${calls.length} 個請求`);
+const lettersBefore = (await wishesInStore()).length, publicBefore = (await publicInStore()).length;
+for (const route of ['/', '/intro', '/game']) {
+  await other.page.goto(`${BASE}${route}`, { waitUntil: 'load' }); await other.page.waitForTimeout(2500);
+  note(`${route}：沒有新增或公開任何信`, (await wishesInStore()).length === lettersBefore && (await publicInStore()).length === publicBefore);
 }
 
 note('沒有任何請求送往正式 Firebase', blocked.length === 0, `${blocked.length} 個被攔下`);

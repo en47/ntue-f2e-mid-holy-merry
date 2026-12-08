@@ -1,5 +1,5 @@
 // 以 Playwright 對本機伺服器截圖，供人工視覺檢查；不屬於 npm test。
-// 先啟動：python3 -m http.server 5500 --bind 127.0.0.1
+// 先啟動：npm run build && npm run preview（打包版，http://127.0.0.1:4173）
 // 執行：node scripts/screenshot-pages.mjs [--probe]
 import { chromium } from 'playwright';
 import fs from 'node:fs/promises';
@@ -8,10 +8,10 @@ import { fileURLToPath } from 'node:url';
 
 const project = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = path.join(project, 'screenshots');
-// Live Server 佔用 5500 時，存檔會觸發重新整理打斷截圖；請另開一個埠並用 BASE 指定。
-const base = process.env.BASE ?? 'http://127.0.0.1:5500';
+// 其他伺服器用 BASE 指定（npm run dev 是 http://127.0.0.1:5173）。
+const base = process.env.BASE ?? 'http://127.0.0.1:4173';
 const viewports = [{ name: '375', width: 375, height: 812 }, { name: '768', width: 768, height: 1024 }, { name: '1440', width: 1440, height: 900 }];
-const pages = ['index.html', 'intro.html', 'game.html', 'wish.html'];
+const pages = ['index', 'intro', 'game', 'wish'];
 const probe = process.argv.includes('--probe');
 
 // 捲到底再回頂，讓 IntersectionObserver 的 [data-reveal] 真的顯示出來。
@@ -70,17 +70,17 @@ for (const view of viewports) {
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text().slice(0, 160)); });
   page.on('pageerror', e => errors.push('pageerror: ' + String(e).slice(0, 160)));
   for (const name of pages) {
-    const slug = name.replace('.html', '');
-    await page.goto(`${base}/${name}`, { waitUntil: 'domcontentloaded' });
+    const slug = name;
+    await page.goto(`${base}/${name === 'index' ? '' : name}`, { waitUntil: 'domcontentloaded' });
     await settle(page);
     await page.screenshot({ path: path.join(outDir, `${slug}-${view.name}.png`), fullPage: true });
     await page.screenshot({ path: path.join(outDir, `${slug}-${view.name}-fold.png`) });
     const data = await metrics(page);
     report[`${slug}-${view.name}`] = { ...data, consoleErrors: errors.splice(0) };
     // Hero 特寫，方便近距離看構圖。
-    const hero = await page.$(name === 'game.html' ? '.games-hero' : '.storybook');
+    const hero = await page.$(name === 'game' ? '.games-hero' : '.storybook');
     if (hero) await hero.screenshot({ path: path.join(outDir, `${slug}-${view.name}-hero.png`) });
-    if (probe && name === 'game.html') {
+    if (probe && name === 'game') {
       await page.addStyleTag({ content: PROBE_CSS });
       await page.waitForTimeout(500);
       // 只拍角色圖層：透明畫布疊在洋紅底上，邊框不會混進量測範圍。

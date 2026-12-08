@@ -1,8 +1,8 @@
 // 載入速度驗收：每頁在模擬手機（CPU 慢 4 倍、4G 網路、真的顯示卡）下，從開啟到載入畫面淡出要在 LIMIT 毫秒內。
-// BASE=http://127.0.0.1:5500 node scripts/check-load-speed.mjs [頁名…]；PROFILE=vending 會印出該頁最花時間的函式。
+// 先啟動 npm run build && npm run preview；node scripts/check-load-speed.mjs [頁名…]（index 是首頁）；PROFILE=vending 會印出該頁最花時間的函式。
 import { chromium } from 'playwright';
 
-const BASE = (process.env.BASE ?? 'http://127.0.0.1:5500').replace(/\/$/, '') + '/';
+const BASE = (process.env.BASE ?? 'http://127.0.0.1:4173').replace(/\/$/, '') + '/';
 const LIMIT = Number(process.env.LIMIT ?? 10000), CPU = Number(process.env.CPU ?? 4), PROFILE = process.env.PROFILE;
 const pages = process.argv.slice(2).length ? process.argv.slice(2) : ['index', 'intro', 'game', 'wish', 'vending', 'santa'];
 // 4G：下載約 9 Mbps、上傳 3 Mbps、延遲 85 ms（Lighthouse 的 Slow 4G 偏慢，這裡取一般 4G）。
@@ -21,7 +21,7 @@ for (const name of pages) {
   if (PROFILE === name) { await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 2000 }); await cdp.send('Profiler.start'); }
   const errors = []; page.on('pageerror', error => errors.push(error.message));
   const start = Date.now();
-  await page.goto(`${BASE}${name}.html`, { waitUntil: 'domcontentloaded', timeout: 120000 });
+  await page.goto(`${BASE}${name === 'index' ? '' : name}`, { waitUntil: 'domcontentloaded', timeout: 120000 });
   await page.waitForFunction(() => !document.documentElement.classList.contains('is-loading'), null, { timeout: 120000, polling: 100 }).catch(() => {});
   const ready = Date.now() - start;
   if (PROFILE === name) {

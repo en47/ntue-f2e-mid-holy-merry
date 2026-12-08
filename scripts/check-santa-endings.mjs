@@ -3,13 +3,13 @@
 // 登記簿許願、交接表簽明年的夜班都要再確認一次；四件工作都做完，聖誕老人只問一次。每個選擇只播一段結局，理解第二次反轉後
 // 是真相版（第二幕），演完有紀念明信片（存成 PNG、回到 Home、留在村子），重看不給明信片。走到過一個結局，其他結局也能從線索本或登記簿直接看。結局 C 名牌與帽子掛上第六鉤；
 // 舊存檔的結局 D 換成真相金星。最後從線索本「從頭再玩一次」（先問一次），只清聖誕村的進度。手機尺寸用真的觸控事件。只讀寫這個瀏覽器的 localStorage，不連任何雲端。
-// 先啟動：python3 -m http.server 5511 --bind 127.0.0.1
-// 執行：BASE=http://127.0.0.1:5511 node scripts/check-santa-endings.mjs（WIDTH=390 HEIGHT=844 是手機；SHOTS=資料夾 會存截圖）
+// 先啟動：npm run build && npm run preview（打包版，http://127.0.0.1:4173）
+// 執行：node scripts/check-santa-endings.mjs（WIDTH=390 HEIGHT=844 是手機；SHOTS=資料夾 會存截圖）
 import { chromium } from 'playwright';
 import fs from 'node:fs/promises';
 import { auditor } from './santa-audit.mjs';
 
-const BASE = process.env.BASE ?? 'http://127.0.0.1:5511', w = Number(process.env.WIDTH ?? 1440), h = Number(process.env.HEIGHT ?? 900), mobile = w < 800, SHOTS = process.env.SHOTS;
+const BASE = process.env.BASE ?? 'http://127.0.0.1:4173', w = Number(process.env.WIDTH ?? 1440), h = Number(process.env.HEIGHT ?? 900), mobile = w < 800, SHOTS = process.env.SHOTS;
 if (SHOTS) await fs.mkdir(SHOTS, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const context = await browser.newContext({ viewport: { width: w, height: h }, isMobile: mobile, hasTouch: mobile, acceptDownloads: true }), page = await context.newPage(), errors = [];
@@ -44,7 +44,7 @@ const putBack = async () => { await press('.secret-card .cabin-letter-close'); a
 // Wholly on screen and inside the stage: a card, a button.
 const onStage = selector => page.evaluate(selector => { const box = document.querySelector(selector)?.getBoundingClientRect(), stage = document.querySelector('#cabin-stage').getBoundingClientRect(); return Boolean(box && box.width && box.left >= stage.left - 1 && box.right <= stage.right + 1 && box.top >= Math.max(stage.top, 0) - 1 && box.bottom <= Math.min(stage.bottom, innerHeight) + 1); }, selector);
 async function load(record) {
-  await page.goto(`${BASE}/santa.html`);
+  await page.goto(`${BASE}/santa`);
   await page.evaluate(record => { localStorage.clear(); localStorage.setItem('holy-merry:cabin:v1', JSON.stringify(record)); }, record); await page.reload();
   await page.waitForFunction(() => !document.querySelector('.site-loader') && document.querySelector('#cabin-stage').dataset.state === 'ready', null, { timeout: 120000 });
   await page.evaluate(() => document.querySelector('.cabin').scrollIntoView()); await wait(2500);
@@ -76,7 +76,7 @@ async function postcard(kind, truth) {
   const [file] = await Promise.all([page.waitForEvent('download', { timeout: 10000 }), button('存成圖片')]);
   const bytes = await fs.readFile(await file.path());
   check(file.suggestedFilename() === `holy-merry-postcard-${kind.toLowerCase()}.png` && bytes.subarray(1, 4).toString() === 'PNG' && bytes.length > 50000, `存成圖片：下載 ${file.suggestedFilename()}（${Math.round(bytes.length / 1024)} KB）`);
-  check((await page.evaluate(() => document.querySelector('.postcard-home').getAttribute('href'))) === 'index.html', '「回到 Home」連到首頁');
+  check((await page.evaluate(() => document.querySelector('.postcard-home').getAttribute('href'))) === '/', '「回到 Home」連到首頁');
   await must('留在村子'); await wait(800); check(!(await exists('.postcard-card')), '留在村子：明信片收起來，村子照常可以逛');
 }
 const base = { bag: { held: ['magnifier', 'pin'], used: ['lichen', 'handle', 'matches', 'key'] }, hoist: { locked: true, found: true }, story: { left: true, opened: true, shut: true, seen: ['tags', 'log', 'rules'], told: true, shelf: ['book-h1', null, 'book-l1', 'book-y1', null, null, null, 'book-r2', 'book-y2', 'book-m1', 'book-o1', 'book-r1', 'book-e1'] }, clues: ['care-note', 'route', 'route-note'] };

@@ -7,13 +7,13 @@
 //   三、補好交接表但一直不開舊紀錄：主線照常，可以加入。
 //   四、加入前就開過，加入後拿到空白紙條（收進口袋）放在烘熱的石板上：字幕說你已經知道了。
 // 也檢查最小那頂帽子隨時翻得開、用放大鏡讀出 H. 2003；線索本裡的雪人拍立得點開有照片。手機尺寸用真的觸控事件。只讀寫這個瀏覽器的 localStorage，不連雲端。
-// 先啟動：python3 -m http.server 5511 --bind 127.0.0.1
-// 執行：BASE=http://127.0.0.1:5511 node scripts/check-santa-secret.mjs（WIDTH=390 HEIGHT=844 是手機；SHOTS=資料夾 會存截圖）
+// 先啟動：npm run build && npm run preview（打包版，http://127.0.0.1:4173）
+// 執行：node scripts/check-santa-secret.mjs（WIDTH=390 HEIGHT=844 是手機；SHOTS=資料夾 會存截圖）
 import { chromium } from 'playwright';
 import fs from 'node:fs/promises';
 import { auditor } from './santa-audit.mjs';
 
-const BASE = process.env.BASE ?? 'http://127.0.0.1:5511', w = Number(process.env.WIDTH ?? 1440), h = Number(process.env.HEIGHT ?? 900), mobile = w < 800, SHOTS = process.env.SHOTS;
+const BASE = process.env.BASE ?? 'http://127.0.0.1:4173', w = Number(process.env.WIDTH ?? 1440), h = Number(process.env.HEIGHT ?? 900), mobile = w < 800, SHOTS = process.env.SHOTS;
 if (SHOTS) await fs.mkdir(SHOTS, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const context = await browser.newContext({ viewport: { width: w, height: h }, isMobile: mobile, hasTouch: mobile }), page = await context.newPage(), errors = [];
@@ -60,7 +60,7 @@ const everything = () => page.evaluate(() => [...document.querySelectorAll('.sec
 async function turnDials(code) { for (const [i, digit] of [...code].entries()) for (let k = 0; k < Number(digit); k++) { await press(`.lock-dial:nth-child(${i + 1})`); await wait(60); } await wait(2400); }
 async function fillLog() { for (const mark of ['E', 'O', 'K', 'H', 'N', 'K', 'H']) { await page.evaluate(m => [...document.querySelectorAll('.shift-pick')].find(b => b.textContent === `${m}.`).click(), mark); await wait(160); } await wait(1500); }
 async function load(record) {
-  await page.goto(`${BASE}/santa.html`);
+  await page.goto(`${BASE}/santa`);
   await page.evaluate(record => { localStorage.clear(); localStorage.setItem('holy-merry:cabin:v1', JSON.stringify(record)); }, record); await page.reload();
   await page.waitForFunction(() => !document.querySelector('.site-loader') && document.querySelector('#cabin-stage').dataset.state === 'ready', null, { timeout: 120000 });
   await page.evaluate(() => document.querySelector('.cabin').scrollIntoView()); await wait(1500);

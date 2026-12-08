@@ -69,8 +69,12 @@ function pwa() {
     },
   });
 }
+// On the dev server /admin is the React page too, not the old admin/ folder kept for the midterm site.
+function adminRoute() {
+  return { name: 'admin-route', apply: 'serve', configureServer(server) { server.middlewares.use((request, response, next) => { if (/^\/admin\/?(\?|$)/.test(request.url)) request.url = '/index.html'; next(); }); } };
+}
 export default defineConfig({
-  plugins: [react(), copyStatic(), markLoader(), pwa()],
+  plugins: [react(), copyStatic(), markLoader(), pwa(), adminRoute()],
   // The pages' own stylesheets are linked as they open (src/components/LegacyPage), with this build's mark for freshness.
   define: { __BUILD__: JSON.stringify(build) },
   resolve: { alias: { three: fileURLToPath(new URL('./vendor/three/build/three.module.js', import.meta.url)) } },

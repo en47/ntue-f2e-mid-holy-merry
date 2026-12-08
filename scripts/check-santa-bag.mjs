@@ -1,13 +1,13 @@
 // Santa 口袋（第一階段）的瀏覽器驗收：在 tests/bag-preview.html 撿起三樣東西、檢查並翻面、拖到錯的地方彈回、拖到對的地方
-// 用掉或裝上、點選再點目標、重新整理後口袋還在；再在真正的 santa.html 放一個道具進存檔，確認口袋出現、檢查卡可以打開，
+// 用掉或裝上、點選再點目標、重新整理後口袋還在；再在真正的 Santa 頁放一個道具進存檔，確認口袋出現、檢查卡可以打開，
 // 而且原本的場景照常載入。手機尺寸用真的觸控事件。只讀寫這個瀏覽器的 localStorage（預覽頁用自己的 key），不連任何雲端。
-// 先啟動：python3 -m http.server 5511 --bind 127.0.0.1
-// 執行：BASE=http://127.0.0.1:5511 node scripts/check-santa-bag.mjs（WIDTH=390 HEIGHT=844 是手機；SHOTS=資料夾 會存截圖）
+// 先啟動：npm run build && npm run preview（打包版，http://127.0.0.1:4173）
+// 執行：node scripts/check-santa-bag.mjs（WIDTH=390 HEIGHT=844 是手機；SHOTS=資料夾 會存截圖）
 import { chromium } from 'playwright';
 import fs from 'node:fs/promises';
 import { auditor } from './santa-audit.mjs';
 
-const BASE = process.env.BASE ?? 'http://127.0.0.1:5511', w = Number(process.env.WIDTH ?? 1440), h = Number(process.env.HEIGHT ?? 900), mobile = w < 800, SHOTS = process.env.SHOTS;
+const BASE = process.env.BASE ?? 'http://127.0.0.1:4173', w = Number(process.env.WIDTH ?? 1440), h = Number(process.env.HEIGHT ?? 900), mobile = w < 800, SHOTS = process.env.SHOTS;
 if (SHOTS) await fs.mkdir(SHOTS, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const context = await browser.newContext({ viewport: { width: w, height: h }, isMobile: mobile, hasTouch: mobile }), page = await context.newPage(), errors = [];
@@ -74,7 +74,7 @@ if (mobile) { check(await page.evaluate(() => document.querySelector('.cabin-bag
 await shot('reloaded');
 
 // The real page: a save from before the pocket loads as before; one with something in the pocket shows it.
-await page.goto(`${BASE}/santa.html`);
+await page.goto(`${BASE}/santa`);
 await page.evaluate(() => { localStorage.clear(); localStorage.setItem('holy-merry:cabin:v1', JSON.stringify({ story: { left: true }, ornaments: ['N'], clues: ['chair-note'] })); });
 await page.reload();
 await page.waitForFunction(() => !document.querySelector('.site-loader') && document.querySelector('#cabin-stage').dataset.state === 'ready', null, { timeout: 120000 });
