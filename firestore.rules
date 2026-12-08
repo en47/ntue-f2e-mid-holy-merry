@@ -34,6 +34,14 @@ service cloud.firestore {
         && p.createdAt == s.createdAt && s.visibility == 'public' && s.status == 'approved'
         && p.randomKey is number && p.randomKey >= 0 && p.randomKey < 1;
     }
+    // The visitor's own avatar (one of six names; nothing else is kept about them, no email).
+    match /users/{uid} {
+      allow get: if owner(uid) && visitorProvider();
+      allow create, update: if owner(uid) && visitorProvider()
+        && request.resource.data.keys().hasOnly(['avatar'])
+        && request.resource.data.avatar in ['snowman', 'reindeer', 'gingerbread', 'elf', 'penguin', 'santa'];
+      allow delete: if false;
+    }
     match /users/{uid}/wishes/{id} {
       allow get: if owner(uid) || admin();
       allow list: if (owner(uid) && bounded(60)) || (admin() && bounded(50));

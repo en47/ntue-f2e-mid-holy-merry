@@ -1,47 +1,31 @@
-// The header: the brand, and the menu of paper tags on a string of lights (js/components/nav-lights.js draws the tags
-// into these links and swings them; it is mounted again on every page, so the light runs from the last page's tag to
-// this one). The tags' contents belong to nav-lights, so React renders them once and only the current page and the
-// menu's state are set on them here. On a phone the menu folds into the 選單 tag (Redux: ui.menuOpen).
+// The header: the brand; the menu (a desktop's paper tags on a string of lights, js/components/nav-lights.js, which
+// draws the tags into these links, swings them and runs a light from the last page's tag to this one; a phone's 選單 tag
+// opens a sheet of paper tiles instead, MenuPanel); and the visitor's avatar with their account card (Account). The tags'
+// contents belong to nav-lights, so React renders them once and only marks the current page on them here.
 import { memo, useEffect, useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { mountNavLights } from '../../../js/components/nav-lights.js';
-import { closeMenu, showInfo, toggleMenu } from '../../store/uiSlice.js';
+import { closeMenu, toggleMenu } from '../../store/uiSlice.js';
+import { closeCard } from '../../store/accountSlice.js';
+import Account from '../Account/Account.jsx';
+import MenuPanel from '../MenuPanel/MenuPanel.jsx';
+import { PAGES } from './pages.js';
 import styles from './SiteHeader.module.css';
 
-export const PAGES = [['/', 'Home'], ['/intro', 'Intro'], ['/game', 'Game'], ['/wish', 'Wish'], ['/vending', 'Vending'], ['/santa', 'Santa']];
 const Markup = memo(function Markup() {
   return (
-    <header className={`site-header ${styles.header}`}><div className="shell header-inner">
+    <header className={`site-header ${styles.header}`}><div className={`shell header-inner ${styles.inner}`}>
       <a className="brand" href="/" aria-label="Holy Merry! 首頁"><span className="brand-mark" aria-hidden="true">h</span><span><span className="brand-name">Holy Merry!</span><span className="brand-small">Holy Moly! It's Christmas!</span></span></a>
-      <button className="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">選單 ☰</button>
+      <button className={`menu-toggle ${styles.toggle}`} id="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">選單 ☰</button>
       <div className={styles.menu}>
         <nav className="site-nav" id="site-nav" aria-label="主要導覽">{PAGES.map(([href, name]) => <a key={href} href={href}>{name}</a>)}</nav>
-        <MenuNotes />
       </div>
-    </div><MenuVeil /></header>
+      <Account />
+    </div><MenuVeil /><MenuPanel /></header>
   );
 });
-// The footer's three notes at the foot of the phone's menu (the footer is not shown on a phone): little paper slips that
-// drop in one after another under the tags (Framer Motion) when the menu opens.
-const NOTES = [['accessibility', 'Site Accessibility'], ['faq', 'FAQ'], ['contact', 'Contact us']];
-function MenuNotes() {
-  const open = useSelector(state => state.ui.menuOpen), dispatch = useDispatch();
-  return (
-    <AnimatePresence>
-      {open && (
-        <motion.div className={styles.notes} key="notes" initial="hidden" animate="shown" exit="hidden" variants={{ shown: { transition: { staggerChildren: .06, delayChildren: .3 } } }}>
-          <motion.a href="/mailbox" lang="en" className={styles.note} variants={{ hidden: { opacity: 0, y: -14, rotate: -4 }, shown: { opacity: 1, y: 0, rotate: 0, transition: { type: 'spring', stiffness: 420, damping: 22 } } }}>My Mailbox</motion.a>
-          {NOTES.map(([topic, name]) => (
-            <motion.button key={topic} type="button" lang="en" className={styles.note} onClick={() => dispatch(showInfo(topic))}
-              variants={{ hidden: { opacity: 0, y: -14, rotate: -4 }, shown: { opacity: 1, y: 0, rotate: 0, transition: { type: 'spring', stiffness: 420, damping: 22 } } }}>{name}</motion.button>
-          ))}
-        </motion.div>
-      )}
-    </AnimatePresence>
-  );
-}
 // The veil behind the open menu on a phone: the page fades back, and a tap anywhere on it folds the menu.
 function MenuVeil() {
   const open = useSelector(state => state.ui.menuOpen), dispatch = useDispatch();
@@ -50,7 +34,7 @@ function MenuVeil() {
 export default function SiteHeader() {
   const { pathname } = useLocation(), open = useSelector(state => state.ui.menuOpen), dispatch = useDispatch(), lights = useRef(null);
   useEffect(() => {
-    const toggle = document.querySelector('#menu-toggle'), click = () => dispatch(toggleMenu());
+    const toggle = document.querySelector('#menu-toggle'), click = () => { dispatch(closeCard()); dispatch(toggleMenu()); };
     toggle.addEventListener('click', click); return () => toggle.removeEventListener('click', click);
   }, [dispatch]);
   useEffect(() => {
@@ -59,9 +43,6 @@ export default function SiteHeader() {
     lights.current?.destroy(); lights.current = mountNavLights(nav);
     return () => { lights.current?.destroy(); lights.current = null; };
   }, [pathname]);
-  useEffect(() => {
-    document.querySelector('#site-nav').classList.toggle('is-open', open);
-    document.querySelector('#menu-toggle').setAttribute('aria-expanded', String(open));
-  }, [open]);
+  useEffect(() => { document.querySelector('#menu-toggle').setAttribute('aria-expanded', String(open)); }, [open]);
   return <Markup />;
 }

@@ -102,7 +102,7 @@ await test('全部模組語法、頁面本機資源及六頁導覽（React Route
   }
   await walk(path.join(project, 'js'));
   // 導覽：頁首的六張吊牌對到路由的六個網址；每頁都由 React Router 載入，沒有另外的 HTML 檔。
-  const header = await fs.readFile(path.join(project, 'src/components/SiteHeader/SiteHeader.jsx'), 'utf8'), router = await fs.readFile(path.join(project, 'src/router.jsx'), 'utf8');
+  const header = await fs.readFile(path.join(project, 'src/components/SiteHeader/pages.js'), 'utf8'), router = await fs.readFile(path.join(project, 'src/router.jsx'), 'utf8');
   const ROUTES = { home: '/', intro: '/intro', game: '/game', wish: '/wish', vending: '/vending', santa: '/santa' };
   for (const [name, route] of Object.entries(ROUTES)) {
     assert.ok(header.includes(`['${route}', '`), `${name} 在導覽裡`);
@@ -865,7 +865,7 @@ await test('第五頁 Christmas Market：黃昏雪地的老城聖誕市集（照
   const { ITEMS, CRAYONS, ADVENT, VENDING } = await import(pathToFileURL(path.join(project, 'js/data/vending.js')).href);
   // 2026-11-24: the page became a Christmas market street under a wooden arcade; the coloring desk is a workshop entered
   // from the machine's stage alone (the craft booth that also led there is gone).
-  assert.ok(html.includes('data-loader="vending"') && html.includes('data-foreground="vending" data-tone="snow"') && (await fs.readFile(path.join(project, 'src/components/SiteHeader/SiteHeader.jsx'), 'utf8')).includes("['/vending', 'Vending']") && html.includes('id="vending-stage" data-state="loading"') && html.includes('id="workshop" hidden') && !html.includes('craft-booth') && !html.includes('machine-dais') && html.includes('<title>Christmas Market — Holy Merry!</title>'), 'Its own page in the navigation, loader and snowy ground; the street and the workshop; the machine stands on the cobbles, no dais');
+  assert.ok(html.includes('data-loader="vending"') && html.includes('data-foreground="vending" data-tone="snow"') && (await fs.readFile(path.join(project, 'src/components/SiteHeader/pages.js'), 'utf8')).includes("['/vending', 'Vending']") && html.includes('id="vending-stage" data-state="loading"') && html.includes('id="workshop" hidden') && !html.includes('craft-booth') && !html.includes('machine-dais') && html.includes('<title>Christmas Market — Holy Merry!</title>'), 'Its own page in the navigation, loader and snowy ground; the street and the workshop; the machine stands on the cobbles, no dais');
   assert.deepEqual(ITEMS.map(item => item.id), ['gingerbread', 'snowman', 'tree', 'stocking']); assert.ok(CRAYONS.length >= 9 && CRAYONS.every(crayon => crayon.length === 3) && ADVENT.days.length === 24 && ADVENT.art.length === 24);
   for (const name of ['vending-machine', ...ITEMS.flatMap(({ id }) => [`vending-${id}`, `vending-${id}-button`])]) await fs.access(path.join(project, `assets/models/${name}-web.glb`));
   // 2026-11-24: the machine is a slot machine of card (no Tripo machine or button models any more); a paper button picks,

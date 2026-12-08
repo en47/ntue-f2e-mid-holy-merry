@@ -20,7 +20,7 @@ export default function LegacyPage({ name, markup, load }) {
   useEffect(() => {
     let left = false, unmounts = [];
     const body = document.body, before = body.className;
-    body.className = page.bodyClass; body.dataset.loader = page.loader; document.title = page.title;
+    body.className = page.bodyClass; body.dataset.loader = page.loader; body.dataset.pageReady = ''; document.title = page.title;
     document.querySelector('meta[name="description"]')?.setAttribute('content', page.description);
     const sheets = page.css.map(stylesheet);
     // (the Wish page starts downloading the Firebase SDK at once, alongside its own modules)
@@ -29,6 +29,8 @@ export default function LegacyPage({ name, markup, load }) {
       if (left) return;
       mountForeground(host.current.querySelector('.page-foreground')); mountSantaPlaceholders();
       unmounts = [modules].flat().map(module => module.mount());
+      // (in place, styled and mounted: the loader over it may go once its own scenes are ready, js/site-loader.js)
+      body.dataset.pageReady = page.loader;
     });
     // (a page that fails to let go is reported, but never takes the frame and the next page down with it)
     return () => { left = true; for (const unmount of unmounts) { try { unmount?.(); } catch (error) { console.error(`Leaving ${name}`, error); } } sheets.forEach(({ link }) => link.remove()); preloads.forEach(link => link.remove()); body.className = before; };

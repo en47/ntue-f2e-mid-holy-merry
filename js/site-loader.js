@@ -2,7 +2,6 @@
 // A classic script on purpose. If it never runs, the page simply shows as normal.
 (function () {
   var MAX_WAIT = 12000, FIRST_VISIT = 1300;
-  var page = document.body.dataset.loader || 'home';
   var root = document.documentElement;
   var snow = '<svg class="loader-snow" viewBox="0 0 1440 240" preserveAspectRatio="none" aria-hidden="true"><path class="loader-hill" d="M0 96C170 56 300 118 480 92S760 44 960 88 1260 118 1440 70V240H0Z"/><path class="loader-ground" d="M0 150C220 110 360 160 590 136S940 92 1150 136 1340 150 1440 118V240H0Z"/></svg>';
   // The cradle is drawn inline so it appears with the page, before any image could download.
@@ -52,48 +51,69 @@
       '<p class="trek-steps" aria-hidden="true"><span class="trek-step"></span><span class="trek-step"></span><span class="trek-step"></span><span class="trek-step"></span><span class="trek-step"></span><span class="trek-step"></span><span class="trek-step"></span><span class="trek-step"></span><span class="trek-step"></span><span class="trek-step"></span></p>' +
       '<p class="loader-caption">踩著雪往小屋走……</p>',
   };
-  var loader = document.createElement('div');
-  loader.className = 'site-loader site-loader-' + page;
-  loader.setAttribute('role', 'status'); loader.setAttribute('aria-label', '網頁載入中');
-  loader.innerHTML = snow + '<div class="loader-stage">' + (scenes[page] || scenes.home) + '</div>';
-  root.classList.add('is-loading');
-  document.body.prepend(loader);
+  // The loader over the page `page` (home, intro, game, wish, vending, santa; anything else waits for nothing of its own).
+  // The first time (the site opening) it waits for the document as well, and a first visit to a page shows it a moment
+  // longer; on a later page (the router, without a new document) it waits until React says the page is in place
+  // (body.dataset.pageReady), the page's own sign of being ready, and the pictures on the first screen, so the page is
+  // never seen half-built. Covering again while one is up replaces it.
+  var current = null;
+  function cover(page, first) {
+    if (current) current.drop();
+    var loader = document.createElement('div');
+    loader.className = 'site-loader site-loader-' + page;
+    loader.setAttribute('role', 'status'); loader.setAttribute('aria-label', '網頁載入中');
+    loader.innerHTML = snow + '<div class="loader-stage">' + (scenes[page] || scenes.home) + '</div>';
+    root.classList.add('is-loading');
+    document.body.prepend(loader);
 
-  var seen = false;
-  try { seen = sessionStorage.getItem('holy-merry:loader:' + page) === '1'; sessionStorage.setItem('holy-merry:loader:' + page, '1'); } catch (error) { /* A convenience only. */ }
-  var started = Date.now(), minimum = seen ? 0 : FIRST_VISIT, done = false, loaded = document.readyState === 'complete', timer = 0;
-  var ready = {
-    home: function () { var slots = document.querySelectorAll('[data-model-slot]'); if (!slots.length) return false; for (var i = 0; i < slots.length; i++) if (slots[i].dataset.state === 'loading') return false; return true; },
-    intro: function () { return document.querySelector('#intro-storybook.is-opening'); },
-    game: function () { var slot = document.querySelector('.games-hero-santa'); return slot && slot.dataset.state !== 'loading'; },
-    // The room opens once the letters hang on the tree, so nobody sees it bare; the time cap covers a slow mailbox.
-    santa: function () { var stage = document.querySelector('#cabin-stage'); return stage && stage.dataset.state !== 'loading'; },
-    vending: function () { var stage = document.querySelector('#vending-stage'); return stage && stage.dataset.state !== 'loading'; },
-    wish: function () { var scene = document.querySelector('#scene-loading'); if (!scene || !scene.hidden) return false; var room = scene.parentElement.dataset; return room.cloud !== undefined && Number(room.envelopes || 0) >= Number(room.cloud); },
-  };
-  // The games sit in iframes below the first screen: they go on loading after the page shows (its own model is the wait).
-  var later = { game: true };
-  function finish() {
-    if (done) return; done = true; clearTimeout(timer);
-    root.classList.remove('is-loading');
-    window.dispatchEvent(new Event('site-loader:done'));
-    loader.classList.add('is-done');
-    setTimeout(function () { loader.remove(); }, 450);
-  }
-  // Santa's walk: the footprints under it fill in as the cabin reports its real progress (stage.dataset.progress).
-  var steps = page === 'santa' ? loader.querySelectorAll('.trek-step') : [];
-  function tread() {
-    var stage = document.querySelector('#cabin-stage'), value = stage ? Number(stage.dataset.progress) || 0 : 0;
-    for (var i = 0; i < steps.length; i++) steps[i].classList.toggle('is-on', value >= (i + 1) * 100 / steps.length - 5);
-  }
-  function check() {
-    var elapsed = Date.now() - started;
-    if (steps.length) tread();
-    if (elapsed >= MAX_WAIT || ((loaded || later[page]) && elapsed >= minimum && (ready[page] || function () { return true; })())) {
-      finish(); return;
+    var seen = false;
+    try { seen = sessionStorage.getItem('holy-merry:loader:' + page) === '1'; sessionStorage.setItem('holy-merry:loader:' + page, '1'); } catch (error) { /* A convenience only. */ }
+    var started = Date.now(), minimum = first ? (seen ? 0 : FIRST_VISIT) : (seen ? 350 : 700), done = false, loaded = !first || document.readyState === 'complete', timer = 0;
+    var ready = {
+      home: function () { var slots = document.querySelectorAll('[data-model-slot]'); if (!slots.length) return false; for (var i = 0; i < slots.length; i++) if (slots[i].dataset.state === 'loading') return false; return true; },
+      intro: function () { return document.querySelector('#intro-storybook.is-opening'); },
+      game: function () { var slot = document.querySelector('.games-hero-santa'); return slot && slot.dataset.state !== 'loading'; },
+      // The room opens once the letters hang on the tree, so nobody sees it bare; the time cap covers a slow mailbox.
+      santa: function () { var stage = document.querySelector('#cabin-stage'); return stage && stage.dataset.state !== 'loading'; },
+      vending: function () { var stage = document.querySelector('#vending-stage'); return stage && stage.dataset.state !== 'loading'; },
+      wish: function () { var scene = document.querySelector('#scene-loading'); if (!scene || !scene.hidden) return false; var room = scene.parentElement.dataset; return room.cloud !== undefined && Number(room.envelopes || 0) >= Number(room.cloud); },
+    };
+    // The games sit in iframes below the first screen: they go on loading after the page shows (its own model is the wait).
+    var later = { game: true };
+    // (a later page: React has put it in, with its stylesheets, and the pictures on the first screen are drawn)
+    function settled() {
+      if (first) return true;
+      if (document.body.dataset.pageReady !== page) return false;
+      var pictures = document.querySelectorAll('main img');
+      for (var i = 0; i < pictures.length; i++) { var box = pictures[i].getBoundingClientRect(); if (box.top < innerHeight && box.bottom > 0 && box.width && !pictures[i].complete) return false; }
+      return true;
     }
-    timer = setTimeout(check, 120);
+    function finish() {
+      if (done) return; done = true; clearTimeout(timer); current = null;
+      root.classList.remove('is-loading');
+      window.dispatchEvent(new Event('site-loader:done'));
+      loader.classList.add('is-done');
+      setTimeout(function () { loader.remove(); }, 450);
+    }
+    // Santa's walk: the footprints under it fill in as the cabin reports its real progress (stage.dataset.progress).
+    var steps = page === 'santa' ? loader.querySelectorAll('.trek-step') : [];
+    function tread() {
+      var stage = document.querySelector('#cabin-stage'), value = stage ? Number(stage.dataset.progress) || 0 : 0;
+      for (var i = 0; i < steps.length; i++) steps[i].classList.toggle('is-on', value >= (i + 1) * 100 / steps.length - 5);
+    }
+    function check() {
+      var elapsed = Date.now() - started;
+      if (steps.length) tread();
+      if (elapsed >= MAX_WAIT || ((loaded || later[page]) && elapsed >= minimum && settled() && (ready[page] || function () { return true; })())) {
+        finish(); return;
+      }
+      timer = setTimeout(check, 120);
+    }
+    if (first) addEventListener('load', function () { loaded = true; });
+    current = { drop: function () { done = true; clearTimeout(timer); loader.remove(); } };
+    check();
   }
-  addEventListener('load', function () { loaded = true; });
-  check();
+  cover(document.body.dataset.loader || 'home', true);
+  // For the router: cover the page about to be shown (src/App.jsx).
+  window.holyLoader = { cover: function (page) { cover(page, false); } };
 }());

@@ -126,3 +126,11 @@ test('a letter without a reply cannot be marked read, and moderation still works
   await create();await assertFails(updateDoc(ref(visitor('alice')),{replyRead:true}));
   await updateDoc(ref(moderator()),reply());await assertSucceeds(approve());
 });
+test('a visitor keeps only an avatar name in their own profile, and nobody else reads or writes it',async()=>{
+  const me=google('alice'),profile=db=>doc(db,'users','alice');
+  await assertSucceeds(setDoc(profile(me),{avatar:'reindeer'}));await assertSucceeds(getDoc(profile(me)));
+  await assertSucceeds(setDoc(profile(visitor('alice')),{avatar:'elf'}));
+  for(const data of [{avatar:'dragon'},{avatar:'elf',email:'a@b.c'},{avatar:42}])await assertFails(setDoc(profile(me),data));
+  await assertFails(getDoc(profile(google('bob'))));await assertFails(setDoc(profile(google('bob')),{avatar:'elf'}));
+  await assertFails(getDoc(profile(moderator())));await assertFails(deleteDoc(profile(me)));
+});

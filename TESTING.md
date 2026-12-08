@@ -1777,3 +1777,7 @@ node --experimental-vm-modules tests/smoke.mjs
 
 - `docs/LOGIN-REPLY.md`：匿名升級 Google（不存 email）、已有帳號時的衝突提醒與切換、登出、LINE 擋登入；我的信箱、管理員回信、標已讀；規則只新增。`npm run test:firebase` 23 項全部通過；`npm test` 通過。
 - 同日：Vending 手機卡頓與當機（`docs/VENDING-SPEED.md`）：顯示卡記憶體 328 → 129 MB（手機縮物品材質、紙板、陰影圖）；畫紙拿掉所有 SVG 濾鏡（手繪抖動算進線條、蠟筆顆粒改成斑點圖）；物品載不到用紙雕立牌；完成後不再留白；手機不放結尾場景。截圖確認；`npm test` 通過；iPhone 實機待測。
+
+## 2026-12-08 換頁 Loading、頭像、手機選單、小 Footer、北極郵局信箱
+
+- 照使用者看過的預覽實作（`docs/MAILBOX.md`）。換頁時蓋上各頁自己的紙雕 Loading，準備好才淡出（修正先出現無樣式頁面的破圖）；右上角頭像與帳號紙卡（六個紙雕頭像，登入者存在 Firestore，只有頭像名稱）；手機選單改成紙卡方格面板；每頁底部一行小 Footer；信箱改成北極郵局場景、通行證、蓋郵戳的信封與打開讀回信。`npm test` 156 項、`npm run test:firebase` 24 項通過；模擬器實測信件與回信、手機直拿與橫放截圖確認。

@@ -1,0 +1,39 @@
+/* 右上角的頭像與吊在它下面的帳號紙卡（docs/MAILBOX.md）。 */
+.account { position: relative; order: 3; }
+.button { position: relative; display: block; width: 54px; height: 54px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; filter: drop-shadow(0 3px 2px #3a261b33); -webkit-tap-highlight-color: transparent; }
+.button:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+.face { position: absolute; inset: 0; }
+.guest { opacity: .82; filter: saturate(.4); }
+.isGuest::after { content: '登入'; position: absolute; left: 50%; bottom: -1.15rem; translate: -50% 0; color: var(--red); font-size: var(--fs-small); font-weight: 700; white-space: nowrap; }
+.dot { position: absolute; top: 1px; right: 1px; width: 13px; height: 13px; border-radius: 50%; background: #c0443b; box-shadow: 0 0 0 2.5px #fbf3df; }
+.card { position: absolute; z-index: 70; top: calc(100% + 16px); right: -6px; width: 264px; padding: 1.2rem 1.1rem 1rem; color: var(--ink); text-align: left; transform-origin: 80% -30px; }
+.paper { position: absolute; inset: 0; z-index: -1; filter: drop-shadow(0 10px 14px #3a261b2e); }
+.string { position: absolute; top: -22px; width: 1.5px; height: 26px; background: #4f6a62; }
+.left { right: 46px; } .right { right: 18px; }
+.top { display: flex; align-items: center; gap: .8rem; padding-bottom: .8rem; margin-bottom: .5rem; border-bottom: 1.5px solid #eadcc0; }
+.big { position: relative; flex: 0 0 64px; height: 64px; }
+.big :global(.art-layer), .pickFace :global(.art-layer) { position: absolute; inset: 0; }
+.name { margin: 0; font-weight: 700; font-size: var(--fs-body); }
+.sub { margin: .1rem 0 0; color: var(--muted); font-size: var(--fs-small); }
+.list { display: grid; }
+.row { display: flex; align-items: center; gap: .7rem; min-height: 50px; padding: .3rem .4rem; color: var(--ink); font: 600 var(--fs-small) var(--font-body); text-align: left; text-decoration: none; background: none; border: 0; border-radius: 8px; cursor: pointer; }
+.row:hover, .row:focus-visible { background: #f6ead2; outline: none; }
+.icon { position: relative; flex: 0 0 30px; height: 30px; }
+.badge { margin-left: auto; padding: .1rem .5rem; color: var(--cream); font-size: var(--fs-small); background: var(--red); border-radius: 99px; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+.pick { position: relative; aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; transition: transform .2s; }
+.pick:hover { transform: translateY(-3px) rotate(-4deg); }
+.on { box-shadow: 0 0 0 3px var(--red); }
+.pickFace { position: absolute; inset: 0; }
+.notice { font-size: var(--fs-small); line-height: 1.7; }
+.notice p { margin: 0 0 .7rem; }
+.noticeActions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.primary, .quiet { min-height: 44px; padding: .4rem 1rem; font: 600 var(--fs-small) var(--font-body); border: 0; border-radius: 8px; cursor: pointer; }
+.primary { color: var(--cream); background: var(--red); box-shadow: 0 3px 0 var(--red-dark); }
+.quiet { color: var(--ink); background: #efe4cc; box-shadow: 0 3px 0 #d6c6a4; }
+@media (max-width: 700px), (max-height: 500px) and (orientation: landscape) {
+  .account { order: 2; margin-left: auto; }
+  .button { width: 46px; height: 46px; }
+}
+@media (prefers-reduced-motion: no-preference) { .dot { animation: breathe 1.8s ease-in-out infinite alternate; } }
+@keyframes breathe { to { transform: scale(1.18); } }

@@ -85,7 +85,7 @@ function Shelves({ emulator }) {
 
 export default function Admin() {
   const session = useAdminSession();
-  useEffect(() => { document.title = '願望審核 — Holy Merry!'; document.body.className = 'admin-page'; const robots = document.createElement('meta'); robots.name = 'robots'; robots.content = 'noindex,nofollow'; document.head.append(robots); return () => robots.remove(); }, []);
+  useEffect(() => { document.title = '願望審核 — Holy Merry!'; document.body.className = 'admin-page'; document.body.dataset.pageReady = 'page'; const robots = document.createElement('meta'); robots.name = 'robots'; robots.content = 'noindex,nofollow'; document.head.append(robots); return () => robots.remove(); }, []);
   return (
     <main className={styles.page} id="main">
       <h1 className={styles.title}>願望審核</h1>

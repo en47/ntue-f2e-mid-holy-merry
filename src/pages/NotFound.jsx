@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import styles from './NotFound.module.css';
 
 export default function NotFound() {
-  useEffect(() => { document.title = '找不到這一頁 — Holy Merry!'; }, []);
+  useEffect(() => { document.title = '找不到這一頁 — Holy Merry!'; document.body.className = ''; document.body.dataset.pageReady = 'page'; }, []);
   return (
     <main className={styles.page} id="main">
       <div className={styles.note}>

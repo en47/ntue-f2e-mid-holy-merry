@@ -56,6 +56,9 @@ test('Google login keeps the anonymous letters, Santa replies, the mailbox shows
     assert.equal(clash.conflict,true);assert.equal(clash.unsaved,1);
     const moved=await other.switchTo(clash.credential);assert.equal(moved.uid,uid);
     assert.deepEqual((await bRepo.myWishes()).map(w=>w.id),[second.id,sent.id]);
+    // The avatar goes with the account (a guest has none in the cloud).
+    assert.equal(await account.avatar(),null); assert.equal(await account.saveAvatar('penguin'),true); assert.equal(await account.avatar(),'penguin');
+    await assert.rejects(account.saveAvatar('dragon'),/Unknown avatar/);
     // Signing out: a fresh anonymous visitor with no letters; signing in again brings them back.
     const out=await other.signOut();assert.equal(out.kind,'anonymous');assert.notEqual(out.uid,uid);
     assert.equal((await bRepo.myWishes()).length,0);

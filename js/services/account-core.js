@@ -45,6 +45,21 @@ export function createAccount(sdk, getVisitor, { agent = globalThis.navigator?.u
   }
   // Back from Google after a whole-page sign-in (a phone that would not open the window).
   async function returned() { const client = await getVisitor(); try { await sdk.getRedirectResult(client.auth); } catch (error) { if (error?.code !== 'auth/no-auth-event') throw error; } return state(client.auth.currentUser); }
+  // The avatar (one of six), kept with the account so a signed-in visitor finds it on any device; a guest keeps it on
+  // this browser only (the page does that).
+  const AVATARS = ['snowman', 'reindeer', 'gingerbread', 'elf', 'penguin', 'santa'];
+  async function avatar() {
+    const client = await getVisitor(), user = client.auth.currentUser;
+    if (!user || user.isAnonymous) return null;
+    const snapshot = await sdk.getDocFromServer(sdk.doc(client.db, 'users', user.uid));
+    return snapshot.exists() && AVATARS.includes(snapshot.data().avatar) ? snapshot.data().avatar : null;
+  }
+  async function saveAvatar(id) {
+    if (!AVATARS.includes(id)) throw new Error('Unknown avatar');
+    const client = await getVisitor(), user = client.auth.currentUser;
+    if (!user || user.isAnonymous) return false;
+    await sdk.setDoc(sdk.doc(client.db, 'users', user.uid), { avatar: id }); return true;
+  }
   async function signOut() { const client = await getVisitor(); await sdk.signOut(client.auth); await getVisitor(); return current(); }
-  return { current, signIn, switchTo, returned, signOut, letters: async () => letters(await getVisitor()) };
+  return { current, signIn, switchTo, returned, signOut, avatar, saveAvatar, letters: async () => letters(await getVisitor()) };
 }

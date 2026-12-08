@@ -1,2 +1,4 @@
-/* 手機版不放 Footer（老師回饋）：三個說明改放在選單最下面。 */
-@media (max-width: 700px) { .footer { display: none; } }
+/* 很小的一行 Footer（使用者回饋）：在每頁最底下，手機也有。 */
+.footer { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .3rem .55rem; padding: .9rem 1rem 1.3rem; color: var(--muted); font-size: var(--fs-small); opacity: .85; }
+.footer button { min-height: 32px; padding: .2rem; color: inherit; font: inherit; background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.footer button:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; border-radius: 4px; }

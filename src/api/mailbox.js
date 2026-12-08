@@ -1,20 +1,37 @@
-// What the visitor's mailbox needs from Firebase, through react-query (docs/MAILBOX.md): who they are (anonymous or
-// signed in with Google, js/services/account.js) and their letters with Santa's replies (js/services/wish-repository.js).
-// Signing in or out, and reading a reply, refresh what depends on them.
+// What the account and the mailbox need from Firebase, through react-query (docs/MAILBOX.md): who the visitor is
+// (anonymous or signed in with Google, js/services/account.js), their avatar, their letters with Santa's replies, and
+// signing in or out. Firebase is only woken when it is needed: on the mailbox, when the account card is opened, or for
+// a visitor who has been here before (so a first look at the site does not load it).
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { account } from '../../js/services/account.js';
 import { visitorRepository } from '../../js/services/wish-repository.js';
 import { setAccount } from '../store/accountSlice.js';
 
-export function useAccount() {
-  const dispatch = useDispatch(), query = useQuery({ queryKey: ['account'], queryFn: () => account.current() });
-  useEffect(() => { if (query.data) dispatch(setAccount(query.data)); }, [query.data, dispatch]);
+const KNOWN = 'holy-merry:account', AVATAR = 'holy-merry:avatar';
+const remember = (key, value) => { try { localStorage.setItem(key, value); } catch { /* this browser keeps nothing */ } };
+const recall = key => { try { return localStorage.getItem(key); } catch { return null; } };
+export const knownVisitor = () => recall(KNOWN) === '1';
+
+export function useAccount(enabled = true) {
+  const dispatch = useDispatch(), query = useQuery({ queryKey: ['account'], enabled, queryFn: () => account.current() });
+  useEffect(() => { if (query.data) { dispatch(setAccount(query.data)); remember(KNOWN, '1'); } }, [query.data, dispatch]);
   return query;
 }
 export function useMyWishes(uid) {
   return useQuery({ queryKey: ['wishes', uid], enabled: Boolean(uid), queryFn: async () => (await visitorRepository()).myWishes() });
+}
+// The avatar: a signed-in visitor's from their account (or this browser's choice until they pick one there); a guest
+// is the pale snowman.
+export function useAvatar(who) {
+  const google = who?.kind === 'google';
+  const query = useQuery({ queryKey: ['avatar', who?.uid], enabled: google, queryFn: () => account.avatar() });
+  return google ? query.data ?? recall(AVATAR) ?? 'snowman' : 'snowman';
+}
+export function useSaveAvatar(uid) {
+  const queries = useQueryClient();
+  return useMutation({ mutationFn: id => account.saveAvatar(id), onMutate: id => { remember(AVATAR, id); queries.setQueryData(['avatar', uid], id); }, onSettled: () => queries.invalidateQueries({ queryKey: ['avatar', uid] }) });
 }
 export function useReadReply(uid) {
   const queries = useQueryClient();
@@ -26,12 +43,37 @@ export function useReadReply(uid) {
     onSettled: () => queries.invalidateQueries({ queryKey: ['wishes', uid] }),
   });
 }
-// Sign in with Google (the anonymous visitor upgraded in place), go over to an account that already has letters, sign out.
-export function useAccountActions() {
-  const queries = useQueryClient(), refresh = () => queries.invalidateQueries();
+// Signing in or out, with what has to be said on the way (shared by the account card and the mailbox's pass):
+// LINE's browser cannot sign in with Google; an account that already has letters cannot take this device's; signing out
+// is asked once.
+export const NOTICES = {
+  blocked: 'LINE、Instagram、Facebook 裡面沒辦法用 Google 登入。請點右上角的「⋯」，選「用瀏覽器開啟」（Safari 或 Chrome），再登入一次。',
+  conflict: unsaved => `這個 Google 帳號已經有自己的信了。這支裝置上還有 ${unsaved ?? 0} 封信沒有保存，切換之後就看不到了；已經公開的信，還是會掛在聖誕樹上。`,
+  signOut: '登出後，這支裝置會變成新的訪客。你的信都還在帳號裡，再登入就會回來。',
+  failed: '登入沒有成功，請稍後再試一次。',
+};
+export function useSignIn() {
+  const queries = useQueryClient(), [notice, setNotice] = useState(null), refresh = () => queries.invalidateQueries();
+  const signIn = useMutation({ mutationFn: () => account.signIn(), onSuccess: result => { if (result.ok) refresh(); } });
+  const switchTo = useMutation({ mutationFn: credential => account.switchTo(credential), onSuccess: refresh });
+  const signOut = useMutation({ mutationFn: () => account.signOut(), onSuccess: refresh });
   return {
-    signIn: useMutation({ mutationFn: () => account.signIn(), onSuccess: result => { if (result.ok) refresh(); } }),
-    switchTo: useMutation({ mutationFn: credential => account.switchTo(credential), onSuccess: refresh }),
-    signOut: useMutation({ mutationFn: () => account.signOut(), onSuccess: refresh }),
+    notice, busy: signIn.isPending || switchTo.isPending || signOut.isPending, dismiss: () => setNotice(null),
+    text: notice && (notice.kind === 'conflict' ? NOTICES.conflict(notice.unsaved) : NOTICES[notice.kind]),
+    confirmLabel: notice && { conflict: '切換到這個帳號', signOut: '登出' }[notice.kind],
+    async start() {
+      setNotice(null);
+      try {
+        const result = await signIn.mutateAsync();
+        if (result.blocked) setNotice({ kind: 'blocked' });
+        else if (result.conflict) setNotice({ kind: 'conflict', unsaved: result.unsaved, credential: result.credential });
+      } catch { setNotice({ kind: 'failed' }); }
+    },
+    askSignOut: () => setNotice({ kind: 'signOut' }),
+    async confirm() {
+      if (notice?.kind === 'conflict') await switchTo.mutateAsync(notice.credential);
+      if (notice?.kind === 'signOut') await signOut.mutateAsync();
+      setNotice(null);
+    },
   };
 }

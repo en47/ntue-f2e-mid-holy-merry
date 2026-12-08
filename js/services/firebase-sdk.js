@@ -5,5 +5,5 @@ export { getAuth, setPersistence, browserLocalPersistence, browserSessionPersist
   GoogleAuthProvider, linkWithPopup, linkWithRedirect, linkWithCredential, signInWithCredential, getRedirectResult,
   connectAuthEmulator } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js';
 export { getFirestore, collection, collectionGroup, doc, query, where, orderBy,
-  limit, startAt, startAfter, endBefore, getDocsFromServer, getDocFromServer, runTransaction, updateDoc,
+  limit, startAt, startAfter, endBefore, getDocsFromServer, getDocFromServer, runTransaction, updateDoc, setDoc,
   serverTimestamp, deleteField, connectFirestoreEmulator } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js';

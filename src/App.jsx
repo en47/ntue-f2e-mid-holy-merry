@@ -1,9 +1,8 @@
 // The frame every page shares (docs/REACT-SHELL.md): the header and its menu of paper tags, the page itself, the
 // footer, the music, the footer's notes. Links inside the old pages' markup to the site's own addresses are followed by
 // the router, so the music goes on and nothing reloads; a link to a part of the page scrolls to it smoothly.
-import { useEffect } from 'react';
-import { useLocation, useNavigate, useOutlet } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { useEffect, useLayoutEffect, useRef } from 'react';
+import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import SiteHeader from './components/SiteHeader/SiteHeader.jsx';
 import SiteFooter from './components/SiteFooter/SiteFooter.jsx';
@@ -13,8 +12,10 @@ import { closeMenu } from './store/uiSlice.js';
 import { mountBackToTop } from '../js/components/back-to-top.js';
 
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Which paper loader each page has (js/site-loader.js); any other page waits for nothing of its own.
+const LOADERS = { '/': 'home', '/intro': 'intro', '/game': 'game', '/wish': 'wish', '/vending': 'vending', '/santa': 'santa' };
 export default function App() {
-  const navigate = useNavigate(), { pathname } = useLocation(), dispatch = useDispatch(), outlet = useOutlet();
+  const navigate = useNavigate(), { pathname } = useLocation(), dispatch = useDispatch(), opened = useRef(false);
   useEffect(() => {
     const follow = event => {
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -34,18 +35,21 @@ export default function App() {
     document.addEventListener('click', follow);
     return () => document.removeEventListener('click', follow);
   }, [navigate]);
-  // The menu folds as soon as a page is chosen; the new page starts at its top (or at the part its address names) once the
-  // old one has faded away (below).
-  useEffect(() => { dispatch(closeMenu()); }, [pathname, dispatch]);
+  // A new page: before it is painted, its paper loader covers it (js/site-loader.js) until it is styled, its scenes are
+  // ready and the pictures on its first screen are drawn, so a page is never seen half-built; it starts at its top (or at
+  // the part its address names), with the menu folded. (The site's first page has the loader already.)
+  useLayoutEffect(() => {
+    dispatch(closeMenu());
+    if (!opened.current) { opened.current = true; return; }
+    window.holyLoader?.cover(LOADERS[pathname.replace(/\/+$/, '') || '/'] ?? 'page');
+    if (!location.hash) scrollTo({ top: 0, behavior: 'instant' });
+  }, [pathname, dispatch]);
   useEffect(() => { const button = mountBackToTop(); return () => button.destroy(); }, []);
   return (
     <>
       <a className="skip-link" href="#main">跳至主要內容</a>
       <SiteHeader />
-      {/* Between pages: the old page fades out (and only then lets go of its scenes), the new one fades in (Framer Motion). */}
-      <AnimatePresence mode="wait" initial={false} onExitComplete={() => { if (!location.hash) scrollTo({ top: 0, behavior: 'instant' }); }}>
-        <motion.div key={pathname} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .22, ease: 'easeOut' }}>{outlet}</motion.div>
-      </AnimatePresence>
+      <Outlet />
       <SiteFooter />
       <MusicWidget />
       <InfoDialog />
