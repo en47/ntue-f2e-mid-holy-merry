@@ -1785,3 +1785,9 @@ node --experimental-vm-modules tests/smoke.mjs
 ## 2026-12-08 換頁 Loading 被舊快取吃掉
 
 - 看使用者 18:04 的錄影：換頁沒有 Loading 是手機留著舊版 `site-loader.js`（沒有版本號、快取 1 小時）；改成帶建置版本號、頁面 HTML 不快取、舊分頁要不到檔案時重整一次（`docs/LOAD-SPEED.md`）。順便修 Wish 換頁的 `offsetTop` 錯誤。模擬手機換頁逐格截圖確認 Loading 蓋到頁面準備好；`npm test` 通過。
+
+## 2026-12-08 畫室改成 React
+
+- 照預覽實作（`docs/STUDIO-REACT.md`）：先點一塊圈起來再挑蠟筆、或先拿蠟筆直接塗；新版面；貼紙紙卡移到右邊中間，和工具排在一起。
+- 在開發伺服器的真頁面實測（桌機 1440、1100，iPhone 13 直拿與橫拿）：圈選、取消、換色、拿著蠟筆直接塗、點空白處取消、放回蠟筆、貼紙貼上／撕下／Esc 放下、配色卡、復原／重做、作品集開關、完成卡與蓋章、存進瀏覽器的作品都正確。
+- `npm test` 通過（smoke 新增畫室一組；node:test 156 項）；`npm run build` 成功。

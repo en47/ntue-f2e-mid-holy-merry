@@ -93,24 +93,10 @@
 .cal-close { padding: .5rem 1.3rem; border: 0; color: var(--cream); background: #b5443c; font-family: var(--font-hand); font-size: var(--fs-small); cursor: pointer; }
 .cal-close:focus-visible { outline: 3px solid #e0b04f; outline-offset: 3px; }
 
-/* 手作工坊 Santa's Little Art Workshop：木牆、看得到市集的窗、燈串、木桌；招牌與展示架在上面，左邊蠟筆盒與配色卡，
-   中間桌燈下的畫紙，右邊吊牌按鈕與貼紙；完成時工具收起，畫紙放上小展示台、蓋章，再出現完成卡片。 */
+/* 手作工坊：市集取物口展開的那一層；裡面的畫室是 React 元件（src/components/Studio），版面在 css/vending-studio.css。
+   這裡留著它會用到的作品集、完成卡、存圖畫面與按鈕樣式。 */
 .workshop { position: absolute; inset: 0; z-index: 10; overflow: hidden; background: #8f5f3f; transform-origin: var(--zoom-x, 50%) var(--zoom-y, 80%); }
 .workshop[hidden] { display: none; }
-.shop-room { position: absolute; inset: 0; z-index: -1; }
-.shop-room .shop-wall, .shop-room .shop-bulbs { inset: 0 0 auto; height: 58.75%; }
-.shop-room .shop-table { inset: auto 0 0; height: 41.25%; }
-.shop-title { position: absolute; z-index: 2; left: 50%; top: 2.6%; translate: -50% 0; margin: 0; padding: .45rem 1.8rem .6rem; color: #fbecc4; font: 700 var(--fs-title)/1.05 var(--font-display); text-shadow: 0 2px 0 #4a3022; white-space: nowrap; }
-.shop-work { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; gap: 1.5rem; padding: 7.2rem clamp(1rem, 2.6vw, 2.6rem) 1.8rem; }
-.shop-shelf { position: absolute; z-index: 2; right: 2.4%; top: 9.5%; display: flex; align-items: flex-end; gap: .6rem; padding: .45rem .8rem .7rem; border: 0; color: inherit; cursor: pointer; }
-.shop-shelf:focus-visible { outline: 3px solid #fff3cf; outline-offset: 3px; }
-.shop-shelf-name { position: absolute; left: .8rem; top: -1.8rem; margin: 0; color: #fbecc4; font: 700 var(--fs-body)/1 var(--font-display); letter-spacing: .04em; text-shadow: 0 1px 0 #4a3022; }
-/* 展示架（My Gallery）：兩幅精靈畫的作品、一幅自己最新的作品（框角夾一條紅色書籤；還沒有就放第三幅精靈的）；點架子打開作品集。 */
-.shop-frame { position: relative; display: block; width: clamp(3.4rem, 4.4vw, 4.4rem); aspect-ratio: 100 / 124; }
-.shop-frame:nth-child(3) { rotate: -2deg; } .shop-frame:nth-child(4) { rotate: 1.5deg; }
-.shop-mini { position: absolute; left: 15%; top: 12%; width: 70%; height: 76%; }
-.shop-frame-mark { position: absolute; right: 12%; top: -6%; width: 16%; aspect-ratio: 20 / 44; display: none; }
-.shop-frame.is-mine .shop-frame-mark { display: block; }
 /* 作品集：一本攤開的紙雕相簿（紅色書封、兩頁米白內頁），標題 My Gallery 在紅紙緞帶上。左頁四張用紙膠帶貼著的空白畫紙；
    右頁每件作品是拍立得照片（相角、手寫日期、完成的有金星、正在畫的夾紅色書籤），鉛筆是繼續畫、叉叉是刪除（按第二次才刪）。字都只給螢幕報讀器。 */
 .shop-album { position: absolute; z-index: 6; left: 50%; top: 52%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 4.6rem; width: min(54rem, calc(100% - 2rem)); height: min(34rem, calc(100% - 4rem)); translate: -50% -50%; padding: 3.6rem 2.6rem 2.2rem; color: var(--ink); }
@@ -142,95 +128,20 @@
 .shop-album-icon:focus-visible { outline: 3px solid #f4c668; outline-offset: 2px; }
 .shop-album-empty { grid-row: 1 / -1; grid-column: 2; align-self: center; justify-self: center; position: relative; width: 12rem; aspect-ratio: 200 / 160; opacity: .85; }
 .shop-album-empty[hidden] { display: none; }
-.shop-work.is-browsing > :not(.shop-album, .sr-only) { filter: brightness(.65); }
-.shop-left { justify-self: start; align-self: center; display: grid; gap: .7rem; justify-items: start; }
-.color-crayons { position: relative; width: clamp(17rem, 23vw, 22.5rem); aspect-ratio: 300 / 190; }
-.color-row { position: absolute; left: 5%; right: 5%; top: 21%; height: 62%; display: flex; align-items: flex-end; justify-content: space-between; }
-.color-crayon { position: relative; width: 7%; aspect-ratio: 32 / 100; padding: 0; border: 0; background: none; cursor: pointer; }
-.color-crayon:focus-visible { outline: 3px solid #f4c668; outline-offset: 3px; }
-.color-crayon[aria-checked="true"] { translate: 0 -58%; filter: drop-shadow(0 0 5px #fff3cf) drop-shadow(0 3px 2px #3a261b55); }
-.color-tin-front { pointer-events: none; }
-.color-name { display: flex; align-items: baseline; gap: .6rem; margin: 0; padding: .35rem 1rem .45rem; color: #5b3d2e; font-family: var(--font-hand); font-size: var(--fs-body); }
-.color-name-en { color: #7a5a48; font-size: var(--fs-small); }
-.shop-presets { position: relative; display: flex; gap: .9rem; padding-top: 1.1rem; }
-/* 配色卡用木夾子夾在一條細繩上，微微歪著。 */
-.shop-presets::before { content: ''; position: absolute; left: -.6rem; right: -.6rem; top: .55rem; height: 2px; border-radius: 2px; background: #e9d3a8; rotate: -.6deg; }
-.shop-preset { position: relative; transform-origin: 50% 0; }
-.shop-preset:nth-child(1) { rotate: -3deg; } .shop-preset:nth-child(2) { rotate: 2deg; } .shop-preset:nth-child(3) { rotate: -1.5deg; }
-.shop-peg { position: absolute; z-index: 1; left: 50%; top: -1.15rem; width: 1rem; height: 2rem; translate: -50% 0; }
-.shop-peg .art-layer { position: absolute; inset: 0; }
-.shop-preset { display: grid; justify-items: center; gap: .3rem; padding: .5rem .7rem .55rem; border: 0; color: #5b3d2e; font-family: var(--font-hand); font-size: var(--fs-small); cursor: pointer; }
-.shop-preset:focus-visible { outline: 3px solid #f4c668; outline-offset: 3px; }
-.shop-dots { position: relative; display: block; width: 4.4rem; aspect-ratio: 104 / 28; }
-.shop-center { position: relative; align-self: end; }
-.color-sheet { position: relative; z-index: 1; width: min(29rem, calc((min(100svh, 940px) - 215px) * 340 / 440)); aspect-ratio: 340 / 440; rotate: -1deg; }
-.color-drawing { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.color-part { cursor: pointer; }
-.color-part:focus { outline: none; } /* 點選時不畫藍色方框；用鍵盤時才顯示金邊。 */
-.color-part:focus-visible { outline: none; stroke: #e0b04f; stroke-width: 6; }
-.color-sheet.is-placing .color-drawing { cursor: copy; }
-.color-hover { stroke: #f4c668; stroke-width: 7; stroke-linejoin: round; fill-opacity: .32; opacity: 0; }
-.color-hover.is-on { opacity: .85; }
-.color-sticker { cursor: pointer; }
-/* 牆上的裝飾（在所有東西下面、不接收點擊）：天花板垂下的紙雪花、軟木板（精靈塗好的雪人、今天的配色）、桌上畫紙旁的小精靈。 */
-.shop-decor { position: absolute; z-index: -1; inset: 0; pointer-events: none; }
-.shop-decor .art-layer { position: absolute; inset: 0; }
-.shop-flake { position: absolute; width: 3.4rem; aspect-ratio: 1; transform-origin: 50% calc(-1 * var(--thread)); }
-.shop-flake::before { content: ''; position: absolute; left: 50%; bottom: 95%; width: 1px; height: var(--thread); background: #f0e3c8; }
-.shop-cork { position: absolute; right: 16.5%; top: 25%; width: 13.5rem; aspect-ratio: 260 / 170; }
-.shop-elf { position: absolute; left: 26.2%; top: 51%; width: 4.4rem; aspect-ratio: 100 / 162; }
-.shop-work.is-done .shop-decor { opacity: .9; }
-.shop-cork { transition: opacity .4s ease; }
-.shop-work.is-done .shop-cork { opacity: 0; } /* 完成卡放在畫紙右邊時，軟木板先收起來，不疊在一起。 */
-.shop-lamp, .shop-glow { position: absolute; right: -6.5rem; top: -2.5rem; width: 9rem; aspect-ratio: 200 / 260; pointer-events: none; }
-.shop-glow { z-index: 2; opacity: .55; }
-.shop-stand { position: absolute; left: 50%; bottom: -2.2rem; width: 118%; aspect-ratio: 400 / 100; translate: -50% 0; opacity: 0; pointer-events: none; }
-.shop-note { position: absolute; z-index: 3; left: 50%; top: -1.6rem; translate: -50% 0; margin: 0; padding: .35rem 1rem .4rem; color: #5b3d2e; font-family: var(--font-hand); font-size: var(--fs-small); white-space: nowrap; opacity: 0; pointer-events: none; }
-.shop-note.is-shown { opacity: 1; }
-.shop-sparks { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
-.shop-sparks i { position: absolute; left: calc(10% + var(--i) * 12.5%); top: 6%; width: 1.5rem; aspect-ratio: 1; opacity: 0; }
-.shop-right { justify-self: end; align-self: center; display: grid; gap: 1.2rem; justify-items: end; }
-.color-tools { display: grid; grid-template-columns: repeat(2, 5.2rem); justify-items: center; gap: .9rem .6rem; }
-/* 工具是紙雕道具：木片（復原、重做）、粉藍色的擦子（重新上色）、紅色封蠟（完成）、掛在紅線上的木門牌（回到市集）；名字寫在下面（門牌寫在牌子上）。 */
-.color-tool.is-thing { position: relative; display: grid; justify-items: center; gap: .15rem; padding: 0; border: 0; color: #fbecc4; background: none; text-shadow: 0 1px 0 #4a3022, 0 0 6px #4a3022; }
-.color-tool.is-thing .tool-art { position: relative; display: block; width: 3.6rem; aspect-ratio: 1; }
-.color-tool.is-thing .tool-art .art-layer { position: absolute; inset: 0; }
-.color-tool.is-thing .tool-name { white-space: nowrap; }
-.color-tool.is-thing:disabled { color: #e5d3b3; }
-.color-tool.is-thing:disabled .tool-art { filter: saturate(.3) brightness(.9); opacity: .7; }
-.color-tool.is-thing.is-back { grid-column: 1 / -1; }
-.color-tool.is-thing.is-back .tool-art { width: 9rem; aspect-ratio: 140 / 86; }
-.color-tool.is-thing.is-back .tool-name { position: absolute; left: 60%; top: 66%; translate: -50% -50%; color: #fbf3df; text-shadow: none; }
+/* 完成卡：頂端別著一枚紅色紙雕獎章、兩角貼紙膠帶；三顆按鈕各有小圖。 */
 .color-tool { padding: .55rem 1rem; border: 0; background: #f6efe0; color: var(--ink); font-family: var(--font-hand); font-size: var(--fs-small); cursor: pointer; }
-.color-tool.is-main:not(.is-thing) { color: var(--cream); background: #b5443c; }
-.color-tool:disabled { color: #b9a58c; cursor: default; }
-.color-tool.is-thing:disabled { cursor: default; } /* 停用時紙還是實的（不透出後面的木牆），只把字調淡。 */
+.color-tool.is-main { color: var(--cream); background: #b5443c; }
 .color-tool:focus-visible { outline: 3px solid #f4c668; outline-offset: 3px; }
-.shop-stickers { position: relative; isolation: isolate; display: flex; gap: .45rem; padding: 1.9rem .8rem .7rem; }
-/* 貼紙放在一張右下角翹起來的貼紙紙片上。 */
-.shop-sticker-sheet { position: absolute; z-index: -1; inset: 0; }
-.shop-sticker-sheet .art-layer { position: absolute; inset: 0; }
-.shop-stickers-name { position: absolute; left: .8rem; top: .5rem; margin: 0; color: #5b3d2e; font-family: var(--font-hand); font-size: var(--fs-small); }
-.shop-sticker { position: relative; width: 2.7rem; aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
-.shop-sticker[aria-pressed="true"] { outline: 3px solid #b5443c; outline-offset: 2px; }
-.shop-sticker:focus-visible { outline: 3px solid #f4c668; outline-offset: 3px; }
-/* 完成卡：放在展示台上的畫紙右邊（工具這時已收起），頂端別著一枚紅色紙雕獎章、兩角貼紙膠帶；三顆按鈕各有小圖。 */
-.shop-card { position: absolute; z-index: 4; right: 6%; top: 52%; width: min(18rem, calc(100% - 2rem)); padding: 3.4rem 1.4rem 1.4rem; translate: 0 -50%; color: var(--ink); text-align: center; }
 .shop-card .art-layer { position: absolute; inset: 0; }
 .shop-card-rosette { position: absolute; left: 50%; top: -2.8rem; width: 4.8rem; aspect-ratio: 120 / 150; translate: -50% 0; filter: drop-shadow(0 3px 2px #3a261b40); }
 .shop-card-tape { position: absolute; top: -.35rem; width: 3.4rem; aspect-ratio: 60 / 18; }
 .shop-card-tape.is-left { left: -.6rem; rotate: -32deg; } .shop-card-tape.is-right { right: -.6rem; rotate: 32deg; }
-.shop-card[hidden] { display: none; }
 .shop-card-title { margin: 0; color: #a8423b; font-family: var(--font-hand); font-size: var(--fs-title); line-height: 1.2; }
 .shop-card-line { margin: .3rem 0 1rem; color: #5b3d2e; font-family: var(--font-hand); font-size: var(--fs-body); line-height: 1.6; }
 .shop-card-actions { display: grid; gap: .5rem; }
 .shop-card-actions .color-tool { display: flex; flex-direction: row-reverse; justify-content: center; align-items: center; gap: .5rem; padding: .5rem 1rem; }
 .shop-card-icon { position: relative; display: block; width: 1.5rem; aspect-ratio: 1; }
 .shop-card-actions .color-tool.is-main .shop-card-icon { filter: brightness(0) invert(.95); }
-.shop-work.is-done :is(.shop-left, .shop-right, .shop-shelf) { opacity: 0; translate: 0 1.2rem; pointer-events: none; }
-.shop-work.is-done .color-sheet { translate: 0 -1.6rem; scale: 1.03; rotate: 0deg; }
-.shop-work.is-done .shop-stand { opacity: 1; }
-.shop-work.is-done .shop-glow { opacity: 1; }
 /* 紙張由 cabin-paper.js 依每個元素的大小畫好，蓋過上面的底色。 */
 .vending[data-paper] :is(.vending-picker, .vending-picker button, .cal-note, .cal-close, .color-tool, .color-name, .shop-preset, .shop-stickers, .shop-card, .shop-photo-card, .market-turn, .shop-note, .shop-title, .shop-shelf) { background: transparent no-repeat 0 0 / 100% 100%; }
 
@@ -248,32 +159,7 @@
   .vending.is-returning .market { animation: market-back .55s .42s cubic-bezier(.2, .8, .3, 1) both; }
   .vending[data-mode="workshop"] .workshop:not(.is-leaving) { animation: shop-in .65s .32s cubic-bezier(.2, .8, .3, 1) both; }
   .workshop.is-leaving { transform-origin: 50% 100%; animation: shop-out .45s cubic-bezier(.5, 0, .75, 0) both; }
-  /* 工坊的開場：畫紙（一直是完整不透明的，線稿和顏色一起）輕輕落到桌上、蠟筆從盒子裡升起、吊牌和貼紙晃進來；
-     這段時間指到區塊也不亮金邊（畫紙出現在游標底下時不會閃一圈金邊）。 */
-  .shop-work.is-arriving .color-sheet { animation: sheet-drop .55s .45s cubic-bezier(.2, .8, .3, 1.1) backwards; }
-  .shop-work.is-arriving .color-hover.is-on { opacity: 0; }
-  .shop-work.is-arriving .color-crayon { animation: crayon-up .45s calc(.75s + var(--i) * 40ms) cubic-bezier(.2, .8, .3, 1.2) backwards; }
-  .shop-work.is-arriving :is(.color-tool, .shop-preset, .shop-sticker, .shop-frame) { animation: tag-in .5s .95s cubic-bezier(.2, .8, .3, 1.1) backwards; }
-  .shop-work.is-arriving :is(.shop-lamp, .shop-glow) { animation: fade-in .5s 1s backwards; }
-  .color-sheet.is-new { animation: sheet-unfold .7s cubic-bezier(.2, .8, .3, 1) .1s backwards; }
-  .color-sheet.is-nudged { animation: sheet-nudge .5s ease-in-out; }
-  .color-crayon, .shop-preset, .color-tool, .shop-sticker, .shop-frame { transition: translate .2s ease, rotate .2s ease, scale .2s ease; }
-  .color-crayon:not([aria-checked="true"]):hover { translate: 0 -14%; }
-  .shop-preset:hover, .shop-shelf:hover .shop-frame { translate: 0 -3px; }
   .shop-album:not([hidden]) { animation: card-up .45s cubic-bezier(.2, .8, .3, 1.1); }
-  .color-tool:not(:disabled):hover { rotate: -2deg; }
-  .shop-sticker:hover { scale: 1.1; }
-  .shop-flake { animation: flake-sway 5s ease-in-out infinite alternate; }
-  .shop-work.is-done .shop-elf { animation: elf-hop .5s 1.1s ease-out 3; }
-  .color-tool.is-thing:not(:disabled):hover .tool-art { scale: 1.06; }
-  .color-part { transition: fill .25s ease; }
-  .color-part.is-filled { animation: fill-pop .35s ease-out; }
-  .color-hover { transition: opacity .15s ease; }
-  .shop-note, .shop-left, .shop-right, .shop-shelf, .shop-stand, .shop-glow { transition: opacity .4s ease, translate .45s ease; }
-  .color-sheet { transition: translate .6s cubic-bezier(.2, .8, .3, 1), scale .6s ease, rotate .6s ease; }
-  .shop-work.is-done .color-sheet { animation: sheet-turn 1.3s .45s ease-in-out; }
-  .shop-work.is-done .color-stamp { animation: stamp-press .45s 1s cubic-bezier(.2, .8, .3, 1.3) backwards; }
-  .shop-work.is-done .shop-sparks i { animation: spark-fall 1.6s calc(.9s + var(--i) * 90ms) ease-out; }
   .shop-card:not([hidden]) { animation: card-up .5s cubic-bezier(.2, .8, .3, 1.1); }
 }
 @keyframes tag-sway { from { rotate: -1.2deg; } to { rotate: 1.2deg; } }
@@ -300,24 +186,13 @@
 @keyframes elf-hop { 40% { translate: 0 -.8rem; } }
 @keyframes card-up { from { opacity: 0; transform: translateY(1.4rem); } }
 
-/* 平板：工坊的工具排在畫紙右邊。 */
-@media (max-width: 1100px) {
-  .shop-cork, .shop-elf { display: none; }
-}
-@media (max-width: 760px) {
-  .shop-decor { display: none; }
-}
-@media (max-width: 1100px) and (min-width: 761px) {
-  .shop-work { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "center left" "center right"; }
-  .shop-center { grid-area: center; } .shop-left { grid-area: left; justify-self: end; } .shop-right { grid-area: right; }
-}
-/* 手機：同一幅市集整張放進螢幕寬（高是寬的 1/1.25），不用滑；工坊比廣場高，畫紙、蠟筆盒、配色卡、按鈕由上往下（街道那一格維持原本的高度）。 */
+/* 手機：同一幅市集整張放進螢幕寬（高是寬的 1/1.25），不用滑；畫室一樣填滿一個螢幕（css/vending-studio.css）。 */
 @media (max-width: 760px) {
   .vending { --street: calc(100vw / 1.25); height: var(--street); }
   /* 直拿：跟前四頁一樣，市集填滿螢幕（扣掉上方的標題列），一次看一段，標題固定在上方置中。 */
   @media (orientation: portrait) { .vending { --street: max(540px, calc(100svh - 90px)); } }
   .vending.is-returning { height: auto; min-height: 1240px; }
-  /* 在畫室裡：畫室排進頁面裡，頁面高度跟著畫室的內容走（原本固定至少 1240px，內容少時留白、多時最下面的貼紙被切掉）。 */
+  /* 在畫室裡：畫室排進頁面裡，頁面高度跟著畫室走。 */
   .vending[data-mode="workshop"]:not(.is-returning) { height: auto; min-height: 0; }
   .vending[data-mode="workshop"]:not(.is-returning) .workshop { position: relative; inset: auto; overflow: visible; }
   .vending-page:has(.vending[data-mode="workshop"]) .page-foreground { display: none; }
@@ -325,27 +200,11 @@
   .vending-page .page-foreground { display: none; }
   .market { inset: 0 0 auto; height: var(--street); }
   .workshop { position: absolute; overflow-y: auto; }
-  .shop-room .shop-wall, .shop-room .shop-bulbs { height: 300px; }
-  .shop-room .shop-table { inset: 300px 0 0; height: auto; }
-  .shop-title { position: relative; left: auto; top: auto; translate: none; display: block; width: max-content; margin: 1rem auto 0; font-size: var(--fs-body); }
-  .shop-work { position: relative; inset: auto; grid-template-columns: minmax(0, 1fr); justify-items: center; align-items: start; gap: 1.1rem; padding: 2.6rem 1rem 2rem; }
-  .shop-shelf { position: relative; right: auto; top: auto; order: 5; }
   .shop-album { grid-template-columns: 1fr; grid-template-rows: auto auto; height: auto; max-height: none; padding: 3.2rem 1.4rem 1.8rem; }
   .shop-album-spread { display: none; } .shop-album-spread.is-single { display: block; }
   .shop-album-new { grid-row: auto; grid-template-columns: repeat(4, 1fr); gap: .6rem; }
   .shop-album-blank .shop-album-mini { width: 3.8rem; }
   .shop-album-grid, .shop-album-empty { grid-row: auto; grid-column: 1; margin-top: 1.4rem; overflow: visible; }
-  .shop-center { order: 1; }
-  .shop-left { order: 2; justify-self: center; justify-items: center; }
-  .shop-right { order: 3; justify-self: center; justify-items: center; }
-  .color-sheet { width: min(21rem, 86vw); }
-  .shop-lamp, .shop-glow { right: -2.2rem; top: -3.2rem; width: 6rem; }
-  .color-crayons { width: min(19rem, 92vw); }
-  .color-tools { grid-template-columns: repeat(2, minmax(7.5rem, auto)); }
-  .color-tool.is-back { grid-column: 1 / -1; }
-  /* 完成時：工具區整個收掉（不只變透明，才不會留下一大片空白），完成卡接在畫紙下面（docs/VENDING-SPEED.md）。 */
-  .shop-card { position: relative; right: auto; top: auto; order: 2; translate: none; margin: 1.6rem auto 0; }
-  .shop-work.is-done :is(.shop-left, .shop-right, .shop-shelf) { display: none; }
 }
 
 /* Where a download cannot reach the photos (LINE's own browser, an iPhone that cannot share): the picture, large, to press and hold. */

@@ -28,7 +28,7 @@ export const VENDING = {
   running: name => `${name}出發了。`,
   drop: name => `${name}到舞台上了，點舞台把它拿出來，或按別的按鈕換一個。`,
   tray: name => `從舞台拿出${name}`,
-  desk: name => `工作桌上是${name}的線稿：選一支蠟筆，點一塊就塗上顏色。`,
+  desk: name => `工作桌上是${name}的線稿：點一塊把它圈起來，再挑一支蠟筆塗上去。`,
   region: (name, i) => `${name}的第 ${i} 塊`,
   crayon: name => `${name}的蠟筆`,
   crayons: '蠟筆盒',
@@ -41,8 +41,13 @@ export const VENDING = {
   albumGo: '繼續畫', albumHere: '正在畫', albumDrop: '刪除', albumSure: '確定刪除？',
   presets: '配色卡', cards: [['classic', '經典'], ['snowy', '雪夜'], ['candy', '糖果']], preset: name => `套用「${name}」配色`,
   stickers: '貼紙・點一下再點畫紙', sticker: { star: '星星', flake: '雪花', holly: '冬青' }, stick: name => `拿起${name}貼紙`, holding: name => `拿著${name}貼紙：點畫紙貼上去，再按一次就放下。`,
-  empty: '先替它塗上一點顏色吧。', full: '貼紙已經貼滿了。', howTo: '選一支蠟筆，點一塊就塗上顏色',
-  doneTitle: '完成了！', doneLine: name => `${name}已經放上工坊的展示架了。`, finished: name => `${name}完成了，放上展示架。`,
+  empty: '先替它塗上一點顏色吧。', full: '貼紙已經貼滿了。', howTo: '點畫上的一塊，圈起來再上色',
+  // The pencilled note over the sheet as one colours (components/Studio): a part ringed first, then a crayon; or a crayon
+  // in the hand, and every part tapped takes it at once.
+  ringed: '選好了！挑一支蠟筆塗上去', unringed: '取消圈選了，點畫上的一塊重新選', painted: name => `塗上${name}了，換一支就換顏色`,
+  inHand: name => `拿著${name}：點一塊就塗上`, putBack: '蠟筆放回去了，點一塊會先圈起來', fresh: '重新來過，點畫上的一塊開始',
+  swatched: name => `整張換成「${name}」配色`, unstuck: '撕下貼紙了', tools: '畫具', myWorks: '我的作品', stickerTab: '貼紙', crayonTab: '蠟筆',
+  doneTitle: '完成了！', doneLine: name => `${name}已經收進「我的作品」了。`, finished: name => `${name}完成了，收進我的作品。`,
   file: id => `holy-merry-${id}.png`,
   // Where a download cannot reach the photos (an app's own browser, an iPhone that cannot share): the picture, large.
   holdToSave: '長按圖片，選「加入照片」就能存到手機', holdDone: '好了', photoAlt: name => `塗好的${name}`,

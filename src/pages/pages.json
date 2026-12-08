@@ -48,7 +48,8 @@
     "title": "Christmas Market — Holy Merry!",
     "description": "Holy Merry! 聖誕市集：雪夜的市集街道上，一台復古拉霸販賣機、有 24 個小抽屜的降臨曆小屋，和替聖誕小東西上色的手作工坊。",
     "css": [
-      "css/vending.css"
+      "css/vending.css",
+      "css/vending-studio.css"
     ],
     "bodyClass": "vending-page",
     "loader": "vending"

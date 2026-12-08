@@ -1,7 +1,8 @@
 // The Christmas Market page (vending.html, docs/VENDING-MARKET.md): an old town's Christmas square in the snow at dusk,
 // stood up in paper the way Santa's page is (components/vending-scene.js, laid out by services/market-layout.js): the
 // vending machine in front (vending-machine.js, in the same scene), the Advent House on the right turned toward it
-// (vending-advent.js), elves shopping at the stalls behind; and behind the machine the workshop (vending-coloring.js)
+// (vending-advent.js), elves shopping at the stalls behind; and behind the machine the workshop (a React studio,
+// src/components/Studio, handed in by the page as `studio`)
 // where a thing from the machine is coloured in. Its title, in the coloured paper letters of the daytime pages, is on a
 // cream sign that hangs where the string of stars across the sky begins, on any screen. Taken off the machine's stage,
 // the street leans in toward it and fades as the workshop comes up out of that same spot; back to the market, it all runs
@@ -15,14 +16,15 @@ import { createSound } from './components/cabin-sound.js';
 import { mountScene } from './components/vending-scene.js';
 import { mountMachine } from './components/vending-machine.js';
 import { mountAdvent } from './components/vending-advent.js';
-import { mountWorkshop, prepareSheet } from './components/vending-coloring.js';
+import { prepareSheet } from './components/vending-coloring.js';
 import { MACHINE, SIGN } from './services/market-layout.js';
 import { ITEMS, VENDING } from './data/vending.js';
 
 // Mounted by the React page (src/pages) when its route opens, unmounted when it closes (docs/REACT-SHELL.md): what the
 // page used to release on `pagehide` is released by the returned function, and its listeners on the window and the
-// document go with it.
-export function mount() {
+// document go with it. `studio` puts the workshop's studio into its place (src/components/Studio/mountStudio.jsx):
+// mountStudio(host, { sound, onBack }) returns { open, item, close, focus, destroy }.
+export function mount({ studio } = {}) {
   const unmounting = new AbortController(), teardowns = [];
   const listen = (target, type, listener, options = {}) => target.addEventListener(type, listener, { ...(typeof options === 'boolean' ? { capture: options } : options), signal: options.signal && AbortSignal.any ? AbortSignal.any([options.signal, unmounting.signal]) : options.signal ?? unmounting.signal });
 
@@ -148,7 +150,7 @@ export function mount() {
   async function start() {
     const mine = ++run;
     sound = createSound();
-    workshop = mountWorkshop(shop.querySelector('.shop-work'), { room: shop.querySelector('.shop-room'), sound, onBack: leaveShop });
+    workshop = studio(shop.querySelector('.shop-work'), { sound, onBack: leaveShop });
     if (document.documentElement.classList.contains('is-loading')) listen(window, 'site-loader:done', warm, { once: true }); else warm();
     await breath(); if (mine !== run) return;
     try { world = mountScene(page.querySelector('.vending-scene'), page.querySelector('.market-front')); } catch (error) { console.error('The market could not be drawn', error); stage.dataset.state = 'failed'; offer(); return; }
