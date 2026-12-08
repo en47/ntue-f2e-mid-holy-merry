@@ -11,7 +11,7 @@ const root = fileURLToPath(new URL('.', import.meta.url));
 // ignore list has it) and anything hidden.
 // (the admin page is the React route /admin now; the old admin.html stays in the repository for the midterm site)
 const STATIC = ['assets', 'images', 'vendor', 'games', 'js', 'css'];
-const SKIP = [/\/\./, /assets\/models\/(wish-tree|wish-elf|reindeer|santa-dance|santa-claus|santa-seated)\.glb$/, /assets\/santa claus\.glb$/, /assets\/[^/]*music[^/]*\.mp3$/];
+const SKIP = [/\/\./, /assets\/models\/source(\/|$)/, /assets\/models\/(wish-tree|wish-elf|wish-elf-original|reindeer|santa-dance|santa-claus|santa-seated)\.glb$/, /assets\/santa claus\.glb$/, /assets\/[^/]*music[^/]*\.mp3$/];
 function copyStatic() {
   return {
     name: 'copy-static', apply: 'build',
@@ -27,6 +27,6 @@ export default defineConfig({
   define: { __BUILD__: JSON.stringify(build) },
   resolve: { alias: { three: fileURLToPath(new URL('./vendor/three/build/three.module.js', import.meta.url)) } },
   // (Vite's own files go in _app/, clear of the site's assets/ folder of models and fonts)
-  build: { sourcemap: true, outDir: 'dist', assetsDir: '_app', emptyOutDir: true, rollupOptions: { external: [/^https:\/\//] } },
+  build: { outDir: 'dist', assetsDir: '_app', emptyOutDir: true, rollupOptions: { external: [/^https:\/\//] } },
   server: { host: '127.0.0.1', port: 5173 },
 });

@@ -82,7 +82,9 @@ export const paintBoard = (board, quality, state) => load(`data:image/svg+xml;ch
 export async function cutBoard(name, board, set, state = board.state) {
   const file = variantName(name, state), version = CUTS.sheets[file];
   if (version) {
-    try { return await load(new URL(`../../images/cabin/${set}/${file}.webp?v=${version}`, import.meta.url).href); }
+    // (a variable: fetched as it is, not copied by the bundler)
+    const path = `../../images/cabin/${set}/${file}.webp?v=${version}`;
+    try { return await load(new URL(path, import.meta.url).href); }
     catch (error) { console.warn('Cabin picture failed, cutting it here instead', file, error); }
   }
   return paintBoard(board, CUTS.sets[set], state);

@@ -7,7 +7,8 @@ const STATE_KEY = 'holy-merry:music:v1', TRACK_KEY = 'holy-merry:music:track', P
 const OFF_OPTION = { id: '', title: '關閉音樂' };
 const read = (store, key) => { try { return store.getItem(key); } catch { return null; } };
 const write = (store, key, value) => { try { store.setItem(key, value); } catch { /* Remembering is a convenience only. */ } };
-const source = id => new URL(`../../assets/audio/${id}.mp3`, import.meta.url).href;
+// (the path is a variable so the bundler leaves it alone: each song is fetched as it is when chosen)
+const source = id => { const path = `../../assets/audio/${id}.mp3`; return new URL(path, import.meta.url).href; };
 const titleOf = id => MUSIC_TRACKS.find(track => track.id === id)?.title;
 
 function drawNotes(parent) {

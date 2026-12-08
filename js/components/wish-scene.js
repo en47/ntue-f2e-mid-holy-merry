@@ -168,7 +168,8 @@ export function mountWishScene(root) {
   async function load(id) {
     try {
       const file = `wish-${id}-web.glb`;
-      const gltf = await loader.loadAsync(new URL(`../../assets/models/${file}`, import.meta.url).href);
+      // (the path is a variable so the bundler leaves it alone: the file is fetched as it is, not every model copied in)
+      const path = `../../assets/models/${file}`, gltf = await loader.loadAsync(new URL(path, import.meta.url).href);
       if (destroyed) { disposeObject(gltf.scene); return; }
       const model = gltf.scene;
       if (id === 'tree') {

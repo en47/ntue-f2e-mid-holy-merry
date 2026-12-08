@@ -1,34 +1,73 @@
 {
   "hosting": {
-    "public": ".",
+    "site": "holymerry-final",
+    "public": "dist",
     "ignore": [
-      "firebase.json",
-      "firebase.hosting.json",
-      "firebase.final.json",
-      "firestore.rules",
-      "firestore.indexes.json",
       "**/.*",
-      "**/*.log",
-      "**/.*/**",
-      "**/node_modules/**",
-      "docs/**",
-      "scripts/**",
-      "tests/**",
-      "tools/**",
-      "**/*.md",
-      "package.json",
-      "package-lock.json",
-      "screenshots/**",
-      "bug/**",
-      "assets/models/wish-tree.glb",
-      "assets/models/wish-elf.glb",
-      "assets/models/reindeer.glb",
-      "assets/models/santa-dance.glb",
-      "assets/models/santa-claus.glb",
-      "assets/models/santa-seated.glb",
-      "assets/santa claus.glb",
-      "assets/*music*.mp3"
+      "**/*.map"
     ],
-    "site": "holymerry-final"
+    "redirects": [
+      {
+        "source": "/index.html",
+        "destination": "/",
+        "type": 301
+      },
+      {
+        "source": "/intro.html",
+        "destination": "/intro",
+        "type": 301
+      },
+      {
+        "source": "/game.html",
+        "destination": "/game",
+        "type": 301
+      },
+      {
+        "source": "/wish.html",
+        "destination": "/wish",
+        "type": 301
+      },
+      {
+        "source": "/vending.html",
+        "destination": "/vending",
+        "type": 301
+      },
+      {
+        "source": "/santa.html",
+        "destination": "/santa",
+        "type": 301
+      },
+      {
+        "source": "/admin.html",
+        "destination": "/admin",
+        "type": 301
+      }
+    ],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ],
+    "headers": [
+      {
+        "source": "/_app/**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=31536000, immutable"
+          }
+        ]
+      },
+      {
+        "source": "/index.html",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      }
+    ]
   }
 }
