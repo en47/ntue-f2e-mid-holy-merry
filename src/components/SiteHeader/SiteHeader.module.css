@@ -10,6 +10,8 @@
   .menu { display: none; }
   .veil { position: fixed; inset: 0; z-index: 0; display: block; background: #fbf6eadb; }
 }
+/* 手機直拿：換頁交給底部分頁列（src/components/TabBar），右上角只留頭像。 */
+@media (max-width: 700px) and (orientation: portrait) { .header .toggle.toggle { display: none; } }
 /* 很窄的手機：標語收起，頭像和選單才排得進右上角。 */
 @media (max-width: 430px) { .header :global(.brand-small) { display: none; } }
 @media (max-height: 500px) and (orientation: landscape) {

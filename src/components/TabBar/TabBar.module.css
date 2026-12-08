@@ -1,0 +1,16 @@
+/* 手機直拿的底部分頁列（docs/TAB-BAR.md）。高度在 css/shared.css 的 --tabbar，頁面高度會扣掉它。 */
+.bar { display: none; }
+@media (max-width: 700px) and (orientation: portrait) {
+  .bar { position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; height: calc(64px + env(safe-area-inset-bottom)); box-sizing: border-box; padding: 10px 4px max(4px, env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(6, 1fr); align-items: end; filter: drop-shadow(0 -2px 6px #3a261b26); }
+}
+.paper, .fill { position: absolute; inset: 0; pointer-events: none; }
+.bar :global(.art-layer) { position: absolute; inset: 0; pointer-events: none; }
+.bar :global(.art-layer) svg, .bar :global(.art-layer) img { display: block; width: 100%; height: 100%; }
+.tab { position: relative; display: grid; justify-items: center; gap: 1px; min-height: 48px; padding: 2px 0 4px; color: #7a5a48; text-decoration: none; font: 700 var(--fs-small)/1 var(--font-body); -webkit-tap-highlight-color: transparent; }
+.tab:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; border-radius: 8px; }
+.icon { position: relative; display: block; width: 40px; height: 30px; transition: translate .25s ease, scale .25s ease; }
+.name { white-space: nowrap; }
+.here { color: #b5443c; }
+.here .icon { translate: 0 -6px; scale: 1.15; }
+.mark { position: absolute; z-index: 1; top: -12px; left: calc(50% - 8px); width: 16px; height: 12px; }
+@media (prefers-reduced-motion: reduce) { .icon { transition: none; } }

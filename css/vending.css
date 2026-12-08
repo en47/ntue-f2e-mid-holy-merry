@@ -4,7 +4,7 @@
    會動的只有 transform 和 opacity，而且只在沒有減少動態時。 */
 .vending-page main { padding: 0; }
 .vending-page .page-foreground { height: clamp(170px, 17vw, 250px); margin-top: 0; background: #fff9eb; }
-.vending { position: relative; isolation: isolate; overflow: hidden; overflow: clip; height: clamp(600px, calc(100svh - 96px), max(940px, 52vw)); background: #9aa3c0; }
+.vending { position: relative; isolation: isolate; overflow: hidden; overflow: clip; height: clamp(600px, calc(100svh - var(--tabbar, 0px) - 96px), max(940px, 52vw)); background: #9aa3c0; }
 .vending-edge { position: absolute; z-index: 12; left: 0; bottom: -1px; width: 100%; height: clamp(18px, 2.6vw, 34px); fill: #fff9eb; pointer-events: none; }
 /* 標題掛在米白木框招牌上（vending.js 每一幀把它放到星星燈串起點的位置，任何螢幕比例都連在一起）；招牌紙板比框大一點，容得下積雪和冬青。 */
 .vending-heading { position: absolute; z-index: 9; left: 3%; top: 3%; width: 24%; aspect-ratio: 332 / 144; display: grid; place-items: center; pointer-events: none; }
@@ -190,7 +190,7 @@
 @media (max-width: 760px) {
   .vending { --street: calc(100vw / 1.25); height: var(--street); }
   /* 直拿：跟前四頁一樣，市集填滿螢幕（扣掉上方的標題列），一次看一段，標題固定在上方置中。 */
-  @media (orientation: portrait) { .vending { --street: max(540px, calc(100svh - 90px)); } }
+  @media (orientation: portrait) { .vending { --street: max(540px, calc(100svh - var(--tabbar, 0px) - 90px)); } }
   .vending.is-returning { height: auto; min-height: 1240px; }
   /* 在畫室裡：畫室排進頁面裡，頁面高度跟著畫室走。 */
   .vending[data-mode="workshop"]:not(.is-returning) { height: auto; min-height: 0; }

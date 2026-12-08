@@ -168,7 +168,7 @@
 /* 手機直拿：畫室排進頁面裡，跟市集一樣填滿螢幕（扣掉上方的標題列） */
 @media (max-width: 760px) {
   .shop-work { position: relative; inset: auto; }
-  .studio { height: max(560px, calc(100svh - 90px)); }
+  .studio { height: max(560px, calc(100svh - var(--tabbar, 0px) - 90px)); }
   .studio-dock { padding-bottom: 1.4rem; }
   .studio-tin { width: min(18rem, calc(100% - 4.5rem)); }
   .studio .shop-album { top: 50%; height: calc(100% - 3.5rem); max-height: none; grid-template-rows: auto minmax(0, 1fr); overflow: visible; }

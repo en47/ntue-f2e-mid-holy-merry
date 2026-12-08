@@ -41,6 +41,14 @@ export function panelSheet(g) {
   holly(g, 30, 470, .7); star(g, 370, 466, 9);
 }
 export const tile = (fill, edge) => g => { P('M6 8C50 5 110 6 154 8 156 50 155 92 154 132 110 135 50 134 6 132 4 92 5 50 6 8Z', edge, g); P('M6 4C50 1 110 2 154 4 156 46 155 88 154 128 110 131 50 130 6 128 4 88 5 46 6 4Z', fill, g); };
+// The phone's tab bar (src/components/TabBar): a cream strip with a softly torn top edge and a pencilled seam, and the red
+// paper bookmark clipped over the page you are on.
+export function tabStrip(g) {
+  let d = 'M0 14'; for (let x = 0; x <= 400; x += 20) d += `Q${x + 10} ${x % 40 ? 8 : 18} ${x + 20} ${12 + (x % 60 ? 2 : -2)}`;
+  P(`${d}V100H0Z`, '#fffaf0', g);
+  P('M0 22H400', 'none', g, { stroke: '#eadcc0', 'stroke-width': 1.2, 'stroke-dasharray': '3 5' });
+}
+export const tabMark = g => { P('M4 0H36V30L20 22L4 30Z', '#b5443c', g); };
 // The post office stands in a wide snowy village: everything is drawn far past the picture's own box on both sides and
 // above it, so on any screen the scene runs to the edges (the picture is fitted, not cropped) and its snow is the page's.
 export const SNOW_PAGE = '#fbf8f1';

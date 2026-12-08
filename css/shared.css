@@ -6,6 +6,13 @@
 /* hand-font:end */
 * { box-sizing: border-box; }
 html { scroll-behavior: auto; }
+/* 手機直拿的底部分頁列（src/components/TabBar）佔掉的高度：頁面高度與右下角的按鈕都扣掉它；分頁列收起時（畫室、Santa 屋內）變成 0。 */
+:root { --tabbar: 0px; }
+@media (max-width: 700px) and (orientation: portrait) {
+  :root { --tabbar: calc(64px + env(safe-area-inset-bottom)); }
+  body[data-tabbar="away"] { --tabbar: 0px; }
+  body { padding-bottom: var(--tabbar); }
+}
 body { margin: 0; color: var(--ink); background: var(--blue); font-family: var(--font-body); line-height: 1.75; overflow-wrap: anywhere; }
 body::before { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: -1; opacity: .28; background-image: radial-gradient(#7b9ca5 0.55px, transparent .7px); background-size: 7px 7px; }
 button, input, textarea { font: inherit; }
@@ -331,8 +338,8 @@ dialog::backdrop { background: #263d4870; backdrop-filter: blur(3px); }
 .back-to-top-arrow.is-launching { animation: candy-launch .45s cubic-bezier(.3,1.6,.5,1); }
 @keyframes candy-launch { 40% { translate: 0 -7px; } }
 @media (max-width: 700px) {
-  .music-widget { right: .4rem; bottom: .25rem; }
-  .back-to-top { right: .4rem; bottom: calc(.25rem + 52px); width: 44px; height: 44px; }
+  .music-widget { right: .4rem; bottom: calc(.25rem + var(--tabbar)); }
+  .back-to-top { right: .4rem; bottom: calc(.25rem + 52px + var(--tabbar)); width: 44px; height: 44px; }
   .music-toggle { width: 44px; height: 44px; }
   .music-panel { bottom: 54px; }
 }

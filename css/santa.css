@@ -1,6 +1,6 @@
 /* Santa's Cabin：聖誕節早晨的紙雕聖誕村，小屋在中間；屋前的雪地一路接到頁尾。 */
 .santa-main { padding: 0; }
-.cabin { position: relative; height: max(580px, calc(100svh - 108px)); overflow: hidden; background: linear-gradient(#c9dfeb, #dfeaf0 42%, #f6e4d8 70%, #fbefe4); }
+.cabin { position: relative; height: max(580px, calc(100svh - var(--tabbar, 0px) - 108px)); overflow: hidden; background: linear-gradient(#c9dfeb, #dfeaf0 42%, #f6e4d8 70%, #fbefe4); }
 .cabin-backdrop { position: absolute; inset: 0; pointer-events: none; }
 /* 天上的雪是一顆顆紙片圓點（cabin-backdrop.js 剪一次、複製）。 */
 .cabin-flake { position: absolute; top: -12px; width: 9px; height: 9px; animation: cabin-snow 11s linear infinite; }
@@ -276,7 +276,7 @@
 .cabin[data-paper] .feed-basket { padding-bottom: 2.6rem; }
 .santa-page .page-foreground { margin-top: 0; background: #fff9eb; }
 @media (max-width: 700px) {
-  .cabin { height: max(560px, calc(100svh - 86px)); }
+  .cabin { height: max(560px, calc(100svh - var(--tabbar, 0px) - 86px)); }
 }
 /* 壁爐：柴籃上的紙雕木柴（拖進爐口，或按一下直接放）、風箱握把、拖近時爐口的暖光，和添柴時飄起的火星。 */
 .hearth-log { position: absolute; z-index: 2; padding: 0; border: 0; border-radius: 10px; background: none; cursor: grab; touch-action: none; pointer-events: auto; filter: drop-shadow(0 5px 4px #3b2a2440); transition: translate .3s ease, scale .3s ease, opacity .3s ease; }

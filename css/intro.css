@@ -216,15 +216,15 @@ html.intro-document { scrollbar-gutter:stable; }
  .intro-letter { left:32%; }
 }
 @media (max-width:700px) {
- .intro-story-section { min-height:calc(100svh - var(--intro-header-height));justify-content:flex-start; }
+ .intro-story-section { min-height:calc(100svh - var(--tabbar, 0px) - var(--intro-header-height));justify-content:flex-start; }
  /* 手機書本翻開會變長，背景固定一屏高，雪地才不會被推走。 */
- .intro-story-bg { bottom:auto;height:calc(100svh - var(--intro-header-height)); }
+ .intro-story-bg { bottom:auto;height:calc(100svh - var(--tabbar, 0px) - var(--intro-header-height)); }
  .intro-bg-cloud { display:none; }
  .intro-story-bg { overflow:hidden; }
  .intro-hanger { width:48px; }
  .intro-book-shell { padding:7px 2px 16px; }
  /* 手機把電腦版的跨頁轉 90 度：上頁紙雕、下頁文字同尺寸，書脊橫在中間；闔書時封面落在下半部。 */
- .intro-book { --page-height:clamp(215px,calc((100svh - 150px) / 2),320px);--mobile-scene-height:var(--page-height);--book-edge:8px;grid-template-columns:1fr;grid-template-rows:repeat(2,var(--page-height));aspect-ratio:auto;height:calc(var(--page-height) * 2);min-height:0; }
+ .intro-book { --page-height:clamp(215px,calc((100svh - var(--tabbar, 0px) - 150px) / 2),320px);--mobile-scene-height:var(--page-height);--book-edge:8px;grid-template-columns:1fr;grid-template-rows:repeat(2,var(--page-height));aspect-ratio:auto;height:calc(var(--page-height) * 2);min-height:0; }
  .intro-scene { left:50%;bottom:3%;width:auto;height:94%;max-height:none;translate:-50% 0; }
  .intro-copy-stack { min-height:0; }
  .intro-copy-stack>.intro-copy { min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch; }

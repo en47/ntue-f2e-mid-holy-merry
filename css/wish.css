@@ -5,7 +5,7 @@
 .room-edge { position: absolute; z-index: 6; left: 0; bottom: -1px; width: 100%; height: clamp(18px, 2.6vw, 34px); fill: #22384f; pointer-events: none; }
 .wish-page .site-footer .text-button { color: #fbecc4; }
 .wish-page main { padding: 0; }
-.wish-room { --ground: 12%; position: relative; isolation: isolate; overflow: hidden; overflow: clip; width: 100%; height: clamp(600px, calc(100svh - 108px), 950px); margin: 0; background: linear-gradient(#22384f 0%, #33526f 52%, #5c7c97 78%); }
+.wish-room { --ground: 12%; position: relative; isolation: isolate; overflow: hidden; overflow: clip; width: 100%; height: clamp(600px, calc(100svh - var(--tabbar, 0px) - 108px), 950px); margin: 0; background: linear-gradient(#22384f 0%, #33526f 52%, #5c7c97 78%); }
 .room-sky { position: absolute; inset: 0; pointer-events: none; z-index: -2; }
 .wish-room .pop { position: absolute; }
 .wish-room.is-opening .pop { animation: pop-up 1.05s cubic-bezier(.2,.8,.3,1) var(--pop-delay, 0s) both; }
@@ -144,7 +144,7 @@ html.wish-drag-active, html.wish-drag-active body * { -webkit-user-select: none 
 .wish-date { color: var(--muted); font-size: var(--fs-small); }
 .wish-message { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 2; }
 @media(max-width: 1100px) and (min-width: 701px) {
- .wish-room { height: clamp(640px, calc(100svh - 108px), 860px); }
+ .wish-room { height: clamp(640px, calc(100svh - var(--tabbar, 0px) - 108px), 860px); }
  .wish-letter { width: 39%; left: 2%; }
  .stocking-station { left: 41.5%; height: 30%; }
  .wish-tree-space { left: 52%; right: 1%; }

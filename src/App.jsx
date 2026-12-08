@@ -8,6 +8,7 @@ import SiteHeader from './components/SiteHeader/SiteHeader.jsx';
 import SiteFooter from './components/SiteFooter/SiteFooter.jsx';
 import MusicWidget from './components/MusicWidget.jsx';
 import InfoDialog from './components/InfoDialog.jsx';
+import TabBar from './components/TabBar/TabBar.jsx';
 import { closeMenu } from './store/uiSlice.js';
 import { mountBackToTop } from '../js/components/back-to-top.js';
 
@@ -58,6 +59,7 @@ export default function App() {
       <Outlet />
       <SiteFooter />
       <MusicWidget />
+      <TabBar />
       <InfoDialog />
     </>
   );

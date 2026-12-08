@@ -1797,3 +1797,9 @@ node --experimental-vm-modules tests/smoke.mjs
 - `docs/PWA.md`：vite-plugin-pwa；紙雕「h」App 圖示；網頁與程式預先存，模型、字型、圖片用過就存；音樂與 Firestore 不存；舊 `.html` 網址照樣由伺服器轉址。
 - 打包版實測（iPhone 13 模擬）：Service Worker 接手、斷網重開首頁與 Intro 正常、首頁模型從快取載入；Chrome 回報可安裝、manifest 無錯誤。
 - `npm test` 通過（smoke 新增 PWA 一組；node:test 156 項）。
+
+## 2026-12-09 手機底部分頁列、檢查腳本網址
+
+- 檢查腳本改用新網址與打包版預覽：Firebase 實測 79/79（管理頁改成 React 版）、Santa 全流程、Santa 模型、Game 頁、首頁位置、截圖、載入速度（六頁 1.8～4.7 秒）通過；8 支 Santa 分段腳本停在 12/3 簡化前的解謎步驟，待重寫。
+- 手機底部分頁列（`docs/TAB-BAR.md`）：直拿六頁全放、英文；畫室、Santa 屋內、打字時收起；各頁滿版高度扣掉分頁列。
+- `npm test` 通過（smoke 新增分頁列一組；node:test 156 項）。

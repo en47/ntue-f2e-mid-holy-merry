@@ -966,6 +966,14 @@ await test('PWA（12/9）：可以加到主畫面、斷網也打得開看過的�
   const headers = JSON.parse(hosting).hosting.headers;
   assert.ok(['/sw.js', '/manifest.webmanifest'].every(source => headers.some(rule => rule.source === source && rule.headers.some(h => h.value === 'no-cache'))), 'The worker and the manifest are always asked for afresh');
 });
+await test('手機底部分頁列（12/9）：直拿時六頁全放（英文、紙雕小圖），目前頁浮起並夾紅書籤；畫室、Santa 屋內與打字時收起；頁面高度扣掉它', async () => {
+  const read = name => fs.readFile(path.join(project, name), 'utf8');
+  const [bar, style, app, header, shared] = await Promise.all(['src/components/TabBar/TabBar.jsx', 'src/components/TabBar/TabBar.module.css', 'src/App.jsx', 'src/components/SiteHeader/SiteHeader.module.css', 'css/shared.css'].map(read));
+  assert.ok(app.includes('<TabBar />') && bar.includes("import { PAGES } from '../SiteHeader/pages.js';") && bar.includes('draw={ICONS[name]}') && bar.includes('lang="en">{name}') && bar.includes('layoutId="tabbar-mark"') && bar.includes("aria-current={on ? 'page' : undefined}"), 'The six pages with their pictures and English names; the bookmark slides between them');
+  assert.ok(bar.includes(`'.vending[data-mode="workshop"], #cabin-stage[data-view]:not([data-view="outside"])'`) && bar.includes("document.addEventListener('focusin', focus)") && bar.includes('inert={hidden || undefined}') && bar.includes("if (here === '/admin') return null;"), 'Away in the workshop, inside Santa\'s house and while typing; not on the admin page');
+  assert.ok(style.includes('.bar { display: none; }') && style.includes('@media (max-width: 700px) and (orientation: portrait)') && header.includes('.header .toggle.toggle { display: none; }') && shared.includes('body[data-tabbar="away"] { --tabbar: 0px; }') && shared.includes('bottom: calc(.25rem + var(--tabbar))'), 'Upright phones only, in place of the menu button; the music button sits above it');
+  for (const [name, count] of [['css/home.css', 4], ['css/santa.css', 2], ['css/vending.css', 2], ['css/vending-studio.css', 1], ['css/wish.css', 2], ['css/game-hero.css', 1], ['css/intro.css', 3]]) assert.equal(((await read(name)).match(/100svh - var\(--tabbar, 0px\)/g) ?? []).length, count, `${name}: the page's height leaves the bar's room`);
+});
 await test('Santa 12/25 是聖誕季的收尾日：加入是見習、四件收尾工作、留下是簽明年的夜班；不再說平安夜前收到或明天早上出發', async () => {
   const read = name => fs.readFile(path.join(project, name), 'utf8');
   const components = (await fs.readdir(path.join(project, 'js/components'))).filter(name => name.startsWith('cabin-') && !name.startsWith('cabin-advent')).map(name => `js/components/${name}`);
