@@ -15,7 +15,7 @@ const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Which paper loader each page has (js/site-loader.js); any other page waits for nothing of its own.
 const LOADERS = { '/': 'home', '/intro': 'intro', '/game': 'game', '/wish': 'wish', '/vending': 'vending', '/santa': 'santa' };
 export default function App() {
-  const navigate = useNavigate(), { pathname } = useLocation(), dispatch = useDispatch(), opened = useRef(false);
+  const navigate = useNavigate(), { pathname } = useLocation(), dispatch = useDispatch(), opened = useRef(false), covered = useRef(null);
   useEffect(() => {
     const follow = event => {
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -30,7 +30,11 @@ export default function App() {
         return;
       }
       if (!href.startsWith('/') || href.startsWith('//') || /^\/(games|vendor|images|assets)\b/.test(href)) return;
-      event.preventDefault(); navigate(href);
+      event.preventDefault();
+      // (the loader comes at once, while the new page's own code is still on its way, not only once it is drawn)
+      const path = href.split(/[?#]/)[0].replace(/\/+$/, '') || '/';
+      if (path !== (location.pathname.replace(/\/+$/, '') || '/')) { window.holyLoader?.cover(LOADERS[path] ?? 'page'); covered.current = path; }
+      navigate(href);
     };
     document.addEventListener('click', follow);
     return () => document.removeEventListener('click', follow);
@@ -41,7 +45,9 @@ export default function App() {
   useLayoutEffect(() => {
     dispatch(closeMenu());
     if (!opened.current) { opened.current = true; return; }
-    window.holyLoader?.cover(LOADERS[pathname.replace(/\/+$/, '') || '/'] ?? 'page');
+    const path = pathname.replace(/\/+$/, '') || '/';
+    if (covered.current !== path) window.holyLoader?.cover(LOADERS[path] ?? 'page');
+    covered.current = null;
     if (!location.hash) scrollTo({ top: 0, behavior: 'instant' });
   }, [pathname, dispatch]);
   useEffect(() => { const button = mountBackToTop(); return () => button.destroy(); }, []);
