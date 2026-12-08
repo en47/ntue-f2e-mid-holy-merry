@@ -14,8 +14,9 @@ import { closeMenu } from '../../store/uiSlice.js';
 import styles from './Account.module.css';
 
 const CARD = sheet();
+// (drawn with 6 to spare on every side, and the picture let out as far, so the paper disc's shadow is never cut off)
 export function Avatar({ id, guest = false, className = '' }) {
-  return <PaperArt box="0 0 100 100" draw={AVATARS[id] ?? AVATARS.snowman} paper={PAPER} className={`${className} ${guest ? styles.guest : ''}`} />;
+  return <PaperArt box="-6 -6 112 112" draw={AVATARS[id] ?? AVATARS.snowman} paper={PAPER} className={`${className} ${styles.bleed} ${guest ? styles.guest : ''}`} />;
 }
 function Row({ icon, children, badge, onClick, href }) {
   const inside = <><PaperArt box="0 0 40 40" draw={SMALL[icon]} className={styles.icon} /><span>{children}</span>{badge ? <b className={styles.badge}>{badge}</b> : null}</>;

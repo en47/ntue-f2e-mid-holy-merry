@@ -12,5 +12,5 @@
 .name { white-space: nowrap; }
 .here { color: #b5443c; }
 .here .icon { translate: 0 -6px; scale: 1.15; }
-.mark { position: absolute; z-index: 1; top: -12px; left: calc(50% - 8px); width: 16px; height: 12px; }
+.mark { position: absolute; z-index: 1; top: -13px; left: calc(50% - 8px); width: 16px; height: 13.6px; }
 @media (prefers-reduced-motion: reduce) { .icon { transition: none; } }

@@ -4,6 +4,7 @@
 .button:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
 .face { position: absolute; inset: 0; }
 .guest { opacity: .82; filter: saturate(.4); }
+.bleed.bleed > :global(.art-layer) { position: absolute; inset: -6%; }
 .isGuest[aria-expanded='true']::after { opacity: 0; }
 .isGuest::after { transition: opacity .2s; content: '登入'; position: absolute; left: 50%; bottom: -1.15rem; translate: -50% 0; color: var(--red); font-size: var(--fs-small); font-weight: 700; white-space: nowrap; }
 .dot { position: absolute; top: 1px; right: 1px; width: 13px; height: 13px; border-radius: 50%; background: #c0443b; box-shadow: 0 0 0 2.5px #fbf3df; }

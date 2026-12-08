@@ -40,7 +40,7 @@ export default function TabBar() {
         const on = href === here;
         return (
           <a key={href} href={href} className={`${styles.tab} ${on ? styles.here : ''}`} aria-current={on ? 'page' : undefined}>
-            {on && <motion.span layoutId="tabbar-mark" className={styles.mark} transition={{ type: 'spring', stiffness: 420, damping: 30 }}><PaperArt box="0 0 40 30" draw={tabMark} paper={PAPER} className={styles.fill} /></motion.span>}
+            {on && <motion.span layoutId="tabbar-mark" className={styles.mark} transition={{ type: 'spring', stiffness: 420, damping: 30 }}><PaperArt box="0 -2 40 34" draw={tabMark} paper={PAPER} className={styles.fill} /></motion.span>}
             <PaperArt box="0 0 120 90" draw={ICONS[name]} paper={PAPER} className={styles.icon} />
             <span className={styles.name} lang="en">{name}</span>
           </a>

@@ -30,7 +30,7 @@ export const ICONS = {
   Game: g => { C(60, 42, 30, 'none', g, { stroke: '#b08a5a', 'stroke-width': 4 }); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; P(`M60 42L${60 + Math.cos(a) * 30} ${42 + Math.sin(a) * 30}`, 'none', g, { stroke: '#c9b38c', 'stroke-width': 2.5 }); shape('rect', { x: 60 + Math.cos(a) * 30 - 5, y: 42 + Math.sin(a) * 30 - 3, width: 10, height: 9, rx: 2, fill: ['#b5443c', '#e0b04f', '#4f7d68', '#7cb8ec'][i % 4] }, g); } P('M60 42L40 84H48L60 54 72 84H80Z', '#8a6248', g); C(60, 42, 5, '#e0b04f', g); },
   Wish: g => { P('M60 10L88 58H76L94 80H26L44 58H32Z', '#4f7d68', g); P('M54 80H66V88H54Z', '#8a6248', g); star(g, 60, 12, 8); P('M66 52H92V68H66Z', '#fbf3df', g, { transform: 'rotate(8 79 60)' }); P('M66 52L79 61 92 52', 'none', g, { stroke: '#c9a46a', 'stroke-width': 2, transform: 'rotate(8 79 60)' }); C(44, 46, 3.5, '#b5443c', g); C(70, 34, 3.5, '#e0b04f', g); C(50, 68, 3.5, '#7cb8ec', g); },
   Vending: g => { P('M36 8H84Q90 8 90 14V84H30V14Q30 8 36 8Z', '#b5443c', g); P('M38 18H82V52H38Z', '#24403a', g); for (const [x, y, c] of [[48, 28, '#d9a66b'], [70, 28, '#fffdf8'], [48, 44, '#4f7d68'], [70, 44, '#c8423b']]) C(x, y, 6, c, g); P('M40 58H80V66H40Z', '#f3e3c2', g); P('M42 70H78V80H42Z', '#7a2b27', g); },
-  Santa: g => { P('M18 52L60 20 102 52V84H18Z', '#f3e6cc', g); P('M10 54L60 14 110 54', 'none', g, { stroke: '#5b3d2e', 'stroke-width': 7, 'stroke-linejoin': 'round' }); P('M78 26V12H88V34Z', '#a8564c', g); C(86, 6, 4, '#fbf8f1', g, { opacity: .8 }); C(92, 0, 3, '#fbf8f1', g, { opacity: .6 }); P('M52 58H68V84H52Z', '#3f6653', g); P('M28 60H42V72H28Z M78 60H92V72H78Z', '#f3d48a', g); holly(g, 60, 40, .35); },
+  Santa: g => { P('M18 52L60 20 102 52V84H18Z', '#f3e6cc', g); P('M10 54L60 14 110 54', 'none', g, { stroke: '#5b3d2e', 'stroke-width': 7, 'stroke-linejoin': 'round' }); P('M78 26V12H88V34Z', '#a8564c', g); C(85, 9, 3.6, '#fbf8f1', g, { opacity: .8 }); C(91, 5.5, 2.4, '#fbf8f1', g, { opacity: .6 }); P('M52 58H68V84H52Z', '#3f6653', g); P('M28 60H42V72H28Z M78 60H92V72H78Z', '#f3d48a', g); holly(g, 60, 40, .35); },
 };
 
 // ——— account card, menu panel, mailbox scene, envelope parts ———
@@ -48,7 +48,7 @@ export function tabStrip(g) {
   P(`${d}V100H0Z`, '#fffaf0', g);
   P('M0 22H400', 'none', g, { stroke: '#eadcc0', 'stroke-width': 1.2, 'stroke-dasharray': '3 5' });
 }
-export const tabMark = g => { P('M4 0H36V30L20 22L4 30Z', '#b5443c', g); };
+export const tabMark = g => { P('M4 6Q4 2 8 2H32Q36 2 36 6V30L20 22L4 30Z', '#b5443c', g); P('M6 8H34', 'none', g, { stroke: '#d8726a', 'stroke-width': 1.6, 'stroke-linecap': 'round' }); };
 // The post office stands in a wide snowy village: everything is drawn far past the picture's own box on both sides and
 // above it, so on any screen the scene runs to the edges (the picture is fitted, not cropped) and its snow is the page's.
 export const SNOW_PAGE = '#fbf8f1';
