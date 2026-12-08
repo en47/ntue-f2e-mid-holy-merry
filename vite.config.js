@@ -21,8 +21,13 @@ function copyStatic() {
   };
 }
 const build = Date.now().toString(36);
+// The loader is a classic script outside the bundle (it must run before anything paints), so its address carries this
+// build's mark too: a phone holding last deploy's copy for an hour had no route-change loader at all (docs/LOAD-SPEED.md).
+function markLoader() {
+  return { name: 'mark-loader', transformIndexHtml: html => html.replace('src="/js/site-loader.js"', `src="/js/site-loader.js?v=${build}"`) };
+}
 export default defineConfig({
-  plugins: [react(), copyStatic()],
+  plugins: [react(), copyStatic(), markLoader()],
   // The pages' own stylesheets are linked as they open (src/components/LegacyPage), with this build's mark for freshness.
   define: { __BUILD__: JSON.stringify(build) },
   resolve: { alias: { three: fileURLToPath(new URL('./vendor/three/build/three.module.js', import.meta.url)) } },

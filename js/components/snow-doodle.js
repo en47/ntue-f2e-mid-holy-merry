@@ -114,6 +114,8 @@ export function mountSnowDoodle(room) {
   // The field is the bright front snow, edge to edge, from under the letter down to the room's lower edge.
   // Layout offsets, not on-screen boxes: the letter's opening animation moves it with transforms for a moment.
   function place() {
+    // (React takes the page out before its clean-up runs, and the observer still reports that once)
+    if (!room.isConnected) return;
     const letterBottom = form.offsetTop + form.offsetHeight, roomHeight = room.clientHeight;
     const usable = mouse.matches && getComputedStyle(form).position === 'absolute' && roomHeight - letterBottom >= MIN_GAP;
     const left = 0, right = room.clientWidth;

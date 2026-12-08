@@ -10,6 +10,11 @@ import '../css/shared.css';
 import '../css/loader.css';
 
 document.documentElement.classList.add('js-ready');
+// A tab opened before a new deploy asks for page files that are gone: load the site afresh once (not in a loop).
+addEventListener('vite:preloadError', event => {
+  try { if (sessionStorage.getItem('holy-merry:reloaded') === __BUILD__) return; sessionStorage.setItem('holy-merry:reloaded', __BUILD__); } catch (error) { return; }
+  event.preventDefault(); location.reload();
+});
 const queries = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, retry: 1, refetchOnWindowFocus: false } } });
 createRoot(document.querySelector('#root')).render(
   <Provider store={store}>

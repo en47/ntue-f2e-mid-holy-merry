@@ -31,3 +31,11 @@ PROFILE=vending node scripts/check-load-speed.mjs vending               # 印出
 | Wish | 6.2 秒 | 5.8 MB |
 | Vending | 5.3 秒 | 4.1 MB |
 | Santa | 4.8 秒 | 3.2 MB |
+
+## 2026-12-08 換頁 Loading 在手機上不見（快取）
+
+錄影（iPhone、LINE 內建瀏覽器）裡換到 Santa、Vending 時沒有紙雕 Loading，直接看到頁面自己的半成品（Santa 只有天空和聖誕老人頭的佔位圖約 8 秒、Vending 只有底色再一塊塊畫出地板約 9 秒），看起來像當掉。
+
+- 原因：`/js/site-loader.js` 是打包外的傳統 script，網址沒有版本號，Firebase 預設快取 1 小時；手機留著上一次部署、還沒有換頁 Loading（`window.holyLoader`）的舊版，所以換頁時什麼都不蓋。頁面網址（`/`、`/santa`…）的 HTML 也是快取 1 小時，部署後可能拿舊 HTML 去要已經不存在的檔案。
+- 修正：`vite.config.js` 打包時在 `site-loader.js` 後面加這次建置的 `?v=`；`firebase.final.json` 讓沒有副檔名的頁面網址一律 `no-cache`（`/_app/` 維持長期快取）；`src/main.jsx` 遇到舊分頁要不到新檔案（`vite:preloadError`）時重新整理一次。
+- 同時修：從 Wish 換頁時信下雪地塗鴉的 ResizeObserver 在頁面拔掉後還量一次，丟出 `offsetTop` 錯誤（`snow-doodle.js` 先看房間還在不在）。

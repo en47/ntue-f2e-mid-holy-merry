@@ -1781,3 +1781,7 @@ node --experimental-vm-modules tests/smoke.mjs
 ## 2026-12-08 換頁 Loading、頭像、手機選單、小 Footer、北極郵局信箱
 
 - 照使用者看過的預覽實作（`docs/MAILBOX.md`）。換頁時蓋上各頁自己的紙雕 Loading，準備好才淡出（修正先出現無樣式頁面的破圖）；右上角頭像與帳號紙卡（六個紙雕頭像，登入者存在 Firestore，只有頭像名稱）；手機選單改成紙卡方格面板；每頁底部一行小 Footer；信箱改成北極郵局場景、通行證、蓋郵戳的信封與打開讀回信。`npm test` 156 項、`npm run test:firebase` 24 項通過；模擬器實測信件與回信、手機直拿與橫放截圖確認。
+
+## 2026-12-08 換頁 Loading 被舊快取吃掉
+
+- 看使用者 18:04 的錄影：換頁沒有 Loading 是手機留著舊版 `site-loader.js`（沒有版本號、快取 1 小時）；改成帶建置版本號、頁面 HTML 不快取、舊分頁要不到檔案時重整一次（`docs/LOAD-SPEED.md`）。順便修 Wish 換頁的 `offsetTop` 錯誤。模擬手機換頁逐格截圖確認 Loading 蓋到頁面準備好；`npm test` 通過。
