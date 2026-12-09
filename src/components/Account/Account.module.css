@@ -40,3 +40,14 @@
 }
 @media (prefers-reduced-motion: no-preference) { .dot { animation: breathe 1.8s ease-in-out infinite alternate; } }
 @keyframes breathe { to { transform: scale(1.18); } }
+/* 手機（直拿、橫拿）沒有頁尾：三個說明連結和年份放在紙卡最下面；電腦與平板留在頁尾，這裡不顯示。 */
+.foot { display: none; }
+@media (max-width: 700px), (max-height: 500px) and (orientation: landscape) {
+  .foot { display: grid; justify-items: center; gap: .1rem; margin: .5rem .2rem 0; padding-top: .5rem; border-top: 1.5px dashed #d9c7a6; color: #6b5a4e; }
+  .notes { display: flex; justify-content: center; gap: .6rem; white-space: nowrap; }
+  .notes button { min-height: 44px; padding: 0 .1rem; border: 0; background: none; color: inherit; font: 600 var(--fs-small) var(--font-body); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .notes button:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; border-radius: 4px; }
+  .year { font-size: var(--fs-small); opacity: .7; }
+}
+/* 手機橫拿畫面很矮：紙卡最後一行是三個連結，年份不放（不然會落在螢幕下緣外）。 */
+@media (max-height: 500px) and (orientation: landscape) { .year { display: none; } }

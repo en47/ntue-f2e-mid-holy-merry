@@ -1,4 +1,5 @@
-// The footer: one small line at the very bottom of every page — the three notes (accessibility, FAQ, contact, in the
+// The footer: one small line at the very bottom of every page on a desktop or tablet (a phone has its notes in the
+// account card instead) — the three notes (accessibility, FAQ, contact, in the
 // paper dialog; Redux ui.info) and the year.
 import { useDispatch } from 'react-redux';
 import { showInfo } from '../../store/uiSlice.js';
@@ -10,8 +11,8 @@ export default function SiteFooter() {
     <footer className={`site-footer ${styles.footer}`} lang="en">
       <button type="button" onClick={note('accessibility')}>Site Accessibility</button><span aria-hidden="true">·</span>
       <button type="button" onClick={note('faq')}>FAQ</button><span aria-hidden="true">·</span>
-      <button type="button" onClick={note('contact')}>Contact us</button><span className={styles.last} aria-hidden="true">·</span>
-      <span className={styles.year}>© 2026 Holy Merry!</span>
+      <button type="button" onClick={note('contact')}>Contact us</button><span aria-hidden="true">·</span>
+      <span>© 2026 Holy Merry!</span>
     </footer>
   );
 }

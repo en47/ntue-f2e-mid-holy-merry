@@ -10,7 +10,7 @@ import PaperArt from '../PaperArt.jsx';
 import { AVATARS, AVATAR_NAMES, PAPER, SMALL, SOFT, sheet } from '../../../js/components/north-pole-art.js';
 import { knownVisitor, useAccount, useAvatar, useMyWishes, useSaveAvatar, useSignIn } from '../../api/mailbox.js';
 import { closeCard, toggleCard } from '../../store/accountSlice.js';
-import { closeMenu } from '../../store/uiSlice.js';
+import { closeMenu, showInfo } from '../../store/uiSlice.js';
 import styles from './Account.module.css';
 
 const CARD = sheet();
@@ -80,6 +80,13 @@ export default function Account() {
                   : <Row icon="google" onClick={session.start}>{session.busy ? '登入中……' : '用 Google 登入'}</Row>}
               </div>
             )}
+            {/* (a phone has no footer: its three notes and the year are at the foot of this card, docs/TAB-BAR.md) */}
+            <div className={styles.foot} lang="en">
+              <div className={styles.notes}>{[['accessibility', 'Site Accessibility'], ['faq', 'FAQ'], ['contact', 'Contact us']].map(([topic, text]) => (
+                <button key={topic} type="button" onClick={() => { dispatch(closeCard()); dispatch(showInfo(topic)); }}>{text}</button>
+              ))}</div>
+              <small className={styles.year}>© 2026 Holy Merry!</small>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
