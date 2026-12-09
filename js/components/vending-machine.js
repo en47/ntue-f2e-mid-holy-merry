@@ -42,6 +42,15 @@ function fading(material, fade) {
 // A phone keeps less in memory for 3D (docs/VENDING-SPEED.md): the little things' pictures (2048 across, four or five
 // to each) are kept at half that on a small screen, a quarter of the memory; at their size there no one can tell.
 const SMALL_SCREEN = matchMedia('(max-width: 760px), (max-height: 500px)').matches, PICTURE = SMALL_SCREEN ? 1024 : 4096, WAIT = 10000;
+// The four little things, parsed and their pictures shrunk once a visit (reading a model is the slowest part of coming
+// back to the market from another page, docs/VENDING-SPEED.md); each time the machine is built it gets its own copy with
+// its own materials, sharing the shapes and pictures (whose graphics-card copies are let go with the machine, and sent
+// again the next time).
+const parsed = new Map();
+function parse(loader, name) {
+  if (!parsed.has(name)) parsed.set(name, loader.loadAsync(`assets/models/${name}-web.glb`).then(({ scene }) => shrink(scene)).catch(error => { parsed.delete(name); throw error; }));
+  return parsed.get(name).then(source => { const model = source.clone(true); model.traverse(node => { if (node.isMesh) node.material = node.material.clone(); }); return model; });
+}
 function shrink(model) {
   const done = new Set();
   model.traverse(node => {
@@ -110,7 +119,7 @@ export function mountMachine(stage, { world, place, onState = () => {}, sound = 
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   // Each little thing as Tripo3D shows it, a little less glossy: none of the metal its texture hints at, a satin finish.
   const matte = model => { model.traverse(node => { if (node.isMesh) { Object.assign(node.material, { metalness: 0, metalnessMap: null, roughness: .72, roughnessMap: null, envMap: room, envMapIntensity: .9 }); node.castShadow = node.receiveShadow = true; node.userData.material = node.material; } }); return model; };
-  const load = name => loader.loadAsync(`assets/models/${name}-web.glb`).then(({ scene: model }) => shrink(matte(model)));
+  const load = name => parse(loader, name).then(matte);
   // Scaled to stand MACHINE.item tall and centred in a holder, which is what moves.
   const fit = model => { const box = new THREE.Box3().setFromObject(model), height = box.getSize(new THREE.Vector3()).y; model.scale.setScalar(MACHINE.item / height); box.setFromObject(model); model.position.sub(box.getCenter(new THREE.Vector3())); const holder = new THREE.Group(); holder.add(model); return holder; };
   const home = id => cells[id].stand.clone().setY(cells[id].stand.y + MACHINE.item / 2);

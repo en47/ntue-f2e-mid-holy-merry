@@ -41,11 +41,21 @@ export function slot() {
   });
   gate = mine; return mine;
 }
+// Boards already cut, kept for the rest of the visit by what is drawn on them: coming back to the market from another
+// page, its paper is ready at once instead of being painted again, a few seconds a phone used to wait behind the loader
+// (docs/VENDING-SPEED.md). Only boards nothing is written on afterwards; at most KEPT_MOST, the oldest let go first, and
+// all of them when the browser says memory is short (a page hidden for good, `pagehide`).
+const kept = new Map(), KEPT_MOST = 80;
+export const forgetCuts = () => kept.clear();
+if (typeof addEventListener === 'function') addEventListener('pagehide', event => { if (!event.persisted) forgetCuts(); });
+export const keptPixels = () => [...kept.values()].reduce((sum, canvas) => sum + canvas.width * canvas.height, 0);
 export async function cut({ box, draw, under }, { paper = PAPER, px = 1024, write } = {}) {
   px = Math.max(16, Math.min(MOST, Math.round(px * DETAIL)));
-  const svg = shape('svg', { viewBox: box.join(' ') });
+  const svg = shape('svg', { viewBox: box.join(' ') }), id = `market-${++cuts}`;
   if (under) under(shape('g', {}, svg));
-  draw(shape('g', paper ? { filter: paperFilter(svg, `market-${++cuts}`, paper) } : {}, svg));
+  draw(shape('g', paper ? { filter: paperFilter(svg, id, paper) } : {}, svg));
+  const key = write ? null : `${px}:${new XMLSerializer().serializeToString(svg).replaceAll(id, 'paper')}`;
+  if (key && kept.has(key)) { const canvas = kept.get(key); kept.delete(key); kept.set(key, canvas); await slot(); return canvas; }
   const image = rasterize(svg);
   await image.decode();
   await slot();
@@ -54,6 +64,7 @@ export async function cut({ box, draw, under }, { paper = PAPER, px = 1024, writ
   const context = canvas.getContext('2d');
   context.drawImage(image, 0, 0, canvas.width, canvas.height);
   if (write) await write(context, canvas.width / box[2], box);
+  if (key) { kept.set(key, canvas); if (kept.size > KEPT_MOST) kept.delete(kept.keys().next().value); }
   return canvas;
 }
 

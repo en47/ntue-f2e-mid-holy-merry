@@ -97,3 +97,6 @@
   .desk .letters { width: 100%; margin: 0; }
   .desk .notice { width: 100%; margin: 0; }
 }
+/* 點擊範圍至少 44px 高：牌子往外延伸一圈看不見的區域；句子裡的連結上下加內距（再用負邊距抵掉，不撐開行高）。 */
+.noneSign::after { content: ''; position: absolute; inset: -6px -4px; }
+.none .empty a { display: inline-block; padding: 13px 2px; margin: -13px 0; }

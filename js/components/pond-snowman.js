@@ -56,7 +56,9 @@ function hipArm(parent) {
   shape('path', { d: 'M147 102C156 98 166 102 165 112C164 121 157 124 153 117C151 112 149 108 147 102Z', fill: MITTEN }, parent);
 }
 // Boots only show once the snowman is out of the water; the front foot turns out, the back foot braces.
-function boots(parent) {
+// (drawn 6 up from where they stood, so their shadow and the paper's own end inside the box, not cut flat at its edge)
+function boots(layer) {
+  const parent = shape('g', { transform: 'translate(0 -6)' }, layer);
   shape('ellipse', { cx: 72, cy: 253, rx: 50, ry: 5, fill: '#8eaab6', opacity: .3 }, parent);
   shape('path', { d: 'M36 210L56 212L54 240L56 252L14 252C8 252 8 240 18 238L36 236Z', fill: BOOT }, parent);
   shape('path', { d: 'M86 212L106 210L112 236L128 240C136 242 136 252 128 252L100 252L96 240Z', fill: BOOT }, parent);

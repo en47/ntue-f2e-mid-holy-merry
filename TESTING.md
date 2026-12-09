@@ -1803,3 +1803,4 @@ node --experimental-vm-modules tests/smoke.mjs
 - 檢查腳本改用新網址與打包版預覽：Firebase 實測 79/79（管理頁改成 React 版）、Santa 全流程、Santa 模型、Game 頁、首頁位置、截圖、載入速度（六頁 1.8～4.7 秒）通過；8 支 Santa 分段腳本停在 12/3 簡化前的解謎步驟，待重寫。
 - 手機底部分頁列（`docs/TAB-BAR.md`）：直拿六頁全放、英文；畫室、Santa 屋內、打字時收起；各頁滿版高度扣掉分頁列。
 - `npm test` 通過（smoke 新增分頁列一組；node:test 156 項）。
+- 同日：老師回饋收尾。手機拿掉頁尾（連結移到帳號紙卡）；小按鈕點擊範圍加大到 44px（Wish 的門、郵票、同意勾選，信箱空狀態的牌子與連結，Santa 鍵盤清單）；首頁池塘的靴子不再被切（`check-home-clip` 三種寬度無裁切）；回到市集的 Loading 縮短約三分之一（`docs/VENDING-SPEED.md`）。`npm test` 通過。

@@ -1,5 +1,5 @@
-.wish-letter label.wish-public-choice { display:flex;align-items:flex-start;gap:.45rem;margin:.45rem 0 0;font: var(--fs-small)/1.55 var(--font-body);color:#786a56; }
-.wish-letter .wish-public-choice input { width:16px;height:16px;flex:0 0 16px;padding:0;margin:.05rem 0 0;appearance:auto;accent-color:#9f5147; }
+.wish-letter label.wish-public-choice { display:flex;align-items:flex-start;gap:.45rem;min-height:44px;padding-top:.6rem;box-sizing:border-box;margin:-.15rem 0 0;font: var(--fs-small)/1.55 var(--font-body);color:#786a56; }
+.wish-letter .wish-public-choice input { width:20px;height:20px;flex:0 0 20px;padding:0;margin:.05rem 0 0;appearance:auto;accent-color:#9f5147; }
 .tree-envelope-targets { position:absolute;inset:0;z-index:4;pointer-events:none; }
 .tree-envelope-hit { position:absolute;transform:translate(-50%,-50%);pointer-events:auto;padding:0;border:0;border-radius:0;background:transparent;cursor:pointer;touch-action:pan-y; }
 .tree-envelope-hit:focus-visible { outline:2px dashed #a65446;outline-offset:2px; }
