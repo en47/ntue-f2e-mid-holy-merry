@@ -267,13 +267,14 @@ export function mountScene(host, front) {
   const flakes = element('div', 'market-flakes', front);
   for (let i = 0; i < 7; i++) { const flake = element('i', 'market-flake', flakes); flake.style.left = `${30 + (i * 37 + 11) % 44}%`; flake.style.setProperty('--delay', `${-((i * 1.9) % 12)}s`); flake.style.setProperty('--drift', `${(i % 3 - 1) * 18}px`); }
 
-  // The view: where the eye is, which way it looks. A phone held upright is too narrow to take the square in at once:
+  // The view: where the eye is, which way it looks. A phone or a tablet held upright is too narrow to take the square in
+  // at once (the whole street, shrunk to its width, was a strip between an empty sky and an empty pavement):
   // it sees it in two stops, the machine (with its lamp and chalkboard) and the Advent House, each drawn in until it fills
   // the width as the other pages' pictures do, a little below the middle (the title sits above); a swipe or ‹ › turns
   // from one to the other (`turn`, vending.js), sweeping past the lane, its stalls and elves on the way (a stop of its own
   // there had nothing to look at). Never the whole square shrunk to a phone's width. The house fills more of it (its
   // slant makes its width read wider than it looks). A wider screen sees it all from the one view.
-  const STOPS = [[LAMP_AT, MACHINE_AT, EASEL_AT], [HOUSE_AT]], FILLS = [.84, 1.05], UPRIGHT = .8, TURN = 1400;
+  const STOPS = [[LAMP_AT, MACHINE_AT, EASEL_AT], [HOUSE_AT]], FILLS = [.84, 1.05], UPRIGHT = .95, TURN = 1400;
   const upright = () => camera.aspect < UPRIGHT;
   // `at`: where between the two stops a phone's view is (0 the machine, 1 the house; a little past either end while a
   // finger pulls it there). The angle, tilt and lens run smoothly between the two stops' own.

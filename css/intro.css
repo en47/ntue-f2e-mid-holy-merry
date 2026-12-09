@@ -209,6 +209,10 @@ html.intro-document { scrollbar-gutter:stable; }
  .intro-story { line-height:1.85; }
  .intro-book { min-height:490px; }
 }
+/* 平板直拿：畫面很高，書跟著變高（封面與翻開的兩頁都更大），不再是中間一小本、上下大片留白。 */
+@media (min-width:701px) and (max-width:1024px) and (orientation:portrait) {
+ .intro-book { min-height:min(54svh,620px); }
+}
 @media (max-width:1240px) { .intro-bg-side { display:none; } }
 /* 內容欄貼近視窗時，捲軸讓開燈塔，地圖跟著縮小。 */
 @media (min-width:701px) and (max-width:1240px) {

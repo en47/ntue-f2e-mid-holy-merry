@@ -190,7 +190,7 @@
 @media (max-width: 760px) {
   .vending { --street: calc(100vw / 1.25); height: var(--street); }
   /* 直拿：跟前四頁一樣，市集填滿螢幕（扣掉上方的標題列），一次看一段，標題固定在上方置中。 */
-  @media (orientation: portrait) { .vending { --street: max(540px, calc(100svh - var(--tabbar, 0px) - 90px)); } }
+  @media (orientation: portrait) { .vending { --street: max(500px, calc(100svh - var(--tabbar, 0px) - 90px)); } }
   .vending.is-returning { height: auto; min-height: 1240px; }
   /* 在畫室裡：畫室排進頁面裡，頁面高度跟著畫室走。 */
   .vending[data-mode="workshop"]:not(.is-returning) { height: auto; min-height: 0; }
@@ -221,8 +221,8 @@
 .market-turns { position: absolute; inset: 0; z-index: 8; pointer-events: none; }
 .market-turns[hidden], .market-turn[hidden] { display: none; }
 .market-turn { position: absolute; top: 62%; display: flex; align-items: center; gap: .15rem; min-height: 44px; padding: .35rem .7rem; border: 0; border-radius: 12px; translate: 0 -50%; color: #5b3d2e; font: 700 var(--fs-small) var(--font-body); cursor: pointer; pointer-events: auto; filter: drop-shadow(0 3px 2px #3a261b40); -webkit-tap-highlight-color: transparent; }
-/* 手機直拿：手指左右拖曳轉動市集（vending-scene.js），上下拖曳照常捲動頁面。 */
-@media (max-width: 760px) and (orientation: portrait) { .vending-scene { touch-action: pan-y; } }
+/* 手機與平板直拿：手指左右拖曳轉動市集（vending-scene.js），上下拖曳照常捲動頁面。 */
+@media (max-width: 1100px) and (orientation: portrait) { .vending-scene { touch-action: pan-y; } }
 .market-turn.is-left { left: 10px; } .market-turn.is-right { right: 10px; }
 .market-turn svg { width: 18px; height: 18px; fill: none; stroke: #b5443c; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
 .market-turn-name { white-space: nowrap; }

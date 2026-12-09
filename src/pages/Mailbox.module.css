@@ -100,3 +100,10 @@
 /* 點擊範圍至少 44px 高：牌子往外延伸一圈看不見的區域；句子裡的連結上下加內距（再用負邊距抵掉，不撐開行高）。 */
 .noneSign::after { content: ''; position: absolute; inset: -6px -4px; }
 .none .empty a { display: inline-block; padding: 13px 2px; margin: -13px 0; }
+/* 手機：沒有信的時候收緊一點，通行證、空郵筒和那句「信箱還是空的」一起出現在畫面裡，不再各隔一大段空白。 */
+@media (max-width: 700px) {
+  .pass { margin-bottom: 1rem; }
+  .none { gap: .2rem; padding: 0 0 .6rem; }
+  .noneArt { margin-top: -1.4rem; }
+  .village { margin-top: .6rem; }
+}
