@@ -278,6 +278,11 @@
 @media (max-width: 700px) {
   .cabin { height: max(560px, calc(100svh - var(--tabbar, 0px) - 86px)); }
 }
+/* 手機直拿：村莊剛好填滿標題列和分頁列之間（不再有一截躲在分頁列後面），下面不接頁尾場景（村莊本身就是雪地，跟 Vending 一樣）。 */
+@media (max-width: 700px) and (orientation: portrait) {
+  .cabin { height: max(420px, calc(100svh - var(--tabbar, 0px) - 86px)); }
+  .santa-page .page-foreground { display: none; }
+}
 /* 壁爐：柴籃上的紙雕木柴（拖進爐口，或按一下直接放）、風箱握把、拖近時爐口的暖光，和添柴時飄起的火星。 */
 .hearth-log { position: absolute; z-index: 2; padding: 0; border: 0; border-radius: 10px; background: none; cursor: grab; touch-action: none; pointer-events: auto; filter: drop-shadow(0 5px 4px #3b2a2440); transition: translate .3s ease, scale .3s ease, opacity .3s ease; }
 .hearth-log .art-layer { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -1555,6 +1560,8 @@ html.theatre-open { overflow: hidden; }
 /* 郵筒在畫面外（手機推近時）：信封停在那一側的邊緣，旁邊一個小紙箭頭指向郵筒。 */
 .mail-marker[data-edge]:not([data-edge=""])::after { content: ''; position: absolute; top: 50%; width: 0; height: 0; border-block: 7px solid transparent; translate: 0 -50%; }
 .mail-marker[data-edge="left"]::after { left: -9px; border-right: 9px solid #b5443c; }
+.mail-marker[data-edge="beside"] { translate: -50% -50%; }
+.mail-marker[data-edge="beside"]::after { content: ''; position: absolute; top: 50%; left: -9px; width: 0; height: 0; border-block: 7px solid transparent; border-right: 9px solid #b5443c; translate: 0 -50%; }
 .mail-marker[data-edge="right"]::after { right: -9px; border-left: 9px solid #b5443c; }
 
 /* 標線：釘著的小紙條寫怎麼操作，紅鉛筆虛線連到要操作的東西，尾端一個點（docs/SANTA-GUIDES.md）。 */

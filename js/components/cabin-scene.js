@@ -22,7 +22,7 @@ const RETURN_AFTER = 1600, PAPER_EDGE = 0xefe1c4, STONE = 0xd9d1c3, SNOWFIELD = 
 // (`tallHeading`) so the board, the page's title, is whole. It may turn a quarter circle either way. Inside, it stands a few steps
 // in from the door and turns all the way round, up to the rafters and down to the rug.
 const VIEWS = {
-  outside: { eye: [0, 2.2, 11.5], heading: 0, tallHeading: .1, pitch: .05, tallPitch: .07, span: 56, tallSpan: 33, fov: 36, tallFov: 76, turn: Math.PI / 2, minPitch: -.12, maxPitch: .3 },
+  outside: { eye: [0, 2.2, 11.5], heading: 0, tallHeading: .1, pitch: .05, tallPitch: .03, span: 56, tallSpan: 30, fov: 36, tallFov: 76, turn: Math.PI / 2, minPitch: -.12, maxPitch: .3 },
   inside: { eye: INSIDE.eye, heading: INSIDE.heading, tallHeading: INSIDE.tallHeading, pitch: INSIDE.pitch, tallPitch: INSIDE.tallPitch, span: 92, fov: 58, tallFov: 80, turn: Infinity, minPitch: -1.1, maxPitch: 1.1 },
 };
 // Each corner of the yard is a view of its own: the camera steps up to it and holds still while you play there. `aside`

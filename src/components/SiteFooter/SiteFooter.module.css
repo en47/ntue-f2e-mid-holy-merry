@@ -2,3 +2,5 @@
 .footer { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .3rem .55rem; padding: .9rem 1rem 1.3rem; color: var(--muted); font-size: var(--fs-small); opacity: .85; }
 .footer button { min-height: 32px; padding: .2rem; color: inherit; font: inherit; background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .footer button:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; border-radius: 4px; }
+/* 手機：年份自己一行，前面不留一個掛在行尾的點。 */
+@media (max-width: 600px) { .last { display: none; } .year { flex-basis: 100%; text-align: center; } }

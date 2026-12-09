@@ -90,6 +90,9 @@ export default function Mailbox() {
       <Scene />
       <p className={styles.lead}>寄給聖誕老人的信，和他的回信，都在北極郵局替你保管。</p>
       {who.isError && <p className={styles.empty}>現在連不上北極郵局，請稍後再試。</p>}
+      {/* (a desktop lays the pass beside the letters, kept in view as they scroll; a phone keeps them one under the other) */}
+      <div className={styles.desk}>
+      <div className={styles.side}>
       {who.data && <Pass who={who.data} avatar={avatar} session={session} />}
       <AnimatePresence>{session.notice && (
         <motion.div className={styles.notice} role="alert" initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
@@ -97,6 +100,7 @@ export default function Mailbox() {
           <div className={styles.noticeActions}>{session.confirmLabel && <button type="button" className={styles.go} disabled={session.busy} onClick={session.confirm}>{session.confirmLabel}</button>}<button type="button" className={styles.quiet} onClick={session.dismiss}>{session.confirmLabel ? '先不要' : '好'}</button></div>
         </motion.div>
       )}</AnimatePresence>
+      </div>
       <section className={styles.letters} aria-label="我的信">
         {(who.isLoading || letters.isLoading) && <p className={styles.empty}>正在打開信箱……</p>}
         {letters.isError && <p className={styles.empty}>信件讀不出來，請稍後再試。</p>}
@@ -108,6 +112,7 @@ export default function Mailbox() {
         )}
         {letters.data?.map((wish, index) => <Envelope key={wish.id} wish={wish} index={index} open={opened === wish.id} onToggle={() => toggle(wish)} />)}
       </section>
+      </div>
       <PaperArt box="0 0 1600 160" draw={villageStrip} paper={SOFT} fit="xMidYMax slice" className={styles.village} />
     </main>
   );

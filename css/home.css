@@ -266,6 +266,10 @@
   .christmas-letter.right.is-visible { transform: perspective(800px) translateX(-50%) rotateY(0) rotate(1deg); }
   .letter-body { min-height: 230px; padding: 3rem 2.5rem 2.3rem; }
 }
+/* 手機直拿：首頁剛好是標題列和分頁列之間的一個畫面，兩顆按鈕在第一眼就看得到（原本最少 640px，按鈕被擠到第二個畫面）。 */
+@media (max-width: 600px) and (orientation: portrait) {
+  .storybook { min-height: 500px; --stage-h: clamp(500px, calc(100svh - var(--tabbar, 0px) - 85px), 960px); }
+}
 @media (prefers-reduced-motion: reduce) {
   .storybook.title-ready .storybook-title, .title-motion, .title-letter, .countdown, .story-tagline, .storybook.title-ready .story-tagline { animation: none; }
   .christmas-letter, .letter-body, .paper-button, .button-art, .paper-button > span, .replay { transition: none; }

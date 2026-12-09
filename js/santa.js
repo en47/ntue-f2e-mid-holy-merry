@@ -154,8 +154,12 @@ export function mount() {
       const box = stage.dataset.view === 'outside' ? cabin?.sheetRect('mailbox', [.3, .15, .7, .15]) : null;
       // (out to one side, as on a phone drawn in on the cabin: it waits at that edge, pointing the way, and still opens it)
       const shown = Boolean(box && box.top > 0 && box.top < stage.clientHeight), x = box ? box.left + box.width / 2 : 0, edge = 34, side = x < edge ? 'left' : x > stage.clientWidth - edge ? 'right' : '';
-      marker.hidden = !shown; marker.dataset.edge = side;
-      if (shown) Object.assign(marker.style, { left: `${Math.min(stage.clientWidth - edge, Math.max(edge, x))}px`, top: `${side ? stage.clientHeight * .56 : box.top}px` });
+      // (a phone held upright: the cabin's name board stands right over the mailbox, so the envelope waits beside it instead,
+      // pointing back at it)
+      const beside = !side && stage.clientWidth < stage.clientHeight && stage.clientWidth < 560;
+      marker.hidden = !shown; marker.dataset.edge = beside ? 'beside' : side;
+      if (shown && beside) Object.assign(marker.style, { left: `${box.left + box.width + 34}px`, top: `${box.top + 44}px` });
+      else if (shown) Object.assign(marker.style, { left: `${Math.min(stage.clientWidth - edge, Math.max(edge, x))}px`, top: `${side ? stage.clientHeight * .56 : box.top}px` });
       frame = requestAnimationFrame(follow);
     };
     const tell = () => { if (!told) { told = true; status.textContent = WELCOME_LINES.flat().join(''); } };
