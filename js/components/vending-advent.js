@@ -26,7 +26,7 @@ const KEY = 'holy-merry:vending:advent', DAYS = 24, DEG = Math.PI / 180;
 export const HOUSE = { at: [PLACE.at[0], 0, PLACE.at[1]], turn: PLACE.turn };
 // (Its drawing stands 1612 of its units from the cobbles to the top of its star; everything that moves or lies by it is
 // sized against that, K the house's size against the first one made.)
-const UNIT = PLACE.height / 1612, K = UNIT / .00175, DEEP = WALL_BOX[2] * UNIT, PULL = .26 * K, BOX_DEPTH = .24 * K, NEAR = { top: -20, bottom: FLOOR + 10, across: 780 };
+const UNIT = PLACE.height / 1612, K = UNIT / .00175, DEEP = WALL_BOX[2] * UNIT, PULL = .26 * K, BOX_DEPTH = .24 * K, NEAR = { top: -140, bottom: FLOOR + 10, across: 780 };
 const PAPER = { scale: 1.6, grain: .45, shadow: .26 }, SMALL = { scale: .5, grain: .45, shadow: .3 };
 // The house's outline on its front (for a touch on it): the gable, the cabinet and its base, what stands at its feet.
 const OUTLINE = [[500, -160], [1070, 440], [1000, 470], [990, 1470], [-170, 1470], [-130, 1280], [0, 470], [-70, 440]];
