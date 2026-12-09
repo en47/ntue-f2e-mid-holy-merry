@@ -19,3 +19,15 @@
   .header :global(.brand-small) { display: none; }
   .header :global(.brand-mark) { width: 30px; height: 33px; }
 }
+/* 電腦與平板：標題列跟下面的畫面一樣寬（Logo 對齊畫面左緣），吊牌選單和頭像一起靠右。 */
+@media (min-width: 701px) and (min-height: 501px), (min-width: 701px) and (orientation: portrait) {
+  .header :global(.header-inner) { width: min(1440px, calc(100% - 2rem)); }
+  .header :global(.site-nav) { margin-left: auto; }
+}
+/* 平板（例如 iPad 直拿 820px）：六張吊牌加頭像原本會擠出螢幕；收起 Logo 下的小字，吊牌依寬度縮小、字小一級。 */
+@media (min-width: 701px) and (max-width: 1099px) and (min-height: 501px), (min-width: 701px) and (max-width: 1099px) and (orientation: portrait) {
+  .header :global(.header-inner) { gap: 1rem; }
+  .header :global(.brand-small) { display: none; }
+  .header :global(.site-nav.is-strung) { --tag-width: min(96px, calc((100vw - 2rem - 330px) / 6 - .3rem)); gap: .3rem; }
+  .header :global(.site-nav.is-strung .nav-label) { font-size: var(--fs-small); }
+}
