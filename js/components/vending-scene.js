@@ -264,18 +264,27 @@ export function mountScene(host, front) {
   // slant makes its width read wider than it looks). A wider screen sees it all from the one view.
   const STOPS = [[LAMP_AT, MACHINE_AT, EASEL_AT], [HOUSE_AT]], FILLS = [.84, 1.05], UPRIGHT = .8, TURN = 1400;
   const upright = () => camera.aspect < UPRIGHT;
-  let stop = 0;
-  function rest() {
-    const base = lens(camera.aspect, LENS), group = upright() ? STOPS[stop] : null;
-    if (!group) return { eye: [...VIEW.eye], heading: VIEW.heading, pitch: VIEW.pitch, fov: base / DEG };
+  // `at`: where between the two stops a phone's view is (0 the machine, 1 the house; a little past either end while a
+  // finger pulls it there). The angle, tilt and lens run smoothly between the two stops' own.
+  let at = 0, slide = null, drag = null;
+  function restOf(index) {
+    const base = lens(camera.aspect, LENS), group = STOPS[index];
     const [ex, ey, ez] = VIEW.eye; let low = Infinity, high = -Infinity, top = 0, far = 0;
     for (const { at: [x, z], width, height } of group) {
       const dx = x - ex, dz = z - ez, flat = Math.hypot(dx, dz), middle = Math.atan2(dx, -dz), half = Math.atan(width / 2 / flat);
       low = Math.min(low, middle - half); high = Math.max(high, middle + half); top = Math.max(top, height); far = Math.max(far, flat);
     }
-    const fov = Math.min(base, Math.max(8 * DEG, 2 * Math.atan(Math.tan((high - low) / FILLS[stop] / 2) / camera.aspect)));
+    const fov = Math.min(base, Math.max(8 * DEG, 2 * Math.atan(Math.tan((high - low) / FILLS[index] / 2) / camera.aspect)));
     return { eye: [ex, ey, ez], heading: (low + high) / 2, pitch: Math.atan2(ey - top / 2, far) - Math.atan(.18 * Math.tan(fov / 2)), fov: fov / DEG };
   }
+  function rest() {
+    if (!upright()) return { eye: [...VIEW.eye], heading: VIEW.heading, pitch: VIEW.pitch, fov: lens(camera.aspect, LENS) / DEG };
+    const [a, b] = [restOf(0), restOf(1)], mix = (x, y) => x + (y - x) * at;
+    return { eye: a.eye, heading: mix(a.heading, b.heading), pitch: mix(a.pitch, b.pitch), fov: mix(a.fov, b.fov) };
+  }
+  // The view put where `at` says (on a phone, in the street).
+  function settleView() { const view = rest(); heading = view.heading; pitch = view.pitch; camera.fov = view.fov; camera.updateProjectionMatrix(); }
+  const stopNow = () => (slide ? slide.to : at) >= .5 ? 1 : 0;
   const home = () => { const { eye: at, heading: h, pitch: p } = rest(); return { eye: at, heading: h, pitch: p }; };
   const eye = new THREE.Vector3(), look = new THREE.Vector3();
   let heading = VIEW.heading, pitch = VIEW.pitch, mode = 'street', trip = null;
@@ -284,7 +293,7 @@ export function mountScene(host, front) {
     const width = host.clientWidth || 1, height = host.clientHeight || 1, aspect = width / height;
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, sharpest)); renderer.setSize(width, height, false);
     camera.aspect = aspect;
-    if (mode === 'street' && !trip) { const view = rest(); camera.fov = view.fov; heading = view.heading; pitch = view.pitch; }
+    if (mode === 'street' && !trip && !slide && !drag) { const view = rest(); camera.fov = view.fov; heading = view.heading; pitch = view.pitch; }
     camera.updateProjectionMatrix();
   }
   function place() {
@@ -310,6 +319,11 @@ export function mountScene(host, front) {
       eye.set(...pose.eye); heading = pose.heading; pitch = pose.pitch;
       if (trip.zoom) { const t = u < .5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2; camera.fov = trip.zoom[0] + (trip.zoom[1] - trip.zoom[0]) * t; camera.updateProjectionMatrix(); }
       if (u < 1) more = true; else { const done = trip.done; trip = null; done(); }
+    }
+    if (slide) {
+      const u = Math.min(1, Math.max(0, (now - slide.start) / slide.length)), t = 1 - (1 - u) ** 3;
+      at = slide.from + (slide.to - slide.from) * t; settleView();
+      if (u < 1) more = true; else { const then = slide.then; slide = null; then?.(); }
     }
     for (const mover of movers) if (mover(dt, clock)) more = true; else movers.delete(mover);
     if (!motion.matches) {
@@ -344,8 +358,51 @@ export function mountScene(host, front) {
 
   wake();
 
+  // A slide of `at` to `to` (easing out), then `then`; at once under reduced motion.
+  function slideTo(to, length, then) {
+    if (motion.matches) { slide = null; at = to; settleView(); wake(); then?.(); return; }
+    slide = { from: at, to, start: performance.now(), length, then }; trip = null; wake();
+  }
+  // While a finger drags, the picture is drawn at 1× (a phone's graphics do half the work, and nothing shows it while it
+  // moves); sharp again once the view settles.
+  function blurWhileDragging(on) { renderer.setPixelRatio(on ? 1 : Math.min(devicePixelRatio || 1, sharpest)); renderer.setSize(host.clientWidth || 1, host.clientHeight || 1, false); }
+  // A phone held upright: a finger dragged sideways across the square turns the view with it (an up-and-down drag is the
+  // page's own scroll); past either end it gives a little, like paper. Let go, it settles at the nearer stop, or at the
+  // one a quick flick points to.
+  const GIVE = .3, FLICK = .45;
+  function pull(dx) {
+    const [a, b] = [restOf(0), restOf(1)], span = b.heading - a.heading || 1;
+    const across = 2 * Math.atan(Math.tan(camera.fov * DEG / 2) * camera.aspect);
+    drag.raw -= dx / (host.clientWidth || 1) * across / span;
+    at = drag.raw < 0 ? drag.raw * GIVE : drag.raw > 1 ? 1 + (drag.raw - 1) * GIVE : drag.raw;
+    settleView(); wake();
+  }
+  function letGo() {
+    const speed = drag.speed; drag = null;
+    const to = Math.abs(speed) > FLICK ? (speed < 0 ? 1 : 0) : at >= .5 ? 1 : 0;
+    slideTo(to, 320 + 380 * Math.min(1, Math.abs(to - at)), () => { blurWhileDragging(false); wake(); });
+  }
+  on(host, 'pointerdown', event => {
+    if (event.pointerType !== 'touch' || !upright() || mode !== 'street' || trip || !api.draggable()) return;
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, last: event.clientX, time: performance.now(), speed: 0, live: false, raw: at };
+  });
+  on(host, 'pointermove', event => {
+    if (!drag || event.pointerId !== drag.id) return;
+    if (!drag.live) {
+      const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
+      if (Math.hypot(dx, dy) < 8) return;
+      if (Math.abs(dx) < Math.abs(dy) * 1.2) { drag = null; return; }
+      drag.live = true; slide = null; drag.raw = at; drag.last = event.clientX; blurWhileDragging(true); try { host.setPointerCapture(event.pointerId); } catch { /* a pointer the browser no longer has */ }
+    }
+    const now = performance.now(), dx = event.clientX - drag.last;
+    drag.speed = dx / Math.max(1, now - drag.time) * .6 + drag.speed * .4; drag.last = event.clientX; drag.time = now;
+    pull(dx);
+  });
+  const end = event => { if (!drag || event.pointerId !== drag.id) return; if (drag.live) letGo(); else drag = null; };
+  on(host, 'pointerup', end); on(host, 'pointercancel', end);
+
   const point = new THREE.Vector3();
-  return {
+  const api = {
     host, scene, camera, renderer, keep: { textures, materials, geometries }, texture, wake,
     get mode() { return mode; },
     // Where a point of the square shows on the page, in px from the market's corner, and how far ahead of the eye it is.
@@ -390,20 +447,26 @@ export function mountScene(host, front) {
     },
     // The phone's stops: which one it is at, how many there are (one on a wider screen), and a turn to the next one
     // either way (it says which stop it ends at).
-    get stop() { return upright() ? stop : 0; },
+    get stop() { return upright() ? stopNow() : 0; },
     get stops() { return upright() ? STOPS.length : 1; },
+    // To the other stop (‹ ›, or a key): the view slides over, past the lane, and settles.
     turn(by) {
-      if (!upright() || mode !== 'street') return this.stop;
-      const next = Math.max(0, Math.min(STOPS.length - 1, stop + by)); if (next === stop) return stop;
-      const from = { eye: camera.position.toArray(), heading, pitch }, before = camera.fov; stop = next; const view = rest();
-      if (motion.matches) { heading = view.heading; pitch = view.pitch; camera.fov = view.fov; camera.updateProjectionMatrix(); trip = null; wake(); return stop; }
-      trip = { from, to: home(), back: true, start: performance.now(), length: TURN, done: () => {}, zoom: [before, view.fov] };
-      wake(); return stop;
+      if (!upright() || mode !== 'street' || drag) return this.stop;
+      const next = Math.max(0, Math.min(STOPS.length - 1, stopNow() + by)); if (next === stopNow() && !slide) return next;
+      slideTo(next, TURN); return next;
     },
+    // On opening: the view leans a little toward the house and back, so a phone sees there is more to either side.
+    peek() {
+      if (!upright() || mode !== 'street' || drag || slide || at !== 0 || motion.matches) return;
+      slideTo(.22, 650, () => slideTo(0, 750));
+    },
+    // Whether a finger may drag the view now (the page says: not at the machine, the house, or in the workshop).
+    draggable: () => true,
     destroy() {
       disposed = true; cancelAnimationFrame(ticking); clearTimeout(idle); clearTimeout(lateLight); events.abort(); resizing.disconnect(); watch.disconnect();
       textures.forEach(map => map.dispose()); materials.forEach(material => material.dispose()); geometries.forEach(geometry => geometry.dispose());
       renderer.dispose(); renderer.forceContextLoss?.(); renderer.domElement.remove(); front.replaceChildren();
     },
   };
+  return api;
 }

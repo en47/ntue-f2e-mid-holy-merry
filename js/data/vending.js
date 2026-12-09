@@ -55,7 +55,7 @@ export const VENDING = {
   // Walking up to the machine from the street, and back.
   near: '走近販賣機，選一樣來拉', away: '回到市集',
   // A phone held upright: the arrows that turn the view along the square.
-  turnLeft: '往左看', turnRight: '往右看', lookAround: '左右滑動，看看四周',
+  turnLeft: '轉回販賣機', turnRight: '轉到降臨曆小屋', toMachine: '販賣機', toHouse: '降臨曆',
   // The paper tag at the machine saying what to do next (shown, not read out: the status says it in full).
   next: { idle: '先選一樣', chosen: '往下拉到底', ready: '點這裡去上色' },
 };

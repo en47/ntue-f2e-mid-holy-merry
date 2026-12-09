@@ -974,6 +974,12 @@ await test('手機底部分頁列（12/9）：直拿時六頁全放（英文、�
   assert.ok(style.includes('.bar { display: none; }') && style.includes('@media (max-width: 700px) and (orientation: portrait)') && header.includes('.header .toggle.toggle { display: none; }') && shared.includes('body[data-tabbar="away"] { --tabbar: 0px; }') && shared.includes('bottom: calc(.25rem + var(--tabbar))'), 'Upright phones only, in place of the menu button; the music button sits above it');
   for (const [name, count] of [['css/home.css', 4], ['css/santa.css', 2], ['css/vending.css', 2], ['css/vending-studio.css', 1], ['css/wish.css', 2], ['css/game-hero.css', 1], ['css/intro.css', 3]]) assert.ok(((await read(name)).match(/100svh - var\(--tabbar, 0px\)/g) ?? []).length >= count, `${name}: the page's height leaves the bar's room`);
 });
+await test('Vending 手機直拿（12/9）：販賣機與降臨曆兩段，手指拖曳轉動、放開自動鎖定（過一半或快速甩就換），寫著目的地的紙牌，進場偷看一眼；電腦版不能拖', async () => {
+  const read = name => fs.readFile(path.join(project, name), 'utf8');
+  const [scene, entry, css] = await Promise.all(['js/components/vending-scene.js', 'js/vending.js', 'css/vending.css'].map(read));
+  assert.ok(scene.includes('const STOPS = [[LAMP_AT, MACHINE_AT, EASEL_AT], [HOUSE_AT]]') && scene.includes("if (event.pointerType !== 'touch' || !upright()") && scene.includes('Math.abs(speed) > FLICK ? (speed < 0 ? 1 : 0) : at >= .5 ? 1 : 0') && scene.includes('if (Math.abs(dx) < Math.abs(dy) * 1.2) { drag = null; return; }'), 'Two stops; a finger (never a mouse) drags sideways, an up-and-down drag scrolls; let go, it settles by half-way or a flick');
+  assert.ok(scene.includes('function blurWhileDragging(on)') && scene.includes('peek() {') && entry.includes('world.draggable = () => !atMachine && shop.hidden') && entry.includes("words.className = 'market-turn-name'") && css.includes('.vending-scene { touch-action: pan-y; }'), 'Drawn at 1× while dragged; a peek on opening; tags that say where they lead; the page still scrolls');
+});
 await test('Santa 12/25 是聖誕季的收尾日：加入是見習、四件收尾工作、留下是簽明年的夜班；不再說平安夜前收到或明天早上出發', async () => {
   const read = name => fs.readFile(path.join(project, name), 'utf8');
   const components = (await fs.readdir(path.join(project, 'js/components'))).filter(name => name.startsWith('cabin-') && !name.startsWith('cabin-advent')).map(name => `js/components/${name}`);

@@ -10,7 +10,6 @@
 // is worked. Under reduced motion all of it simply comes and goes.
 import { mountTitleArt } from './components/title-art.js';
 import { paperLayer } from './components/paper-art.js';
-import { lookArrows } from './components/paper-props.js';
 import { SIGN_VIEW, signBoard } from './components/vending-plaza-art.js';
 import { mountCabinPaper } from './components/cabin-paper.js';
 import { createSound } from './components/cabin-sound.js';
@@ -93,38 +92,18 @@ export function mount({ studio } = {}) {
   }
   lift.addEventListener('click', up); shut.addEventListener('click', away);
   listen(document, 'keydown', event => { if (event.key === 'Escape' && atMachine && shop.hidden && !event.defaultPrevented) { event.preventDefault(); away(); } });
-  // A phone held upright sees the square a part at a time (vending-scene.js `turn`): two paper arrows at its sides turn
-  // the view to the next part, the machine first; one leads nowhere at either end. Not while at the machine or the house.
+  // A phone held upright sees the square a part at a time (vending-scene.js `turn`): a paper tag at the side says what lies
+  // that way (降臨曆 ›, ‹ 販賣機) and turns the view there; a finger may drag it there too. Not while at the machine or
+  // the house.
   const turns = document.createElement('div'); turns.className = 'market-turns'; turns.hidden = true; market.append(turns);
-  const turnButtons = [[-1, 'left', VENDING.turnLeft, 'M16 5 8 13l8 8'], [1, 'right', VENDING.turnRight, 'M10 5l8 8-8 8']].map(([by, side, label, d]) => {
+  const turnButtons = [[-1, 'left', VENDING.turnLeft, VENDING.toMachine, 'M16 5 8 13l8 8'], [1, 'right', VENDING.turnRight, VENDING.toHouse, 'M10 5l8 8-8 8']].map(([by, side, label, name, d]) => {
     const button = document.createElement('button'); button.type = 'button'; button.className = `market-turn is-${side}`; button.setAttribute('aria-label', label);
-    const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    icon.setAttribute('viewBox', '0 0 26 26'); icon.setAttribute('aria-hidden', 'true'); path.setAttribute('d', d); icon.append(path); button.append(icon);
+    const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), path = document.createElementNS('http://www.w3.org/2000/svg', 'path'), words = document.createElement('span');
+    icon.setAttribute('viewBox', '0 0 26 26'); icon.setAttribute('aria-hidden', 'true'); path.setAttribute('d', d); icon.append(path); words.className = 'market-turn-name'; words.textContent = name; words.setAttribute('aria-hidden', 'true');
+    if (by < 0) button.append(icon, words); else button.append(words, icon);
     button.addEventListener('click', () => { if (!world) return; world.turn(by); sound?.play('whoosh'); showTurns(); });
     turns.append(button); return button;
   });
-  // A phone held upright also turns the square by a swipe across it, as Santa's page does (a tap still walks up to the
-  // machine or the house; an up-and-down swipe still scrolls the page). Each time the page opens, once the loader has
-  // gone, two paper arrows under the view say so; a touch, or a few seconds, puts them away.
-  let swipe = null;
-  const turnable = () => world && world.stops > 1 && world.mode === 'street' && !atMachine && shop.hidden && page.dataset.view !== 'advent';
-  listen(market, 'touchstart', event => { swipe = event.touches.length === 1 ? { x: event.touches[0].clientX, y: event.touches[0].clientY } : null; }, { passive: true });
-  listen(market, 'touchend', event => {
-    if (!swipe) return; const [{ clientX, clientY }] = event.changedTouches, dx = clientX - swipe.x, dy = clientY - swipe.y; swipe = null;
-    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.4 || !turnable()) return;
-    const before = world.stop; if (world.turn(dx < 0 ? 1 : -1) !== before) sound?.play('whoosh'); showTurns();
-  }, { passive: true });
-  const LOOK_FOR = 3200;
-  function lookAround() {
-    if (!world || world.stops < 2) return;
-    const hint = document.createElement('div'), art = document.createElement('span'), words = document.createElement('span');
-    hint.className = 'market-look'; hint.setAttribute('aria-hidden', 'true'); art.className = 'market-look-art'; words.className = 'market-look-words'; words.textContent = VENDING.lookAround;
-    hint.append(art, words); market.append(hint); paperLayer(art, '0 0 120 56', '', lookArrows, { paper: { scale: .3, grain: .45, shadow: .3 }, eager: true });
-    let gone = false;
-    const away = () => { if (gone) return; gone = true; clearTimeout(timer); hint.classList.add('is-gone'); setTimeout(() => hint.remove(), 600); };
-    const timer = setTimeout(away, LOOK_FOR); listen(market, 'pointerdown', away, { once: true });
-    teardowns.push(() => { clearTimeout(timer); hint.remove(); });
-  }
   function showTurns() {
     const many = (world?.stops ?? 1) > 1 && world.mode === 'street' && !atMachine && shop.hidden && page.dataset.view !== 'advent';
     if (turns.hidden === many) turns.hidden = !many;
@@ -188,7 +167,11 @@ export function mount({ studio } = {}) {
       if (state === 'failed') offer();
     } });
     watchMachine();
-    if (document.documentElement.classList.contains('is-loading')) listen(window, 'site-loader:done', lookAround, { once: true }); else lookAround();
+    // A phone held upright drags the view between the machine and the house (vending-scene.js); not while at either, or
+    // in the workshop. On opening, once the loader has gone, the view leans toward the house and back to show it can.
+    world.draggable = () => !atMachine && shop.hidden && page.dataset.view !== 'advent';
+    const peek = () => setTimeout(() => world?.peek(), 500);
+    if (document.documentElement.classList.contains('is-loading')) listen(window, 'site-loader:done', peek, { once: true }); else peek();
   }
 
   // Into the workshop from a point on the page (the stage's tray): the street leans in toward it and fades, the
