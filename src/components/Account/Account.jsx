@@ -1,4 +1,4 @@
-// The avatar at the top right (docs/MAILBOX.md): a round paper badge (a pale snowman with 登入 under it for a guest; the
+// The avatar at the top right (docs/MAILBOX.md): a round paper badge (a pale snowman with Sign in under it for a guest; the
 // visitor's own avatar once signed in, with a red dot when Santa has replied and it is not read). Pressed, a paper card
 // hangs from it on two strings: who they are, 我的信箱 (and how many new replies), 換頭像 (six paper avatars), 登出 —
 // or, for a guest, 用 Google 登入.
