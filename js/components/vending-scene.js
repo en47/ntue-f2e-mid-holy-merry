@@ -257,10 +257,12 @@ export function mountScene(host, front) {
   for (let i = 0; i < 7; i++) { const flake = element('i', 'market-flake', flakes); flake.style.left = `${30 + (i * 37 + 11) % 44}%`; flake.style.setProperty('--delay', `${-((i * 1.9) % 12)}s`); flake.style.setProperty('--drift', `${(i % 3 - 1) * 18}px`); }
 
   // The view: where the eye is, which way it looks. A phone held upright is too narrow to take the square in at once:
-  // it sees it in three stops (the machine with its lamp and chalkboard, the lane, the Advent House), each drawn in until
-  // its things fill the width as the other pages' pictures do, a little below the middle (the title sits above); ‹ ›
-  // turn between them (`turn`, vending.js). A wider screen sees it all from the one view.
-  const STOPS = [[LAMP_AT, MACHINE_AT, EASEL_AT], null, [HOUSE_AT]], FILL = .84, UPRIGHT = .8, TURN = 900;
+  // it sees it in two stops, the machine (with its lamp and chalkboard) and the Advent House, each drawn in until it fills
+  // the width as the other pages' pictures do, a little below the middle (the title sits above); a swipe or ‹ › turns
+  // from one to the other (`turn`, vending.js), sweeping past the lane, its stalls and elves on the way (a stop of its own
+  // there had nothing to look at). Never the whole square shrunk to a phone's width. The house fills more of it (its
+  // slant makes its width read wider than it looks). A wider screen sees it all from the one view.
+  const STOPS = [[LAMP_AT, MACHINE_AT, EASEL_AT], [HOUSE_AT]], FILLS = [.84, 1.05], UPRIGHT = .8, TURN = 1400;
   const upright = () => camera.aspect < UPRIGHT;
   let stop = 0;
   function rest() {
@@ -271,7 +273,7 @@ export function mountScene(host, front) {
       const dx = x - ex, dz = z - ez, flat = Math.hypot(dx, dz), middle = Math.atan2(dx, -dz), half = Math.atan(width / 2 / flat);
       low = Math.min(low, middle - half); high = Math.max(high, middle + half); top = Math.max(top, height); far = Math.max(far, flat);
     }
-    const fov = Math.min(base, Math.max(8 * DEG, 2 * Math.atan(Math.tan((high - low) / FILL / 2) / camera.aspect)));
+    const fov = Math.min(base, Math.max(8 * DEG, 2 * Math.atan(Math.tan((high - low) / FILLS[stop] / 2) / camera.aspect)));
     return { eye: [ex, ey, ez], heading: (low + high) / 2, pitch: Math.atan2(ey - top / 2, far) - Math.atan(.18 * Math.tan(fov / 2)), fov: fov / DEG };
   }
   const home = () => { const { eye: at, heading: h, pitch: p } = rest(); return { eye: at, heading: h, pitch: p }; };

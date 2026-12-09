@@ -139,3 +139,11 @@ export function snowyFir(parent, cx, base, height, variant = 0, ratio = .5) {
     shape('path', { d: `M${cx} ${crown - height * .006}C${cx + half * .3} ${crown + cap * .5} ${cx + half * .5} ${crown + cap} ${cx + half * .58} ${crown + cap * 1.25}C${cx + half * .3} ${crown + cap * .95} ${cx - half * .3} ${crown + cap * .95} ${cx - half * .58} ${crown + cap * 1.25}C${cx - half * .5} ${crown + cap} ${cx - half * .3} ${crown + cap * .5} ${cx} ${crown - height * .006}Z`, fill: SNOW, opacity: .95 }, parent);
   }
 }
+// Two paper arrows curving left and right on a cream tag: the view turns either way (a swipe, or a drag with a mouse).
+// Shown as a page with a scene to look round opens (Santa's cabin, the market on a phone).
+export function lookArrows(g) {
+  shape('path', { d: 'M8 6H112Q120 6 120 14V42Q120 50 112 50H8Q0 50 0 42V14Q0 6 8 6Z', fill: '#fbf3df' }, g);
+  shape('path', { d: 'M30 34Q60 14 90 34', fill: 'none', stroke: '#b5443c', 'stroke-width': 4, 'stroke-linecap': 'round' }, g);
+  shape('path', { d: 'M24 24L28 36 40 34M96 24L92 36 80 34', fill: 'none', stroke: '#b5443c', 'stroke-width': 4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
+  shape('circle', { cx: 60, cy: 38, r: 4, fill: '#3f6653' }, g);
+}

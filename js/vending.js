@@ -10,6 +10,7 @@
 // is worked. Under reduced motion all of it simply comes and goes.
 import { mountTitleArt } from './components/title-art.js';
 import { paperLayer } from './components/paper-art.js';
+import { lookArrows } from './components/paper-props.js';
 import { SIGN_VIEW, signBoard } from './components/vending-plaza-art.js';
 import { mountCabinPaper } from './components/cabin-paper.js';
 import { createSound } from './components/cabin-sound.js';
@@ -102,6 +103,28 @@ export function mount({ studio } = {}) {
     button.addEventListener('click', () => { if (!world) return; world.turn(by); sound?.play('whoosh'); showTurns(); });
     turns.append(button); return button;
   });
+  // A phone held upright also turns the square by a swipe across it, as Santa's page does (a tap still walks up to the
+  // machine or the house; an up-and-down swipe still scrolls the page). Each time the page opens, once the loader has
+  // gone, two paper arrows under the view say so; a touch, or a few seconds, puts them away.
+  let swipe = null;
+  const turnable = () => world && world.stops > 1 && world.mode === 'street' && !atMachine && shop.hidden && page.dataset.view !== 'advent';
+  listen(market, 'touchstart', event => { swipe = event.touches.length === 1 ? { x: event.touches[0].clientX, y: event.touches[0].clientY } : null; }, { passive: true });
+  listen(market, 'touchend', event => {
+    if (!swipe) return; const [{ clientX, clientY }] = event.changedTouches, dx = clientX - swipe.x, dy = clientY - swipe.y; swipe = null;
+    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.4 || !turnable()) return;
+    const before = world.stop; if (world.turn(dx < 0 ? 1 : -1) !== before) sound?.play('whoosh'); showTurns();
+  }, { passive: true });
+  const LOOK_FOR = 3200;
+  function lookAround() {
+    if (!world || world.stops < 2) return;
+    const hint = document.createElement('div'), art = document.createElement('span'), words = document.createElement('span');
+    hint.className = 'market-look'; hint.setAttribute('aria-hidden', 'true'); art.className = 'market-look-art'; words.className = 'market-look-words'; words.textContent = VENDING.lookAround;
+    hint.append(art, words); market.append(hint); paperLayer(art, '0 0 120 56', '', lookArrows, { paper: { scale: .3, grain: .45, shadow: .3 }, eager: true });
+    let gone = false;
+    const away = () => { if (gone) return; gone = true; clearTimeout(timer); hint.classList.add('is-gone'); setTimeout(() => hint.remove(), 600); };
+    const timer = setTimeout(away, LOOK_FOR); listen(market, 'pointerdown', away, { once: true });
+    teardowns.push(() => { clearTimeout(timer); hint.remove(); });
+  }
   function showTurns() {
     const many = (world?.stops ?? 1) > 1 && world.mode === 'street' && !atMachine && shop.hidden && page.dataset.view !== 'advent';
     if (turns.hidden === many) turns.hidden = !many;
@@ -165,6 +188,7 @@ export function mount({ studio } = {}) {
       if (state === 'failed') offer();
     } });
     watchMachine();
+    if (document.documentElement.classList.contains('is-loading')) listen(window, 'site-loader:done', lookAround, { once: true }); else lookAround();
   }
 
   // Into the workshop from a point on the page (the stage's tray): the street leans in toward it and fades, the

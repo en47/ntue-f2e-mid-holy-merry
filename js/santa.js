@@ -2,7 +2,7 @@ import { mountCabinBackdrop } from './components/cabin-backdrop.js';
 import { mountCabinPaper } from './components/cabin-paper.js';
 import { mountCabinChat } from './components/cabin-chat.js';
 import { paperLayer, shape } from './components/paper-art.js';
-import { star } from './components/paper-props.js';
+import { lookArrows, star } from './components/paper-props.js';
 import { headingGlyphs } from './data/heading-glyphs.js';
 import { mountGuides } from './components/cabin-guides.js';
 
@@ -85,15 +85,9 @@ export function mount() {
   // swaying, say the view turns left and right (a swipe, or a drag with a mouse). A touch, or a few seconds, puts them away,
   // and then the rest of the opening goes on (the welcome, or the tip). Returns how to put them away at once.
   const LOOK_FOR = 3200, touch = matchMedia('(pointer: coarse)');
-  function arrows(g) {
-    shape('path', { d: 'M8 6H112Q120 6 120 14V42Q120 50 112 50H8Q0 50 0 42V14Q0 6 8 6Z', fill: '#fbf3df' }, g);
-    shape('path', { d: 'M30 34Q60 14 90 34', fill: 'none', stroke: '#b5443c', 'stroke-width': 4, 'stroke-linecap': 'round' }, g);
-    shape('path', { d: 'M24 24L28 36 40 34M96 24L92 36 80 34', fill: 'none', stroke: '#b5443c', 'stroke-width': 4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
-    shape('circle', { cx: 60, cy: 38, r: 4, fill: '#3f6653' }, g);
-  }
   function lookAround(then) {
     const hint = el('div', 'cabin-look', stage); hint.setAttribute('aria-hidden', 'true');
-    paperLayer(el('span', 'cabin-look-art', hint), '0 0 120 56', '', arrows, PAPER);
+    paperLayer(el('span', 'cabin-look-art', hint), '0 0 120 56', '', lookArrows, PAPER);
     el('span', 'cabin-look-words', hint, touch.matches ? '左右滑動，看看四周' : '左右拖曳，看看四周');
     let gone = false;
     const away = (go = true) => { if (gone) return; gone = true; clearTimeout(timer); stage.removeEventListener('pointerdown', away); hint.classList.add('is-gone'); setTimeout(() => hint.remove(), 600); if (go) then(); };

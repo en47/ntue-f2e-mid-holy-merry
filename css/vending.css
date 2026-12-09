@@ -217,6 +217,15 @@
 .shop-photo .color-tool { position: relative; min-width: 8rem; min-height: 48px; }
 @media (prefers-reduced-motion: no-preference) { .shop-photo:not([hidden]) .shop-photo-card { animation: card-up .45s cubic-bezier(.2, .8, .3, 1.1); } }
 
+/* 手機直拿：每次進市集，畫面下方先出現跟 Santa 頁一樣的左右紙箭頭「左右滑動，看看四周」，碰一下或幾秒後收起。 */
+.market-look { position: absolute; z-index: 9; left: 50%; bottom: 13%; display: grid; justify-items: center; gap: .2rem; translate: -50% 0; pointer-events: none; transition: opacity .5s ease; }
+.market-look.is-gone { opacity: 0; }
+.market-look-art { position: relative; display: block; width: 96px; aspect-ratio: 120 / 56; filter: drop-shadow(0 3px 2px #3a261b33); }
+.market-look-art .art-layer { position: absolute; inset: 0; }
+.market-look-words { color: var(--ink); font-size: var(--fs-small); font-weight: 700; text-shadow: 0 0 6px #fffbed, 0 0 3px #fffbed, 0 0 2px #fffbed; }
+@media (prefers-reduced-motion: no-preference) { .market-look-art { animation: market-look-sway 1.6s ease-in-out .4s 3; } }
+@keyframes market-look-sway { 25% { translate: -8px 0; } 75% { translate: 8px 0; } }
+
 /* 手機直拿：左右兩個紙箭頭轉到市集的下一段（販賣機、街道、降臨曆）；標題固定在上方置中，跟前四頁的大標題同一個位置。 */
 .market-turns { position: absolute; inset: 0; z-index: 8; pointer-events: none; }
 .market-turns[hidden], .market-turn[hidden] { display: none; }
