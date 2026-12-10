@@ -5,8 +5,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { useDispatch } from 'react-redux';
-import { account } from '../../js/services/account.js';
-import { visitorRepository } from '../../js/services/wish-repository.js';
+// (the account and the letters bring the Firebase SDK with them: they are fetched only the first time they are needed,
+// never at the site's opening, so a page that needs no Firebase loads none)
+const accountApi = async () => (await import('../../js/services/account.js')).account;
+const visitorRepository = async () => (await import('../../js/services/wish-repository.js')).visitorRepository();
 import { setAccount } from '../store/accountSlice.js';
 
 const KNOWN = 'holy-merry:account', AVATAR = 'holy-merry:avatar';
@@ -15,7 +17,7 @@ const recall = key => { try { return localStorage.getItem(key); } catch { return
 export const knownVisitor = () => recall(KNOWN) === '1';
 
 export function useAccount(enabled = true) {
-  const dispatch = useDispatch(), query = useQuery({ queryKey: ['account'], enabled, queryFn: () => account.current() });
+  const dispatch = useDispatch(), query = useQuery({ queryKey: ['account'], enabled, queryFn: async () => (await accountApi()).current() });
   useEffect(() => { if (query.data) { dispatch(setAccount(query.data)); remember(KNOWN, '1'); } }, [query.data, dispatch]);
   return query;
 }
@@ -26,12 +28,12 @@ export function useMyWishes(uid) {
 // is the pale snowman.
 export function useAvatar(who) {
   const google = who?.kind === 'google';
-  const query = useQuery({ queryKey: ['avatar', who?.uid], enabled: google, queryFn: () => account.avatar() });
+  const query = useQuery({ queryKey: ['avatar', who?.uid], enabled: google, queryFn: async () => (await accountApi()).avatar() });
   return google ? query.data ?? recall(AVATAR) ?? 'snowman' : 'snowman';
 }
 export function useSaveAvatar(uid) {
   const queries = useQueryClient();
-  return useMutation({ mutationFn: id => account.saveAvatar(id), onMutate: id => { remember(AVATAR, id); queries.setQueryData(['avatar', uid], id); }, onSettled: () => queries.invalidateQueries({ queryKey: ['avatar', uid] }) });
+  return useMutation({ mutationFn: async id => (await accountApi()).saveAvatar(id), onMutate: id => { remember(AVATAR, id); queries.setQueryData(['avatar', uid], id); }, onSettled: () => queries.invalidateQueries({ queryKey: ['avatar', uid] }) });
 }
 export function useReadReply(uid) {
   const queries = useQueryClient();
@@ -54,9 +56,9 @@ export const NOTICES = {
 };
 export function useSignIn() {
   const queries = useQueryClient(), [notice, setNotice] = useState(null), refresh = () => queries.invalidateQueries();
-  const signIn = useMutation({ mutationFn: () => account.signIn(), onSuccess: result => { if (result.ok) refresh(); } });
-  const switchTo = useMutation({ mutationFn: credential => account.switchTo(credential), onSuccess: refresh });
-  const signOut = useMutation({ mutationFn: () => account.signOut(), onSuccess: refresh });
+  const signIn = useMutation({ mutationFn: async () => (await accountApi()).signIn(), onSuccess: result => { if (result.ok) refresh(); } });
+  const switchTo = useMutation({ mutationFn: async credential => (await accountApi()).switchTo(credential), onSuccess: refresh });
+  const signOut = useMutation({ mutationFn: async () => (await accountApi()).signOut(), onSuccess: refresh });
   return {
     notice, busy: signIn.isPending || switchTo.isPending || signOut.isPending, dismiss: () => setNotice(null),
     text: notice && (notice.kind === 'conflict' ? NOTICES.conflict(notice.unsaved) : NOTICES[notice.kind]),
