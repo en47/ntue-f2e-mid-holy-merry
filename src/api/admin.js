@@ -1,5 +1,5 @@
 // What the admin page needs from Firebase, through react-query (docs/ADMIN-REACT.md): the admin's own session
-// (email/password and the server's admin claim, js/services/firebase-client.js), the letters by review state, a page of
+// (email/password or Google, and the server's admin claim, js/services/firebase-client.js), the letters by review state, a page of
 // 50 at a time, and the three things done to a letter: approve, withdraw/reject, write Santa's reply. Each is counted
 // done only once the server has confirmed it, then the lists are read again.
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -8,12 +8,14 @@ import { getClient } from '../../js/services/firebase-client.js';
 import { adminRepository } from '../../js/services/wish-repository.js';
 import { markAdminDevice } from './adminDevice.js';
 
+// How an admin may sign in (firestore.rules admin() accepts the same two).
+const ADMIN_PROVIDERS = ['password', 'google.com'];
 async function session() {
   const client = await getClient('admin'), user = client.auth.currentUser;
   if (!user) return { state: 'out' };
   const token = await sdk.getIdTokenResult(user, true);
   // (signed in as an admin: this browser remembers it, and its account card shows the way back here)
-  if (token.claims.admin === true && token.signInProvider === 'password') { markAdminDevice(); return { state: 'admin', emulator: client.app.options.projectId.startsWith('demo-') }; }
+  if (token.claims.admin === true && ADMIN_PROVIDERS.includes(token.signInProvider)) { markAdminDevice(); return { state: 'admin', emulator: client.app.options.projectId.startsWith('demo-') }; }
   await sdk.signOut(client.auth);
   return { state: 'refused', uid: user.uid };
 }
@@ -22,6 +24,18 @@ export function useAdminSignIn() {
   const queries = useQueryClient();
   return useMutation({
     mutationFn: async ({ email, password }) => { const client = await getClient('admin'); await sdk.signInWithEmailAndPassword(client.auth, email.trim(), password); return session(); },
+    onSuccess: result => queries.setQueryData(['admin', 'session'], result),
+  });
+}
+// With Google, in the admin page's own session (a window of Google's; the visitor's session is left as it is).
+export function useAdminGoogleSignIn() {
+  const queries = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const client = await getClient('admin');
+      try { await sdk.signInWithPopup(client.auth, new sdk.GoogleAuthProvider()); } catch (error) { if (error?.code === 'auth/popup-closed-by-user' || error?.code === 'auth/cancelled-popup-request') return { state: 'out' }; throw error; }
+      return session();
+    },
     onSuccess: result => queries.setQueryData(['admin', 'session'], result),
   });
 }

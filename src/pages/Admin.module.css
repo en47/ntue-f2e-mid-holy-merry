@@ -10,6 +10,7 @@
 .primary { color: var(--cream); background: var(--red); box-shadow: 0 3px 0 var(--red-dark); }
 .quiet { color: var(--ink); background: #efe4cc; box-shadow: 0 3px 0 #d6c6a4; }
 .primary:disabled, .quiet:disabled { opacity: .55; cursor: not-allowed; }
+.or { margin: .2rem 0 0; color: var(--muted); font-size: var(--fs-small); text-align: center; }
 .status { min-height: 1.6em; margin: .4rem 0; color: var(--red); font-size: var(--fs-small); white-space: pre-line; }
 .panel { display: grid; gap: .6rem; }
 .bar { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }

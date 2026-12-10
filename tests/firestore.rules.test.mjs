@@ -134,3 +134,12 @@ test('a visitor keeps only an avatar name in their own profile, and nobody else 
   await assertFails(getDoc(profile(google('bob'))));await assertFails(setDoc(profile(google('bob')),{avatar:'elf'}));
   await assertFails(getDoc(profile(moderator())));await assertFails(deleteDoc(profile(me)));
 });
+// 2026-12-10 管理員也可以用 Google 登入（帳號仍要有伺服器發的 admin 標記；docs/ADMIN-REACT.md）。
+test('a Google account with the admin claim moderates; without the claim, or anonymous with it, it cannot',async()=>{
+  await create();const q=db=>query(collectionGroup(db,'wishes'),where('status','==','pending'),orderBy('createdAt'),limit(50));
+  const googleAdmin=env.authenticatedContext('santa',{admin:true,firebase:{sign_in_provider:'google.com'}}).firestore();
+  await assertSucceeds(getDocs(q(googleAdmin)));await assertSucceeds(updateDoc(ref(googleAdmin),reply({repliedBy:'santa'})));
+  await assertFails(getDocs(q(google('bob'))));await assertFails(updateDoc(ref(google('bob')),reply()));
+  const fake=env.authenticatedContext('fake',{admin:true,firebase:{sign_in_provider:'anonymous'}}).firestore();
+  await assertFails(getDocs(q(fake)));
+});

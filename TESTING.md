@@ -1821,3 +1821,8 @@ node --experimental-vm-modules tests/smoke.mjs
 
 - 帳號紙卡的「管理頁」只出現在管理員登入過的瀏覽器（`docs/ADMIN-REACT.md`）。模擬器實測：新瀏覽器看不到；管理員登入後同一瀏覽器看得到、點了到 `/admin`；另一個瀏覽器仍看不到；頁面無錯誤。
 - `npm test` 通過。
+
+## 2026-12-10 管理員也可以用 Google 登入
+
+- 正式專案的管理員 Gmail 帳號因為用 Google 登入過，被 Firebase 拿掉了密碼登入（標記還在），所以密碼登不進去。規則改成有 `admin` 標記的密碼或 Google 帳號都可以管理，管理頁加「用 Google 登入」（`docs/ADMIN-REACT.md`）。
+- 模擬器：規則測試 23 項（新增：有標記的 Google 可以、沒標記的 Google 與有標記的匿名不行）、整合測試 2 項通過；瀏覽器實測 Google 管理員登入、被拒時顯示 UID、管理頁入口出現。`npm test` 通過。

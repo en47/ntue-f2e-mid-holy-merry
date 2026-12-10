@@ -67,7 +67,7 @@ node --test --test-name-pattern 'waypoints' tests/elf.test.mjs  # node:test 檔�
 `firebase-client.js` / `wish-repository.js` 只是五行的薄包裝，所有邏輯在 `*-core.js`，由外部注入 `sdk` 與 `client`，讓 Node 測試能換成 emulator 或替身。新增 Firebase 相關邏輯請放進 `-core` 檔，保持包裝層無邏輯。`js/services/firebase-sdk.js` 是唯一的 CDN import 處，所有 Firebase 模組固定同一版本號。
 
 ### Wish 資料流
-- 訪客＝匿名登入；`users/{uid}/wishes/{id}` 存私人原件，核准後的公開副本在 `publicWishes/{id}`。管理員＝Email/Password ＋ `admin: true` custom claim（session persistence）。
+- 訪客＝匿名登入（可升級成 Google）；`users/{uid}/wishes/{id}` 存私人原件，核准後的公開副本在 `publicWishes/{id}`。管理員＝Email/Password 或 Google ＋ `admin: true` custom claim（session persistence；沒有標記的 Google 帳號不能管理）。
 - `firestore.rules` 會強制查詢上限（`bounded()`）與公開副本必須對應私人原件（`matchesSource()`）；改資料形狀時規則與 `tests/firestore.rules.test.mjs` 要同步。
 - 讀信介面在 `js/components/wish-reader.js`，基本狀態就是完整信紙，動畫只寫在 `prefers-reduced-motion: no-preference` 內。
 - `js/services/wish-selection.js` 決定樹上顯示哪 10 封（自己最新一封＋9 封他人已核准）。

@@ -1,26 +1,29 @@
-// /admin: reviewing the letters and writing Santa's replies (docs/ADMIN-REACT.md). Signed in with the admin's email and
-// password (its own session, apart from the visitor's); three shelves of letters by state, 50 at a time, with "only
+// /admin: reviewing the letters and writing Santa's replies (docs/ADMIN-REACT.md). Signed in with Google or with the
+// admin's email and password (its own session, apart from the visitor's), the account holding the admin claim; three shelves of letters by state, 50 at a time, with "only
 // those not yet answered"; each letter can be approved (public ones only), rejected or withdrawn, and answered.
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { explain, useAdminSession, useAdminSignIn, useAdminSignOut, useLetterActions, useLetters } from '../api/admin.js';
+import { explain, useAdminGoogleSignIn, useAdminSession, useAdminSignIn, useAdminSignOut, useLetterActions, useLetters } from '../api/admin.js';
 import styles from './Admin.module.css';
 
 const SHELVES = [['pending', '待審核', '新寄來的信。私人信件只能拒絕，不會公開。'], ['approved', '已公開', '這些信都在聖誕樹的隨機庫裡。撤回後會立刻離開，原信保留。'], ['rejected', '未公開', '未公開的信。同意公開過的信可以重新同意，放回隨機庫。']];
 const when = at => at ? new Date(at).toLocaleString('zh-TW') : '';
 
 function SignIn() {
-  const [email, setEmail] = useState(''), [password, setPassword] = useState(''), signIn = useAdminSignIn();
+  const [email, setEmail] = useState(''), [password, setPassword] = useState(''), signIn = useAdminSignIn(), google = useAdminGoogleSignIn();
   const submit = event => { event.preventDefault(); signIn.mutate({ email, password }, { onSettled: () => setPassword('') }); };
-  const refused = signIn.data?.state === 'refused';
+  const refused = signIn.data?.state === 'refused' ? signIn.data : google.data?.state === 'refused' ? google.data : null;
   return (
     <form className={styles.card} onSubmit={submit}>
       <h2 className={styles.cardTitle}>管理員登入</h2>
+      <button type="button" className={styles.primary} disabled={google.isPending || signIn.isPending} onClick={() => google.mutate()}>{google.isPending ? '登入中……' : '用 Google 登入'}</button>
+      {google.isError && <p className={styles.status} role="status">{explain(google.error)}</p>}
+      <p className={styles.or}>或用 Email 與密碼</p>
       <label className={styles.field}>Email<input type="email" autoComplete="username" required value={email} onChange={event => setEmail(event.target.value)} /></label>
       <label className={styles.field}>密碼<input type="password" autoComplete="current-password" required value={password} onChange={event => setPassword(event.target.value)} /></label>
-      <button className={styles.primary} disabled={signIn.isPending}>{signIn.isPending ? '登入中……' : '登入'}</button>
+      <button className={styles.quiet} disabled={signIn.isPending || google.isPending}>{signIn.isPending ? '登入中……' : '用 Email 登入'}</button>
       {signIn.isError && <p className={styles.status} role="status">{explain(signIn.error)}</p>}
-      {refused && <p className={styles.status} role="status">帳號已驗證，但尚未授予管理員權限。請在可信任本機執行初始化工具。此帳號 UID：{signIn.data.uid}</p>}
+      {refused && <p className={styles.status} role="status">帳號已驗證，但尚未授予管理員權限。請在可信任本機執行初始化工具。此帳號 UID：{refused.uid}</p>}
     </form>
   );
 }
