@@ -115,7 +115,7 @@ const KINDS = [
   ['.is-fresh > .clue-sticker', 'picked'],
   ['.clue-sticker', 'slip'],
   ['.book-turn, .book-count', 'pale'],
-  ['.cabin-noscript, .theatre-words, .reindeer-bubble, .feed-meter, .wardrobe, .cabin-explore, .play-pile, .hoist-hint, .bag-empty, .parcel-note, .shift-read', 'note'],
+  ['.cabin-noscript, .theatre-words, .reindeer-bubble, .feed-meter, .wardrobe, .cabin-explore, .play-pile, .hoist-hint, .hearth-hint, .bag-empty, .parcel-note, .shift-read', 'note'],
 ];
 const ALL = KINDS.map(([selector]) => selector).join(', ');
 const kindOf = node => KINDS.find(([selector]) => node.matches(selector))?.[1];

@@ -41,6 +41,9 @@ export function hearthGame({ layer, stage, cabin, say, later, sound, bag, onUse 
     paperLayer(button, '0 0 100 44', '', log, PAPER); return button;
   });
   const grip = element('button', 'hearth-bellows', layer); grip.type = 'button'; grip.setAttribute('aria-label', '風箱：往下壓再放開，把火吹旺（也可以按 Enter）');
+  // A paper tag by the bellows' handles, as by the barn's winch (cabin-pulley.js), once the fire is lit and they can help
+  // it: gone after the first press.
+  const hint = element('span', 'hearth-hint', layer); hint.textContent = '往下壓 ↓'; hint.setAttribute('aria-hidden', 'true'); hint.hidden = true;
   let size = 60;
   const back = element('span', 'hearth-letter', layer); back.setAttribute('aria-hidden', 'true'); paperLayer(back, '0 0 100 104', '', carving, { paper: { scale: .3, grain: .6, shadow: 0, rim: '#ffd88a00' }, eager: true });
   // The hearthstone in front of the fire, warmed once it is lit: where the slip goes.
@@ -63,6 +66,7 @@ export function hearthGame({ layer, stage, cabin, say, later, sound, bag, onUse 
     stone.classList.toggle('is-steaming', bag.holds('slip') && cabin.lit);
     const handle = rects.bellows, side = Math.max(56, handle.width, handle.height);
     place(grip, { left: handle.left + handle.width / 2 - side / 2, top: handle.top + handle.height / 2 - side / 2, width: side, height: side });
+    Object.assign(hint.style, { left: `${handle.left + handle.width / 2}px`, top: `${handle.top + handle.height / 2 - side / 2}px` });
   }
   function sparks() {
     if (still()) return;
@@ -121,9 +125,10 @@ export function hearthGame({ layer, stage, cabin, say, later, sound, bag, onUse 
   });
 
   // The bellows: how far they are pressed follows the pointer down; let go past halfway and they blow.
-  let press = null, spring = 0;
+  let press = null, spring = 0, pressed = false;
   const reach = () => Math.max(50, (cabin.hearthRects()?.bellows.height ?? 40) * 1.6);
   function blow() {
+    pressed = true; hint.hidden = true;
     cabin.blow(); sound.play('whoosh'); onUse();
     if (cabin.lit) { sparks(); say('呼——火焰一下竄了起來。'); } else say('風箱一吹，小火苗晃了晃，差一點就熄了。');
   }
@@ -133,6 +138,13 @@ export function hearthGame({ layer, stage, cabin, say, later, sound, bag, onUse 
     const start = performance.now();
     const step = now => { const u = Math.min(1, (now - start) / 320); cabin.bellows(from * (1 - u) ** 2); if (u < 1) spring = requestAnimationFrame(step); };
     spring = requestAnimationFrame(step);
+  }
+  // Shown how they move: pressed a little way and let spring back, twice, the first time the tag comes up.
+  function demo() {
+    if (pressed || press || still()) return;
+    const start = performance.now(), depth = .32;
+    const step = now => { const u = Math.min(1, (now - start) / 240); cabin.bellows(depth * u * (2 - u)); if (u < 1) spring = requestAnimationFrame(step); else release(depth); };
+    cancelAnimationFrame(spring); spring = requestAnimationFrame(step);
   }
   on(grip, 'pointerdown', event => {
     if (event.button > 0) return;
@@ -179,6 +191,7 @@ export function hearthGame({ layer, stage, cabin, say, later, sound, bag, onUse 
   // time, both are told and written in the clue book.
   function firelight() {
     const lit = cabin.lit && cabin.heat > .6; back.classList.toggle('is-lit', lit);
+    if (cabin.lit && !pressed && hint.hidden) { hint.hidden = false; later(500, demo); later(1500, demo); }
     if (lit && clue('letter-hearth')) {
       later(1700, () => say('火光照到壁爐前的石板，淺淺的刻痕亮了起來——是一個字母：R。'));
       later(5200, () => say('房間另一頭，書櫃上有幾本書的書脊，在火光裡閃了一下金光。'));

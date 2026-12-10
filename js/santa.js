@@ -76,14 +76,18 @@ export function mount() {
   function showTip() {
     let seen = false; try { seen = sessionStorage.getItem(TIP) === '1'; sessionStorage.setItem(TIP, '1'); } catch { /* show it anyway */ }
     if (seen) return;
-    if (!found.has('mailbox')) { welcomeIn(); return; }
+    // (the arrows that say the view turns come once the welcome has folded away)
+    if (!found.has('mailbox')) { welcomeIn(() => { stopLook = lookAround(() => {}); }); return; }
     tip.hidden = false;
     const hide = () => tip.classList.add('is-gone');
     stage.addEventListener('pointerdown', hide, { once: true }); setTimeout(hide, 8000);
   }
+  // Whether this opening welcomes the visitor (a first visit, the mailbox not yet opened, not yet welcomed in this tab).
+  const welcomeDue = () => { let seen = false; try { seen = sessionStorage.getItem(TIP) === '1'; } catch { /* welcome anyway */ } return !seen && !found.has('mailbox'); };
   // Every time the page opens, once the loader has gone and the view has come down: two paper arrows under the cabin,
   // swaying, say the view turns left and right (a swipe, or a drag with a mouse). A touch, or a few seconds, puts them away,
-  // and then the rest of the opening goes on (the welcome, or the tip). Returns how to put them away at once.
+  // and then the rest of the opening goes on (the tip). On a first visit the welcome comes first, the moment the view has
+  // come down, and the arrows once it has folded away. Returns how to put them away at once.
   const LOOK_FOR = 3200, touch = matchMedia('(pointer: coarse)');
   function lookAround(then) {
     const hint = el('div', 'cabin-look', stage); hint.setAttribute('aria-hidden', 'true');
@@ -135,7 +139,7 @@ export function mount() {
   // Each line in phrases, so a narrow card breaks a line only after its comma.
   const WELCOME_LINES = [['今天是聖誕節的早晨。'], ['經過一整夜的忙碌，', '聖誕老人終於回到了村莊。'], ['聽說他在郵筒裡留了一封信，', '要不要去看看呢？']];
   let welcome = null;
-  function welcomeIn() {
+  function welcomeIn(after = () => {}) {
     const sign = el('div', 'cabin-welcome', stage), card = el('div', 'welcome-card', sign), banner = el('div', 'welcome-banner', card);
     paperLayer(banner, '0 0 520 160', 'welcome-ribbon', ribbon, PAPER);
     el('span', 'sr-only', banner, 'Welcome to Christmas Village').lang = 'en';
@@ -164,7 +168,7 @@ export function mount() {
     at(OPENING.first + OPENING.read, () => fold(false));
     function fold(quick) {
       timers.forEach(clearTimeout); events.abort(); tell();
-      const done = () => { sign.remove(); follow(); };
+      const done = () => { sign.remove(); follow(); after(); };
       if (motion.matches) { done(); return; }
       sign.classList.toggle('is-quick', quick); step('close'); at(quick ? OPENING.quick : OPENING.fold, done);
     }
@@ -190,7 +194,12 @@ export function mount() {
       play.restore([...found]);
       stage.dataset.state = 'ready'; stage.dataset.santa = 'home'; progress(1);
       // On a phone held upright, a gentle word about turning it sideways comes first (rotate-hint.js); the welcome after.
-      const arrive = () => cabin?.arrive().then(() => { if (run === generation) stopLook = lookAround(() => { if (run === generation) { showTip(); play?.arrived(); } }); });
+      const arrive = () => cabin?.arrive().then(() => {
+        if (run !== generation) return;
+        // (a first visit: welcomed at once, the look-around arrows after the welcome has folded away)
+        if (welcomeDue()) { showTip(); play?.arrived(); return; }
+        stopLook = lookAround(() => { if (run === generation) { showTip(); play?.arrived(); } });
+      });
       if (document.documentElement.classList.contains('is-loading')) listen(window, 'site-loader:done', arrive, { once: true }); else arrive();
       const welcome = status.textContent = '聖誕老人在屋裡烤火。點小屋就能推門進去，也可以左右轉轉，看看整座村子。';
       result.santa.then(home => {
