@@ -853,7 +853,7 @@ await test('Santa 開場是一張立體書故事卡：緞帶標題和聖誕早�
   const read = name => fs.readFile(path.join(project, name), 'utf8');
   const [santa, css, paper] = await Promise.all(['js/santa.js', 'css/santa.css', 'js/components/cabin-paper.js'].map(read));
   assert.ok(santa.includes("card = el('div', 'welcome-card', sign), banner = el('div', 'welcome-banner', card);"), 'The ribbon and its words belong to the card');
-  assert.ok(santa.includes('const OPENING = { first: .6, read: 9, fold: .7, quick: .4 };') && santa.includes("at(OPENING.first, () => { step('open'); tell(); });") && santa.includes('const done = () => { sign.remove(); follow(); after(); };') && santa.includes('stopLook = lookAround('), 'It stands, is read, then folds away; the envelope comes after; the arrows to look round come every visit (on a first visit, after the welcome)');
+  assert.ok(santa.includes('const OPENING = { first: .6, read: 9, fold: .7, quick: .4 };') && santa.includes("at(OPENING.first, () => { step('open'); tell(); });") && santa.includes('const done = () => { sign.remove(); follow(); after(); setTimeout(() => guard.abort(), 450); };') && santa.includes('stopLook = lookAround('), 'It stands, is read, then folds away; the envelope comes after; the arrows to look round come every visit (on a first visit, after the welcome)');
   // 12/10: the bellows say what they are for: a paper tag over their handles once the fire is lit, gone after the first press,
   // and two small squeezes to show they move.
   const hearth = await read('js/components/cabin-hearth.js');
