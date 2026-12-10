@@ -4,7 +4,7 @@
 
 ## 內容
 
-- 六頁全放：Home、Intro、Game、Wish、Vending、Santa（英文，跟電腦版吊牌一致），圖示是手機選單同一組紙雕小圖（`js/components/north-pole-art.js` 的 `ICONS`）。
+- 六頁全放：Home、Intro、Game、Wish、Market、Santa（英文，跟電腦版吊牌一致），圖示是手機選單同一組紙雕小圖（`js/components/north-pole-art.js` 的 `ICONS`）。
 - 目前這一頁：圖示浮起放大、字變紅、頭上夾一枚紅色紙書籤；換頁時書籤滑到新的一格（Framer Motion `layoutId`）。
 - 每格約 65px 寬、至少 48px 高。
 
@@ -40,3 +40,7 @@
 - 信箱：拿掉全站手機 `main` 預設的 3rem 下內距，綠色櫃檯直接接分頁列。
 - 市集手機直拿：頁面背景改成和市集底部雪邊同一個米白，標題列高度有差也不會露出藍色。
 - 實測（iPhone 13，捲到最底）：首頁、Intro、Wish、市集、Santa、信箱的底部都直接接到分頁列；Game 頁照使用者先前的決定不動。
+
+## 2026-12-11 Vending 改名 Market
+
+- 導覽（電腦吊牌、手機底部分頁列、手機選單）上第五頁的名字從 Vending 改成 Market：一進頁面前就知道是市集；畫面裡販賣機自己的招牌「Christmas Vending」不變。網址仍是 `/vending`，圖示照舊是小販賣機。
