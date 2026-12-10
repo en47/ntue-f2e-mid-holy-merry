@@ -166,14 +166,20 @@ export function mount() {
     // It stands and is read (and read out), then folds away; the envelope comes once it has gone down.
     at(OPENING.first, () => { step('open'); tell(); });
     at(OPENING.first + OPENING.read, () => fold(false));
+    // While it stands, and a moment after it has gone, a touch only puts it away: it never reaches the village behind (a
+    // tap that happened to land on the cabin's door would otherwise walk the visitor straight in).
+    const guard = new AbortController(), swallow = event => { event.stopPropagation(); if (event.cancelable) event.preventDefault(); };
+    for (const type of ['pointerdown', 'pointerup', 'click']) stage.addEventListener(type, event => { if (type === 'pointerdown') fold(true); swallow(event); }, { capture: true, signal: guard.signal });
+    let folding = false;
     function fold(quick) {
+      if (folding) return; folding = true;
       timers.forEach(clearTimeout); events.abort(); tell();
-      const done = () => { sign.remove(); follow(); after(); };
+      const done = () => { sign.remove(); follow(); after(); setTimeout(() => guard.abort(), 450); };
       if (motion.matches) { done(); return; }
       sign.classList.toggle('is-quick', quick); step('close'); at(quick ? OPENING.quick : OPENING.fold, done);
     }
-    stage.addEventListener('pointerdown', () => fold(true), { signal: events.signal }); listen(document, 'keydown', () => fold(true), { signal: events.signal });
-    welcome = { stop() { timers.forEach(clearTimeout); events.abort(); cancelAnimationFrame(frame); marker.remove(); sign.classList.add('is-gone'); setTimeout(() => sign.remove(), 700); welcome = null; } };
+    listen(document, 'keydown', () => fold(true), { signal: events.signal });
+    welcome = { stop() { timers.forEach(clearTimeout); events.abort(); guard.abort(); cancelAnimationFrame(frame); marker.remove(); sign.classList.add('is-gone'); setTimeout(() => sign.remove(), 700); welcome = null; } };
   }
 
   // The first visit opens with a flight down over the village, once the loader has faded; a page back from the cache does not.
