@@ -116,7 +116,10 @@ const DIGITS = Object.fromEntries(Object.entries(adventGlyphs.digits).map(([char
   const ys = flatten(glyph.d, 4).flat().map(([, y]) => y);
   return [char, { ...glyph, top: Math.min(...ys), bottom: Math.max(...ys) }];
 }));
-const INK = { red: [C.red, C.gold, '#fbecc4'], green: [C.green, C.gold, '#fbecc4'], cream: [C.cream, '#c9a46a', C.red], kraft: [C.kraft, C.goldDark, C.green], crown: [C.redDark, C.gold, C.gold] };
+// The drawers' red and green a little softer than the house's own (24 of them side by side read busy at full strength;
+// docs/VENDING-DESIGN.md #3); which drawer is which colour is advent-layout.js's, unchanged.
+const DOOR_RED = '#a8564c', DOOR_GREEN = '#557562';
+const INK = { red: [DOOR_RED, C.gold, '#fbecc4'], green: [DOOR_GREEN, C.gold, '#fbecc4'], cream: [C.cream, '#c9a46a', C.red], kraft: [C.kraft, C.goldDark, C.green], crown: [C.redDark, C.gold, C.gold] };
 export function number(P, text, cu, cv, height, fill, w = 4) {
   const glyphs = [...text].map(char => DIGITS[char]), top = Math.min(...glyphs.map(g => g.top)), bottom = Math.max(...glyphs.map(g => g.bottom));
   const size = height / (bottom - top), width = glyphs.reduce((sum, g) => sum + g.advance, 0) * size;

@@ -9,14 +9,15 @@
 // the other way. Touched, the machine or the Advent House is looked at closer: the view turns to it and draws in; there it
 // is worked. Under reduced motion all of it simply comes and goes.
 import { mountTitleArt } from './components/title-art.js';
-import { paperLayer, shape } from './components/paper-art.js';
-import { SIGN_VIEW, signBoard } from './components/vending-plaza-art.js';
+import { paperLayer } from './components/paper-art.js';
+import { SIGN_VIEW, TURN_ARROW_BOX, signBoard, turnArrow } from './components/vending-plaza-art.js';
 import { mountCabinPaper } from './components/cabin-paper.js';
 import { createSound } from './components/cabin-sound.js';
 import { mountScene } from './components/vending-scene.js';
 import { mountMachine } from './components/vending-machine.js';
 import { mountAdvent } from './components/vending-advent.js';
 import { drawingSvg, prepareSheet } from './components/vending-coloring.js';
+import { backSign } from './components/vending-workshop-art.js';
 import { MACHINE, SIGN } from './services/market-layout.js';
 import { ITEMS, VENDING } from './data/vending.js';
 
@@ -69,7 +70,7 @@ export function mount({ studio } = {}) {
   listen(window, 'keydown', () => { byKeys = true; }, true); listen(window, 'pointerdown', () => { byKeys = false; }, true);
   const settle = node => node?.focus({ preventScroll: true, focusVisible: byKeys });
   const lift = document.createElement('button'), shut = document.createElement('button');
-  lift.type = shut.type = 'button'; lift.className = 'machine-lift'; shut.className = 'machine-shut'; shut.textContent = '✕'; shut.hidden = true;
+  lift.type = shut.type = 'button'; lift.className = 'machine-lift'; shut.className = 'machine-shut'; backSign(shut, VENDING.away); shut.hidden = true;
   lift.setAttribute('aria-label', VENDING.near); shut.setAttribute('aria-label', VENDING.away); spot.append(lift, shut);
   // Up at the machine, a paper tag on a red thread hangs by what to do next: the buttons, then the lever, then the tray.
   const tag = document.createElement('p'); tag.className = 'machine-tag'; tag.hidden = true; tag.setAttribute('aria-hidden', 'true'); spot.append(tag);
@@ -96,20 +97,12 @@ export function mount({ studio } = {}) {
   // that way (降臨曆 ›, ‹ 販賣機) and turns the view there; a finger may drag it there too. Not while at the machine or
   // the house.
   const turns = document.createElement('div'); turns.className = 'market-turns'; turns.hidden = true; market.append(turns);
-  // Each a little wooden signpost board, cut to a point the way it leads, snow along its top and a sprig of holly.
-  const signpost = g => {
-    shape('path', { d: 'M8 15H116L139 35L116 55H8Q4 55 4 51V19Q4 15 8 15Z', fill: '#6b4a33' }, g);
-    shape('path', { d: 'M8 11H114L136 31L114 51H8Q4 51 4 47V15Q4 11 8 11Z', fill: '#a8774d' }, g);
-    shape('path', { d: 'M14 24H98M12 39H92', stroke: '#8f6340', 'stroke-width': 1.6, 'stroke-linecap': 'round', opacity: .6 }, g);
-    shape('path', { d: 'M5 13Q12 5 24 10Q36 3 50 9Q64 2 80 9Q94 3 106 9Q113 6 118 12L114 15H8Q5 15 5 13Z', fill: '#fbf8f1' }, g);
-    shape('path', { d: 'M18 46q-6-4-2-9 4 3 2 9Z', fill: '#3f6653' }, g); shape('path', { d: 'M20 46q7-3 4-9-5 3-4 9Z', fill: '#4f7d68' }, g);
-    shape('circle', { cx: 19, cy: 46, r: 2.6, fill: '#b5443c' }, g);
-  };
-  const turnButtons = [[-1, 'left', VENDING.turnLeft, VENDING.toMachine], [1, 'right', VENDING.turnRight, VENDING.toHouse]].map(([by, side, label, name]) => {
+  // Each a small wooden arrow (vending-plaza-art.js turnArrow, the Games page's signpost made small), pointing the way
+  // it turns; no words on it (its label says where it goes).
+  const turnButtons = [[-1, 'left', VENDING.turnLeft], [1, 'right', VENDING.turnRight]].map(([by, side, label]) => {
     const button = document.createElement('button'); button.type = 'button'; button.className = `market-turn is-${side}`; button.setAttribute('aria-label', label);
-    const art = document.createElement('span'), words = document.createElement('span');
-    art.className = 'market-turn-art'; art.setAttribute('aria-hidden', 'true'); words.className = 'market-turn-name'; words.textContent = name; words.setAttribute('aria-hidden', 'true');
-    button.append(art, words); paperLayer(art, '0 0 144 60', '', signpost, { paper: { scale: .4, grain: .45, shadow: .3, rim: '#f7efe2' }, eager: true });
+    const art = document.createElement('span'); art.className = 'market-turn-art'; art.setAttribute('aria-hidden', 'true'); button.append(art);
+    paperLayer(art, TURN_ARROW_BOX, '', turnArrow, { paper: { scale: .5, grain: .45, shadow: .26, rim: '#f7efe2' }, eager: true });
     button.addEventListener('click', () => { if (!world) return; world.turn(by); sound?.play('whoosh'); showTurns(); });
     turns.append(button); return button;
   });
@@ -132,7 +125,6 @@ export function mount({ studio } = {}) {
     offs.push(world.onFrame(() => {
       const box = machine?.frame(); if (!box) return;
       if (!atMachine) placeBox(lift, box);
-      else Object.assign(shut.style, { left: `${Math.min(box.left + box.width + 10, market.clientWidth - 60).toFixed(1)}px`, top: `${Math.max(box.top + 10, 12).toFixed(1)}px` });
     }));
     offs.push(world.onTap(event => {
       if (atMachine) { if (!onMachine(event)) away(); return true; }

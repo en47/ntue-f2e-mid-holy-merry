@@ -17,6 +17,7 @@ import { cut } from './vending-scene.js';
 import { BOX, CELLS, EAVE, EDGE_BOX, FEET, FLOOR, HOOK, PLINTH, PLINTH_TOP, RIDGE, ROOF_BOX, SOFFIT_BOX, WALL_BOX, back, drawerFace, edge, feet, front, glow, lantern, lanternGlow, lights, pen, plinth, plinthTop, roofTop, soffit, tray, wall } from './vending-advent-art.js';
 import { HOUSE as PLACE, PENNANT_FROM } from '../services/market-layout.js';
 import { ADVENT } from '../data/vending.js';
+import { backSign } from './vending-workshop-art.js';
 
 const KEY = 'holy-merry:vending:advent', DAYS = 24, DEG = Math.PI / 180;
 // Where the house stands (on the right of the square, services/market-layout.js) and how it is turned, its front
@@ -191,7 +192,7 @@ export function mountAdvent(layer, { world, sound = null, onLift = () => {} } = 
   // touch is found on its outline), each drawer's face and the little thing in a drawer that is out from up close; ✕ by
   // the house's top corner.
   const lift = element('button', 'cal-lift', layer); lift.type = 'button'; lift.setAttribute('aria-label', ADVENT.lift);
-  const shut = element('button', 'cal-shut', layer, '✕'); shut.type = 'button'; shut.setAttribute('aria-label', ADVENT.back); shut.hidden = true;
+  const shut = element('button', 'cal-shut', layer); shut.type = 'button'; backSign(shut, ADVENT.back); shut.hidden = true;
   const grid = element('div', 'cal-doors', layer); grid.setAttribute('role', 'group'); grid.setAttribute('aria-label', ADVENT.title); grid.inert = true;
   for (const [day, parts] of drawers) {
     const door = element('button', 'cal-door', grid), button = element('button', 'cal-gift', grid);
@@ -224,7 +225,6 @@ export function mountAdvent(layer, { world, sound = null, onLift = () => {} } = 
     if (gone) return;
     const all = boxOf(house, whole);
     if (!near) { setBox(lift, all); return; }
-    Object.assign(shut.style, { left: `${Math.min(all.left + all.width * .8, layer.clientWidth - 60).toFixed(1)}px`, top: `${Math.max(all.top + all.height * .08, 12).toFixed(1)}px` });
     for (const { w, h, drawer, door, button, size, gift } of drawers.values()) {
       setBox(door, boxOf(drawer, square(w, h)));
       if (!button.hidden) setBox(button, boxOf(gift, square(size, size)));
@@ -261,7 +261,7 @@ export function mountAdvent(layer, { world, sound = null, onLift = () => {} } = 
     world.walk(null).then(() => { leaving = false; if (near) return; lift.hidden = false; world.wake(); settle(lift); });
   }
   const step = () => { if (out) { const { door } = drawers.get(out); push(); settle(door); } else hangBack(); };
-  on(lift, 'click', liftDown); on(shut, 'click', step);
+  on(lift, 'click', liftDown); on(shut, 'click', () => { if (out) push(); hangBack(); });
   on(lift, 'focus', () => { if (lift.matches(':focus-visible')) point(true); }); on(lift, 'blur', () => point(false));
   const point = lit => { if (warm.material.opacity !== +lit) { warm.material.opacity = +lit; world.wake(); } world.host.classList.toggle('is-pointing', lit); };
   on(lift, 'focus', () => point(true)); on(lift, 'blur', () => point(false));

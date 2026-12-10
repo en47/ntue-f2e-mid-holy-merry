@@ -2,57 +2,71 @@
 // beam, a string of bulbs along it, a window onto the market at night with a wreath on it, the shelf the finished works
 // stand on, the table, and on the table's corners a spool of ribbon, pine cones and a cup of pencils. The desk lamp, the
 // crayon tin, the frames, the stickers and the little stand a finished sheet is shown on are drawn here too.
-import { holly, shape } from './paper-art.js';
+import { holly, paperLayer, shape } from './paper-art.js';
 import { roofHouse, star } from './paper-props.js';
 
 const WOOD = '#8a5a3c', DARK = '#6b4430', SNOW = '#fbf8f1';
 
-// The wall, 1440 × 470 (shown cropped to fit): warm planks under a beam, a rail along it, the window onto the market.
-// The cord the bulbs hang from: three swags along the beam, each sagging between the hooks it hangs from; and how high it
-// is at x, so that a bulb hangs from it and never in the air beside it.
-const HOOKS = [[0, 68], [480, 72], [960, 72], [1440, 68]], SAG = 118;
+// The wall, 1440 × 300 (shown cropped to fit, a low strip over the table): warm planks under a beam, the cord the bulbs
+// hang from, a rail along its foot. The window onto the market is its own picture (windowArt), hung beside the door sign.
+// The cord: three swags along the beam, each sagging between the hooks it hangs from; and how high it is at x, so that a
+// bulb hangs from it and never in the air beside it.
+const HOOKS = [[0, 52], [480, 56], [960, 56], [1440, 52]], SAG = 92;
 const CORD = `M${HOOKS[0].join(' ')}${HOOKS.slice(1).map(([x, y], i) => `Q${(HOOKS[i][0] + x) / 2} ${SAG} ${x} ${y}`).join('')}`;
 const cordAt = x => { const k = Math.min(2, Math.floor(x / 480)), [[x0, y0], [x1, y1]] = [HOOKS[k], HOOKS[k + 1]], t = (x - x0) / (x1 - x0); return (1 - t) ** 2 * y0 + 2 * (1 - t) * t * SAG + t * t * y1; };
 export function wall(g) {
-  for (let x = 0; x < 1440; x += 60) shape('rect', { x, y: 0, width: 60, height: 470, fill: (x / 60) % 2 ? '#8f5f3f' : '#986846' }, g);
-  for (let x = 60; x < 1440; x += 60) shape('path', { d: `M${x} 0V470`, stroke: '#5e3d2c', 'stroke-width': 3, 'stroke-opacity': .45 }, g);
-  shape('rect', { x: 0, y: 0, width: 1440, height: 44, fill: DARK }, g);
-  shape('rect', { x: 0, y: 330, width: 1440, height: 16, fill: '#7a5238' }, g);
+  for (let x = 0; x < 1440; x += 60) shape('rect', { x, y: 0, width: 60, height: 300, fill: (x / 60) % 2 ? '#8f5f3f' : '#986846' }, g);
+  for (let x = 60; x < 1440; x += 60) shape('path', { d: `M${x} 0V300`, stroke: '#5e3d2c', 'stroke-width': 3, 'stroke-opacity': .45 }, g);
+  shape('rect', { x: 0, y: 0, width: 1440, height: 34, fill: DARK }, g);
+  shape('rect', { x: 0, y: 280, width: 1440, height: 20, fill: '#7a5238' }, g);
+  shape('path', { d: 'M0 282H1440', stroke: '#a8774d', 'stroke-width': 3 }, g);
   shape('path', { d: CORD, fill: 'none', stroke: '#2c2a33', 'stroke-width': 2.4 }, g);
-  // The window onto the market: night blue, chalets with lit windows, snow, a few stars; a wreath hung on its frame.
-  shape('rect', { x: 70, y: 96, width: 260, height: 196, rx: 6, fill: '#5e3d2c' }, g);
-  shape('rect', { x: 84, y: 110, width: 232, height: 168, fill: '#2b3d58' }, g);
-  for (const [x, y, size] of [[110, 132, 5], [178, 124, 4], [282, 140, 6], [246, 120, 3.5]]) star(g, x, y, size, '#f3df9e');
-  shape('path', { d: 'M84 236C130 222 170 230 214 224S284 216 316 226V278H84Z', fill: '#c6d3df' }, g);
-  roofHouse(g, 138, 252, 56, 40, { wall: '#e2cfae', roof: '#8f3530' }); roofHouse(g, 232, 256, 64, 46, { wall: '#d9c19c', roof: '#3f5a56' });
-  shape('path', { d: 'M84 262C140 248 200 258 250 252S300 248 316 254V278H84Z', fill: '#eef2f4' }, g);
-  shape('path', { d: 'M200 110V278M84 194H316', stroke: '#5e3d2c', 'stroke-width': 8 }, g);
-  shape('rect', { x: 62, y: 286, width: 276, height: 14, rx: 3, fill: '#a8774d' }, g);
-  shape('circle', { cx: 200, cy: 194, r: 34, fill: 'none', stroke: '#3f6653', 'stroke-width': 13 }, g);
-  for (const a of [.4, 1.6, 2.8, 4, 5.2]) shape('circle', { cx: 200 + Math.cos(a) * 34, cy: 194 + Math.sin(a) * 34, r: 4.2, fill: '#c63a33' }, g);
-  shape('path', { d: 'M188 160L200 170L212 160', fill: 'none', stroke: '#b5443c', 'stroke-width': 6, 'stroke-linecap': 'round' }, g);
-  // A holly garland swagged along the rail on the right
-  // (ending short of the tools on the right, so that it never runs behind them)
-  shape('path', { d: 'M980 330Q1060 368 1140 334T1250 326', fill: 'none', stroke: '#3f6653', 'stroke-width': 12, 'stroke-linecap': 'round' }, g);
-  for (const x of [1020, 1100, 1180]) shape('circle', { cx: x, cy: 346 + (x % 160 ? 4 : 0), r: 5, fill: '#c63a33' }, g);
 }
-// The table, 1440 × 330 (shown cropped to fit): planks running across, its front edge darker, and on its corners a spool
-// of red ribbon, pine cones and a cup of pencils.
+// The window onto the market, 260 × 214: night blue, chalets with lit windows, snow, a few stars; a wreath on its frame.
+export function windowArt(g) {
+  const t = shape('g', { transform: 'translate(-70 -96)' }, g);
+  shape('rect', { x: 70, y: 96, width: 260, height: 196, rx: 6, fill: '#5e3d2c' }, t);
+  shape('rect', { x: 84, y: 110, width: 232, height: 168, fill: '#2b3d58' }, t);
+  for (const [x, y, size] of [[110, 132, 5], [178, 124, 4], [282, 140, 6], [246, 120, 3.5]]) star(t, x, y, size, '#f3df9e');
+  shape('path', { d: 'M84 236C130 222 170 230 214 224S284 216 316 226V278H84Z', fill: '#c6d3df' }, t);
+  roofHouse(t, 138, 252, 56, 40, { wall: '#e2cfae', roof: '#8f3530' }); roofHouse(t, 232, 256, 64, 46, { wall: '#d9c19c', roof: '#3f5a56' });
+  shape('path', { d: 'M84 262C140 248 200 258 250 252S300 248 316 254V278H84Z', fill: '#eef2f4' }, t);
+  shape('path', { d: 'M200 110V278M84 194H316', stroke: '#5e3d2c', 'stroke-width': 8 }, t);
+  shape('rect', { x: 62, y: 286, width: 276, height: 14, rx: 3, fill: '#a8774d' }, t);
+  shape('circle', { cx: 200, cy: 194, r: 34, fill: 'none', stroke: '#3f6653', 'stroke-width': 13 }, t);
+  for (const a of [.4, 1.6, 2.8, 4, 5.2]) shape('circle', { cx: 200 + Math.cos(a) * 34, cy: 194 + Math.sin(a) * 34, r: 4.2, fill: '#c63a33' }, t);
+  shape('path', { d: 'M188 160L200 170L212 160', fill: 'none', stroke: '#b5443c', 'stroke-width': 6, 'stroke-linecap': 'round' }, t);
+}
+// The table, 1440 × 640 (shown cropped to fit, from its back edge down): planks running across, its front edge darker,
+// and near the front, on its corners, a spool of red ribbon, pine cones and a cup of pencils.
 export function table(g) {
-  shape('rect', { x: 0, y: 0, width: 1440, height: 330, fill: '#b98a5a' }, g);
-  for (let y = 48; y < 310; y += 56) shape('path', { d: `M0 ${y}H1440`, stroke: '#8f6342', 'stroke-width': 3, 'stroke-opacity': .5 }, g);
+  shape('rect', { x: 0, y: 0, width: 1440, height: 640, fill: '#b98a5a' }, g);
+  for (let y = 56; y < 610; y += 64) shape('path', { d: `M0 ${y}H1440`, stroke: '#8f6342', 'stroke-width': 3, 'stroke-opacity': .45 }, g);
   shape('path', { d: 'M0 2H1440', stroke: '#f0d3a6', 'stroke-width': 4, 'stroke-opacity': .5 }, g);
-  shape('rect', { x: 0, y: 300, width: 1440, height: 30, fill: WOOD }, g);
-  shape('ellipse', { cx: 96, cy: 250, rx: 52, ry: 18, fill: DARK }, g); shape('rect', { x: 44, y: 206, width: 104, height: 44, fill: '#b5443c' }, g);
-  shape('ellipse', { cx: 96, cy: 206, rx: 52, ry: 18, fill: '#c9564d' }, g); shape('ellipse', { cx: 96, cy: 206, rx: 16, ry: 6, fill: '#e6d3ad' }, g);
-  shape('path', { d: 'M146 236C186 246 206 274 256 280', fill: 'none', stroke: '#b5443c', 'stroke-width': 9, 'stroke-linecap': 'round' }, g);
-  for (const [x, y, turn] of [[1310, 254, -30], [1366, 266, 20]]) {
+  shape('rect', { x: 0, y: 0, width: 1440, height: 14, fill: '#8f6342', opacity: .35 }, g);
+  shape('rect', { x: 0, y: 610, width: 1440, height: 30, fill: WOOD }, g);
+  const B = 300;
+  shape('ellipse', { cx: 96, cy: 250 + B, rx: 52, ry: 18, fill: DARK }, g); shape('rect', { x: 44, y: 206 + B, width: 104, height: 44, fill: '#b5443c' }, g);
+  shape('ellipse', { cx: 96, cy: 206 + B, rx: 52, ry: 18, fill: '#c9564d' }, g); shape('ellipse', { cx: 96, cy: 206 + B, rx: 16, ry: 6, fill: '#e6d3ad' }, g);
+  shape('path', { d: `M146 ${236 + B}C186 ${246 + B} 206 ${274 + B} 256 ${280 + B}`, fill: 'none', stroke: '#b5443c', 'stroke-width': 9, 'stroke-linecap': 'round' }, g);
+  for (const [x, y, turn] of [[1310, 254 + B, -30], [1366, 266 + B, 20]]) {
     const cone = shape('g', { transform: `translate(${x} ${y}) rotate(${turn})` }, g);
     shape('ellipse', { cx: 0, cy: 0, rx: 22, ry: 34, fill: '#7a5238' }, cone);
     for (let i = 0; i < 4; i++) shape('path', { d: `M-18 ${-20 + i * 12}Q0 ${-12 + i * 12} 18 ${-20 + i * 12}`, fill: 'none', stroke: '#5e3d2c', 'stroke-width': 3 }, cone);
   }
-  shape('rect', { x: 1206, y: 210, width: 48, height: 64, rx: 6, fill: '#3f6653' }, g);
-  for (const [dx, fill] of [[-12, '#b5443c'], [-2, '#e0b04f'], [8, '#9fbdd2'], [16, '#f6ecd6']]) shape('rect', { x: 1228 + dx, y: 166 + Math.abs(dx), width: 6, height: 50, rx: 2, fill, transform: `rotate(${dx / 2} ${1230 + dx} 216)` }, g);
+  shape('rect', { x: 1206, y: 210 + B, width: 48, height: 64, rx: 6, fill: '#3f6653' }, g);
+  for (const [dx, fill] of [[-12, '#b5443c'], [-2, '#e0b04f'], [8, '#9fbdd2'], [16, '#f6ecd6']]) shape('rect', { x: 1228 + dx, y: 166 + B + Math.abs(dx), width: 6, height: 50, rx: 2, fill, transform: `rotate(${dx / 2} ${1230 + dx} ${216 + B})` }, g);
+}
+// The wooden tray the tools lie in on the table, 300 × 300: a rim of darker wood round a floor of green felt, a holly
+// sprig on its front edge.
+export function tray(g) {
+  shape('rect', { x: 6, y: 16, width: 288, height: 278, rx: 18, fill: '#7a5238' }, g);
+  shape('rect', { x: 6, y: 8, width: 288, height: 276, rx: 18, fill: '#9a6a45' }, g);
+  shape('rect', { x: 22, y: 24, width: 256, height: 244, rx: 10, fill: '#4f7d68' }, g);
+  shape('path', { d: 'M22 26H278', stroke: '#3f6653', 'stroke-width': 5 }, g);
+  shape('path', { d: 'M36 148H264', stroke: '#3f6653', 'stroke-width': 3 }, g);
+  shape('path', { d: 'M24 10H276', stroke: '#c79a6c', 'stroke-width': 2.5, 'stroke-opacity': .6 }, g);
+  holly(g, 150, 280, .34);
 }
 // The bulbs along the beam (their own layer, softly lit in turn), each hung right on the cord.
 export function roomBulbs(g) {
@@ -146,6 +160,20 @@ export function doorSign(g) {
   for (const y of [48, 62]) P(g, `M8 ${y}H132`, 'none', { stroke: WOOD, 'stroke-width': 2, opacity: .6 });
   P(g, 'M14 58L30 46V54H44V62H30V70Z', '#fbf3df');
   holly(g, 126, 38, .5);
+}
+// The way back to the market (docs/VENDING-DESIGN.md #2): the workshop's wooden door sign, the same up at the machine
+// and at the advent house; its words, in the hand, laid over it.
+export function backSign(button, words) {
+  const art = document.createElement('span'), name = document.createElement('span');
+  art.className = 'back-sign-art'; name.className = 'back-sign-name'; name.textContent = words; art.setAttribute('aria-hidden', 'true');
+  button.replaceChildren(art, name); button.classList.add('back-sign');
+  paperLayer(art, '0 0 140 86', '', doorSign, { paper: { scale: .45, grain: .45, shadow: .3, rim: '#f7efe2' }, eager: true });
+}
+// The twine across the workshop's wall the latest finished works hang from (docs/VENDING-DESIGN.md #4), 400 × 40,
+// sagging a little, a knot at each end.
+export function twine(g) {
+  P(g, 'M2 6Q200 36 398 6', 'none', { stroke: '#a8865a', 'stroke-width': 2.6, 'stroke-linecap': 'round' });
+  for (const x of [4, 396]) shape('circle', { cx: x, cy: 6, r: 3.2, fill: '#8a6a44' }, g);
 }
 // A wooden clothes peg (40 × 40) for a swatch card on its string.
 export function peg(g) {

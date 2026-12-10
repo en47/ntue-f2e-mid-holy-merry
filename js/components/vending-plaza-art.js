@@ -13,6 +13,9 @@ const smooth = points => { let d = `M${f(points[0][0])} ${f(points[0][1])}`; for
 const rect = (g, x, y, w, h, fill, extra = {}) => shape('rect', { x: f(x), y: f(y), width: f(w), height: f(h), fill, ...extra }, g);
 const P = (g, d, fill, extra = {}) => shape('path', { d, fill, ...extra }, g);
 const C = { snow: '#fbf7f2', snowShade: '#e4e0e8', red: '#c95a4c', redDark: '#a8473c', cream: '#f4e6cf', wood: '#a7754f', woodLight: '#c08a5f', woodDark: '#7b5440', glow: '#eec488', glowDeep: '#e2a866', pine: '#5f7a64', pineDark: '#4f6a56', green: '#3f6b55', gold: '#e2b354', slate: '#7d7f92', ink: '#3c3238', lit: '#f7d58e' };
+// The red of the striped awnings: a softer brick than the signs' red, so the wide stripes do not shout over the machine
+// and the house (docs/VENDING-DESIGN.md #3).
+const AWNING = '#b7695e';
 // A cap of snow along a line from (x0, y0) to (x1, y1), `deep` thick, as snow lies on an eave: its top smooth, swelling
 // a little in the middle and only gently uneven; both ends rounding over the edge; its underside a little shaded (it
 // has a thickness), and here and there a short icicle hanging from it.
@@ -145,7 +148,7 @@ export const STALL_ORNAMENTS = { box: [505, 298, 207, 294], draw: g => {
   P(g, 'M512 362Q560 380 608 366Q656 380 708 362', 'none', { stroke: C.green, 'stroke-width': 8, 'stroke-linecap': 'round' });
   for (let k = 0; k < 8; k++) shape('circle', { cx: 520 + k * 25, cy: 372 + Math.sin(k) * 4, r: 3.4, fill: '#fff1c4' }, g);
   rect(g, 515, 445, 190, 90, C.glow); wares(g, 522, 448, 176, 2, 'ornaments', 1);
-  stripes(g, 508, 396, 202, 40, 7, [C.red, C.cream]);
+  stripes(g, 508, 396, 202, 40, 7, [AWNING, C.cream]);
   for (const x of [512, 694]) rect(g, x, 396, 12, 196, C.woodDark);
   counter(g, 508, 530, 202, 62);
 }, glow: g => shape('ellipse', { cx: 610, cy: 490, rx: 110, ry: 70, fill: glowFill(g, '#ffd98a', .35) }, g) };
@@ -177,9 +180,9 @@ function cap(g, [ax, ay], [bx, by], deep, seed = 1) {
   P(g, `${smooth([...top, [bx + dx * deep * .55, by - deep * .3], [bx + dx * deep * .45, by + deep * .35], ...low.reverse()])}Z`, C.snow);
 }
 const BOOTH = {
-  ornaments: { roof: 'gable', paint: '#e9d2ac', sign: C.green, awning: [C.red, C.cream], wares: 'ornaments', seed: 1 },
+  ornaments: { roof: 'gable', paint: '#e9d2ac', sign: C.green, awning: [AWNING, C.cream], wares: 'ornaments', seed: 1 },
   toys: { roof: 'flat', paint: '#cfe0d6', sign: C.red, awning: ['#4f7d68', C.cream], wares: 'toys', seed: 3 },
-  sign: { roof: 'flat', paint: '#ead6b8', sign: C.gold, awning: [C.red, C.cream], wares: 'sign', seed: 2 },
+  sign: { roof: 'flat', paint: '#ead6b8', sign: C.gold, awning: [AWNING, C.cream], wares: 'sign', seed: 2 },
   cocoa: { roof: 'gable', paint: '#f0dcc0', sign: C.red, awning: ['#8a5a3c', C.cream], wares: 'cocoa', seed: 5 },
   gifts: { roof: 'flat', paint: '#e4cfb2', sign: C.green, awning: [C.green, C.cream], wares: 'sign', seed: 4 },
 };
@@ -270,7 +273,9 @@ export const EASEL = { box: [526, 570, 173, 184], words: [552, 616, 674, 712], d
 // The little lit tree at the end of the lane; snowy bushes beside it.
 export const SMALL_TREE = { box: [846, 383, 54, 141], draw: g => { pine(g, 873, 520, 134, '#4f6f5a'); star(g, 873, 388, 6); for (let k = 0; k < 14; k++) shape('circle', { cx: f(873 + (noise(k * 3) - .5) * (10 + k * 3.2)), cy: f(400 + k * 8.5), r: 2.4, fill: '#ffe4a3' }, g); }, glow: g => { const fill = glowFill(g, '#ffd98a', .5); for (let k = 0; k < 14; k++) shape('circle', { cx: f(873 + (noise(k * 3) - .5) * (10 + k * 3.2)), cy: f(400 + k * 8.5), r: 12, fill }, g); } };
 export const BUSHES = { box: [900, 462, 92, 80], draw: g => { for (const [x, y, r] of [[922, 520, 22], [952, 506, 28], [978, 522, 20]]) { shape('circle', { cx: x, cy: y, r, fill: '#5d7a62' }, g); shape('ellipse', { cx: x, cy: y - r * .45, rx: r * .9, ry: r * .45, fill: C.snow }, g); } } };
-// The string of star lights from behind the sign across the sky: a cord with snow along it, paper stars hung from it.
+// The string of star lights from behind the sign across the sky: a cord with snow along it, paper stars hung from it
+// (small and pale gold, their glow soft: the brightest things in the picture should be the machine and the house,
+// docs/VENDING-DESIGN.md #3).
 // (running on past the picture's right edge, beyond what the widest screen shows)
 const STAR_POINTS = [[535, 195], [628, 185], [720, 165], [800, 148], [903, 172], [988, 185], [1072, 188], [1163, 188], [1248, 178], [1343, 160], [1440, 178], [1535, 190], [1630, 176], [1725, 186], [1820, 170], [1915, 182]];
 const cordAt = x => { let best = STAR_POINTS[0]; for (const p of STAR_POINTS) if (Math.abs(p[0] - x) < Math.abs(best[0] - x)) best = p; const i = STAR_POINTS.indexOf(best), next = STAR_POINTS[Math.min(STAR_POINTS.length - 1, i + (x > best[0] ? 1 : 0))], prev = STAR_POINTS[Math.max(0, i - (x > best[0] ? 0 : 1))]; const t = next[0] === prev[0] ? 0 : (x - prev[0]) / (next[0] - prev[0]); return prev[1] + (next[1] - prev[1]) * t - 30; };
@@ -279,8 +284,8 @@ export const STARS = { box: [332, 128, 1638, 90], draw: g => {
   const cord = []; for (let x = 334; x <= 1965; x += 12) cord.push([x, cordAt(Math.max(535, x)) + (x < 535 ? (535 - x) * .1 : 0)]);
   P(g, smooth(cord), 'none', { stroke: '#4a4048', 'stroke-width': 3 });
   for (let k = 1; k < cord.length; k += 3) shape('ellipse', { cx: f(cord[k][0]), cy: f(cord[k][1] - 3), rx: 9, ry: 4, fill: C.snow }, g);
-  for (const [x, y] of STAR_POINTS) { P(g, `M${x} ${cordAt(x)}V${y - 14}`, 'none', { stroke: '#4a4048', 'stroke-width': 2 }); star(g, x, y, 17, '#f8d673', { stroke: '#e2ae45', 'stroke-width': 2 }); }
-}, glow: g => { const fill = glowFill(g, '#ffe39a', .6); for (const [x, y] of STAR_POINTS) shape('circle', { cx: x, cy: y, r: 34, fill }, g); } };
+  for (const [x, y] of STAR_POINTS) { P(g, `M${x} ${cordAt(x)}V${y - 14}`, 'none', { stroke: '#4a4048', 'stroke-width': 2 }); star(g, x, y, 12, '#f1dca6', { stroke: '#d6b46a', 'stroke-width': 2 }); }
+}, glow: g => { const fill = glowFill(g, '#ffe39a', .3); for (const [x, y] of STAR_POINTS) shape('circle', { cx: x, cy: y, r: 26, fill }, g); } };
 // The string of bulbs across the lane (hung in three dimensions by the scene): a bulb, and a pine-green pennant with a
 // little cream tree on it, both in centimetres, hung from their top.
 export const BULB = { box: [-5, 0, 10, 14], draw: g => { rect(g, -2, 0, 4, 3, '#6b5a50'); shape('ellipse', { cx: 0, cy: 8, rx: 4.2, ry: 5.6, fill: '#ffe4a3' }, g); }, glow: g => shape('circle', { cx: 0, cy: 8, r: 5, fill: glowFill(g, '#ffd98a', .7) }, g) };
@@ -312,4 +317,17 @@ export function signBoard(g) {
   P(g, 'M14 6H486Q500 6 500 20V200Q500 214 486 214H14Q0 214 0 200V20Q0 6 14 6Z', '#6f4e3a');
   P(g, 'M14 20H486V200H14Z', '#f6ead2'); P(g, 'M26 32H474V188H26Z', 'none', { stroke: '#d9b36a', 'stroke-width': 3 });
   snowLine(g, -4, 10, 504, 8, 20, 4); holly(g, 30, 202, 1.5); holly(g, 68, 212, 1.1);
+}
+// The arrow that turns a phone's view along the square (vending.js), 120 × 70, pointing right: the Games page's wooden
+// signpost (game-hero-signs.js) made small and without its name plate, in the wood of this page's door sign (doorSign,
+// vending-workshop-art.js). A hand-cut wooden arrow over its own darker underside (the board's thickness), a few grain nicks, snow along its top on a blue-grey shade, holly at its tail.
+export const TURN_ARROW_BOX = '0 0 120 70';
+const TURN_ARROW = 'M10 25C28 22 50 24 73 23L71 11C71 7 75 6 78 8L112 32C115 34 115 37 112 39L78 62C75 64 71 63 71 59L73 47C50 46 28 48 10 46C7 46 6 43 7 40 8 35 6 30 7 27 7 25 8 25 10 25Z';
+const TURN_SNOW = 'M7 27C7 19 15 16 23 19 31 14 41 18 49 16S63 13 71 18L74 22C70 25 64 23 58 25 46 23 34 26 22 24 15 25 10 28 7 27Z';
+export function turnArrow(g) {
+  P(g, TURN_ARROW, '#7b5440', { transform: 'translate(2 3)' });
+  P(g, TURN_ARROW, '#a8774d');
+  P(g, 'M15 33H23M17 40H26M48 41H58M86 30L92 34', 'none', { stroke: '#7b5440', 'stroke-width': 2.2, 'stroke-linecap': 'round', 'stroke-opacity': .6 });
+  P(g, TURN_SNOW, '#d9e5ea', { transform: 'translate(0 2.5)' }); P(g, TURN_SNOW, '#fbf8f1');
+  holly(g, 13, 24, .3);
 }

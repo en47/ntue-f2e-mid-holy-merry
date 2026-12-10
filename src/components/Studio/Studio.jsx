@@ -16,7 +16,7 @@ import PaperArt from '../PaperArt.jsx';
 import { holly, shape } from '../../../js/components/paper-art.js';
 import { star } from '../../../js/components/paper-props.js';
 import { speckPicture, waveredPage } from '../../../js/components/hand-line.js';
-import { STICKER_ART, albumPage, albumRibbon, albumSpread, bookmark, crayon, cross, doorSign, emptyAlbum, eraser, frame, goBack, keepIt, pencil, peg, photoCorners, query, rosette, roomBulbs, seal, stickerSheet, table, token, wall, washi } from '../../../js/components/vending-workshop-art.js';
+import { STICKER_ART, albumPage, albumRibbon, albumSpread, bookmark, crayon, cross, doorSign, emptyAlbum, eraser, frame, goBack, keepIt, pencil, peg, photoCorners, query, rosette, roomBulbs, seal, stickerSheet, table, token, tray, twine, wall, washi, windowArt } from '../../../js/components/vending-workshop-art.js';
 import { titleGlyphs } from '../../../js/data/title-glyphs.js';
 import { PAGES } from '../../../js/data/coloring-pages.js';
 import { CRAYONS, ITEMS, VENDING } from '../../../js/data/vending.js';
@@ -97,16 +97,21 @@ function Ring({ id, shapes, index, kind }) {
     </>
   );
 }
-// The ink stamp pressed once it is done: a postmark-like frame with "Merry Christmas" in the Home title's letters (paths,
-// so a saved picture needs no font), in red ink that took unevenly.
-function Stamp({ id }) {
+// The ink stamp pressed once it is done, in the sheet's bottom margin like a photo's caption: a postmark-like frame with
+// "Merry Christmas" in the Home title's letters (paths, so a saved picture needs no font), in red ink that took unevenly.
+// Beside it, written by hand, what it is and the day (drawn again onto the saved picture, which has no fonts of its own).
+const CAPTION = [AT + 6, 414];
+function Stamp({ id, caption }) {
   return (
-    <g className="color-stamp" transform="translate(262 404) rotate(-9)">
-      <rect x={-58} y={-26} width={116} height={52} rx={9} fill="none" stroke="#b5443c" strokeWidth={2.6} opacity={.86} />
-      <rect x={-53} y={-21} width={106} height={42} rx={6} fill="none" stroke="#b5443c" strokeWidth={1} opacity={.6} />
-      <g transform="translate(-47 -20) scale(.124)" fill="#b5443c" opacity={.88}>{titleGlyphs.map(({ d }, i) => <path key={i} d={d} />)}</g>
-      <rect x={-60} y={-28} width={120} height={56} fill={`url(#${id}-specks)`} pointerEvents="none" />
-    </g>
+    <>
+      <text className="color-caption" x={CAPTION[0]} y={CAPTION[1]} fontSize={17} fill={INK} fillOpacity={.85}>{caption}</text>
+      <g className="color-stamp" transform="translate(276 406) rotate(-6) scale(.74)">
+        <rect x={-58} y={-26} width={116} height={52} rx={9} fill="none" stroke="#b5443c" strokeWidth={2.6} opacity={.86} />
+        <rect x={-53} y={-21} width={106} height={42} rx={6} fill="none" stroke="#b5443c" strokeWidth={1} opacity={.6} />
+        <g transform="translate(-47 -20) scale(.124)" fill="#b5443c" opacity={.88}>{titleGlyphs.map(({ d }, i) => <path key={i} d={d} />)}</g>
+        <rect x={-60} y={-28} width={120} height={56} fill={`url(#${id}-specks)`} pointerEvents="none" />
+      </g>
+    </>
   );
 }
 
@@ -217,8 +222,18 @@ export default function Studio({ ref, sound = null, onBack = () => {}, photoHost
   useEffect(() => {
     if (phase !== 'card') return;
     quiet(saveButton.current);
-    // (a phone: the card takes the drawer's place under the sheet; the studio is brought up to show the two together)
-    if (innerWidth <= 760) root.current?.scrollIntoView({ block: 'start', behavior: still() ? 'auto' : 'smooth' });
+    // (a phone: the card lies where the drawer was; the finished sheet grows into the room above it, as large as fits,
+    // from its top edge so it never moves down; and the studio is brought up to show the two together)
+    if (innerWidth <= 760) {
+      const studio = root.current, sheet = sheetBox.current, card = studio?.querySelector('.shop-card');
+      if (sheet && card) {
+        // (the card's resting place, not where it is while it slides up)
+        const top = sheet.getBoundingClientRect().top - studio.getBoundingClientRect().top, room = card.offsetTop - 18 - top;
+        const scale = Math.max(.7, Math.min(1.7, room / sheet.offsetHeight, (studio.clientWidth - 28) / sheet.offsetWidth));
+        studio.style.setProperty('--done-scale', scale.toFixed(3));
+      }
+      studio?.scrollIntoView({ block: 'start', behavior: still() ? 'auto' : 'smooth' });
+    }
   }, [phase]); // eslint-disable-line react-hooks/exhaustive-deps
   function again() { setPhase(''); setNote(VENDING.howTo); quiet(partNodes.current[0]); }
 
@@ -228,12 +243,14 @@ export default function Studio({ ref, sound = null, onBack = () => {}, photoHost
   async function picture() {
     const scale = 3, canvas = document.createElement('canvas'); canvas.width = SHEET[0] * scale; canvas.height = SHEET[1] * scale;
     const context = canvas.getContext('2d'), under = sheetBox.current.querySelector('.studio-sheet-paper img'), drawing = art.current.cloneNode(true);
-    drawing.querySelectorAll('.studio-pick, .studio-hover, mask').forEach(node => node.remove());
+    drawing.querySelectorAll('.studio-pick, .studio-hover, mask, .color-caption').forEach(node => node.remove());
     drawing.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); drawing.setAttribute('width', canvas.width); drawing.setAttribute('height', canvas.height);
     const over = new Image(); over.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(drawing))}`;
     await Promise.all([under.decode(), over.decode()]);
     context.fillStyle = BLANK; context.fillRect(0, 0, canvas.width, canvas.height);
     context.drawImage(under, 0, 0, canvas.width, canvas.height); context.drawImage(over, 0, 0, canvas.width, canvas.height);
+    const caption = art.current.querySelector('.color-caption');
+    if (caption) { const look = getComputedStyle(caption); context.font = `${parseFloat(look.fontSize) * scale}px ${look.fontFamily}`; context.fillStyle = look.fill; context.globalAlpha = +look.fillOpacity || 1; context.fillText(caption.textContent, CAPTION[0] * scale, CAPTION[1] * scale); context.globalAlpha = 1; }
     const blob = await new Promise(done => canvas.toBlob(done, 'image/png'));
     return { file: new File([blob], VENDING.file(item), { type: 'image/png' }), url: canvas.toDataURL('image/png') };
   }
@@ -293,13 +310,16 @@ export default function Studio({ ref, sound = null, onBack = () => {}, photoHost
   }
 
   const newest = works.find(work => work.finished) ?? works[0] ?? null;
+  // The latest three finished works, hung on the twine across the wall (a wide screen only; a tap opens the album).
+  const hung = works.filter(work => work.finished).slice(0, 3);
   const classes = ['studio', phase && 'is-done', phase === 'card' && 'is-card', arriving && 'is-arriving', album && 'is-browsing', holding && 'is-placing'].filter(Boolean).join(' ');
   return (
     <div className={classes} data-dock={dock} ref={root} onClick={tapRoom} onKeyDown={keys}>
       <div className="studio-room" aria-hidden="true">
-        <PaperArt className="studio-wall" box="0 0 1440 470" draw={wall} paper={ROOM} fit="xMidYMax slice" />
-        <PaperArt className="studio-bulbs" box="0 0 1440 470" draw={roomBulbs} paper={BARE} fit="xMidYMax slice" />
-        <PaperArt className="studio-table" box="0 0 1440 330" draw={table} paper={ROOM} fit="xMidYMin slice" />
+        <PaperArt className="studio-wall" box="0 0 1440 300" draw={wall} paper={ROOM} fit="xMidYMax slice" />
+        <PaperArt className="studio-bulbs" box="0 0 1440 300" draw={roomBulbs} paper={BARE} fit="xMidYMax slice" />
+        <PaperArt className="studio-window" box="-8 -8 276 222" draw={windowArt} paper={ROOM} />
+        <PaperArt className="studio-table" box="0 0 1440 640" draw={table} paper={ROOM} fit="xMidYMax slice" />
       </div>
 
       <div className="studio-top">
@@ -315,6 +335,17 @@ export default function Studio({ ref, sound = null, onBack = () => {}, photoHost
           </span>
           <span className="studio-album-name" aria-hidden="true">{VENDING.myWorks}</span>
         </button>
+      </div>
+
+      <div className="studio-line" aria-hidden="true" hidden={!hung.length}>
+        <PaperArt className="studio-line-twine" box="0 0 400 40" draw={twine} paper={BARE} fit="none" />
+        {hung.map((work, i) => (
+          <button key={work.key} className="studio-line-work" type="button" tabIndex={-1} style={{ '--i': i }} onClick={() => openAlbum(true)}>
+            <PaperArt className="studio-line-frame" box="0 0 100 124" draw={frame} paper={SMALL} />
+            <Mini className="studio-line-mini" item={work.item} work={work} />
+            <PaperArt className="studio-line-peg" box="0 0 40 40" draw={peg} paper={SMALL} />
+          </button>
+        ))}
       </div>
 
       <div className="studio-paper">
@@ -350,8 +381,9 @@ export default function Studio({ ref, sound = null, onBack = () => {}, photoHost
                 </g>
               </g>
             )}
-            {finished && <Stamp id={id.current} />}
+            {finished && <Stamp id={id.current} caption={`${name} · ${day(current.at ?? Date.now())}`} />}
           </svg>
+          {phase && <PaperArt className="studio-rosette" box="0 0 120 150" draw={rosette} paper={THING} />}
           <div className="shop-sparks" aria-hidden="true">
             {Array.from({ length: 7 }, (_, i) => <PaperArt key={i} className="shop-spark" box="-20 -20 40 40" draw={i % 2 ? STICKER_ART.flake : STICKER_ART.star} paper={SPARK} />)}
           </div>
@@ -365,6 +397,7 @@ export default function Studio({ ref, sound = null, onBack = () => {}, photoHost
             <span className="tool-name">{text}</span>
           </button>
         ))}
+        <PaperArt className="studio-tray" box="0 0 300 300" draw={tray} paper={TRAY} />
       </div>
 
       <div className="studio-dock">
@@ -414,7 +447,6 @@ export default function Studio({ ref, sound = null, onBack = () => {}, photoHost
       </div>
 
       <div className="shop-card" role="dialog" aria-labelledby={`${id.current}-done`} hidden={phase !== 'card'}>
-        <PaperArt className="shop-card-rosette" box="0 0 120 150" draw={rosette} paper={THING} />
         {[['left', '#9fbdd2'], ['right', '#e2aaa3']].map(([side, fill]) => <PaperArt key={side} className={`shop-card-tape is-${side}`} box="0 0 60 18" draw={WASHI[fill]} paper={SMALL} />)}
         <p className="shop-card-title" id={`${id.current}-done`}>{VENDING.doneTitle}</p>
         <p className="shop-card-line">{VENDING.doneLine(name)}</p>

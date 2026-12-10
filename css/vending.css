@@ -40,7 +40,7 @@
 /* 鍵盤選到販賣機時不畫方框，改成招牌燈泡全亮。 */
 .market:has(.machine-lift:focus-visible) .machine-bulb { opacity: 1; scale: 1.5; }
 .machine-lift[hidden], .machine-shut[hidden] { display: none; }
-.machine-shut { position: absolute; z-index: 2; width: 44px; aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; color: #fbf3df; background: #b5443c; font-size: var(--fs-body); line-height: 1; cursor: pointer; pointer-events: auto; box-shadow: 0 3px 0 #7f312c; }
+.machine-shut { position: absolute; z-index: 2; }
 .machine-shut:focus-visible { outline: 3px solid #f4c668; outline-offset: 3px; }
 /* 走近販賣機時，下一步旁邊有一張信紙小卡（米白紙、冬青），用一個小尖角指著它：先選一樣 → 往下拉到底 → 點這裡去上色。 */
 .machine-tag { position: absolute; z-index: 3; margin: 0; padding: .5rem 1.1rem .55rem; color: #5b3d2e; font-family: var(--font-hand); font-size: var(--fs-small); letter-spacing: .06em; white-space: nowrap; pointer-events: none; filter: drop-shadow(0 2px 2px #3a261b40); }
@@ -76,7 +76,7 @@ html:has(body.vending-page), body.vending-page { overscroll-behavior-y: none; }
 .cal-lift { border-radius: 18px; }
 .cal-lift:focus-visible { outline: none; } /* 鍵盤選到小屋時不畫方框，改成小屋亮起暖光（vending-advent.js）。 */
 .cal-lift[hidden], .cal-shut[hidden], .cal-gift[hidden] { display: none; }
-.cal-shut { z-index: 2; width: 44px; aspect-ratio: 1; border-radius: 50%; color: #fbf3df; background: #b5443c; font-size: var(--fs-body); line-height: 1; cursor: pointer; pointer-events: auto; box-shadow: 0 3px 0 #7f312c; }
+.cal-shut { z-index: 2; }
 .cal-shut:focus-visible { outline: 3px solid #f4c668; outline-offset: 3px; }
 .cal-doors { position: absolute; inset: 0; }
 .cal-door, .cal-gift { border-radius: 6px; cursor: pointer; pointer-events: auto; }
@@ -225,18 +225,35 @@ html:has(body.vending-page), body.vending-page { overscroll-behavior-y: none; }
 /* 手機直拿：左右兩張寫著目的地的紙牌（降臨曆 ›、‹ 販賣機）轉到另一段，手指拖曳也可以；標題固定在上方置中，跟前四頁的大標題同一個位置。 */
 .market-turns { position: absolute; inset: 0; z-index: 8; pointer-events: none; }
 .market-turns[hidden], .market-turn[hidden] { display: none; }
-.market-turn { position: absolute; isolation: isolate; top: 62%; display: grid; place-items: center; width: 112px; height: 47px; padding: 0 22px 2px 10px; border: 0; background: none; translate: 0 -50%; color: #fbf3df; font: 700 var(--fs-small) var(--font-body); letter-spacing: .08em; text-shadow: 0 1px 0 #5b3d2e; cursor: pointer; pointer-events: auto; filter: drop-shadow(0 3px 2px #3a261b40); -webkit-tap-highlight-color: transparent; }
+/* 轉向箭頭（docs/VENDING-DESIGN.md #1）：Game 頁木頭路標的縮小版、沒有字；按鈕 56×48 點擊範圍，箭頭 56×33 置中，
+   左右離畫面邊緣一樣 8px，高度在街道上（58%），從尾端輕輕擺動。 */
+.market-turn { position: absolute; isolation: isolate; top: 58%; translate: 0 -50%; display: grid; place-items: center; width: 56px; height: 48px; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
 /* 手機與平板直拿：手指左右拖曳轉動市集（vending-scene.js），上下拖曳照常捲動頁面。 */
 @media (max-width: 1100px) and (orientation: portrait) { .vending-scene { touch-action: pan-y; } }
-.market-turn.is-left { left: 10px; } .market-turn.is-right { right: 10px; }
-.market-turn-art { position: absolute; inset: 0; z-index: -1; }
+.market-turn.is-left { left: 8px; transform-origin: 90% 50%; } .market-turn.is-right { right: 8px; transform-origin: 10% 50%; } /* 從尾端擺動 */
+.market-turn-art { position: relative; display: block; width: 56px; aspect-ratio: 120 / 70; filter: drop-shadow(0 2px 2px #3a261b40); }
 .market-turn-art .art-layer { position: absolute; inset: 0; }
-.market-turn.is-left { padding: 0 10px 2px 22px; } .market-turn.is-left .market-turn-art { scale: -1 1; } /* 往左的路標：同一塊木板，尖端朝左 */
-.market-turn-name { position: relative; white-space: nowrap; padding-top: 4px; }
-.market-turn:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+.market-turn-art img { width: 100%; height: 100%; }
+.market-turn.is-left .market-turn-art { scale: -1 1; } /* 往左的箭頭：同一支，左右翻轉 */
+.market-turn:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; border-radius: 8px; }
 .vending-heading.is-pinned { left: 50%; top: 2.4%; width: min(66%, 270px); height: auto; translate: -50% 0; }
-@media (prefers-reduced-motion: no-preference) { .market-turn:not([hidden]) { animation: turn-nudge 2.4s ease-in-out 1.2s 2; } .market-turn.is-left { --nudge: -5px; } .market-turn.is-right { --nudge: 5px; } }
-@keyframes turn-nudge { 30%, 60% { translate: var(--nudge, 0) -50%; } 45% { translate: 0 -50%; } }
+@media (prefers-reduced-motion: no-preference) {
+  .market-turn:not([hidden]) { animation: arrow-sway 2.8s ease-in-out infinite alternate; }
+  .market-turn:is(:hover, :focus-visible):not([hidden]) { animation: arrow-wiggle .6s ease-in-out; }
+}
+@keyframes arrow-sway { from { rotate: -2.5deg; } to { rotate: 2.5deg; } }
+@keyframes arrow-wiggle { 25% { rotate: -7deg; } 60% { rotate: 5deg; } }
 
 /* 畫室預熱：市集打開後在看不見的狀態畫一次，第一次點進畫室不用從頭畫紙雕（docs/VENDING-SPEED.md）。 */
 .workshop.is-warming[hidden] { display: block; opacity: .001; pointer-events: none; }
+
+
+/* 回到市集（docs/VENDING-DESIGN.md #2）：走近販賣機、降臨曆小屋都用畫室的木門牌，位置與大小和畫室的一樣
+   （電腦左 2rem、上 1rem、寬 8.4rem；900px 以下左 .6rem、上 .5rem、寬 6.2rem），三個畫面切換時門牌不跳位置。 */
+.back-sign.machine-shut, .back-sign.cal-shut { left: .6rem; top: .5rem; width: 6.2rem; height: auto; aspect-ratio: 140 / 86; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; cursor: pointer; pointer-events: auto; }
+.back-sign-art { position: absolute; inset: 0; }
+.back-sign-art .art-layer { position: absolute; inset: 0; }
+.back-sign-art img { width: 100%; height: 100%; }
+.back-sign-name { position: absolute; left: 33%; right: 3%; top: 40%; bottom: 5%; display: grid; place-items: center; color: #fbf3df; font: var(--fs-small)/1 var(--font-hand); text-shadow: 0 1px 0 #5e3d2c; white-space: nowrap; }
+.back-sign:focus-visible { outline: 3px solid #f4c668; outline-offset: 3px; }
+@media (min-width: 900px) { .back-sign.machine-shut, .back-sign.cal-shut { left: 2rem; top: 1rem; width: 8.4rem; } .back-sign-name { font-size: var(--fs-body); } }
