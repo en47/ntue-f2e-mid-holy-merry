@@ -16,11 +16,37 @@ export const SOFT = { paper: { scale: .7, grain: .4, shadow: .2 }, eager: true }
 const disc = g => { C(50, 50, 47, '#f3e6cc', g); C(50, 50, 42, '#fbf3df', g); };
 export const AVATARS = {
   snowman: g => { disc(g); C(50, 66, 22, '#fffdf8', g); C(50, 40, 16, '#fffdf8', g); P('M32 30H68V26H62V10H38V26H32Z', '#3b2f2b', g); P('M38 24H62V28H38Z', '#b5443c', g); C(44, 38, 2.2, '#3b2f2b', g); C(56, 38, 2.2, '#3b2f2b', g); P('M50 42L64 46 50 47Z', '#e08a3a', g); P('M34 54C44 59 56 59 66 54L66 60C56 64 44 64 34 60Z', '#b5443c', g); P('M58 58L62 74 56 74Z', '#b5443c', g); },
-  reindeer: g => { disc(g); P('M30 20C24 10 30 4 34 10M34 14C26 8 22 18 28 22M70 20C76 10 70 4 66 10M66 14C74 8 78 18 72 22', 'none', g, { stroke: '#8a6248', 'stroke-width': 4, 'stroke-linecap': 'round' }); E(50, 52, 20, 24, '#b07a52', g); E(50, 66, 12, 9, '#e8c9a4', g); E(30, 38, 7, 4, '#b07a52', g, { transform: 'rotate(-30 30 38)' }); E(70, 38, 7, 4, '#b07a52', g, { transform: 'rotate(30 70 38)' }); C(43, 48, 2.6, '#2e2420', g); C(57, 48, 2.6, '#2e2420', g); C(50, 62, 5, '#c8423b', g); },
+  // (the reindeer: antlers growing from the top of the head, ears angled out, a cream muzzle and a big red nose)
+  reindeer: g => {
+    disc(g);
+    P('M41 34C37 26 31 20 27 11M34 25C30 24 26 22 22 21M30 18C31 14 33 11 35 8M59 34C63 26 69 20 73 11M66 25C70 24 74 22 78 21M70 18C69 14 67 11 65 8', 'none', g, { stroke: '#8a6248', 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+    for (const [x, turn] of [[29, -25], [71, 25]]) { E(x, 43, 9.5, 4.6, '#b07a52', g, { transform: `rotate(${turn} ${x} 43)` }); E(x, 43, 5.4, 2.2, '#e8c9a4', g, { transform: `rotate(${turn} ${x} 43)` }); }
+    P('M50 28C64 28 70 40 69 52C68 64 62 76 50 78C38 76 32 64 31 52C30 40 36 28 50 28Z', '#b07a52', g);
+    P('M44 31Q50 24 56 31Q50 34 44 31Z', '#8a6248', g);
+    E(50, 66, 12.5, 10, '#e8c9a4', g);
+    for (const x of [43, 57]) { C(x, 48, 2.8, '#2e2420', g); C(x + 1, 47, .9, '#fffaf0', g); }
+    C(37, 57, 3.2, '#e6998a', g, { opacity: .6 }); C(63, 57, 3.2, '#e6998a', g, { opacity: .6 });
+    C(50, 60, 6, '#c8423b', g); C(48, 58, 1.8, '#f2a08f', g);
+    P('M46 70Q50 73 54 70', 'none', g, { stroke: '#8a6248', 'stroke-width': 2, 'stroke-linecap': 'round' });
+  },
   gingerbread: g => { disc(g); C(50, 46, 24, '#b9783f', g); P('M38 56C44 62 56 62 62 56', 'none', g, { stroke: '#fffaf0', 'stroke-width': 3, 'stroke-linecap': 'round' }); C(42, 42, 3, '#3b2a20', g); C(58, 42, 3, '#3b2a20', g); C(38, 52, 3.5, '#d77a6e', g); C(62, 52, 3.5, '#d77a6e', g); P('M30 30C40 26 60 26 70 30', 'none', g, { stroke: '#fffaf0', 'stroke-width': 2.5, 'stroke-dasharray': '4 4', 'stroke-linecap': 'round' }); P('M44 76L50 70 56 76 50 82Z', '#b5443c', g); },
   elf: g => { disc(g); P('M24 46L14 40 26 54Z M76 46L86 40 74 54Z', '#f0c8a0', g); E(50, 54, 22, 22, '#f3cfa8', g); P('M26 44C30 18 56 6 78 4 70 14 74 30 74 44Z', '#4f7d68', g); P('M26 42H74V48H26Z', '#b5443c', g); C(80, 6, 5, '#e0b04f', g); C(42, 54, 2.6, '#2e2420', g); C(58, 54, 2.6, '#2e2420', g); P('M42 64C46 68 54 68 58 64', 'none', g, { stroke: '#a0503e', 'stroke-width': 2.5, 'stroke-linecap': 'round' }); C(37, 60, 3.5, '#e6998a', g); C(63, 60, 3.5, '#e6998a', g); },
   penguin: g => { disc(g); E(50, 54, 25, 30, '#33414f', g); E(50, 60, 16, 22, '#fffdf8', g); C(43, 42, 2.6, '#fffdf8', g); C(57, 42, 2.6, '#fffdf8', g); C(43, 42, 1.4, '#1d2228', g); C(57, 42, 1.4, '#1d2228', g); P('M45 48L55 48 50 55Z', '#e8a03a', g); P('M30 26C38 16 62 16 70 26L66 30H34Z', '#b5443c', g); C(50, 16, 4.5, '#fffdf8', g); },
-  santa: g => { disc(g); E(50, 52, 19, 18, '#f3cfa8', g); P('M28 58C30 82 70 82 72 58 64 66 36 66 28 58Z', '#fffdf8', g); P('M30 40C34 18 60 10 76 22L70 26C64 20 50 24 46 30Z', '#c0443b', g); P('M28 40H72V46H28Z', '#fffdf8', g); C(78, 22, 5, '#fffdf8', g); C(43, 50, 2.4, '#2e2420', g); C(57, 50, 2.4, '#2e2420', g); E(50, 57, 4, 3, '#d77a6e', g); P('M40 62C46 58 54 58 60 62 54 64 46 64 40 62Z', '#fffdf8', g); },
+  // (Santa: a red hat drooping to one side with its white brim and bobble, white brows, rosy cheeks, a round nose, a
+  // curled moustache and a full white beard round the bottom of his face)
+  santa: g => {
+    disc(g);
+    E(50, 56, 17, 15, '#f3cfa8', g);
+    P('M30 58C28 74 38 86 50 87C62 86 72 74 70 58C66 66 58 69 50 69C42 69 34 66 30 58Z', '#fffdf8', g);
+    P('M28 42C30 28 38 18 50 15C62 12 74 18 80 32L74 35C70 26 64 23 60 24C66 30 70 36 72 42Z', '#c0443b', g);
+    P('M23 40Q50 33 77 40Q79 45 77 50Q50 44 23 50Q21 45 23 40Z', '#fffdf8', g); C(78, 37, 5.5, '#fffdf8', g);
+    for (const [a, b] of [[38, 47], [53, 62]]) P(`M${a} 51Q${(a + b) / 2} 48 ${b} 51`, 'none', g, { stroke: '#fffdf8', 'stroke-width': 2.6, 'stroke-linecap': 'round' });
+    C(43, 55, 2.3, '#2e2420', g); C(57, 55, 2.3, '#2e2420', g);
+    C(38, 61, 3.4, '#e6998a', g, { opacity: .75 }); C(62, 61, 3.4, '#e6998a', g, { opacity: .75 });
+    P('M50 65C46 61 38 61 35 65C40 69 46 69 50 65ZM50 65C54 61 62 61 65 65C60 69 54 69 50 65Z', '#fffdf8', g);
+    E(50, 62, 4.2, 3.4, '#d77a6e', g);
+    P('M47 72Q50 74 53 72', 'none', g, { stroke: '#d9c8b4', 'stroke-width': 1.6, 'stroke-linecap': 'round' });
+  },
 };
 export const AVATAR_NAMES = { snowman: '雪人', reindeer: '麋鹿', gingerbread: '薑餅人', elf: '小精靈', penguin: '企鵝', santa: '聖誕老人' };
 
