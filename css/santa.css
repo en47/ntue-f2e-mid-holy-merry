@@ -415,7 +415,10 @@
 .secret-card { max-height: calc(100% - 2rem); overflow: auto; }
 /* 卡片本身不捲動：字在內頁裡捲，不會跑到封面、木板或夾板的邊上；放回去的按鈕留在底下。 */
 .cabin .secret-card { display: flex; flex-direction: column; overflow: hidden; }
-.secret-body { min-height: 0; overflow: auto; overscroll-behavior: contain; }
+.secret-body { min-height: 0; overflow: auto; overscroll-behavior: contain; margin: -.4rem -.45rem 0; padding: .4rem .45rem .8rem; }
+/* 還能往下捲時，底部淡出（看得出下面還有，不像被切掉）；浮起來的卡片和外框在四周留了空間，不會被捲動區裁到。 */
+.secret-body.has-more { -webkit-mask-image: linear-gradient(#000 calc(100% - 2.2rem), transparent); mask-image: linear-gradient(#000 calc(100% - 2.2rem), transparent); }
+.secret-body > .card-banner:not(:first-child) { margin-top: 1rem; }
 .secret-card > .cabin-letter-close { flex: none; align-self: flex-end; margin-top: .7rem; }
 .secret-title { margin: 0 0 .6rem; font-family: var(--font-hand); font-size: var(--fs-body); }
 .secret-tags { display: grid; grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr)); gap: .4rem; margin: 0 0 .8rem; padding: 0; list-style: none; font-family: var(--font-hand); font-size: var(--fs-body); }

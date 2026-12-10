@@ -140,8 +140,11 @@ export function secretGame({ layer, stage, cabin, say, later, sound, progress, s
     // Each is its own thing: the register a ledger, the name tags on their board, the log on a clipboard, the booklet a
     // little booklet, the old record its own book, anything else an index card.
     card.dataset.thing = id === 'rack' && !signedUp(volunteer) ? 'note' : id === 'record' ? 'oldpage' : ['tags', 'log', 'rules', 'register', 'rack'].includes(id) ? id : 'note';
-    // The words scroll within the page, never over the cover or the board round it.
+    // The words scroll within the page, never over the cover or the board round it; while more lies below, its foot
+    // fades, so the last line showing reads as going on rather than cut off.
     const page = element('div', 'secret-body', card);
+    const more = () => page.classList.toggle('has-more', page.scrollHeight - page.clientHeight - page.scrollTop > 6);
+    on(page, 'scroll', more); requestAnimationFrame(() => requestAnimationFrame(more)); setTimeout(more, 600);
     if (id === 'tags') {
       banner(page, TITLES.tags);
       const list = element('ul', 'secret-tags', page);
