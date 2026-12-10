@@ -285,6 +285,10 @@ export function mountMachine(stage, { world, place, onState = () => {}, sound = 
     springBack();
   };
   on(handle, 'pointerup', letGo); on(handle, 'pointercancel', letGo); on(handle, 'lostpointercapture', letGo);
+  // While the lever is held, a finger dragging it down moves only the lever: an app's own browser (LINE) would otherwise
+  // take the same pull for its own and drag the page, or the whole browser, down with it.
+  for (const type of ['touchstart', 'touchmove']) handle.addEventListener(type, event => { if (event.cancelable) event.preventDefault(); }, { passive: false, signal: events.signal });
+  document.addEventListener('touchmove', event => { if (grip && event.cancelable) event.preventDefault(); }, { passive: false, signal: events.signal });
   // From the keyboard: the arrow keys move it a fifth at a time; Enter or Space lets it go at the bottom, or pulls it the
   // rest of the way down and lets go. Left part way and the lever springs back.
   on(handle, 'keydown', event => {

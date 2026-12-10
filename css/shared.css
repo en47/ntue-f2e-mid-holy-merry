@@ -145,6 +145,8 @@ dialog::backdrop { background: #263d4870; backdrop-filter: blur(3px); }
 .is-paused, .is-paused * { animation-play-state: paused !important; }
 /* The closing scene sits in normal flow directly above the footer on all four pages. */
 .page-foreground { position: relative; height: clamp(170px, 19vw, 280px); margin-top: clamp(2rem, 4vw, 3.5rem); overflow: hidden; overflow: clip; pointer-events: none; }
+/* 手機（直拿、橫拿）：跟頁尾一起拿掉每頁最下面的結尾場景（雪人、雪橇⋯），頁面到內容就結束，接著是底部分頁列。 */
+@media (max-width: 700px), (max-height: 500px) and (orientation: landscape) { .page-foreground { display: none !important; } }
 .foreground-scene { position: absolute; bottom: 0; transition: translate .9s cubic-bezier(.2,.75,.3,1), opacity .7s ease; }
 .js-ready .page-foreground:not(.is-visible) .foreground-scene { opacity: 0; translate: 0 28px; }
 .foreground-left { left: max(0px, calc(50% - 720px)); width: clamp(190px, 27vw, 390px); aspect-ratio: 420 / 250; }

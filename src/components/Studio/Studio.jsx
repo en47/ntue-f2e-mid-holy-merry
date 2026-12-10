@@ -206,12 +206,13 @@ export default function Studio({ ref, sound = null, onBack = () => {}, photoHost
   function reset() { if (!touched(sheet)) return; commit(blankOf(item)); setPicked(null); setNote(VENDING.fresh); sound?.play('remove'); }
   function swatch(key, cardName) { if (!item || phase) return; commit({ fills: presetFills(PAGES[item].colours, key), stickers: sheet.stickers }); setPicked(null); setNote(VENDING.swatched(cardName)); sound?.play('snap'); }
 
-  // Done: the tools fold away, the sheet turns to the light and is stamped; then the card.
+  // Done: the tools fade where they are (nothing moves round them), the sheet turns to the light and is stamped; then the
+  // card slides up from below while the sheet, eased smaller, rises out of its way (moved, never laid out again).
   function finish() {
     if (!item) return;
     if (!touched(sheet)) { setNote(VENDING.empty); nudge(); return; }
     setHolding(null); setPicked(null); setFinished(true); keep(sheet, true); sound?.play('cheer'); setNote(VENDING.finished(name)); setPhase('done');
-    later(1500, () => { setPhase('card'); ready(); });
+    later(1200, () => { setPhase('card'); ready(); });
   }
   useEffect(() => {
     if (phase !== 'card') return;
@@ -292,7 +293,7 @@ export default function Studio({ ref, sound = null, onBack = () => {}, photoHost
   }
 
   const newest = works.find(work => work.finished) ?? works[0] ?? null;
-  const classes = ['studio', phase && 'is-done', arriving && 'is-arriving', album && 'is-browsing', holding && 'is-placing'].filter(Boolean).join(' ');
+  const classes = ['studio', phase && 'is-done', phase === 'card' && 'is-card', arriving && 'is-arriving', album && 'is-browsing', holding && 'is-placing'].filter(Boolean).join(' ');
   return (
     <div className={classes} data-dock={dock} ref={root} onClick={tapRoom} onKeyDown={keys}>
       <div className="studio-room" aria-hidden="true">

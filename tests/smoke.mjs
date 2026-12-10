@@ -978,7 +978,11 @@ await test('Vending 手機直拿（12/9）：販賣機與降臨曆兩段，手�
   const read = name => fs.readFile(path.join(project, name), 'utf8');
   const [scene, entry, css] = await Promise.all(['js/components/vending-scene.js', 'js/vending.js', 'css/vending.css'].map(read));
   assert.ok(scene.includes('const STOPS = [[LAMP_AT, MACHINE_AT, EASEL_AT], [HOUSE_AT]]') && scene.includes("if (event.pointerType !== 'touch' || !upright()") && scene.includes('Math.abs(speed) > FLICK ? (speed < 0 ? 1 : 0) : at >= .5 ? 1 : 0') && scene.includes('if (Math.abs(dx) < Math.abs(dy) * 1.2) { drag = null; return; }'), 'Two stops; a finger (never a mouse) drags sideways, an up-and-down drag scrolls; let go, it settles by half-way or a flick');
-  assert.ok(scene.includes('function blurWhileDragging(on)') && scene.includes('peek() {') && entry.includes('world.draggable = () => !atMachine && shop.hidden') && entry.includes("words.className = 'market-turn-name'") && css.includes('.vending-scene { touch-action: pan-y; }'), 'Drawn at 1× while dragged; a peek on opening; tags that say where they lead; the page still scrolls');
+  // 12/10: no peek on opening (it never reached the house); the tags became little wooden signposts; the lever's pull is
+  // its own in an app's browser (LINE); the thing taken off the stage flies to the workshop's sheet as a paper card.
+  const machine = await read('js/components/vending-machine.js');
+  assert.ok(scene.includes('function blurWhileDragging(on)') && !scene.includes('peek() {') && entry.includes('world.draggable = () => !atMachine && shop.hidden') && entry.includes("words.className = 'market-turn-name'") && entry.includes('const signpost = g =>') && css.includes('.vending-scene { touch-action: pan-y; }'), 'Drawn at 1× while dragged; signposts that say where they lead; the page still scrolls');
+  assert.ok(machine.includes("document.addEventListener('touchmove', event => { if (grip && event.cancelable) event.preventDefault(); }, { passive: false") && css.includes('html:has(body.vending-page), body.vending-page { overscroll-behavior-y: none; }') && entry.includes('function fly(id, from)') && entry.includes("tag.dataset.side = 'left'"), 'The lever pulls only the lever; the paper card flies to the sheet; the hint tag stays on the screen');
 });
 await test('Santa 12/25 是聖誕季的收尾日：加入是見習、四件收尾工作、留下是簽明年的夜班；不再說平安夜前收到或明天早上出發', async () => {
   const read = name => fs.readFile(path.join(project, name), 'utf8');

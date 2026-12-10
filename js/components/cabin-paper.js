@@ -82,7 +82,6 @@ const KINDS = [
   ['.cal-face[data-tone="kraft"]', 'kraft'],
   ['.cal-note', 'letter'],
   ['.vending-picker', 'note'],
-  ['.market-turn', 'pale'],
   ['.color-tool:not(.is-thing), .cal-back, .cal-inside, .vending-picker button', 'pale'],
   ['.feed-slip-box', 'kraft'],
   ['.cabin-guide, .cabin-caption, .cabin-tip, .cabin-away, .books-found, .shift-pin, .shift-file, .notebook-next, .rack-log, .sleigh-route', 'pinned'],

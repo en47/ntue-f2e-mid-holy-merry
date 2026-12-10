@@ -467,11 +467,6 @@ export function mountScene(host, front) {
       const next = Math.max(0, Math.min(STOPS.length - 1, stopNow() + by)); if (next === stopNow() && !slide) return next;
       slideTo(next, TURN); return next;
     },
-    // On opening: the view leans a little toward the house and back, so a phone sees there is more to either side.
-    peek() {
-      if (!upright() || mode !== 'street' || drag || slide || at !== 0 || motion.matches) return;
-      slideTo(.22, 650, () => slideTo(0, 750));
-    },
     // Whether a finger may drag the view now (the page says: not at the machine, the house, or in the workshop).
     draggable: () => true,
     destroy() {

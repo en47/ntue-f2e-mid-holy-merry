@@ -70,7 +70,7 @@
 
 /* 蠟筆盒：前後兩排，後排六支站高一點，前排六支夾在中間 */
 .studio-tin { position: relative; width: min(21rem, 100%); aspect-ratio: 320 / 130; clip-path: inset(-60% -4% 1% -4%); }
-.studio-tin > span { position: absolute; inset: 0; }
+.studio-tin > span { position: absolute; inset: 0; pointer-events: none; } /* 盒子的底、隔板、前蓋都不接點擊，後排蠟筆露出的部分才點得到 */
 .studio-tin .tin-inside { z-index: 1; } .tin-row.is-back { z-index: 2; } .studio-tin .tin-ledge { z-index: 3; } .tin-row.is-front { z-index: 4; } .studio-tin .tin-front { z-index: 5; pointer-events: none; }
 .tin-row { position: absolute; inset: 0; pointer-events: none; }
 .tin-row .studio-crayon { pointer-events: auto; }
@@ -101,7 +101,10 @@
 .studio .shop-spark:nth-child(1) { --i: 0; } .studio .shop-spark:nth-child(2) { --i: 1; } .studio .shop-spark:nth-child(3) { --i: 2; } .studio .shop-spark:nth-child(4) { --i: 3; }
 .studio .shop-spark:nth-child(5) { --i: 4; } .studio .shop-spark:nth-child(6) { --i: 5; } .studio .shop-spark:nth-child(7) { --i: 6; }
 .studio.is-done :is(.studio-tools, .studio-dock, .studio-tabs, .studio-panel, .studio-thing, .studio-album) { opacity: 0; pointer-events: none; }
-.studio .shop-card { position: relative; z-index: 4; grid-area: dock; justify-self: center; align-self: center; width: min(18rem, calc(100% - 2rem)); margin: 2.6rem 0 .8rem; padding: 2.8rem 1.2rem 1.1rem; color: var(--ink); text-align: center; translate: none; right: auto; top: auto; }
+.studio-sheet { transform-origin: 50% 0; transition: transform .55s cubic-bezier(.2, .8, .3, 1); }
+/* 手機：完成卡蓋在抽屜的位置上方（不佔版面，畫紙不會被重新排版），從下面滑上來；畫紙同時縮小上移讓出位置。 */
+.studio .shop-card { position: absolute; z-index: 6; left: 50%; bottom: .8rem; width: min(19rem, calc(100% - 2rem)); margin: 0; padding: 2.8rem 1.2rem 1.1rem; color: var(--ink); text-align: center; translate: -50% 0; right: auto; top: auto; }
+.studio.is-card .studio-sheet { transform: scale(.7); }
 .studio .shop-card .shop-card-actions { grid-template-columns: 1fr 1fr; }
 .studio .shop-card .shop-card-actions .is-main { grid-column: 1 / -1; }
 .studio .shop-card .color-tool { padding: .45rem .7rem; white-space: nowrap; }
@@ -125,15 +128,17 @@
   .studio.is-arriving .studio-sheet { animation: sheet-drop .55s .45s cubic-bezier(.2, .8, .3, 1.1) backwards; }
   .studio.is-arriving .studio-crayon { animation: crayon-up .45s calc(.75s + var(--n) * 50ms) cubic-bezier(.2, .8, .3, 1.2) backwards; }
   .studio.is-arriving :is(.studio-thing, .studio-tabs .color-tool, .shop-preset, .studio-sticker, .studio-album) { animation: tag-in .5s .95s cubic-bezier(.2, .8, .3, 1.1) backwards; }
-  .studio.is-done .studio-sheet { animation: sheet-turn 1.3s .45s ease-in-out; }
-  .studio.is-done .color-stamp { animation: stamp-press .45s 1s cubic-bezier(.2, .8, .3, 1.3) backwards; }
-  .studio.is-done .shop-spark { animation: spark-fall 1.6s calc(.9s + var(--i) * 90ms) ease-out; }
-  .studio .shop-card:not([hidden]) { animation: card-up .5s cubic-bezier(.2, .8, .3, 1.1); }
+  .studio.is-done .studio-drawing, .studio.is-done .studio-sheet-paper { animation: sheet-tilt .9s .1s ease-in-out; }
+  .studio.is-done .color-stamp { animation: stamp-press .4s .55s cubic-bezier(.2, .8, .3, 1.3) backwards; }
+  .studio.is-done .shop-spark { animation: spark-fall 1.4s calc(.6s + var(--i) * 80ms) ease-out; }
+  .studio .shop-card:not([hidden]) { animation: card-rise .55s cubic-bezier(.2, .8, .3, 1); }
   .studio .shop-album:not([hidden]) { animation: card-up .45s cubic-bezier(.2, .8, .3, 1.1); }
 }
 @keyframes ants { to { stroke-dashoffset: -26; } }
 @keyframes wash { from { opacity: .18; } to { opacity: .4; } }
 @keyframes fill-in { from { opacity: .35; } }
+@keyframes sheet-tilt { 35% { transform: perspective(1100px) rotateY(-9deg); } 70% { transform: perspective(1100px) rotateY(6deg); } }
+@keyframes card-rise { from { opacity: 0; transform: translateY(60px); } }
 
 /* 桌機：左邊蠟筆盒與配色卡、中間畫紙、右邊工具與貼紙；兩邊各自排在畫紙高度的正中間 */
 @media (min-width: 900px) {
@@ -161,7 +166,8 @@
   .studio-tin { width: min(22rem, 90%); }
   .studio .color-name { display: flex; }
   .studio .shop-presets { border: 0; margin: 0; padding-top: 1.2rem; }
-  .studio .shop-card { grid-area: tools / tools / stickers / stickers; margin: 0; }
+  .studio .shop-card { position: relative; left: auto; bottom: auto; translate: none; grid-area: tools / tools / stickers / stickers; justify-self: center; align-self: center; margin: 0; }
+  .studio.is-card .studio-sheet { transform: none; }
   .studio .shop-card .shop-card-actions { grid-template-columns: 1fr; }
   .studio .shop-card .shop-card-actions .is-main { grid-column: auto; }
 }
@@ -186,4 +192,6 @@
   .studio-thing .tool-art { width: 2.4rem; } .studio-thing.is-main .tool-art { width: 2.6rem; }
   .studio[data-dock] .studio-panel[data-panel] { height: auto; }
   .studio-tin { width: min(17rem, 100%); }
+  .studio .shop-card { left: auto; right: 1rem; bottom: 1rem; translate: none; width: min(19rem, 46%); }
+  .studio.is-card .studio-sheet { transform: none; }
 }

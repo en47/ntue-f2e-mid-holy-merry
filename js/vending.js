@@ -9,14 +9,14 @@
 // the other way. Touched, the machine or the Advent House is looked at closer: the view turns to it and draws in; there it
 // is worked. Under reduced motion all of it simply comes and goes.
 import { mountTitleArt } from './components/title-art.js';
-import { paperLayer } from './components/paper-art.js';
+import { paperLayer, shape } from './components/paper-art.js';
 import { SIGN_VIEW, signBoard } from './components/vending-plaza-art.js';
 import { mountCabinPaper } from './components/cabin-paper.js';
 import { createSound } from './components/cabin-sound.js';
 import { mountScene } from './components/vending-scene.js';
 import { mountMachine } from './components/vending-machine.js';
 import { mountAdvent } from './components/vending-advent.js';
-import { prepareSheet } from './components/vending-coloring.js';
+import { drawingSvg, prepareSheet } from './components/vending-coloring.js';
 import { MACHINE, SIGN } from './services/market-layout.js';
 import { ITEMS, VENDING } from './data/vending.js';
 
@@ -96,11 +96,20 @@ export function mount({ studio } = {}) {
   // that way (降臨曆 ›, ‹ 販賣機) and turns the view there; a finger may drag it there too. Not while at the machine or
   // the house.
   const turns = document.createElement('div'); turns.className = 'market-turns'; turns.hidden = true; market.append(turns);
-  const turnButtons = [[-1, 'left', VENDING.turnLeft, VENDING.toMachine, 'M16 5 8 13l8 8'], [1, 'right', VENDING.turnRight, VENDING.toHouse, 'M10 5l8 8-8 8']].map(([by, side, label, name, d]) => {
+  // Each a little wooden signpost board, cut to a point the way it leads, snow along its top and a sprig of holly.
+  const signpost = g => {
+    shape('path', { d: 'M8 15H116L139 35L116 55H8Q4 55 4 51V19Q4 15 8 15Z', fill: '#6b4a33' }, g);
+    shape('path', { d: 'M8 11H114L136 31L114 51H8Q4 51 4 47V15Q4 11 8 11Z', fill: '#a8774d' }, g);
+    shape('path', { d: 'M14 24H98M12 39H92', stroke: '#8f6340', 'stroke-width': 1.6, 'stroke-linecap': 'round', opacity: .6 }, g);
+    shape('path', { d: 'M5 13Q12 5 24 10Q36 3 50 9Q64 2 80 9Q94 3 106 9Q113 6 118 12L114 15H8Q5 15 5 13Z', fill: '#fbf8f1' }, g);
+    shape('path', { d: 'M18 46q-6-4-2-9 4 3 2 9Z', fill: '#3f6653' }, g); shape('path', { d: 'M20 46q7-3 4-9-5 3-4 9Z', fill: '#4f7d68' }, g);
+    shape('circle', { cx: 19, cy: 46, r: 2.6, fill: '#b5443c' }, g);
+  };
+  const turnButtons = [[-1, 'left', VENDING.turnLeft, VENDING.toMachine], [1, 'right', VENDING.turnRight, VENDING.toHouse]].map(([by, side, label, name]) => {
     const button = document.createElement('button'); button.type = 'button'; button.className = `market-turn is-${side}`; button.setAttribute('aria-label', label);
-    const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), path = document.createElementNS('http://www.w3.org/2000/svg', 'path'), words = document.createElement('span');
-    icon.setAttribute('viewBox', '0 0 26 26'); icon.setAttribute('aria-hidden', 'true'); path.setAttribute('d', d); icon.append(path); words.className = 'market-turn-name'; words.textContent = name; words.setAttribute('aria-hidden', 'true');
-    if (by < 0) button.append(icon, words); else button.append(words, icon);
+    const art = document.createElement('span'), words = document.createElement('span');
+    art.className = 'market-turn-art'; art.setAttribute('aria-hidden', 'true'); words.className = 'market-turn-name'; words.textContent = name; words.setAttribute('aria-hidden', 'true');
+    button.append(art, words); paperLayer(art, '0 0 144 60', '', signpost, { paper: { scale: .4, grain: .45, shadow: .3, rim: '#f7efe2' }, eager: true });
     button.addEventListener('click', () => { if (!world) return; world.turn(by); sound?.play('whoosh'); showTurns(); });
     turns.append(button); return button;
   });
@@ -116,7 +125,9 @@ export function mount({ studio } = {}) {
     offs.push(world.onFrame(() => {
       const next = atMachine && !leaving && !stage.inert && shop.hidden ? TAG_AT[machine?.state] : null;
       tag.hidden = !next;
-      if (next) { const at = machine.point(next[0]); if (tag.textContent !== VENDING.next[machine.state]) tag.textContent = VENDING.next[machine.state]; tag.dataset.side = next[1]; Object.assign(tag.style, { left: `${at.x.toFixed(1)}px`, top: `${at.y.toFixed(1)}px` }); }
+      if (next) { const at = machine.point(next[0]); if (tag.textContent !== VENDING.next[machine.state]) tag.textContent = VENDING.next[machine.state]; tag.dataset.side = next[1]; Object.assign(tag.style, { left: `${at.x.toFixed(1)}px`, top: `${at.y.toFixed(1)}px` });
+        // (drawn in close on a phone, the side it would go is off the screen: it goes the other side of what it points at)
+        const room = tag.offsetWidth + 24; if (next[1] === 'right' && at.x + room > market.clientWidth) tag.dataset.side = 'left'; else if (next[1] === 'left' && at.x - room < 0) tag.dataset.side = 'right'; }
     }));
     offs.push(world.onFrame(() => {
       const box = machine?.frame(); if (!box) return;
@@ -168,10 +179,8 @@ export function mount({ studio } = {}) {
     } });
     watchMachine();
     // A phone held upright drags the view between the machine and the house (vending-scene.js); not while at either, or
-    // in the workshop. On opening, once the loader has gone, the view leans toward the house and back to show it can.
+    // in the workshop.
     world.draggable = () => !atMachine && shop.hidden && page.dataset.view !== 'advent';
-    const peek = () => setTimeout(() => world?.peek(), 500);
-    if (document.documentElement.classList.contains('is-loading')) listen(window, 'site-loader:done', peek, { once: true }); else peek();
   }
 
   // Into the workshop from a point on the page (the stage's tray): the street leans in toward it and fades, the
@@ -182,7 +191,22 @@ export function mount({ studio } = {}) {
     page.style.setProperty('--zoom-x', `${at.x - box.left}px`); page.style.setProperty('--zoom-y', `${at.y - box.top}px`);
     workshop.open(id); shop.hidden = false; shop.classList.remove('is-leaving'); page.classList.remove('is-returning'); page.dataset.mode = 'workshop'; sound?.play('whoosh');
     if (page.getBoundingClientRect().top < 0) page.scrollIntoView({ block: 'start', behavior: motion.matches ? 'auto' : 'smooth' });
+    requestAnimationFrame(() => fly(id, at));
     timer = setTimeout(() => { market.inert = true; machine?.hold(true); world?.hold(true); workshop.focus(); }, motion.matches ? 0 : 760);
+  }
+  // The thing taken off the stage flies up as a little paper card from where it was to where the sheet lies on the
+  // workshop's table, growing to the sheet's size as the workshop comes up behind it; there it gives way to the sheet.
+  function fly(id, from) {
+    const sheet = shop.querySelector('.studio-sheet'); if (motion.matches || !sheet) return;
+    const box = sheet.getBoundingClientRect(), rising = new DOMMatrixReadOnly(getComputedStyle(shop).transform).m42 || 0;
+    const to = { left: box.left, top: box.top - rising, width: box.width, height: box.height }, k = Math.min(1, 70 / to.width);
+    const card = document.createElement('div'), picture = new Image();
+    card.className = 'shop-flight'; card.setAttribute('aria-hidden', 'true'); picture.alt = ''; picture.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(drawingSvg(id))}`;
+    card.append(picture); Object.assign(card.style, { left: `${to.left}px`, top: `${to.top}px`, width: `${to.width}px`, height: `${to.height}px` }); document.body.append(card);
+    const start = `translate(${from.x - to.left - to.width * k / 2}px, ${from.y - to.top - to.height * k / 2}px) rotate(-8deg) scale(${k})`;
+    const flight = card.animate([{ transform: start, opacity: 0 }, { opacity: 1, offset: .12 }, { transform: 'none', opacity: 1 }], { duration: 760, easing: 'cubic-bezier(.3, .1, .2, 1)' });
+    flight.finished.then(() => card.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-out' }).finished).catch(() => {}).finally(() => card.remove());
+    teardowns.push(() => card.remove());
   }
   function leaveShop() {
     clearTimeout(timer); market.inert = false; world?.hold(false); machine?.hold(false); workshop.close(); sound?.play('whoosh'); page.dataset.mode = 'market';
