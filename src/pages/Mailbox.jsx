@@ -11,7 +11,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import PaperArt from '../components/PaperArt.jsx';
 import { Avatar } from '../components/Account/Account.jsx';
-import { POST_SIGN_VIEW, SOFT, cabinetBody, namePlate, clerkElf, corkBoard, counterArt, counterBell, cubby, envelopeBody, flake, flap, kraftPass, lampDot, letterBundle, lined, mailSlot, slotFlap, slotLetterIn, slotTag, postBulbs, postSign, postWall, postWindow, pushPin, replySheet, ring, sheet, sleigh, slotLetter, speechBubble, stampPad, wingedLetter } from '../../js/components/north-pole-art.js';
+import { POST_SIGN_VIEW, SOFT, cabinetBody, namePlate, clerkElf, corkBoard, counterArt, counterBell, cubby, envelopeBody, flake, flap, kraftPass, lampDot, letterBundle, lined, mailSlot, slotFlap, slotLetterIn, slotTag, postBulbs, postSign, postWall, postWindowFrame, postWindowView, pushPin, replySheet, ring, sheet, sleigh, slotLetter, speechBubble, stampPad, wingedLetter } from '../../js/components/north-pole-art.js';
 import { tagArt } from '../../js/components/paper-props.js';
 import { createSound } from '../../js/components/cabin-sound.js';
 import { mountTitleArt } from '../../js/components/title-art.js';
@@ -100,12 +100,14 @@ function Room({ letters, opened, board, onOpen }) {
     <section className={styles.room} aria-label="北極郵局" ref={room}>
       <PaperArt box="0 0 1600 900" draw={postWall} paper={SOFT} fit="xMidYMin slice" className={styles.wall} />
       <PaperArt box="0 0 1600 900" draw={postBulbs} fit="xMidYMin slice" className={styles.bulbs} />
+      {/* (the view, then what flies past in the glass, then the frame over both: the sleigh goes behind the frame) */}
       <div className={styles.window} aria-hidden="true">
+        <PaperArt box="0 0 300 384" draw={postWindowView} paper={SOFT} className={styles.fill} />
         <div className={styles.glass} ref={glass}>
           {Array.from({ length: 7 }, (_, i) => <PaperArt key={i} box="0 0 40 40" draw={flake} className={styles.glassFlake} />)}
           <PaperArt box="0 0 200 64" draw={sleigh} className={styles.sleigh} />
         </div>
-        <PaperArt box="0 0 300 384" draw={postWindow} paper={SOFT} className={styles.fill} />
+        <PaperArt box="0 0 300 384" draw={postWindowFrame} paper={SOFT} className={styles.fill} />
       </div>
       <div className={styles.board}>
         <PaperArt box={POST_SIGN_VIEW.join(' ')} draw={postSign} paper={BOARD} className={styles.signPaper} />

@@ -107,11 +107,13 @@ export function postBulbs(g) {
   const at = x => { const k = Math.floor(x / 400), t = (x - k * 400) / 400, mid = k % 2 ? 44 : 132; return (1 - t) ** 2 * 86 + 2 * (1 - t) * t * mid + t * t * 86; };
   for (let x = 50; x < 1600; x += 100) { const y = at(x); C(x, y + 12, 15, '#ffd98a', g, { opacity: .22 }); P(`M${x - 3} ${y - 1}h6v6h-6Z`, '#3e3640', g); E(x, y + 12, 6, 8.5, ['#ffe4a3', '#f2a08f', '#bfe3d2'][Math.round(x / 100) % 3], g); }
 }
-// The window onto the village, 300 × 380: an arched wooden frame, the snowy village and its firs under a pale sky, a
-// cross of glazing bars and snow on the sill. (The sleigh crosses it, as its own layer.)
-export function postWindow(g) {
-  P('M20 380V150A130 130 0 0 1 280 150V380Z', '#8a6248', g);
-  P('M38 362V152A112 112 0 0 1 262 152V362Z', '#dcebf1', g);
+// The window onto the village, 300 × 384, in two pictures with the glass's own life between them (the sleigh, the snow;
+// Mailbox.jsx): behind, the view through the glass (a pale sky, the village and its firs, snow); in front, the arched
+// wooden frame, its cross of glazing bars, the sill with snow on it and holly at the top, so what flies past goes behind
+// the frame and never over it.
+const GLASS = 'M38 362V152A112 112 0 0 1 262 152V362Z';
+export function postWindowView(g) {
+  P(GLASS, '#dcebf1', g);
   for (const [y, c, o] of [[118, '#bfe3d2', .8], [138, '#c9def0', .7]]) P(`M38 ${y}C100 ${y - 20} 180 ${y + 16} 262 ${y - 6}V${y + 12}C180 ${y + 30} 100 ${y} 38 ${y + 16}Z`, c, g, { opacity: o });
   P('M38 290C90 262 150 280 200 266S250 260 262 268V362H38Z', '#c9dce5', g);
   for (const [x, w, h, roof] of [[70, 50, 40, '#a8564c'], [176, 58, 46, '#4f7d68']]) {
@@ -120,6 +122,9 @@ export function postWindow(g) {
   }
   for (const [x, h, v] of [[56, 60, 0], [150, 74, 1], [244, 56, 2]]) snowyFir(g, x, 322, h, v);
   P('M38 314C100 304 180 318 262 308V362H38Z', '#fbf8f1', g);
+}
+export function postWindowFrame(g) {
+  P(`M20 380V150A130 130 0 0 1 280 150V380Z${GLASS}`, '#8a6248', g, { 'fill-rule': 'evenodd' });
   P('M150 40V362M38 230H262', 'none', g, { stroke: '#8a6248', 'stroke-width': 9 });
   P('M8 360H292V384H8Z', '#a8774d', g); P('M8 356C60 346 120 352 150 348S250 350 292 356V364H8Z', '#fbf8f1', g);
   holly(g, 150, 34, .5);
@@ -160,6 +165,8 @@ export function counterBell(g) {
 // letter.
 export function clerkElf(g) {
   P('M30 200L40 112Q80 96 120 112L130 200Z', '#4f7d68', g); P('M68 112L80 150 92 112Z', '#fbf3df', g);
+  // (his left arm hangs at his side, the hand on the counter's edge; his right holds up a letter)
+  P('M42 116L24 172 36 178 52 134Z', '#4f7d68', g); P('M22 170Q30 166 38 174L34 180Q28 178 22 176Z', '#fbf3df', g); C(30, 183, 7, '#f3cfa8', g);
   C(80, 80, 30, '#f3cfa8', g); C(70, 80, 3, '#2e2420', g); C(90, 80, 3, '#2e2420', g); P('M72 92Q80 98 88 92', 'none', g, { stroke: '#a8564c', 'stroke-width': 2.5, 'stroke-linecap': 'round' });
   C(62, 90, 5, '#efb7ae', g, { opacity: .7 }); C(98, 90, 5, '#efb7ae', g, { opacity: .7 });
   P('M46 72C50 36 88 18 124 14 112 30 116 52 114 72Z', '#4f7d68', g); P('M44 66H116V78H44Z', '#fbf3df', g); C(126, 14, 7, '#e0b04f', g);

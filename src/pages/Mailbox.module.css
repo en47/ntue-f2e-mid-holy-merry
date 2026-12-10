@@ -57,10 +57,12 @@
 @keyframes wiggle { 0%, 70%, 100% { rotate: -7deg; } 76% { rotate: -11deg; } 82% { rotate: -3deg; } 88% { rotate: -9deg; } }
 
 /* ——— 郵局裡 ——— */
-.room { --counter: 15%; position: relative; isolation: isolate; height: clamp(620px, calc(100svh - var(--tabbar, 0px) - 108px), 980px); overflow: hidden; overflow: clip; }
+/* (the room is a size container: the sign, the window and the elf scale with its height, so a short window keeps them
+   clear of one another, docs/MAILBOX.md) */
+.room { --counter: 15%; position: relative; isolation: isolate; height: clamp(620px, calc(100svh - var(--tabbar, 0px) - 108px), 980px); overflow: hidden; overflow: clip; container-type: size; }
 .room > .wall, .room > .bulbs { position: absolute; inset: 0; z-index: -2; }
 .wall :global(img), .bulbs :global(img), .counter > .fill :global(img), .cork > .fill :global(img), .plate > .fill :global(img) { width: 100%; height: 100%; }
-.room .board { top: 3rem; z-index: 2; width: min(22rem, 70%); aspect-ratio: 500 / 220; }
+.room .board { top: clamp(1.6rem, 6cqh, 3rem); z-index: 2; width: min(clamp(13rem, 40cqh, 22rem), 70%); aspect-ratio: 500 / 220; }
 .room .board::before, .room .board::after { top: -3rem; height: 3.6rem; width: 2px; background: #6b4a33; }
 .room .board::before { left: 20%; } .room .board::after { right: 20%; }
 .room .board::before, .room .board::after { height: 3rem; }
@@ -69,8 +71,9 @@
 .room .signPaper :global(img) { width: 100%; height: 100%; }
 .room .title { width: 82%; margin: 0; }
 .room .title :global(.title-art) { width: 100%; }
-.window { position: absolute; left: max(2rem, 5%); top: 17%; width: clamp(9rem, 14vw, 13rem); aspect-ratio: 300 / 384; z-index: -1; }
-.glass { position: absolute; left: 12.7%; right: 12.7%; top: 10%; bottom: 40%; overflow: hidden; border-radius: 50% 50% 0 0 / 30% 30% 0 0; z-index: 1; }
+.window { position: absolute; left: max(2rem, 5%); top: 17%; width: clamp(8rem, min(14vw, 30cqh), 13rem); aspect-ratio: 300 / 384; z-index: -1; }
+/* (exactly the glass of the frame drawn over it: x 38–262, y 40–362 of 300 × 384, its top a half circle) */
+.glass { position: absolute; left: 12.67%; right: 12.67%; top: 10.42%; bottom: 5.73%; overflow: hidden; border-radius: 50% 50% 0 0 / 34.8% 34.8% 0 0; }
 .glass .sleigh { top: 30%; width: 70%; transform: none; }
 /* 信格櫃：櫃頂一塊名牌，格子有號碼牌，空格淡一點；有沒讀的回信，號碼牌旁亮一盞小燈 */
 .cabinet { position: absolute; left: 50%; translate: -50% 0; bottom: calc(var(--counter) + 2.6rem); width: min(40rem, 42%); padding: 1.5rem 1rem .9rem; z-index: -1; }
@@ -104,9 +107,9 @@
 .memo .empty { margin: 0; text-align: left; line-height: 1.7; }
 .memo .notice { width: auto; margin: 0; }
 /* 小精靈站在櫃檯後面（窗下），按服務鈴他會揮揮手 */
-.elf { position: absolute; left: max(4rem, 11%); bottom: calc(var(--counter) + 1.6rem); width: clamp(7rem, 9vw, 8.6rem); aspect-ratio: 160 / 200; z-index: 0; transform-origin: 50% 100%; }
+.elf { position: absolute; left: max(4rem, 11%); bottom: calc(var(--counter) + 1.6rem); width: clamp(6rem, min(9vw, 20cqh), 8.6rem); aspect-ratio: 160 / 200; z-index: 0; transform-origin: 50% 100%; }
 .counter { position: absolute; inset: calc(100% - var(--counter) - 2.4rem) 0 0; z-index: 1; }
-.bell { position: absolute; left: calc(max(4rem, 11%) + clamp(7rem, 9vw, 8.6rem) + .6rem); top: -1.7rem; width: 3.4rem; aspect-ratio: 80 / 70; padding: 0; border: 0; background: none; cursor: pointer; }
+.bell { position: absolute; left: calc(max(4rem, 11%) + clamp(6rem, min(9vw, 20cqh), 8.6rem) + .6rem); top: -1.7rem; width: 3.4rem; aspect-ratio: 80 / 70; padding: 0; border: 0; background: none; cursor: pointer; }
 .bell::after { content: ''; position: absolute; inset: -6px; }
 .bell:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; border-radius: 50%; }
 .pad { position: absolute; right: calc(max(1.5rem, 4%) + clamp(16rem, 21vw, 20rem) - 3rem); top: -1.9rem; width: 7.2rem; aspect-ratio: 140 / 70; }
@@ -130,7 +133,8 @@
 @keyframes elf-wave { 20% { rotate: -5deg; translate: 0 -6px; } 45% { rotate: 4deg; translate: 0 -8px; } 70% { rotate: -2deg; translate: 0 -3px; } }
 /* 手機：吊牌、三欄信格、佈告板一個疊一個，最下面是櫃檯 */
 @media (max-width: 700px) {
-  .room { height: auto; min-height: calc(100svh - var(--tabbar, 0px) - 90px); padding: 12.2rem 1rem 0; display: grid; align-content: start; gap: 1.6rem; }
+  /* (a phone: the room is as tall as what it holds, so it is no size container) */
+  .room { container-type: normal; height: auto; min-height: calc(100svh - var(--tabbar, 0px) - 90px); padding: 12.2rem 1rem 0; display: grid; align-content: start; gap: 1.6rem; }
   .window, .elf, .pad { display: none; }
   .room .board { top: 2.4rem; }
   .cabinet { position: relative; left: auto; bottom: auto; translate: none; width: 100%; margin-top: 2.6rem; padding: 1.4rem .8rem .8rem; }
