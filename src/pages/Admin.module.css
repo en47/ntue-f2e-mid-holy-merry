@@ -1,5 +1,8 @@
 /* 管理頁：和全站一樣的米白信紙與紅色按鈕；50 封信用簡單的卡片，捲動輕快。 */
 .page { width: min(56rem, calc(100% - 2rem)); margin: 0 auto; padding: 2rem 0 5rem; color: var(--ink); }
+/* 信件少的時候頁面很短：管理頁打開時，整頁排成一欄、內容撐開中間，頁尾貼在畫面最下面（只影響管理頁） */
+:global(body.admin-page #root) { display: flex; flex-direction: column; min-height: calc(100svh - var(--tabbar, 0px)); }
+:global(body.admin-page #root) > .page { flex: 1 0 auto; }
 .title { margin: 0 0 1.2rem; text-align: center; color: var(--red); font: 700 var(--fs-title)/1.2 var(--font-body); }
 .card { display: grid; gap: .9rem; width: min(24rem, 100%); margin: 0 auto; padding: 1.6rem; background: #fbf3df; border-radius: 6px; box-shadow: 0 2px 0 -1px #dccaa9, 0 10px 24px #3a261b1a; }
 .cardTitle { margin: 0; font-size: var(--fs-body); }
