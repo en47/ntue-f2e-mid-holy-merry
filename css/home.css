@@ -230,7 +230,8 @@
 }
 @media (max-width: 600px) {
   .home-page .header-inner { padding-block: .7rem; }
-  .storybook { width: 100%; height: calc(100svh - var(--tabbar, 0px) - 85px); min-height: 640px; border-width: 5px; border-radius: 0; }
+  /* (a phone: the storybook edge to edge, no frame or shadow at its foot, so it runs straight into the tab bar) */
+  .storybook { width: 100%; height: calc(100svh - var(--tabbar, 0px) - 85px); min-height: 640px; border-width: 0; border-radius: 0; box-shadow: none; }
   .countdown { --flip-w: 24px; --flip-h: 40px; --flip-size: var(--fs-title); top: 1.6rem; padding: 1.4rem 1.15rem .95rem; font-size: var(--fs-small); }
   .calendar-art { inset: -2rem 0 -.8rem; }
   .countdown-units { gap: .4rem; }

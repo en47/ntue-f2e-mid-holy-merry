@@ -44,10 +44,11 @@ export function panelSheet(g) {
 export const tile = (fill, edge) => g => { P('M6 8C50 5 110 6 154 8 156 50 155 92 154 132 110 135 50 134 6 132 4 92 5 50 6 8Z', edge, g); P('M6 4C50 1 110 2 154 4 156 46 155 88 154 128 110 131 50 130 6 128 4 88 5 46 6 4Z', fill, g); };
 // The phone's tab bar (src/components/TabBar): a cream strip with a softly torn top edge and a pencilled seam, and the red
 // paper bookmark clipped over the page you are on.
+// The phone's tab bar: one sheet of cream paper, its top edge straight across (nothing behind it shows through, so every
+// page's foot runs straight into it), a fold of slightly darker cream along the top.
 export function tabStrip(g) {
-  let d = 'M0 14'; for (let x = 0; x <= 400; x += 20) d += `Q${x + 10} ${x % 40 ? 8 : 18} ${x + 20} ${12 + (x % 60 ? 2 : -2)}`;
-  P(`${d}V100H0Z`, '#fffaf0', g);
-  P('M0 22H400', 'none', g, { stroke: '#eadcc0', 'stroke-width': 1.2, 'stroke-dasharray': '3 5' });
+  P('M0 0H400V100H0Z', '#fffaf0', g);
+  P('M0 1.5H400', 'none', g, { stroke: '#eadcc0', 'stroke-width': 2 });
 }
 export const tabMark = g => { P('M4 6Q4 2 8 2H32Q36 2 36 6V30L20 22L4 30Z', '#b5443c', g); P('M6 8H34', 'none', g, { stroke: '#d8726a', 'stroke-width': 1.6, 'stroke-linecap': 'round' }); };
 // The post office stands in a wide snowy village: everything is drawn far past the picture's own box on both sides and

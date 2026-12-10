@@ -1,7 +1,7 @@
 /* 我的信箱：走進北極郵局（docs/MAILBOX.md，照 12/10 使用者看過的試拍）。左邊拱窗與櫃檯後的小精靈、中間信格櫃、右邊軟木
    佈告板，前面一排矮的松綠色櫃檯；手機由上往下疊：吊牌、信格櫃、佈告板、櫃檯。 */
 :global(body.mailbox-page) { background: #f1e3c6; background-image: none; }
-.page { position: relative; width: 100%; color: var(--ink); overflow: hidden; }
+.page { position: relative; width: 100%; padding-block: 0; color: var(--ink); overflow: hidden; } /* (no gap under the counter: it runs straight into a phone's tab bar) */
 .fill, .layer, .sheetPaper, .passPaper, .signPaper { position: absolute; inset: 0; }
 .fill :global(.art-layer), .layer :global(.art-layer) { position: absolute; inset: 0; }
 .sleigh { position: absolute; left: 0; aspect-ratio: 200 / 64; }

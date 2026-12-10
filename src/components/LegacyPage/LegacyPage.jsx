@@ -8,10 +8,21 @@ import { mountForeground } from '../../../js/components/page-foreground.js';
 import { mountSantaPlaceholders } from '../../../js/components/santa-placeholder.js';
 import styles from './LegacyPage.module.css';
 
+// A page's stylesheet, and when it is in. One that fails (a phone's network dropping a moment, an app's browser) is asked
+// for twice more; still failing, the page is reloaded once (never again in this tab), rather than shown unstyled.
+const RELOADED = 'holy-merry:css-reload';
 function stylesheet(href) {
   const link = document.createElement('link');
   link.rel = 'stylesheet'; link.href = `/${href}?v=${__BUILD__}`; link.dataset.page = '';
-  const ready = new Promise(done => { link.onload = link.onerror = done; });
+  const ready = new Promise(done => {
+    let tries = 0;
+    link.onload = done;
+    link.onerror = () => {
+      if (++tries <= 2) { setTimeout(() => { link.href = `/${href}?v=${__BUILD__}&retry=${tries}`; }, 500 * tries); return; }
+      let again = false; try { again = !sessionStorage.getItem(RELOADED); if (again) sessionStorage.setItem(RELOADED, '1'); } catch { /* no storage: show it as it is */ }
+      if (again) location.reload(); else done();
+    };
+  });
   document.head.append(link);
   return { link, ready };
 }

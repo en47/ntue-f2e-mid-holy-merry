@@ -193,6 +193,8 @@ html:has(body.vending-page), body.vending-page { overscroll-behavior-y: none; }
   .vending { --street: calc(100vw / 1.25); height: var(--street); }
   /* 直拿：跟前四頁一樣，市集填滿螢幕（扣掉上方的標題列），一次看一段，標題固定在上方置中。 */
   @media (orientation: portrait) { .vending { --street: max(500px, calc(100svh - var(--tabbar, 0px) - 90px)); } }
+  /* (under the market's cream edge, the page is the same cream: whatever the header's height, nothing blue shows above the tab bar) */
+  @media (orientation: portrait) { body.vending-page { background: #fff9eb; } }
   .vending.is-returning { height: auto; min-height: 1240px; }
   /* 在畫室裡：畫室排進頁面裡，頁面高度跟著畫室走。 */
   .vending[data-mode="workshop"]:not(.is-returning) { height: auto; min-height: 0; }
