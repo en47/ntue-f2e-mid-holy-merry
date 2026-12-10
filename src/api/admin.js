@@ -6,12 +6,14 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 import * as sdk from '../../js/services/firebase-sdk.js';
 import { getClient } from '../../js/services/firebase-client.js';
 import { adminRepository } from '../../js/services/wish-repository.js';
+import { markAdminDevice } from './adminDevice.js';
 
 async function session() {
   const client = await getClient('admin'), user = client.auth.currentUser;
   if (!user) return { state: 'out' };
   const token = await sdk.getIdTokenResult(user, true);
-  if (token.claims.admin === true && token.signInProvider === 'password') return { state: 'admin', emulator: client.app.options.projectId.startsWith('demo-') };
+  // (signed in as an admin: this browser remembers it, and its account card shows the way back here)
+  if (token.claims.admin === true && token.signInProvider === 'password') { markAdminDevice(); return { state: 'admin', emulator: client.app.options.projectId.startsWith('demo-') }; }
   await sdk.signOut(client.auth);
   return { state: 'refused', uid: user.uid };
 }

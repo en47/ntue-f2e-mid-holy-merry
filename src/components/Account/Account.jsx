@@ -9,6 +9,7 @@ import { useLocation } from 'react-router-dom';
 import PaperArt from '../PaperArt.jsx';
 import { AVATARS, AVATAR_NAMES, PAPER, SMALL, SOFT, sheet } from '../../../js/components/north-pole-art.js';
 import { knownVisitor, useAccount, useAvatar, useMyWishes, useSaveAvatar, useSignIn } from '../../api/mailbox.js';
+import { isAdminDevice } from '../../api/adminDevice.js';
 import { closeCard, toggleCard } from '../../store/accountSlice.js';
 import { closeMenu, showInfo } from '../../store/uiSlice.js';
 import styles from './Account.module.css';
@@ -78,6 +79,8 @@ export default function Account() {
                 <Row icon="mail" href="/mailbox" badge={unread ? `${unread} 封新回信` : ''}>我的信箱</Row>
                 {google ? <><Row icon="face" onClick={() => setPicking(true)}>換頭像</Row><Row icon="door" onClick={session.askSignOut}>登出</Row></>
                   : <Row icon="google" onClick={session.start}>{session.busy ? '登入中……' : '用 Google 登入'}</Row>}
+                {/* (only on a browser an admin has signed in on, docs/ADMIN-REACT.md) */}
+                {isAdminDevice() && <Row icon="key" href="/admin">管理頁</Row>}
               </div>
             )}
             {/* (a phone has no footer: its three notes and the year are at the foot of this card, docs/TAB-BAR.md) */}

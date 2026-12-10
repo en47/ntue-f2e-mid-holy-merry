@@ -84,6 +84,8 @@ export const SMALL = {
   mail: g => { P('M4 10H36V32H4Z', '#fbf3df', g, { stroke: '#b08a5a', 'stroke-width': 1.5 }); P('M4 10L20 23 36 10', 'none', g, { stroke: '#b5443c', 'stroke-width': 2 }); },
   face: g => { for (let i = 0; i < 6; i++) P(`M20 20L${20 + Math.cos(i * Math.PI / 3) * 15} ${20 + Math.sin(i * Math.PI / 3) * 15}`, 'none', g, { stroke: '#7cb8ec', 'stroke-width': 3, 'stroke-linecap': 'round' }); C(20, 20, 4, '#7cb8ec', g); },
   door: g => { P('M10 4H30V36H10Z', '#8a6248', g); C(25, 21, 2, '#e0b04f', g); holly(g, 20, 9, .18); },
+  // a brass key (the way to the admin page, shown on an admin's own browser only)
+  key: g => { C(13, 20, 8, '#e0b04f', g, { stroke: '#a8803a', 'stroke-width': 1.6 }); C(13, 20, 3, '#fbf3df', g); P('M20 18H35V22H32V27H29V22H26V25H23V22H20Z', '#e0b04f', g, { stroke: '#a8803a', 'stroke-width': 1.2, 'stroke-linejoin': 'round' }); },
   google: g => { C(20, 20, 15, '#fffdf8', g, { stroke: '#d8c8a8', 'stroke-width': 1.5 }); P('M27 18H20V23H24.5C23.6 25.5 22 27 20 27 16 27 13 23.9 13 20S16 13 20 13C21.8 13 23.3 13.6 24.4 14.6L27.6 11.4C25.6 9.6 23 8.5 20 8.5 13.6 8.5 8.5 13.6 8.5 20S13.6 31.5 20 31.5C26 31.5 31 27 31 20 31 19.3 30.9 18.6 30.8 18Z', '#b5443c', g); },
 };
 
