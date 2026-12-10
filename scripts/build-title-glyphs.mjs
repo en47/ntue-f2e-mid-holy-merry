@@ -30,6 +30,8 @@ const headings = {
   'santas-cabin': heading([["Santa's Cabin", 150]], 220),
   'christmas-vending': heading([['Christmas', 150], ['Vending', 290]], 360),
   'christmas-market': heading([['Christmas', 150], ['Market', 290]], 360),
+  // 我的信箱（/mailbox）吊在郵局天花板下的木牌。
+  'my-mailbox': heading([['My Mailbox', 150]], 220),
   // Santa 頁四個結局劇場的標題。
   'ending-a': heading([['Going Home', 150]], 220),
   'ending-b': heading([['Wish Granted', 150]], 220),

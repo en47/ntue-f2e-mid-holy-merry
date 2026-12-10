@@ -1,36 +1,179 @@
-// /mailbox: the North Pole post office (docs/MAILBOX.md). A paper post office in a snowy village (Santa's sleigh
-// crossing the sky now and then, letters with little wings flying in); the visitor's North Pole pass (sign in with
-// Google to keep the letters, on any device); and their letters, each an airmail envelope with a postmark for where it
-// stands (on the tree, waiting, only for Santa) and a red tag when Santa has replied. Opening one lifts the flap and the
-// two letters slide out: theirs, and Santa's reply (marked read). Nothing to show yet: an empty mailbox and an elf with
-// a sign to the Wish Room.
-import { useEffect, useState } from 'react';
+// /mailbox: inside the North Pole post office (docs/MAILBOX.md). The back wall under a string of bulbs, the window onto
+// the snowy village (snow falling in its glass, the sleigh crossing now and then), the title board hung from the beam,
+// and the pigeonhole cabinet: each of the visitor's letters stands in a numbered hole of its own, with its postmark for
+// where the wish stands (on the tree, waiting, only for Santa) and a red tag once Santa has replied; a little lamp lights
+// by a reply still unread, and a reply that came in since the last visit flies in through the window first. On the
+// right wall a cork board holds the visitor's North Pole pass and a note; along the front runs the counter, the elf
+// behind it (ring the bell and he waves and says something useful), the stamp pad and a bundle of letters, and on its
+// front the brass letter slot that leads to the Wish Room to write another. A letter tapped slides out of its hole and
+// opens; Santa's reply can be kept as a postcard picture.
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import PaperArt from '../components/PaperArt.jsx';
 import { Avatar } from '../components/Account/Account.jsx';
-import { PAPER, SOFT, emptyBox, envelopeBody, flake, flap, kraftPass, lined, postOffice, replySheet, ring, sleigh, villageStrip, wingedLetter } from '../../js/components/north-pole-art.js';
+import { POST_SIGN_VIEW, SOFT, cabinetBody, namePlate, clerkElf, corkBoard, counterArt, counterBell, cubby, envelopeBody, flake, flap, kraftPass, lampDot, letterBundle, lined, mailSlot, slotFlap, slotLetterIn, slotTag, postBulbs, postSign, postWall, postWindow, pushPin, replySheet, ring, sheet, sleigh, slotLetter, speechBubble, stampPad, wingedLetter } from '../../js/components/north-pole-art.js';
 import { tagArt } from '../../js/components/paper-props.js';
+import { createSound } from '../../js/components/cabin-sound.js';
+import { mountTitleArt } from '../../js/components/title-art.js';
+import { savePicture } from '../../js/services/save-picture.js';
 import { useAccount, useAvatar, useMyWishes, useReadReply, useSignIn } from '../api/mailbox.js';
 import styles from './Mailbox.module.css';
 
-const SIGN = tagArt('#6f4e3a', '#4f3627'), REPLIED = tagArt('#ad3c3b', '#87302f');
+const BOARD = { paper: { scale: .8, grain: .4, shadow: .25, rim: '#f7efe2' }, eager: true }, PINS = [pushPin('#b5443c'), pushPin('#4f7d68')];
+const NOTE = sheet('#fffaf0'), REPLIED = tagArt('#ad3c3b', '#87302f');
 const MARKS = { tree: ring('#3f6653'), waiting: ring('#b07b18'), secret: ring('#6b5a4e'), pass: ring('#b5443c') };
 const day = at => { if (!at) return ''; const date = new Date(at); return `${date.getFullYear()}/${date.getMonth() + 1}/${date.getDate()}`; };
+const short = at => { if (!at) return ''; const date = new Date(at); return `${date.getMonth() + 1}/${date.getDate()}`; };
 const stateOf = ({ visibility, status }) => status === 'rejected' || visibility === 'private' ? ['secret', '只給聖誕老人'] : status === 'approved' ? ['tree', '掛在樹上'] : ['waiting', '等待中'];
 const phone = () => matchMedia('(max-width: 700px)').matches;
+const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+// What the elf says when the bell is rung, one after another.
+const ELF = ['叮！歡迎來到北極郵局。', '插著紅色小卡的信，是聖誕老人回信了。', '回信通常要等上幾天，別著急喔。', '想再寫一封？櫃台前面有投信口。'];
+// Replies already seen flying in (kept in this browser), so each flies in once.
+const FLOWN = 'holy-merry:replies-flown:v1';
+const store = (() => { try { return globalThis.localStorage ?? null; } catch { return null; } })();
+const flown = () => { try { return new Set(JSON.parse(store?.getItem(FLOWN) ?? '[]')); } catch { return new Set(); } };
+const keepFlown = id => { try { store?.setItem(FLOWN, JSON.stringify([...flown(), id].slice(-80))); } catch { /* fine */ } };
 
-function Scene() {
-  const [narrow] = useState(phone);
+// Santa's reply as a postcard picture, 1500 × 1000: airmail edging, a stamp and its postmark, the greeting, the reply
+// (its size chosen to fit) and the signature with a wax seal. Drawn with the page's own fonts, loaded first.
+async function postcard(wish) {
+  const look = getComputedStyle(document.documentElement), body = look.getPropertyValue('--font-body').trim(), display = look.getPropertyValue('--font-display').trim();
+  await Promise.all([document.fonts.load(`700 64px ${display}`), document.fonts.load(`40px ${body}`)]).catch(() => {});
+  const canvas = document.createElement('canvas'); canvas.width = 1500; canvas.height = 1000;
+  const c = canvas.getContext('2d');
+  c.fillStyle = '#fbf1da'; c.fillRect(0, 0, 1500, 1000);
+  // (the paper's grain: a scatter of specks a shade darker and lighter, the same every time)
+  let seed = 11; const rand = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  for (let i = 0; i < 2600; i++) { c.fillStyle = rand() < .5 ? '#efe2c4' : '#fffaf0'; c.globalAlpha = .55; c.fillRect(rand() * 1500, rand() * 1000, 2 + rand() * 3, 2 + rand() * 3); }
+  c.globalAlpha = 1;
+  for (let i = 0; i < 2; i++) { c.setLineDash([46, 46]); c.lineDashOffset = i * 46; c.strokeStyle = i ? '#4f6f9a' : '#b5443c'; c.lineWidth = 16; c.strokeRect(40, 40, 1420, 920); }
+  c.setLineDash([]);
+  c.fillStyle = '#fffdf6'; c.fillRect(1210, 90, 190, 230); c.fillStyle = '#dcebdf'; c.fillRect(1226, 106, 158, 198);
+  c.fillStyle = '#3f6653'; c.beginPath(); c.moveTo(1305, 130); c.lineTo(1360, 270); c.lineTo(1250, 270); c.closePath(); c.fill(); c.fillStyle = '#8a6248'; c.fillRect(1296, 270, 18, 22);
+  c.strokeStyle = '#6b5a4e'; c.globalAlpha = .7; c.lineWidth = 5; c.beginPath(); c.arc(1180, 300, 92, 0, Math.PI * 2); c.stroke(); c.lineWidth = 2; c.beginPath(); c.arc(1180, 300, 76, 0, Math.PI * 2); c.stroke();
+  c.fillStyle = '#6b5a4e'; c.font = `700 30px ${display}`; c.textAlign = 'center'; c.fillText('NORTH POLE', 1180, 292); c.fillText('12 · 25', 1180, 330); c.globalAlpha = 1; c.textAlign = 'left';
+  // a sprig of holly by the greeting (the site's holly leaf, paper-art.js), three leaves and three berries
+  const leaf = new Path2D('M0 0C-4-5-12-7-17-5-13-11-15-16-13-23-9-20-7-19-5-20-6-26-6-31-2-38 0-42 2-42 4-38 7-31 7-26 6-20 8-19 10-20 14-23 16-16 14-11 18-5 13-7 5-5 0 0Z');
+  for (const angle of [-68, 4, 72]) { c.save(); c.translate(124, 150); c.scale(1.7, 1.7); c.rotate(angle * Math.PI / 180); c.fillStyle = '#5f8a70'; c.fill(leaf); c.restore(); }
+  for (const [x, y] of [[116, 156], [132, 160], [124, 144]]) { c.fillStyle = '#b4544c'; c.beginPath(); c.arc(x, y, 9, 0, Math.PI * 2); c.fill(); }
+  c.fillStyle = '#a8423b'; c.font = `700 78px ${display}`; c.fillText(`Dear ${wish.nickname},`, 178, 200);
+  // the reply, kept clear of the postmark, its size chosen to fit, set in the middle of the space below the greeting
+  const width = 900;
+  let size = 46, lines = [];
+  for (; size >= 26; size -= 2) {
+    c.font = `${size}px ${body}`; lines = [];
+    for (const part of (wish.reply ?? '').split('\n')) { let line = ''; for (const ch of [...part]) { if (c.measureText(line + ch).width > width) { lines.push(line); line = ch; } else line += ch; } lines.push(line); }
+    if (lines.length * size * 1.75 <= 500) break;
+  }
+  const top = 260 + Math.max(0, (500 - lines.length * size * 1.75) / 2) + size;
+  c.fillStyle = '#5b3d2e'; lines.forEach((line, i) => c.fillText(line, 150, top + i * size * 1.75));
+  c.fillStyle = '#8f3530'; c.font = `700 96px ${display}`; c.fillText('Santa', 1020, 900);
+  c.fillStyle = '#a8342f'; c.beginPath(); c.arc(1340, 860, 46, 0, Math.PI * 2); c.fill(); c.fillStyle = '#c2453e'; c.beginPath(); c.arc(1340, 860, 32, 0, Math.PI * 2); c.fill();
+  const blob = await new Promise(done => canvas.toBlob(done, 'image/png'));
+  return { file: new File([blob], `santa-reply-${short(wish.createdAt).replace('/', '-')}.png`, { type: 'image/png' }), url: canvas.toDataURL('image/png') };
+}
+
+function Room({ letters, opened, board, onOpen }) {
+  const [narrow] = useState(phone), [talk, setTalk] = useState(null), [waving, setWaving] = useState(false), [flight, setFlight] = useState(null), [landed, setLanded] = useState(null);
+  const sound = useRef(null), room = useRef(null), glass = useRef(null), cells = useRef(new Map()), said = useRef(0), quiet = useRef(null);
+  useEffect(() => () => { sound.current?.destroy(); clearTimeout(quiet.current); }, []);
+  const columns = narrow ? 3 : 6, count = letters?.length ?? 0;
+  const slots = Array.from({ length: Math.max(narrow ? 6 : 18, Math.ceil(count / columns) * columns) }, (_, i) => letters?.[i] ?? null);
+  // The bell: a ding, the elf waves, and says the next useful thing.
+  const ringBell = () => {
+    (sound.current ??= createSound()).play('ding'); setWaving(false); requestAnimationFrame(() => setWaving(true));
+    setTalk(ELF[said.current++ % ELF.length]); clearTimeout(quiet.current); quiet.current = setTimeout(() => setTalk(null), 4200);
+  };
+  // A reply come in since the last visit: a winged letter flies from the window (a phone: from the top) to its hole.
+  useLayoutEffect(() => {
+    if (!letters || flight) return;
+    const seen = flown(), fresh = letters.find(wish => wish.reply && !wish.replyRead && !seen.has(wish.id));
+    if (!fresh) return;
+    const cell = cells.current.get(fresh.id), box = room.current?.getBoundingClientRect();
+    if (still() || !cell || !box) { keepFlown(fresh.id); return; }
+    const to = cell.getBoundingClientRect(), from = narrow ? { left: box.left + box.width / 2 - 30, top: box.top + 8, width: 60, height: 40 } : glass.current.getBoundingClientRect();
+    setFlight({ id: fresh.id, from: [from.left - box.left + from.width / 2 - 40, from.top - box.top + from.height / 2 - 25], to: [to.left - box.left + to.width / 2 - 40, to.top - box.top + to.height / 2 - 25] });
+  }, [letters]); // eslint-disable-line react-hooks/exhaustive-deps
+  const land = () => { keepFlown(flight.id); setLanded(flight.id); setFlight(null); sound.current ??= createSound(); sound.current.play('jingle'); };
   return (
-    <section className={styles.hero} aria-label="北極郵局">
-      <PaperArt box={narrow ? '150 -90 500 450' : '0 -150 800 510'} draw={postOffice} paper={SOFT} fit="xMidYMax meet" className={styles.heroArt} />
-      <div className={styles.sky} aria-hidden="true">
-        <PaperArt box="0 0 200 64" draw={sleigh} className={styles.sleigh} />
-        <PaperArt box="0 0 80 50" draw={wingedLetter} className={`${styles.flyer} ${styles.flyerLeft}`} />
-        <PaperArt box="0 0 80 50" draw={wingedLetter} className={`${styles.flyer} ${styles.flyerRight}`} />
+    <section className={styles.room} aria-label="北極郵局" ref={room}>
+      <PaperArt box="0 0 1600 900" draw={postWall} paper={SOFT} fit="xMidYMin slice" className={styles.wall} />
+      <PaperArt box="0 0 1600 900" draw={postBulbs} fit="xMidYMin slice" className={styles.bulbs} />
+      <div className={styles.window} aria-hidden="true">
+        <div className={styles.glass} ref={glass}>
+          {Array.from({ length: 7 }, (_, i) => <PaperArt key={i} box="0 0 40 40" draw={flake} className={styles.glassFlake} />)}
+          <PaperArt box="0 0 200 64" draw={sleigh} className={styles.sleigh} />
+        </div>
+        <PaperArt box="0 0 300 384" draw={postWindow} paper={SOFT} className={styles.fill} />
       </div>
-      <div className={styles.board}><PaperArt box="0 0 240 90" draw={SIGN} fit="none" className={styles.signPaper} /><h1 className={styles.title} lang="en">My Mailbox</h1></div>
+      <div className={styles.board}>
+        <PaperArt box={POST_SIGN_VIEW.join(' ')} draw={postSign} paper={BOARD} className={styles.signPaper} />
+        <h1 className={styles.title} lang="en" ref={node => { if (node && !node.querySelector('.title-art')) { node.textContent = 'My Mailbox'; mountTitleArt(node, 'my-mailbox'); } }} />
+      </div>
+      <div className={styles.cabinet}>
+        <PaperArt box="0 0 600 400" draw={cabinetBody} paper={SOFT} fit="none" className={styles.fill} />
+        <div className={styles.plate} aria-hidden="true"><PaperArt box="0 0 360 64" draw={namePlate} paper={SOFT} fit="none" className={styles.fill} /><span className={styles.plateText} lang="en">NORTH POLE POST</span></div>
+        <ul className={styles.slots} aria-label="我的信" style={{ '--columns': columns }}>
+          {slots.map((wish, i) => (
+            <li key={wish?.id ?? `empty${i}`} className={`${styles.cell} ${wish ? '' : styles.vacant}`} ref={node => { if (wish && node) cells.current.set(wish.id, node); }}>
+              <PaperArt box="0 0 120 90" draw={cubby} fit="none" className={styles.fill} />
+              {wish && opened !== wish.id && <SlotLetter wish={wish} index={i} hideFlag={flight?.id === wish.id} popFlag={landed === wish.id} onOpen={() => onOpen(wish)} />}
+              <span className={styles.cellNo} aria-hidden="true">{i + 1}</span>
+              {wish?.reply && !wish.replyRead && flight?.id !== wish.id && <PaperArt box="0 0 24 24" draw={lampDot} className={styles.lamp} />}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className={styles.cork}>
+        <PaperArt box="0 0 300 380" draw={corkBoard} paper={SOFT} fit="none" className={styles.fill} />
+        <div className={styles.pinned}>{board}</div>
+      </div>
+      <PaperArt box="0 0 160 200" draw={clerkElf} paper={SOFT} className={`${styles.elf} ${waving ? styles.waving : ''}`} />
+      <AnimatePresence>{talk && (
+        <motion.div key={talk} className={styles.bubble} role="status" initial={{ opacity: 0, y: 8, scale: .9 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -6 }}>
+          <PaperArt box="0 0 260 120" draw={speechBubble} paper={SOFT} fit="none" className={styles.fill} /><p>{talk}</p>
+        </motion.div>
+      )}</AnimatePresence>
+      <div className={styles.counter}>
+        <PaperArt box="0 0 1600 320" draw={counterArt} paper={SOFT} fit="xMidYMin slice" className={styles.fill} />
+        <button type="button" className={styles.bell} aria-label="按服務鈴" onClick={ringBell}><PaperArt box="0 0 80 70" draw={counterBell} paper={SOFT} className={styles.fill} /></button>
+        <PaperArt box="0 0 140 70" draw={stampPad} paper={SOFT} className={styles.pad} />
+        <PaperArt box="0 0 130 70" draw={letterBundle} paper={SOFT} className={styles.bundle} />
+        <a className={styles.mailSlot} href="/wish" aria-label="投信口：再寫一封信給聖誕老人">
+          <PaperArt box="0 0 200 120" draw={mailSlot} paper={SOFT} className={styles.fill} />
+          <PaperArt box="0 0 200 120" draw={slotLetterIn} paper={SOFT} className={`${styles.fill} ${styles.slotIn}`} />
+          <PaperArt box="0 0 200 120" draw={slotFlap} paper={SOFT} className={styles.fill} />
+          <span className={styles.slotWord} aria-hidden="true" lang="en">LETTERS</span>
+          <span className={styles.slotTag} aria-hidden="true"><PaperArt box="0 0 150 64" draw={slotTag} paper={SOFT} className={styles.fill} /><span className={styles.tagWords}>寫一封新信</span></span>
+        </a>
+      </div>
+      {flight && (
+        <motion.div className={styles.flight} aria-hidden="true" initial={{ x: flight.from[0], y: flight.from[1], scale: 1.3, rotate: -10, opacity: 0 }}
+          animate={{ x: [flight.from[0], (flight.from[0] + flight.to[0]) / 2, flight.to[0]], y: [flight.from[1], Math.min(flight.from[1], flight.to[1]) - 60, flight.to[1]], scale: [1.3, 1.1, .5], rotate: [-10, 8, 0], opacity: [0, 1, 1] }}
+          transition={{ duration: 2.4, delay: .8, ease: 'easeInOut' }} onAnimationComplete={land}>
+          <PaperArt box="0 0 80 50" draw={wingedLetter} className={styles.fill} />
+        </motion.div>
+      )}
     </section>
+  );
+}
+// A letter in its pigeonhole: the envelope standing up, its postmark for where the wish stands, the day it was sent,
+// and a red tag sticking up once Santa has replied (bobbing until it is read; popping up as a new one lands).
+function SlotLetter({ wish, index, hideFlag, popFlag, onOpen }) {
+  const [mark, label] = stateOf(wish), unread = wish.reply && !wish.replyRead;
+  return (
+    <motion.button type="button" layoutId={`letter-${wish.id}`} className={`${styles.slotLetter} ${unread ? styles.unread : ''}`} onClick={onOpen} initial={{ y: 24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: .3 + index * .05, type: 'spring', stiffness: 240, damping: 22 }}
+      aria-label={`${day(wish.createdAt)} 的信，${label}${wish.reply ? (unread ? '，聖誕老人回信了，還沒讀' : '，聖誕老人回信了') : ''}`}>
+      <PaperArt box="0 0 100 80" draw={slotLetter} paper={SOFT} className={styles.fill} />
+      <span className={`${styles.slotMark} ${styles[mark]}`}><PaperArt box="0 0 120 120" draw={MARKS[mark]} className={styles.fill} /></span>
+      <span className={styles.slotDay}>{short(wish.createdAt)}</span>
+      {wish.reply && !hideFlag && (
+        <motion.span className={styles.flag} initial={popFlag ? { scale: 0, rotate: -40 } : false} animate={{ scale: 1, rotate: -12 }} transition={{ type: 'spring', stiffness: 320, damping: 14 }}>
+          <PaperArt box="0 0 240 90" draw={REPLIED} fit="none" className={styles.fill} />
+        </motion.span>
+      )}
+    </motion.button>
   );
 }
 function Pass({ who, avatar, session }) {
@@ -81,39 +224,59 @@ function Envelope({ wish, open, onToggle, index }) {
 }
 export default function Mailbox() {
   const who = useAccount(), letters = useMyWishes(who.data?.uid), read = useReadReply(who.data?.uid), session = useSignIn(), avatar = useAvatar(who.data);
-  const [opened, setOpened] = useState(null);
+  const [opened, setOpened] = useState(null), [photo, setPhoto] = useState(null), [saving, setSaving] = useState(false);
   useEffect(() => { document.title = '我的信箱 — Holy Merry!'; document.body.className = 'mailbox-page'; document.body.dataset.pageReady = 'page'; }, []);
-  const toggle = wish => { const next = opened === wish.id ? null : wish.id; setOpened(next); if (next && wish.reply && !wish.replyRead) read.mutate(wish.id); };
+  const close = () => { setOpened(null); setPhoto(null); };
+  useEffect(() => { if (!opened) return; const shut = event => { if (event.key === 'Escape') close(); }; addEventListener('keydown', shut); return () => removeEventListener('keydown', shut); }, [opened]);
+  const open = wish => { setOpened(wish.id); if (wish.reply && !wish.replyRead) read.mutate(wish.id); };
+  const reading = letters.data?.find(wish => wish.id === opened) ?? null;
+  // Santa's reply kept as a postcard: shared or downloaded, or (an app's own browser) shown large to press and hold.
+  async function keep() {
+    if (!reading || saving) return;
+    setSaving(true);
+    try { const { file, url } = await postcard(reading); if (await savePicture(file) === 'hold') setPhoto(url); } finally { setSaving(false); }
+  }
   return (
     <main className={styles.page} id="main">
-      <div className={styles.snow} aria-hidden="true">{Array.from({ length: 12 }, (_, i) => <PaperArt key={i} box="0 0 40 40" draw={flake} className={styles.flake} />)}</div>
-      <Scene />
-      <p className={styles.lead}>寄給聖誕老人的信，和他的回信，都在北極郵局替你保管。</p>
-      {who.isError && <p className={styles.empty}>現在連不上北極郵局，請稍後再試。</p>}
-      {/* (a desktop lays the pass beside the letters, kept in view as they scroll; a phone keeps them one under the other) */}
-      <div className={styles.desk}>
-      <div className={styles.side}>
-      {who.data && <Pass who={who.data} avatar={avatar} session={session} />}
-      <AnimatePresence>{session.notice && (
-        <motion.div className={styles.notice} role="alert" initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-          <p>{session.text}</p>
-          <div className={styles.noticeActions}>{session.confirmLabel && <button type="button" className={styles.go} disabled={session.busy} onClick={session.confirm}>{session.confirmLabel}</button>}<button type="button" className={styles.quiet} onClick={session.dismiss}>{session.confirmLabel ? '先不要' : '好'}</button></div>
-        </motion.div>
-      )}</AnimatePresence>
-      </div>
-      <section className={styles.letters} aria-label="我的信">
-        {(who.isLoading || letters.isLoading) && <p className={styles.empty}>正在打開信箱……</p>}
-        {letters.isError && <p className={styles.empty}>信件讀不出來，請稍後再試。</p>}
-        {letters.data?.length === 0 && (
-          <div className={styles.none}>
-            <PaperArt box="0 0 240 240" draw={emptyBox} className={styles.noneArt}><a className={styles.noneSign} href="/wish">寫第一封信</a></PaperArt>
-            <p className={styles.empty}>信箱還是空的。到 <a href="/wish">Wish Room</a> 寫一封信給聖誕老人吧！</p>
-          </div>
+      <Room letters={letters.data} opened={opened} onOpen={open} board={<>
+        {who.data && <div className={styles.pinnedPass}><Pass who={who.data} avatar={avatar} session={session} /><PaperArt box="0 0 24 24" draw={PINS[0]} className={styles.pin} /></div>}
+        <div className={styles.memo}>
+          <PaperArt box="0 0 260 300" draw={NOTE} paper={SOFT} fit="none" className={styles.notePaper} />
+          <PaperArt box="0 0 24 24" draw={PINS[1]} className={styles.pin} />
+          <AnimatePresence>{session.notice && (
+            <motion.div className={styles.notice} role="alert" initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+              <p>{session.text}</p>
+              <div className={styles.noticeActions}>{session.confirmLabel && <button type="button" className={styles.go} disabled={session.busy} onClick={session.confirm}>{session.confirmLabel}</button>}<button type="button" className={styles.quiet} onClick={session.dismiss}>{session.confirmLabel ? '先不要' : '好'}</button></div>
+            </motion.div>
+          )}</AnimatePresence>
+          {who.isError && <p className={styles.empty}>現在連不上北極郵局，請稍後再試。</p>}
+          {(who.isLoading || letters.isLoading) && <p className={styles.empty}>正在打開信箱……</p>}
+          {letters.isError && <p className={styles.empty}>信件讀不出來，請稍後再試。</p>}
+          {letters.data?.length === 0 && <p className={styles.empty}>信箱還是空的。從櫃台前面的投信口，寫第一封信給聖誕老人吧！</p>}
+          {letters.data?.length > 0 && <p className={styles.empty}>你的信都插在信格裡。插著紅色小卡的，是聖誕老人回信了；亮著小燈的還沒讀。</p>}
+        </div>
+      </>} />
+      <AnimatePresence>
+        {reading && (
+          <motion.div className={styles.reading} key="reading" role="dialog" aria-modal="true" aria-label="讀信" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={event => { if (event.target === event.currentTarget) close(); }}>
+            <div className={styles.readingCard}>
+              <motion.div layoutId={`letter-${reading.id}`} className={styles.lift} transition={{ type: 'spring', stiffness: 200, damping: 26 }}>
+                <Envelope wish={reading} index={0} open onToggle={close} />
+              </motion.div>
+              {photo ? (
+                <div className={styles.photo}>
+                  <img src={photo} alt="聖誕老人回信的明信片" />
+                  <p>長按圖片，選「加入照片」就能存到手機</p>
+                </div>
+              ) : null}
+              <div className={styles.readingActions}>
+                {reading.reply && !photo && <button type="button" className={styles.go} disabled={saving} onClick={keep}>{saving ? '做明信片中……' : '把回信存成明信片'}</button>}
+                <button type="button" className={`${styles.quiet} ${styles.putBack}`} ref={node => node?.focus({ preventScroll: true })} onClick={close}>放回信格</button>
+              </div>
+            </div>
+          </motion.div>
         )}
-        {letters.data?.map((wish, index) => <Envelope key={wish.id} wish={wish} index={index} open={opened === wish.id} onToggle={() => toggle(wish)} />)}
-      </section>
-      </div>
-      <PaperArt box="0 0 1600 160" draw={villageStrip} paper={SOFT} fit="xMidYMax slice" className={styles.village} />
+      </AnimatePresence>
     </main>
   );
 }

@@ -1,9 +1,10 @@
 // The North Pole's paper pieces (docs/MAILBOX.md): the six avatars a visitor can choose, the six pages' icons for the
-// phone's menu, the account card's small icons, and the mailbox's North Pole post office in its snowy village, the pass,
-// the envelopes with their postmarks, the letters, and the empty mailbox. Each is a drawing for paperLayer (paper-art.js),
+// phone's menu, the account card's small icons, and the mailbox: inside the North Pole post office (its wall, window,
+// title board, pigeonhole cabinet, cork board, counter and letter slot), the pass, the envelopes with their postmarks
+// and the letters. Each is a drawing for paperLayer (paper-art.js),
 // cut once into a picture like every other piece of paper on the site.
 import { holly, pine, shape } from './paper-art.js';
-import { star, cloud, snowyFir } from './paper-props.js';
+import { star, snowyFir } from './paper-props.js';
 
 const P = (d, fill, g, extra = {}) => shape('path', { d, fill, ...extra }, g);
 const C = (cx, cy, r, fill, g, extra = {}) => shape('circle', { cx, cy, r, fill, ...extra }, g);
@@ -51,53 +52,6 @@ export function tabStrip(g) {
 export const tabMark = g => { P('M4 6Q4 2 8 2H32Q36 2 36 6V30L20 22L4 30Z', '#b5443c', g); P('M6 8H34', 'none', g, { stroke: '#d8726a', 'stroke-width': 1.6, 'stroke-linecap': 'round' }); };
 // The post office stands in a wide snowy village: everything is drawn far past the picture's own box on both sides and
 // above it, so on any screen the scene runs to the edges (the picture is fitted, not cropped) and its snow is the page's.
-export const SNOW_PAGE = '#fbf8f1';
-export function postOffice(g) {
-  P('M-1600 -900H2400V360H-1600Z', '#dcebf1', g);
-  cloud(g, 40, -70, 1.1); cloud(g, 700, -96, .9); cloud(g, -380, -40, 1); cloud(g, 1160, -60, 1.1);
-  P('M-1600 210C-1300 150-1100 200-900 170S-500 140-300 180 100 150 340 178 560 140 780 176 1100 150 1300 184 1700 150 2400 176V360H-1600Z', '#c9dce5', g);
-  // the village on either side, far off
-  for (const [x, w, h, roof] of [[-560, 90, 70, '#a8564c'], [-430, 70, 56, '#4f7d68'], [-300, 84, 64, '#c08a3e'], [880, 80, 62, '#4f7d68'], [1000, 96, 74, '#a8564c'], [1140, 70, 54, '#c08a3e']]) {
-    P(`M${x} 300V${300 - h}H${x + w}V300Z`, '#ecdcc0', g); P(`M${x - 8} ${300 - h + 2}L${x + w / 2} ${300 - h - 30} ${x + w + 8} ${300 - h + 2}Z`, roof, g);
-    P(`M${x - 8} ${300 - h + 2}L${x + w / 2} ${300 - h - 30} ${x + w + 8} ${300 - h + 2} ${x + w} ${300 - h + 6} ${x + w / 2} ${300 - h - 22} ${x} ${300 - h + 6}Z`, '#fbf8f1', g);
-    P(`M${x + w / 2 - 9} ${300 - h + 22}H${x + w / 2 + 9}V${300 - h + 38}H${x + w / 2 - 9}Z`, '#f3d48a', g);
-  }
-  for (const [x, h, v] of [[-660, 110, 1], [-190, 120, 0], [-90, 90, 2], [40, 120, 0], [110, 90, 1], [700, 130, 2], [760, 96, 0], [860, 100, 1], [1290, 120, 0], [1390, 96, 2]]) snowyFir(g, x, 304, h, v);
-  // northern lights: pale paper ribbons high in the sky
-  for (const [y, c, o] of [[-120, '#bfe3d2', .8], [-92, '#c9def0', .7], [-66, '#d6ecdf', .6]]) P(`M-1600 ${y}C-1000 ${y - 40}-600 ${y + 30} 0 ${y - 10}S700 ${y + 34} 1200 ${y - 16} 2000 ${y + 20} 2400 ${y}V${y + 18}C2000 ${y + 38} 1700 ${y + 4} 1200 ${y + 2}S600 ${y + 50} 0 ${y + 10}-1000 ${y - 20}-1600 ${y + 18}Z`, c, g, { opacity: o });
-  // the post office (its gable filled, with a round window and a wreath)
-  P('M250 150H550V312H250Z', '#ead7b6', g);
-  P('M246 156L400 76 554 156Z', '#e4cfaa', g);
-  C(400, 122, 20, '#6f4e3a', g); C(400, 122, 15, '#f3d48a', g); P('M400 107V137M385 122H415', 'none', g, { stroke: '#6f4e3a', 'stroke-width': 3 });
-  C(400, 122, 23, 'none', g, { stroke: '#4f7d68', 'stroke-width': 6, 'stroke-dasharray': '3 4' }); holly(g, 400, 146, .32);
-  P('M230 156L400 66 570 156 552 160 400 84 248 160Z', '#a8564c', g);
-  P('M232 156C280 142 320 150 400 68 480 150 520 142 568 156L566 148C520 134 480 138 400 60 320 138 280 134 234 148Z', '#fbf8f1', g);
-  // a string of lights under the eaves, clear of the name board
-  P('M252 166C330 188 470 188 548 166', 'none', g, { stroke: '#4f6a62', 'stroke-width': 2 });
-  for (let i = 1; i < 10; i++) { const t = i / 10, x = 252 + 296 * t, y = 166 + 4 * 22 * t * (1 - t); E(x, y + 6, 3.6, 5.4, ['#ef6f5e', '#f4c668', '#7fce9a', '#7cb8ec'][i % 4], g); }
-  P('M300 196H500V232H300Z', '#6f4e3a', g); P('M308 202H492V226H308Z', '#f6ead2', g);
-  shape('text', { x: 400, y: 221, 'text-anchor': 'middle', 'font-family': 'Georgia, serif', 'font-size': 15, 'font-weight': 700, fill: '#a8423b', 'letter-spacing': 1 }, g).textContent = 'NORTH POLE POST';
-  P('M372 244H428V312H372Z', '#3f6653', g); P('M376 248H424V306H376Z', 'none', g, { stroke: '#2f5444', 'stroke-width': 3 }); C(418, 280, 3, '#e0b04f', g);
-  for (const x of [276, 448]) { P(`M${x} 246H${x + 76}V286H${x}Z`, '#f3d48a', g); P(`M${x + 38} 246V286M${x} 266H${x + 76}`, 'none', g, { stroke: '#8a6248', 'stroke-width': 4 }); }
-  holly(g, 400, 240, .5);
-  // the red mailbox and the elf with a letter
-  P('M600 240H640V312H600Z', '#8a6248', g); P('M584 200Q584 180 620 180 656 180 656 200V248H584Z', '#c0443b', g); P('M598 206H642V212H598Z', '#5e1f1c', g); star(g, 620, 228, 7);
-  P('M186 312L192 258H230L236 312Z', '#4f7d68', g); C(211, 244, 15, '#f3cfa8', g); P('M194 238C198 216 220 206 238 204 230 214 232 228 230 238Z', '#4f7d68', g); C(240, 204, 4, '#e0b04f', g);
-  C(206, 244, 2, '#2e2420', g); C(217, 244, 2, '#2e2420', g);
-  P('M222 264L252 254 256 270 226 280Z', '#fbf3df', g); P('M222 264L239 271 252 254', 'none', g, { stroke: '#c9a46a', 'stroke-width': 2 });
-  fence(g);
-  P('M-1600 300C-1200 284-900 302-500 292S100 282 400 294 900 282 1300 296 2000 286 2400 294V900H-1600Z', SNOW_PAGE, g);
-}
-// the strip at the foot of the page: snowy firs and little houses along a ridge of snow
-export function villageStrip(g) {
-  P('M0 90C200 60 420 84 640 70S1080 50 1300 76 1500 64 1600 72V160H0Z', '#d8e7ee', g);
-  for (const [x, h, v] of [[60, 70, 0], [140, 54, 1], [380, 64, 2], [520, 50, 0], [900, 70, 1], [1010, 52, 2], [1240, 66, 0], [1330, 50, 1], [1520, 62, 2]]) snowyFir(g, x, 120, h, v);
-  for (const [x, w, h, roof] of [[230, 60, 44, '#a8564c'], [640, 70, 50, '#4f7d68'], [1100, 60, 42, '#c08a3e']]) {
-    P(`M${x} 122V${122 - h}H${x + w}V122Z`, '#ecdcc0', g); P(`M${x - 6} ${122 - h + 2}L${x + w / 2} ${122 - h - 24} ${x + w + 6} ${122 - h + 2}Z`, roof, g);
-    P(`M${x + w / 2 - 7} ${122 - h + 16}H${x + w / 2 + 7}V${122 - h + 28}H${x + w / 2 - 7}Z`, '#f3d48a', g);
-  }
-  P('M0 116C260 104 520 122 800 112S1300 104 1600 116V160H0Z', '#fffdf8', g);
-}
 // Santa's sleigh and two reindeer, small, for the sky; and a letter with little wings
 export function sleigh(g) {
   for (const x of [20, 64]) { E(x + 14, 30, 14, 8, '#b07a52', g); C(x + 30, 22, 6, '#b07a52', g); P(`M${x + 30} 16C${x + 28} 6 ${x + 34} 4 ${x + 36} 10M${x + 32} 16C${x + 36} 8 ${x + 42} 10 ${x + 40} 16`, 'none', g, { stroke: '#8a6248', 'stroke-width': 2, 'stroke-linecap': 'round' }); P(`M${x + 4} 36L${x} 46M${x + 22} 36L${x + 26} 46`, 'none', g, { stroke: '#8a6248', 'stroke-width': 3, 'stroke-linecap': 'round' }); }
@@ -112,7 +66,6 @@ export function wingedLetter(g) {
   P('M20 16H60V44H20Z', '#fbf3df', g); P('M20 16L40 32 60 16', 'none', g, { stroke: '#c9a46a', 'stroke-width': 2 }); C(40, 34, 4, '#b5443c', g);
 }
 export const flake = g => { for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; P(`M20 20L${20 + Math.cos(a) * 16} ${20 + Math.sin(a) * 16}`, 'none', g, { stroke: '#cfe0ea', 'stroke-width': 3, 'stroke-linecap': 'round' }); } C(20, 20, 3.5, '#cfe0ea', g); };
-function fence(g) { for (let x = 470; x < 560; x += 22) P(`M${x} 300V276L${x + 6} 270 ${x + 12} 276V300Z`, '#fffdf8', g); }
 export function kraftPass(g) { P('M8 10C120 6 240 6 352 10 356 70 356 130 352 190 240 194 120 194 8 190 4 130 4 70 8 10Z', '#d8b98d', g); P('M18 20C120 17 240 17 342 20 345 70 345 130 342 180 240 183 120 183 18 180 15 130 15 70 18 20Z', '#e6cca4', g); C(30, 100, 7, '#c9a87e', g); C(30, 100, 4.5, '#f1e4cc', g); }
 export const ring = color => g => { C(60, 60, 54, 'none', g, { stroke: color, 'stroke-width': 4 }); C(60, 60, 44, 'none', g, { stroke: color, 'stroke-width': 2 }); for (const y of [36, 84]) P(`M14 ${y}C30 ${y - 5} 44 ${y + 5} 60 ${y}S90 ${y - 5} 106 ${y}`, 'none', g, { stroke: color, 'stroke-width': 2, opacity: .7 }); };
 export function envelopeBody(g) {
@@ -125,7 +78,6 @@ export function envelopeBody(g) {
 export const flap = g => P('M10 10C120 7 240 7 350 10L196 120C188 126 172 126 164 120Z', '#f6ead2', g);
 export function lined(g) { P('M6 6C80 3 220 4 294 6 297 120 296 240 294 354 220 357 80 356 6 354 3 240 4 120 6 6Z', '#fffdf8', g); for (let y = 70; y < 340; y += 28) P(`M24 ${y}H276`, 'none', g, { stroke: '#d6e2ec', 'stroke-width': 1.5 }); P('M40 20V346', 'none', g, { stroke: '#efb7ae', 'stroke-width': 1.5 }); }
 export function replySheet(g) { P('M6 6C80 3 220 4 294 6 297 120 296 240 294 354 220 357 80 356 6 354 3 240 4 120 6 6Z', '#fbf1da', g); holly(g, 262, 34, .55); star(g, 238, 22, 6); C(246, 316, 18, '#a8342f', g); C(246, 316, 12, '#c2453e', g); star(g, 246, 316, 7, '#7a2420'); }
-export function emptyBox(g) { P('M60 150H100V230H60Z', '#8a6248', g); P('M30 90Q30 60 80 60 130 60 130 90V156H30Z', '#c0443b', g); P('M46 98H114V106H46Z', '#5e1f1c', g); star(g, 80, 128, 9); P('M0 228C60 220 120 232 200 226V240H0Z', '#fbf8f1', g); P('M150 228L156 178H190L196 228Z', '#4f7d68', g); C(172, 164, 14, '#f3cfa8', g); P('M156 158C160 138 180 130 198 128 190 138 192 150 190 158Z', '#4f7d68', g); C(168, 164, 2, '#2e2420', g); C(178, 164, 2, '#2e2420', g); P('M190 196L198 120', 'none', g, { stroke: '#8a6248', 'stroke-width': 4 }); P('M176 92H236V124H176Z', '#fbf3df', g, { transform: 'rotate(-6 206 108)' }); }
 
 // small icons for the account card's rows
 export const SMALL = {
@@ -134,3 +86,153 @@ export const SMALL = {
   door: g => { P('M10 4H30V36H10Z', '#8a6248', g); C(25, 21, 2, '#e0b04f', g); holly(g, 20, 9, .18); },
   google: g => { C(20, 20, 15, '#fffdf8', g, { stroke: '#d8c8a8', 'stroke-width': 1.5 }); P('M27 18H20V23H24.5C23.6 25.5 22 27 20 27 16 27 13 23.9 13 20S16 13 20 13C21.8 13 23.3 13.6 24.4 14.6L27.6 11.4C25.6 9.6 23 8.5 20 8.5 13.6 8.5 8.5 13.6 8.5 20S13.6 31.5 20 31.5C26 31.5 31 27 31 20 31 19.3 30.9 18.6 30.8 18Z', '#b5443c', g); },
 };
+
+// ——— inside the post office (the mailbox, docs/MAILBOX.md) ———
+// The back wall, 1600 × 900 (shown cropped to fit): striped cream paper under a dark beam, a string of bulbs along it,
+// a picture rail, and wood panelling low down behind the counter.
+export function postWall(g) {
+  P('M0 0H1600V900H0Z', '#f1e3c6', g);
+  for (let x = 0; x < 1600; x += 48) P(`M${x} 70H${x + 22}V900H${x}Z`, '#ead8b6', g, { opacity: .7 });
+  P('M0 0H1600V64H0Z', '#7a5238', g); P('M0 60H1600V72H0Z', '#5e3d2c', g);
+  const cord = 'M0 84Q200 132 400 88T800 88T1200 88T1600 84';
+  P(cord, 'none', g, { stroke: '#4f3627', 'stroke-width': 2.4 });
+  P('M0 560H1600V900H0Z', '#b98a5a', g); P('M0 552H1600V566H0Z', '#8a6248', g);
+  for (let x = 30; x < 1600; x += 170) P(`M${x} 600H${x + 140}V880H${x}Z`, 'none', g, { stroke: '#8f6342', 'stroke-width': 4, 'stroke-opacity': .6 });
+}
+// The bulbs on the beam's cord (their own layer, lit in turn), each right on the cord.
+export function postBulbs(g) {
+  const at = x => { const k = Math.floor(x / 400), t = (x - k * 400) / 400, mid = k % 2 ? 44 : 132; return (1 - t) ** 2 * 86 + 2 * (1 - t) * t * mid + t * t * 86; };
+  for (let x = 50; x < 1600; x += 100) { const y = at(x); C(x, y + 12, 15, '#ffd98a', g, { opacity: .22 }); P(`M${x - 3} ${y - 1}h6v6h-6Z`, '#3e3640', g); E(x, y + 12, 6, 8.5, ['#ffe4a3', '#f2a08f', '#bfe3d2'][Math.round(x / 100) % 3], g); }
+}
+// The window onto the village, 300 × 380: an arched wooden frame, the snowy village and its firs under a pale sky, a
+// cross of glazing bars and snow on the sill. (The sleigh crosses it, as its own layer.)
+export function postWindow(g) {
+  P('M20 380V150A130 130 0 0 1 280 150V380Z', '#8a6248', g);
+  P('M38 362V152A112 112 0 0 1 262 152V362Z', '#dcebf1', g);
+  for (const [y, c, o] of [[118, '#bfe3d2', .8], [138, '#c9def0', .7]]) P(`M38 ${y}C100 ${y - 20} 180 ${y + 16} 262 ${y - 6}V${y + 12}C180 ${y + 30} 100 ${y} 38 ${y + 16}Z`, c, g, { opacity: o });
+  P('M38 290C90 262 150 280 200 266S250 260 262 268V362H38Z', '#c9dce5', g);
+  for (const [x, w, h, roof] of [[70, 50, 40, '#a8564c'], [176, 58, 46, '#4f7d68']]) {
+    P(`M${x} 318V${318 - h}H${x + w}V318Z`, '#ecdcc0', g); P(`M${x - 6} ${318 - h + 2}L${x + w / 2} ${318 - h - 22} ${x + w + 6} ${318 - h + 2}Z`, roof, g);
+    P(`M${x + w / 2 - 6} ${318 - h + 14}H${x + w / 2 + 6}V${318 - h + 26}H${x + w / 2 - 6}Z`, '#f3d48a', g);
+  }
+  for (const [x, h, v] of [[56, 60, 0], [150, 74, 1], [244, 56, 2]]) snowyFir(g, x, 322, h, v);
+  P('M38 314C100 304 180 318 262 308V362H38Z', '#fbf8f1', g);
+  P('M150 40V362M38 230H262', 'none', g, { stroke: '#8a6248', 'stroke-width': 9 });
+  P('M8 360H292V384H8Z', '#a8774d', g); P('M8 356C60 346 120 352 150 348S250 350 292 356V364H8Z', '#fbf8f1', g);
+  holly(g, 150, 34, .5);
+}
+// The pigeonhole cabinet's body (stretched to fit as many rows as there are letters): a wooden case, darker inside, a
+// crown along its top.
+export function cabinetBody(g) {
+  P('M0 20H600V400H0Z', '#8a6248', g); P('M14 34H586V392H14Z', '#5e3d2c', g);
+  P('M-10 0H610V26H-10Z', '#a8774d', g); P('M-10 22H610V30H-10Z', '#7a5238', g);
+}
+// One pigeonhole, 120 × 90: its dark inside, the wooden shelf it sits on, a little brass label plate.
+export function cubby(g) {
+  P('M4 4H116V80H4Z', '#9a7052', g); P('M4 4H116V15H4Z', '#7a5238', g, { opacity: .75 }); P('M4 4H13V80H4Z', '#7a5238', g, { opacity: .45 });
+  P('M0 76H120V90H0Z', '#c99a68', g); P('M0 77H120', 'none', g, { stroke: '#e6c799', 'stroke-width': 2.5 });
+}
+// A letter standing in a pigeonhole, 100 × 80: an airmail envelope, upright, its top edge and stamp showing.
+export function slotLetter(g) {
+  P('M8 8C40 6 60 6 92 8 94 40 94 60 92 78H8C6 60 6 40 8 8Z', '#fbf3df', g);
+  for (let x = 10; x < 90; x += 12) P(`M${x} 9h6v4h-6Z`, x % 24 < 12 ? '#b5443c' : '#4f6f9a', g, { opacity: .75 });
+  P('M68 18H86V38H68Z', '#fffdf6', g); P('M70 20H84V36H70Z', '#dcebdf', g);
+  P('M14 30H54M14 40H46', 'none', g, { stroke: '#c9b48e', 'stroke-width': 2.5, 'stroke-linecap': 'round' });
+}
+// The counter along the front, 1600 × 320 (shown cropped to fit): a polished top with a lip, and a panelled front.
+export function counterArt(g) {
+  P('M0 0H1600V52H0Z', '#c99a68', g); P('M0 3H1600', 'none', g, { stroke: '#e6c799', 'stroke-width': 4 });
+  for (let y = 16; y < 48; y += 14) P(`M0 ${y}H1600`, 'none', g, { stroke: '#b98a5a', 'stroke-width': 2, 'stroke-opacity': .55 });
+  P('M0 50H1600V66H0Z', '#a8774d', g); P('M0 66H1600V320H0Z', '#5b7f6c', g);
+  P('M0 76H1600V84H0Z', '#f1e3c6', g, { opacity: .85 });
+  for (let x = 40; x < 1600; x += 220) P(`M${x} 104H${x + 180}V300H${x}Z`, 'none', g, { stroke: '#f1e3c6', 'stroke-width': 3, 'stroke-opacity': .55 });
+  P('M0 66H1600V74H0Z', '#3f6653', g, { opacity: .5 });
+}
+// The bell on the counter, 80 × 70.
+export function counterBell(g) {
+  E(40, 62, 36, 7, '#6b4430', g); P('M8 58Q8 22 40 20Q72 22 72 58Z', '#d6a644', g); P('M16 50Q20 30 38 26', 'none', g, { stroke: '#f3d48a', 'stroke-width': 4, 'stroke-linecap': 'round' });
+  P('M36 10H44V20H36Z', '#8a6248', g); C(40, 9, 6, '#b5843a', g);
+}
+// The elf behind the counter, 160 × 200 (the counter hides it from the waist down): green coat and hat, holding up a
+// letter.
+export function clerkElf(g) {
+  P('M30 200L40 112Q80 96 120 112L130 200Z', '#4f7d68', g); P('M68 112L80 150 92 112Z', '#fbf3df', g);
+  C(80, 80, 30, '#f3cfa8', g); C(70, 80, 3, '#2e2420', g); C(90, 80, 3, '#2e2420', g); P('M72 92Q80 98 88 92', 'none', g, { stroke: '#a8564c', 'stroke-width': 2.5, 'stroke-linecap': 'round' });
+  C(62, 90, 5, '#efb7ae', g, { opacity: .7 }); C(98, 90, 5, '#efb7ae', g, { opacity: .7 });
+  P('M46 72C50 36 88 18 124 14 112 30 116 52 114 72Z', '#4f7d68', g); P('M44 66H116V78H44Z', '#fbf3df', g); C(126, 14, 7, '#e0b04f', g);
+  P('M120 120L148 96 154 106 128 132Z', '#4f7d68', g); P('M138 72L168 66 172 92 142 98Z', '#fbf3df', g); P('M138 72L155 84 168 66', 'none', g, { stroke: '#c9a46a', 'stroke-width': 2 }); C(155, 86, 3.5, '#b5443c', g);
+}
+
+// The cork board on the right wall, 300 × 380: a wooden frame round speckled cork, a sprig of holly on its corner.
+export function corkBoard(g) {
+  P('M0 0H300V380H0Z', '#8a6248', g); P('M14 14H286V366H14Z', '#c9a06b', g);
+  let seed = 7; const rand = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  for (let i = 0; i < 260; i++) C(18 + rand() * 264, 18 + rand() * 344, .8 + rand() * 1.6, rand() < .5 ? '#b58a55' : '#dcb784', g, { opacity: .8 });
+  P('M14 14H286V22H14Z', '#7a5238', g, { opacity: .35 });
+  holly(g, 270, 16, .45);
+}
+// A push pin, 24 × 24, red or green.
+export const pushPin = fill => g => { C(12, 14, 9, '#3a261b', g, { opacity: .25 }); C(12, 11, 9, fill, g); C(9, 8, 3, '#fffaf0', g, { opacity: .6 }); };
+// The ink pad and the postmark stamp beside it, 140 × 70.
+export function stampPad(g) {
+  P('M6 40H84V64H6Z', '#7a5238', g); P('M10 36H80V58H10Z', '#a8564c', g); P('M14 40H76V54H14Z', '#8f3530', g);
+  P('M104 62H132V68H104Z', '#5e3d2c', g, { opacity: .4 }); P('M104 44H132V62H104Z', '#8a6248', g);
+  P('M110 14Q110 6 118 6Q126 6 126 14V44H110Z', '#b98a5a', g); C(118, 10, 8, '#c99a68', g);
+}
+// A little bundle of letters tied with twine, 130 × 70.
+export function letterBundle(g) {
+  P('M10 34L112 26 116 60 14 66Z', '#f6ead2', g); P('M6 24H110V58H6Z', '#fbf3df', g); P('M4 16L104 20 102 50 2 46Z', '#fffaf0', g);
+  P('M4 16L53 36 104 20', 'none', g, { stroke: '#e2d0ac', 'stroke-width': 2 });
+  P('M56 12V66M2 38H114', 'none', g, { stroke: '#b08a5a', 'stroke-width': 3 }); P('M56 38C46 28 44 22 52 24 56 26 56 34 56 38 56 34 58 24 64 24 70 26 64 32 56 38Z', '#b08a5a', g);
+  P('M84 24H98V38H84Z', '#dcebdf', g);
+}
+// The little lamp that lights beside a pigeonhole's number when a reply waits there unread, 24 × 24.
+export function lampDot(g) { C(12, 12, 11, '#ffd98a', g, { opacity: .35 }); C(12, 12, 6, '#f4c668', g); C(10, 10, 2.2, '#fffaf0', g, { opacity: .8 }); }
+// The name plate on the cabinet's crown, 360 × 64: cream in a brown frame.
+export function namePlate(g) { P('M6 6H354V58H6Z', '#6f4e3a', g); P('M14 13H346V51H14Z', '#f6ead2', g); }
+// The mailbox's title board, hung indoors from the beam (the market's sign, without its snow): a cream board in a wooden
+// frame, the two brass rings its cords hang from, holly at its lower left and a sealed letter tucked in at its lower right.
+// 500 by 220, drawn a little past that (POST_SIGN_VIEW takes all of it in).
+export const POST_SIGN_VIEW = [-40, -24, 580, 290];
+export function postSign(g) {
+  for (const x of [100, 400]) { C(x, -4, 11, 'none', g, { stroke: '#b5843a', 'stroke-width': 5 }); C(x, -4, 11, 'none', g, { stroke: '#e0b04f', 'stroke-width': 2 }); }
+  P('M14 6H486Q500 6 500 20V200Q500 214 486 214H14Q0 214 0 200V20Q0 6 14 6Z', '#6f4e3a', g);
+  P('M14 20H486V200H14Z', '#f6ead2', g); P('M26 32H474V188H26Z', 'none', g, { stroke: '#d9b36a', 'stroke-width': 3 });
+  holly(g, 30, 202, 1.5); holly(g, 68, 212, 1.1);
+  const letter = shape('g', { transform: 'translate(452 196) rotate(-14)' }, g);
+  P('M-46 -30H46V30H-46Z', '#fbf3df', letter); P('M-46 -30L0 4 46 -30', 'none', letter, { stroke: '#c9a46a', 'stroke-width': 3 });
+  for (let x = -42; x < 42; x += 14) P(`M${x} 24h8v4h-8Z`, x % 28 ? '#4f6f9a' : '#b5443c', letter, { opacity: .7 });
+  C(0, 6, 10, '#a8342f', letter); C(0, 6, 6.5, '#c2453e', letter);
+}
+// The letter slot on the counter's front, 200 × 120: a small bevelled brass plate with a screw at each corner, its flap
+// lifted a little over the dark opening, and a sealed letter pushed half in (the part inside drawn as its own layer,
+// slotLetterIn, so it can slide down into the slot).
+export function mailSlot(g) {
+  P('M24 46H176Q190 46 190 60V100Q190 114 176 114H24Q10 114 10 100V60Q10 46 24 46Z', '#8a6a30', g);
+  P('M24 42H176Q188 42 188 54V96Q188 108 176 108H24Q12 108 12 96V54Q12 42 24 42Z', '#c8a256', g);
+  P('M26 46H174Q184 46 184 56', 'none', g, { stroke: '#ead39a', 'stroke-width': 3, 'stroke-linecap': 'round' });
+  P('M16 96Q16 104 26 104H174Q184 104 184 96', 'none', g, { stroke: '#9c7a3a', 'stroke-width': 3, 'stroke-linecap': 'round' });
+  for (const [x, y] of [[26, 56], [174, 56], [26, 94], [174, 94]]) { C(x, y, 4, '#9c7a3a', g); P(`M${x - 2.6} ${y}H${x + 2.6}`, 'none', g, { stroke: '#ead39a', 'stroke-width': 1.2 }); }
+  P('M46 60Q46 56 50 56H150Q154 56 154 60V64Q154 68 150 68H50Q46 68 46 64Z', '#5e3d2c', g);
+}
+// The flap over the slot, its hinge along the top, lifted a little (drawn over the letter).
+export function slotFlap(g) {
+  P('M44 54Q44 50 48 50H152Q156 50 156 54L158 66Q158 70 154 70H46Q42 70 42 66Z', '#b8924a', g);
+  P('M46 52H154', 'none', g, { stroke: '#ead39a', 'stroke-width': 2, 'stroke-linecap': 'round' });
+}
+// The letter pushed half into the slot (the part still showing above it), with its wax seal.
+export function slotLetterIn(g) {
+  const t = shape('g', { transform: 'rotate(-5 100 40)' }, g);
+  P('M64 6H136V62H64Z', '#fbf3df', t);
+  for (let x = 64; x < 136; x += 12) P(`M${x} 6h6v4h-6Z`, x % 24 ? '#4f6f9a' : '#b5443c', t, { opacity: .75 });
+  P('M64 10L100 34 136 10', 'none', t, { stroke: '#c9a46a', 'stroke-width': 2 });
+  C(100, 34, 7, '#a8342f', t); C(100, 34, 4.4, '#c2453e', t);
+}
+// The little paper tag hung beside the slot on a thread, 150 × 64: its hole, its thread.
+export function slotTag(g) {
+  P('M0 6Q18 16 26 28', 'none', g, { stroke: '#8a6248', 'stroke-width': 1.6 });
+  P('M28 22L44 8H142Q148 8 148 14V50Q148 56 142 56H44L28 42Z', '#f6ead2', g);
+  C(38, 32, 3.6, '#d9c3a0', g);
+}
+// A speech bubble of paper, 260 × 120, its tail at the lower left.
+export function speechBubble(g) { P('M18 8C90 4 170 4 242 8 252 9 256 16 256 26V74C256 84 250 90 240 90H70L36 116 44 90H20C10 90 4 84 4 74V26C4 14 8 9 18 8Z', '#fffaf0', g); }

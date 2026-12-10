@@ -1,27 +1,15 @@
-/* 我的信箱：北極郵局（docs/MAILBOX.md；照 12/8 使用者看過的預覽）。整頁是雪地米白，紙雪花慢慢飄。 */
-:global(body.mailbox-page) { background: #fbf8f1; background-image: none; }
-.page { position: relative; width: 100%; padding: 0 0 0; color: var(--ink); overflow: hidden; }
-.fill, .layer, .sheetPaper, .passPaper, .signPaper, .heroArt { position: absolute; inset: 0; }
+/* 我的信箱：走進北極郵局（docs/MAILBOX.md，照 12/10 使用者看過的試拍）。左邊拱窗與櫃檯後的小精靈、中間信格櫃、右邊軟木
+   佈告板，前面一排矮的松綠色櫃檯；手機由上往下疊：吊牌、信格櫃、佈告板、櫃檯。 */
+:global(body.mailbox-page) { background: #f1e3c6; background-image: none; }
+.page { position: relative; width: 100%; color: var(--ink); overflow: hidden; }
+.fill, .layer, .sheetPaper, .passPaper, .signPaper { position: absolute; inset: 0; }
 .fill :global(.art-layer), .layer :global(.art-layer) { position: absolute; inset: 0; }
-.snow { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
-.flake { position: absolute; top: -40px; width: 20px; aspect-ratio: 1; opacity: .75; }
-.flake:nth-child(3n) { width: 26px; } .flake:nth-child(4n) { width: 14px; }
-.flake:nth-child(1) { left: 7%; --d: -1s; --t: 17s; } .flake:nth-child(2) { left: 18%; --d: -6s; --t: 21s; } .flake:nth-child(3) { left: 29%; --d: -11s; --t: 19s; }
-.flake:nth-child(4) { left: 38%; --d: -3s; --t: 23s; } .flake:nth-child(5) { left: 47%; --d: -14s; --t: 18s; } .flake:nth-child(6) { left: 56%; --d: -8s; --t: 22s; }
-.flake:nth-child(7) { left: 64%; --d: -2s; --t: 20s; } .flake:nth-child(8) { left: 72%; --d: -16s; --t: 24s; } .flake:nth-child(9) { left: 80%; --d: -5s; --t: 19s; }
-.flake:nth-child(10) { left: 87%; --d: -12s; --t: 21s; } .flake:nth-child(11) { left: 93%; --d: -9s; --t: 18s; } .flake:nth-child(12) { left: 3%; --d: -15s; --t: 25s; }
-.hero { position: relative; height: clamp(300px, 86vw, 380px); overflow: hidden; }
-.heroArt :global(img) { object-fit: fill; }
-.sky { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-.sleigh { position: absolute; left: 0; top: 30%; width: clamp(110px, 18vw, 170px); aspect-ratio: 200 / 64; transform: translateX(62vw); }
-.flyer { position: absolute; width: clamp(34px, 5vw, 46px); aspect-ratio: 80 / 50; }
-.flyerLeft { left: 12%; top: 42%; } .flyerRight { right: 14%; top: 36%; }
-.board { position: absolute; left: 50%; top: 5%; width: min(62%, 280px); aspect-ratio: 240 / 90; display: grid; place-items: center; translate: -50% 0; transform-origin: 50% -20px; }
-.board::before, .board::after { content: ''; position: absolute; top: -40px; width: 1.5px; height: 46px; background: #4f6a62; }
-.board::before { left: 22%; } .board::after { right: 22%; }
-.title { position: relative; margin: .2rem 0 0; color: #fbf3df; font: 700 var(--fs-title)/1 var(--font-display); text-shadow: 0 2px 0 #4f3627; }
-.lead { position: relative; z-index: 2; max-width: 36rem; margin: .4rem auto 1.2rem; padding-inline: 1rem; text-align: center; color: var(--muted); font-size: var(--fs-small); }
-.pass { position: relative; z-index: 2; display: flex; align-items: center; gap: 1rem; width: min(36rem, calc(100% - 2rem)); min-height: 170px; margin: 0 auto 1.8rem; padding: 1.4rem 1.4rem 1.4rem 2.6rem; rotate: -.8deg; }
+.sleigh { position: absolute; left: 0; aspect-ratio: 200 / 64; }
+.board { position: absolute; left: 50%; display: grid; place-items: center; translate: -50% 0; transform-origin: 50% -20px; }
+.board::before, .board::after { content: ''; position: absolute; }
+.title { position: relative; }
+/* 北極通行證（釘在佈告板上） */
+.pass { position: relative; z-index: 2; display: flex; align-items: center; gap: 1rem; }
 .passPaper { z-index: -1; filter: drop-shadow(0 8px 12px #3a261b26); }
 .passFace { position: relative; flex: 0 0 84px; height: 84px; }
 .passKind { margin: 0; color: #8f3530; font: 700 var(--fs-small) var(--font-display); letter-spacing: .08em; }
@@ -33,12 +21,11 @@
 .go:disabled { opacity: .6; cursor: progress; }
 .stamp { position: absolute; right: 1rem; top: .6rem; width: 78px; aspect-ratio: 1; display: grid; place-items: center; rotate: 12deg; opacity: .9; }
 .stampText { position: relative; color: #b5443c; font-weight: 800; font-size: var(--fs-small); }
-.notice { position: relative; z-index: 2; width: min(36rem, calc(100% - 2rem)); margin: 0 auto 1.4rem; padding: 1rem 1.2rem; font-size: var(--fs-small); line-height: 1.7; background: #fffaf0; border-left: 4px solid var(--red); border-radius: 4px; box-shadow: 0 6px 16px #3a261b14; }
+.notice { position: relative; z-index: 2; padding: 1rem 1.2rem; font-size: var(--fs-small); line-height: 1.7; background: #fffaf0; border-left: 4px solid var(--red); border-radius: 4px; box-shadow: 0 6px 16px #3a261b14; }
 .notice p { margin: 0; }
 .noticeActions { display: flex; flex-wrap: wrap; gap: .6rem; }
-.letters { position: relative; z-index: 2; display: grid; gap: 1.4rem; width: min(36rem, calc(100% - 2rem)); margin: 0 auto; }
 .empty { text-align: center; color: var(--muted); font-size: var(--fs-small); }
-.envelope:nth-child(2n) { rotate: .8deg; } .envelope:nth-child(2n + 1) { rotate: -.6deg; }
+/* 讀信：航空信封、自己的信、聖誕老人的回信 */
 .front { position: relative; display: block; width: 100%; aspect-ratio: 360 / 220; padding: 0; color: inherit; font: inherit; border: 0; background: none; cursor: pointer; perspective: 900px; filter: drop-shadow(0 8px 10px #3a261b22); }
 .front:focus-visible { outline: 2px solid var(--red); outline-offset: 4px; border-radius: 6px; }
 .flap { transform-origin: 50% 4%; transition: transform .6s cubic-bezier(.3, .9, .4, 1), opacity .25s .35s; }
@@ -60,50 +47,136 @@
 .sign { margin: .8rem 0 0; text-align: right; color: var(--muted); font-size: var(--fs-small); }
 .santa { padding-right: 3rem; color: #8f3530; font: 700 var(--fs-title) var(--font-display); }
 .wait { align-self: center; margin: 0; padding: 1rem; color: var(--muted); font-size: var(--fs-small); line-height: 1.7; }
-.none { display: grid; justify-items: center; gap: .4rem; padding: 1rem 0 2rem; }
-.noneArt { position: relative; width: 220px; aspect-ratio: 1; }
-.noneArt :global(.art-layer) { position: absolute; inset: 0; }
-.noneSign { position: absolute; z-index: 1; left: 73.3%; top: 38.3%; width: 25%; height: 13.3%; display: grid; place-items: center; color: var(--red); font-size: 11px; font-weight: 700; line-height: 1.3; text-align: center; text-decoration: none; rotate: -6deg; }
-.village { position: relative; display: block; height: clamp(90px, 14vw, 150px); margin-top: 2rem; }
-.village :global(.art-layer) { position: absolute; inset: 0; }
-.village :global(img), .heroArt :global(img) { width: 100%; height: 100%; }
-@media (min-width: 701px) { .hero { height: 430px; } .board { top: 6%; width: 280px; } }
 @media (max-width: 700px) { .inside { grid-template-columns: 1fr; } .pass { padding-left: 2.2rem; } .passFace { flex-basis: 64px; height: 64px; } }
 @media (prefers-reduced-motion: no-preference) {
-  .flake { animation: fall var(--t) linear var(--d) infinite; }
   .board { animation: sway 4s ease-in-out infinite alternate; }
-  .sleigh { animation: sleigh-across 14s linear infinite; }
   .sleigh :global(img) { animation: bob 1.4s ease-in-out infinite alternate; }
-  .flyerLeft { animation: letter-in-left 9s ease-in-out infinite; }
-  .flyerRight { animation: letter-in-right 11s ease-in-out 3s infinite; }
-  .flyer :global(img) { animation: flap .5s ease-in-out infinite alternate; }
-  .unread .replied { animation: wiggle 2.6s ease-in-out infinite; }
 }
-@media (prefers-reduced-motion: reduce) { .flake { top: calc(var(--d) * -5%); } }
-@keyframes fall { to { transform: translate(18px, 140vh) rotate(160deg); } }
 @keyframes sway { from { rotate: -1.2deg; } to { rotate: 1.2deg; } }
-@keyframes sleigh-across { 0% { transform: translateX(-200px); } 55%, 100% { transform: translateX(calc(100vw + 40px)); } }
 @keyframes bob { to { translate: 0 -6px; } }
-@keyframes letter-in-left { 0% { transform: translate(-80px, -30px) rotate(-8deg); opacity: 0; } 15% { opacity: 1; } 70% { transform: translate(min(28vw, 260px), 60px) rotate(6deg); opacity: 1; } 85%, 100% { transform: translate(min(30vw, 280px), 80px) scale(.6); opacity: 0; } }
-@keyframes letter-in-right { 0% { transform: translate(80px, -20px) rotate(8deg); opacity: 0; } 15% { opacity: 1; } 70% { transform: translate(max(-26vw, -240px), 70px) rotate(-6deg); opacity: 1; } 85%, 100% { transform: translate(max(-28vw, -260px), 90px) scale(.6); opacity: 0; } }
-@keyframes flap { to { transform: scaleY(.86); } }
 @keyframes wiggle { 0%, 70%, 100% { rotate: -7deg; } 76% { rotate: -11deg; } 82% { rotate: -3deg; } 88% { rotate: -9deg; } }
-/* 電腦：通行證在左（捲動時固定在畫面上），信件在右，不再上下疊成一長條、左右兩大片空白。 */
-.desk { display: contents; }
-@media (min-width: 900px) {
-  .desk { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(19rem, 27rem) minmax(0, 36rem); align-items: start; justify-content: center; gap: 2.6rem; width: min(70rem, calc(100% - 3rem)); margin: 0 auto 2rem; }
-  .side { position: sticky; top: 1.5rem; display: grid; gap: 1rem; }
-  .desk .pass { width: 100%; margin: 0; }
-  .desk .letters { width: 100%; margin: 0; }
-  .desk .notice { width: 100%; margin: 0; }
+
+/* ——— 郵局裡 ——— */
+.room { --counter: 15%; position: relative; isolation: isolate; height: clamp(620px, calc(100svh - var(--tabbar, 0px) - 108px), 980px); overflow: hidden; overflow: clip; }
+.room > .wall, .room > .bulbs { position: absolute; inset: 0; z-index: -2; }
+.wall :global(img), .bulbs :global(img), .counter > .fill :global(img), .cork > .fill :global(img), .plate > .fill :global(img) { width: 100%; height: 100%; }
+.room .board { top: 3rem; z-index: 2; width: min(22rem, 70%); aspect-ratio: 500 / 220; }
+.room .board::before, .room .board::after { top: -3rem; height: 3.6rem; width: 2px; background: #6b4a33; }
+.room .board::before { left: 20%; } .room .board::after { right: 20%; }
+.room .board::before, .room .board::after { height: 3rem; }
+/* 木牌和市集招牌同一塊紙板（室內版：不積雪，頂端銅環掛繩、右下插一封信），畫得比木牌本身大一圈：照 POST_SIGN_VIEW 往外放 */
+.room .signPaper { inset: -10.9% -8% -21% -8%; }
+.room .signPaper :global(img) { width: 100%; height: 100%; }
+.room .title { width: 82%; margin: 0; }
+.room .title :global(.title-art) { width: 100%; }
+.window { position: absolute; left: max(2rem, 5%); top: 17%; width: clamp(9rem, 14vw, 13rem); aspect-ratio: 300 / 384; z-index: -1; }
+.glass { position: absolute; left: 12.7%; right: 12.7%; top: 10%; bottom: 40%; overflow: hidden; border-radius: 50% 50% 0 0 / 30% 30% 0 0; z-index: 1; }
+.glass .sleigh { top: 30%; width: 70%; transform: none; }
+/* 信格櫃：櫃頂一塊名牌，格子有號碼牌，空格淡一點；有沒讀的回信，號碼牌旁亮一盞小燈 */
+.cabinet { position: absolute; left: 50%; translate: -50% 0; bottom: calc(var(--counter) + 2.6rem); width: min(40rem, 42%); padding: 1.5rem 1rem .9rem; z-index: -1; }
+.plate { position: absolute; z-index: 1; left: 50%; top: -2.9rem; translate: -50% 0; width: min(17rem, 64%); aspect-ratio: 360 / 64; display: grid; place-items: center; filter: drop-shadow(0 2px 2px #3a261b33); }
+.plateText { position: relative; color: #a8423b; font: 700 var(--fs-body) var(--font-display); letter-spacing: .12em; }
+.slots { position: relative; display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: .35rem .4rem; max-height: calc(100svh - 108px - var(--counter) - 17rem); margin: .4rem 0 0; padding: 0; list-style: none; overflow-y: auto; scrollbar-width: thin; }
+.cell { position: relative; aspect-ratio: 120 / 92; }
+.vacant > .fill { opacity: .62; }
+.cellNo { position: absolute; left: 50%; bottom: 1%; translate: -50% 0; min-width: 1.5em; padding: 0 .25em; color: #6b4a33; background: #f6ead2; border-radius: 2px; font-size: var(--fs-small); line-height: 1.25; text-align: center; box-shadow: 0 1px 0 #8a6248; }
+.lamp { position: absolute; left: calc(50% + 1.2em); bottom: 1%; width: 1.1rem; aspect-ratio: 1; }
+.slotLetter { position: absolute; left: 9%; right: 9%; bottom: 18%; height: 70%; padding: 0; border: 0; background: none; cursor: pointer; rotate: -3deg; transition: translate .2s ease; }
+.cell:nth-child(3n) .slotLetter { rotate: 2deg; } .cell:nth-child(4n + 1) .slotLetter { rotate: -1deg; }
+.slotLetter:hover { translate: 0 -8px; }
+.slotLetter:focus-visible { outline: 2px solid #f4c668; outline-offset: 3px; }
+.slotMark { position: absolute; left: 8%; top: 22%; width: 28%; aspect-ratio: 1; rotate: -12deg; opacity: .85; }
+.slotDay { position: absolute; right: 12%; bottom: 14%; color: #6b5a4e; font-size: var(--fs-small); line-height: 1; }
+.flag { position: absolute; right: -10%; top: -24%; width: 64%; aspect-ratio: 240 / 90; rotate: -12deg; transform-origin: 20% 80%; z-index: 1; filter: drop-shadow(0 2px 2px #2e201866); }
+/* 右牆的軟木佈告板：通行證和便條用圖釘釘著 */
+.cork { position: absolute; right: max(1.5rem, 4%); top: 17%; max-height: calc(100% - var(--counter) - 17% - 4rem); width: clamp(16rem, 21vw, 20rem); padding: 1.7rem 1.3rem 1.3rem; z-index: -1; }
+.pinned { position: relative; display: grid; align-content: start; gap: 1.1rem; max-height: 100%; overflow: auto; scrollbar-width: none; padding-top: .5rem; }
+.pinnedPass { position: relative; }
+.cork .pass { width: 100%; min-height: 0; margin: 0; padding: 1rem .9rem .9rem 1.8rem; gap: .7rem; rotate: -1.5deg; }
+.cork .passFace { flex-basis: 56px; height: 56px; }
+.cork .passNote { line-height: 1.5; }
+.cork .go { margin-top: .5rem; }
+.cork .stamp { width: 60px; right: .4rem; top: .2rem; }
+.pin { position: absolute; z-index: 1; left: 50%; top: -.45rem; width: 1.2rem; aspect-ratio: 1; translate: -50% 0; }
+.memo { position: relative; display: grid; gap: .6rem; padding: 1rem 1.1rem 1.1rem; rotate: 1.5deg; }
+.notePaper { position: absolute; inset: 0; z-index: -1; filter: drop-shadow(0 4px 6px #3a261b30); }
+.notePaper :global(img) { width: 100%; height: 100%; }
+.memo .empty { margin: 0; text-align: left; line-height: 1.7; }
+.memo .notice { width: auto; margin: 0; }
+/* 小精靈站在櫃檯後面（窗下），按服務鈴他會揮揮手 */
+.elf { position: absolute; left: max(4rem, 11%); bottom: calc(var(--counter) + 1.6rem); width: clamp(7rem, 9vw, 8.6rem); aspect-ratio: 160 / 200; z-index: 0; transform-origin: 50% 100%; }
+.counter { position: absolute; inset: calc(100% - var(--counter) - 2.4rem) 0 0; z-index: 1; }
+.bell { position: absolute; left: calc(max(4rem, 11%) + clamp(7rem, 9vw, 8.6rem) + .6rem); top: -1.7rem; width: 3.4rem; aspect-ratio: 80 / 70; padding: 0; border: 0; background: none; cursor: pointer; }
+.bell::after { content: ''; position: absolute; inset: -6px; }
+.bell:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; border-radius: 50%; }
+.pad { position: absolute; right: calc(max(1.5rem, 4%) + clamp(16rem, 21vw, 20rem) - 3rem); top: -1.9rem; width: 7.2rem; aspect-ratio: 140 / 70; }
+.bundle { position: absolute; right: max(3rem, 8%); top: -1.5rem; width: 5.6rem; aspect-ratio: 130 / 70; rotate: 3deg; }
+.reading { position: fixed; inset: 0; z-index: 50; display: grid; padding: 1.5rem 1rem calc(1.5rem + var(--tabbar, 0px)); overflow-y: auto; overscroll-behavior: contain; background: #2e2018d9; }
+.readingCard { display: grid; justify-items: center; gap: 1rem; width: min(40rem, 100%); margin: auto; }
+.readingCard .envelope { width: 100%; rotate: none; }
+.readingCard .front { width: min(100%, 24rem); margin: 0 auto; }
+.readingCard .inside { margin-top: .8rem; }
+.readingCard .wait { color: #fbf3df; text-align: center; }
+.putBack { margin-top: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .glass .sleigh { animation: sleigh-glass 12s linear infinite; }
+  .unread .flag { animation: wiggle 2.6s ease-in-out infinite; }
+  .lamp { animation: lamp-glow 1.8s ease-in-out infinite alternate; }
+  .waving { animation: elf-wave .9s ease-in-out; }
+  .bell:active { scale: .94; }
 }
-/* 點擊範圍至少 44px 高：牌子往外延伸一圈看不見的區域；句子裡的連結上下加內距（再用負邊距抵掉，不撐開行高）。 */
-.noneSign::after { content: ''; position: absolute; inset: -6px -4px; }
-.none .empty a { display: inline-block; padding: 13px 2px; margin: -13px 0; }
-/* 手機：沒有信的時候收緊一點，通行證、空郵筒和那句「信箱還是空的」一起出現在畫面裡，不再各隔一大段空白。 */
+@keyframes sleigh-glass { 0% { translate: -120% 0; } 45%, 100% { translate: 160% -20%; } }
+@keyframes lamp-glow { from { opacity: .65; } to { opacity: 1; } }
+@keyframes elf-wave { 20% { rotate: -5deg; translate: 0 -6px; } 45% { rotate: 4deg; translate: 0 -8px; } 70% { rotate: -2deg; translate: 0 -3px; } }
+/* 手機：吊牌、三欄信格、佈告板一個疊一個，最下面是櫃檯 */
 @media (max-width: 700px) {
-  .pass { margin-bottom: 1rem; }
-  .none { gap: .2rem; padding: 0 0 .6rem; }
-  .noneArt { margin-top: -1.4rem; }
-  .village { margin-top: .6rem; }
+  .room { height: auto; min-height: calc(100svh - var(--tabbar, 0px) - 90px); padding: 12.2rem 1rem 0; display: grid; align-content: start; gap: 1.6rem; }
+  .window, .elf, .pad { display: none; }
+  .room .board { top: 2.4rem; }
+  .cabinet { position: relative; left: auto; bottom: auto; translate: none; width: 100%; margin-top: 2.6rem; padding: 1.4rem .8rem .8rem; }
+  .slots { max-height: 21rem; }
+  .cell { aspect-ratio: 120 / 84; }
+  .cork { position: relative; right: auto; top: auto; bottom: auto; width: 100%; max-height: none; padding: 1.6rem 1.1rem 1.4rem; }
+  .pinned { height: auto; overflow: visible; }
+  .counter { position: relative; inset: auto; height: 6rem; margin: 0 -1rem; }
+  .bell { left: auto; right: 1.4rem; top: -1.6rem; }
+  .bundle { right: auto; left: 1.4rem; }
+}
+
+/* 窗外下雪（雪只在玻璃裡面） */
+.glassFlake { position: absolute; top: -12%; width: 10%; aspect-ratio: 1; opacity: .9; }
+.glassFlake:nth-child(1) { left: 8%; --d: -1s; --t: 7s; } .glassFlake:nth-child(2) { left: 26%; --d: -4s; --t: 9s; } .glassFlake:nth-child(3) { left: 44%; --d: -2s; --t: 8s; }
+.glassFlake:nth-child(4) { left: 60%; --d: -6s; --t: 10s; } .glassFlake:nth-child(5) { left: 76%; --d: -3s; --t: 7.5s; } .glassFlake:nth-child(6) { left: 88%; --d: -5s; --t: 9.5s; }
+.glassFlake:nth-child(7) { left: 16%; --d: -7s; --t: 8.5s; width: 7%; }
+/* 小精靈說的話：一張紙的對話框，冒在他頭上 */
+.bubble { position: absolute; z-index: 3; left: calc(max(4rem, 11%) + 5.2rem); bottom: calc(var(--counter) + 10.6rem); width: 15rem; padding: .8rem 1rem 1.6rem; filter: drop-shadow(0 4px 6px #3a261b30); }
+.bubble p { position: relative; margin: 0; color: #5b3d2e; font-family: var(--font-hand); font-size: var(--fs-small); line-height: 1.5; }
+/* 櫃檯正面的投信口：小銅片、微掀的蓋子、一封插了一半的信，旁邊用線掛一張手寫紙籤；點了去 Wish 再寫一封 */
+.mailSlot { position: absolute; left: 50%; bottom: .2rem; width: 9.5rem; aspect-ratio: 200 / 120; translate: -50% 0; text-decoration: none; }
+.mailSlot:focus-visible { outline: 2px solid #f4c668; outline-offset: 4px; border-radius: 8px; }
+.mailSlot :global(img) { width: 100%; height: 100%; }
+.slotIn { transition: translate .35s ease; }
+.slotWord { position: absolute; left: 0; right: 0; top: 66%; text-align: center; color: #7a5a24; font: 700 var(--fs-small) var(--font-display); letter-spacing: .22em; line-height: 1; text-shadow: 0 1px 0 #ead39a; }
+.slotTag { position: absolute; left: 86%; top: 36%; width: 7.4rem; aspect-ratio: 150 / 64; rotate: 6deg; transform-origin: 0 10%; filter: drop-shadow(0 2px 2px #3a261b33); }
+.tagWords { position: absolute; left: 31%; right: 3%; top: 12%; bottom: 12%; display: grid; place-items: center; color: #6b4a33; font-family: var(--font-hand); font-size: var(--fs-small); white-space: nowrap; }
+.mailSlot:hover .slotIn, .mailSlot:focus-visible .slotIn { translate: 0 5px; }
+/* 新回信從窗外飛進信格 */
+.flight { position: absolute; z-index: 6; left: 0; top: 0; width: 80px; aspect-ratio: 80 / 50; pointer-events: none; filter: drop-shadow(0 4px 4px #3a261b40); }
+/* 讀信：信從格子裡滑出來；回信可以存成明信片 */
+.lift { width: 100%; }
+.readingActions { display: flex; flex-wrap: wrap; justify-content: center; gap: .8rem; }
+.readingActions button { margin-top: 0; }
+.photo { display: grid; justify-items: center; gap: .6rem; }
+.photo img { width: min(100%, 30rem); border-radius: 4px; box-shadow: 0 8px 18px #0006; -webkit-touch-callout: default; }
+.photo p { margin: 0; color: #fbf3df; font-size: var(--fs-small); }
+@media (prefers-reduced-motion: no-preference) {
+  .glassFlake { animation: glass-fall var(--t) linear var(--d) infinite; }
+  .mailSlot:hover .slotTag { animation: tag-swing .8s ease-in-out; }
+}
+@keyframes tag-swing { 30% { rotate: 12deg; } 65% { rotate: 2deg; } }
+@keyframes glass-fall { to { transform: translate(6px, 900%) rotate(120deg); } }
+@media (max-width: 700px) {
+  .counter { height: 7.6rem; }
+  .mailSlot { width: 8.6rem; left: 38%; bottom: .4rem; }
+  .bubble { left: auto; right: 1rem; bottom: 8.4rem; width: 14rem; }
 }
