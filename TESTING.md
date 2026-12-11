@@ -1912,3 +1912,8 @@ node --experimental-vm-modules tests/smoke.mjs
 - 進到 Market 就開始下載販賣機四個模型。模擬手機 4G、擋掉 Service Worker 各量兩次：Loading 結束 6.5～6.6 → 5.2 秒。說明見 `docs/LOAD-SPEED.md`。
 - `check-load-speed.mjs` 改成擋掉 Service Worker（它會繞過模擬網速）。`scripts/check-routes.mjs` 九個網址通過、`npm test` 通過。
 
+## 2026-12-11 Wish：小精靈動作資料縮小
+
+- `elf-actions.json` 只留四位小數（由產生腳本重新產生）：3.45 → 1.33 MB，壓縮後 1.27 MB → 274 KB。本機量 Wish 6.1 → 5.2～5.3 秒。說明見 `docs/LOAD-SPEED.md`。
+- `tests/elf.test.mjs` 改成和原始動作誤差在 0.000051 以內；`npm test`、`scripts/check-routes.mjs` 通過。
+

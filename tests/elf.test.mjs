@@ -162,7 +162,7 @@ test('supplied original elf: animated native idle, validated compatible actions,
   assert.deepEqual(rig(gltf.scene), rig(old.scene));
   for (const json of saved.clips) {
     const clip = THREE.AnimationClip.parse(json), original = old.animations.find(value => value.name === clip.name);
-    assert.ok(original);clip.tracks.forEach((track,i) => assert.deepEqual(Array.from(track.values),Array.from(original.tracks[i].values)));
+    assert.ok(original);clip.tracks.forEach((track,i) => { const source = Array.from(original.tracks[i].values); assert.equal(track.values.length, source.length); assert.ok(Array.from(track.values).every((value, k) => Math.abs(value - source[k]) <= 5.1e-5), `${clip.name} ${track.name}: saved to four decimals of the source`); });
     gltf.animations.push(clip);
   }
   const { createElfAnimation } = await env.evaluate('../../js/components/elf-animation.js');

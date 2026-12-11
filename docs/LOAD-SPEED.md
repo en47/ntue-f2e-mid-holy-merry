@@ -100,3 +100,9 @@ Santa、Market 仍比手機快很多，表示這兩頁多出來的時間在顯�
 - **量測要擋掉 Service Worker**：頁面載入後 PWA 的 Service Worker 接手下載，它不受模擬網速限制，檔案下載得不可能地快（3.6 MB 0.46 秒），之前量到的 Market 3.8～4.2 秒、Wish 2.9 秒都偏樂觀。`check-load-speed.mjs` 現在建立瀏覽器時加 `serviceWorkers: 'block'`。真的第一次來的人還沒有 Service Worker，這樣量才準。
 - 擋掉後六頁（同一時段）：Home 3.9、Intro 1.8、Game 3.3、Wish 6.1、Market 5.3、Santa 3.2 秒。Wish 是目前最慢的一頁（開頁前下載 5.6 MB），之後可查。
 
+### Wish：小精靈動作資料只留四位小數（2026-12-11）
+
+- 正式網站量 Wish（4G、擋 Service Worker）：Loading 6.4～7.0 秒、下載 4.6 MB；最後下載完的是 `assets/animations/elf-actions.json`（小精靈四段動作，壓縮後還有 1 MB），小精靈要等它才算載入完成。
+- 數字原本寫到小數點後 16 位。`scripts/build-elf-actions.mjs` 改成時間與數值都只留 4 位（誤差最多萬分之 0.5 弧度／秒，看不出來），重新產生：3.45 → 1.33 MB，gzip 1.27 MB → 274 KB。`tests/elf.test.mjs` 原本要求和原始動作逐一相同，改成誤差在 0.000051 以內。
+- 本機（不壓縮）Wish 6.1 → 5.2～5.3 秒；現在最後等的是聖誕樹模型（手機版 1.9 MB）。
+
