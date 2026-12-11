@@ -1,6 +1,6 @@
 // 載入計時表：網址帶 ?timing 才出現（之後同一個分頁換頁都留著，?timing=off 關掉），給在真的手機上找出慢在哪一步用。
 // 每次換頁從 Loading 蓋上（site-loader.js 的 hm:cover 標記）開始計時，列出：各步驟的標記（performance.mark('hm:…')）、
-// 畫面卡住超過 0.25 秒的地方（iPhone 沒有 longtask 可量，這裡用計時器的延遲量）、最花時間的檔案與它是下載還是快取。
+// 畫面卡住超過 0.25 秒的地方（iPhone 沒有 longtask 可量，這裡用計時器的延遲量）、最花時間的檔案與它是下載、快取還是經 Service Worker。
 const KEY = 'holy-merry:timing';
 
 export function timingWanted(search = location.search) {
@@ -30,10 +30,10 @@ export function mountTimingPanel() {
     if (stuck.length) lines.push(`卡住：${stuck.slice(0, 8).map(stall => `${seconds(stall.gap)}s@${seconds(stall.at - t0)}`).join(' ')}`);
     const files = performance.getEntriesByType('resource').filter(after);
     const downloaded = files.reduce((sum, file) => sum + (file.transferSize || 0), 0);
-    lines.push(`檔案 ${files.length} 個，下載 ${(downloaded / 1e6).toFixed(2)} MB（0 = 都從快取）`);
+    lines.push(`檔案 ${files.length} 個，下載 ${(downloaded / 1e6).toFixed(2)} MB（SW＝經 Service Worker，量不到大小）`);
     for (const file of [...files].sort((a, b) => b.duration - a.duration).slice(0, 8)) {
-      const size = file.transferSize || file.encodedBodySize || 0, cached = file.transferSize === 0 && file.decodedBodySize > 0;
-      lines.push(`${seconds(file.responseEnd - t0).padStart(5)} ${short(file.name).padEnd(26)} ${String(Math.round(size / 1024)).padStart(5)}KB ${seconds(file.duration)}s ${cached ? '快取' : '下載'}`);
+      const size = file.transferSize || file.encodedBodySize || 0, how = file.transferSize > 0 ? '下載' : file.workerStart > 0 ? 'SW' : '快取';
+      lines.push(`${seconds(file.responseEnd - t0).padStart(5)} ${short(file.name).padEnd(26)} ${String(Math.round(size / 1024)).padStart(5)}KB ${seconds(file.duration)}s ${how}`);
     }
     panel.textContent = lines.join('\n');
   }
