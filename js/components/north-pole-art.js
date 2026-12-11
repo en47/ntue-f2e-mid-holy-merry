@@ -165,8 +165,15 @@ export function cabinetBody(g) {
   P('M-10 0H610V26H-10Z', '#a8774d', g); P('M-10 22H610V30H-10Z', '#7a5238', g);
 }
 // One pigeonhole, 120 × 90: its dark inside, the wooden shelf it sits on, a little brass label plate.
+// Drawn as a hole with depth: its back wall set in, the walls slanting to it (the top darkest; light from the left, so
+// the left wall in shade and the right one lit), the floor of it paler.
 export function cubby(g) {
-  P('M4 4H116V80H4Z', '#9a7052', g); P('M4 4H116V15H4Z', '#7a5238', g, { opacity: .75 }); P('M4 4H13V80H4Z', '#7a5238', g, { opacity: .45 });
+  P('M4 4H116V80H4Z', '#8a6247', g);
+  P('M4 4H116L102 17H18Z', '#5f402c', g);
+  P('M4 4L18 17V69L4 80Z', '#6e4b34', g);
+  P('M116 4L102 17V69L116 80Z', '#a47a57', g);
+  P('M18 69H102L116 80H4Z', '#b58a60', g);
+  P('M18 17H102V69H18Z', '#7d583f', g); P('M18 17H102V22H18Z', '#5f402c', g, { opacity: .45 });
   P('M0 76H120V90H0Z', '#c99a68', g); P('M0 77H120', 'none', g, { stroke: '#e6c799', 'stroke-width': 2.5 });
 }
 // A letter standing in a pigeonhole, 100 × 80: an airmail envelope, upright, its top edge and stamp showing.

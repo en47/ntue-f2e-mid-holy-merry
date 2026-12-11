@@ -26,6 +26,8 @@ const day = at => { if (!at) return ''; const date = new Date(at); return `${dat
 const short = at => { if (!at) return ''; const date = new Date(at); return `${date.getMonth() + 1}/${date.getDate()}`; };
 const stateOf = ({ visibility, status }) => status === 'rejected' || visibility === 'private' ? ['secret', '只給聖誕老人'] : status === 'approved' ? ['tree', '掛在樹上'] : ['waiting', '等待中'];
 const phone = () => matchMedia('(max-width: 700px)').matches;
+// (a phone, or a tablet held upright: the room stacks its parts, as Mailbox.module.css does at the same sizes)
+const stacked = () => matchMedia('(max-width: 700px), (max-width: 1100px) and (orientation: portrait)').matches;
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 // What the elf says when the bell is rung, one after another.
 const ELF = ['叮！歡迎來到北極郵局。', '插著紅色小卡的信，是聖誕老人回信了。', '回信通常要等上幾天，別著急喔。', '想再寫一封？櫃台前面有投信口。'];
@@ -76,14 +78,14 @@ async function postcard(wish) {
 
 const SIGN_GAP = 46;
 function Room({ letters, opened, board, onOpen }) {
-  const [narrow] = useState(phone), [talk, setTalk] = useState(null), [waving, setWaving] = useState(false), [flight, setFlight] = useState(null), [landed, setLanded] = useState(null);
+  const [narrow] = useState(phone), [upright] = useState(stacked), [talk, setTalk] = useState(null), [waving, setWaving] = useState(false), [flight, setFlight] = useState(null), [landed, setLanded] = useState(null);
   const sound = useRef(null), room = useRef(null), glass = useRef(null), cells = useRef(new Map()), said = useRef(0), quiet = useRef(null);
   const sign = useRef(null), shelf = useRef(null), plate = useRef(null);
   // The hanging sign comes down to just above the cabinet's name plate (SIGN_GAP between them), wherever the plate is: on a
   // tall screen the room's top is far above it, and more letters make the cabinet taller (docs/MAILBOX.md). Never higher
   // than the room's CSS puts it; a phone stacks them and keeps its own.
   useLayoutEffect(() => {
-    if (narrow || !room.current || !sign.current || !plate.current) return undefined;
+    if (upright || !room.current || !sign.current || !plate.current) return undefined;
     const place = () => {
       const top = plate.current.getBoundingClientRect().top - room.current.getBoundingClientRect().top;
       room.current.style.setProperty('--sign-top', `${Math.round(top - SIGN_GAP - sign.current.offsetHeight)}px`);
@@ -91,7 +93,7 @@ function Room({ letters, opened, board, onOpen }) {
     place();
     const watch = new ResizeObserver(place); watch.observe(room.current); watch.observe(shelf.current);
     return () => watch.disconnect();
-  }, [narrow]);
+  }, [upright]);
   useEffect(() => () => { sound.current?.destroy(); clearTimeout(quiet.current); }, []);
   const columns = narrow ? 3 : 6, count = letters?.length ?? 0;
   const slots = Array.from({ length: Math.max(narrow ? 6 : 18, Math.ceil(count / columns) * columns) }, (_, i) => letters?.[i] ?? null);
@@ -107,7 +109,7 @@ function Room({ letters, opened, board, onOpen }) {
     if (!fresh) return;
     const cell = cells.current.get(fresh.id), box = room.current?.getBoundingClientRect();
     if (still() || !cell || !box) { keepFlown(fresh.id); return; }
-    const to = cell.getBoundingClientRect(), from = narrow ? { left: box.left + box.width / 2 - 30, top: box.top + 8, width: 60, height: 40 } : glass.current.getBoundingClientRect();
+    const to = cell.getBoundingClientRect(), from = upright ? { left: box.left + box.width / 2 - 30, top: box.top + 8, width: 60, height: 40 } : glass.current.getBoundingClientRect();
     setFlight({ id: fresh.id, from: [from.left - box.left + from.width / 2 - 40, from.top - box.top + from.height / 2 - 25], to: [to.left - box.left + to.width / 2 - 40, to.top - box.top + to.height / 2 - 25] });
   }, [letters]); // eslint-disable-line react-hooks/exhaustive-deps
   const land = () => { keepFlown(flight.id); setLanded(flight.id); setFlight(null); sound.current ??= createSound(); sound.current.play('jingle'); };

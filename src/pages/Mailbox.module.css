@@ -47,7 +47,7 @@
 .sign { margin: .8rem 0 0; text-align: right; color: var(--muted); font-size: var(--fs-small); }
 .santa { padding-right: 3rem; color: #8f3530; font: 700 var(--fs-title) var(--font-display); }
 .wait { align-self: center; margin: 0; padding: 1rem; color: var(--muted); font-size: var(--fs-small); line-height: 1.7; }
-@media (max-width: 700px) { .inside { grid-template-columns: 1fr; } .pass { padding-left: 2.2rem; } .passFace { flex-basis: 64px; height: 64px; } }
+@media (max-width: 700px), (max-width: 1100px) and (orientation: portrait) { .inside { grid-template-columns: 1fr; } .pass { padding-left: 2.2rem; } .passFace { flex-basis: 64px; height: 64px; } }
 @media (prefers-reduced-motion: no-preference) {
   .board { animation: sway 4s ease-in-out infinite alternate; }
   .sleigh :global(img) { animation: bob 1.4s ease-in-out infinite alternate; }
@@ -85,21 +85,28 @@
 .vacant > .fill { opacity: .62; }
 .cellNo { position: absolute; left: 50%; bottom: 1%; translate: -50% 0; min-width: 1.5em; padding: 0 .25em; color: #6b4a33; background: #f6ead2; border-radius: 2px; font-size: var(--fs-small); line-height: 1.25; text-align: center; box-shadow: 0 1px 0 #8a6248; }
 .lamp { position: absolute; left: calc(50% + 1.2em); bottom: 1%; width: 1.1rem; aspect-ratio: 1; }
-.slotLetter { position: absolute; left: 9%; right: 9%; bottom: 18%; height: 70%; padding: 0; border: 0; background: none; cursor: pointer; rotate: -3deg; transition: translate .2s ease; }
+/* (the button is exactly the envelope's shape, 100 × 80, so the date sits on the paper: a wider box left the picture
+   centred in it and the date ran off the envelope's edge) */
+.slotLetter { position: absolute; left: 0; right: 0; margin-inline: auto; bottom: 18%; height: 70%; aspect-ratio: 100 / 80; padding: 0; border: 0; background: none; cursor: pointer; rotate: -3deg; transition: translate .2s ease; }
 .cell:nth-child(3n) .slotLetter { rotate: 2deg; } .cell:nth-child(4n + 1) .slotLetter { rotate: -1deg; }
 .slotLetter:hover { translate: 0 -8px; }
 .slotLetter:focus-visible { outline: 2px solid #f4c668; outline-offset: 3px; }
 .slotMark { position: absolute; left: 8%; top: 22%; width: 28%; aspect-ratio: 1; rotate: -12deg; opacity: .85; }
-.slotDay { position: absolute; right: 12%; bottom: 14%; color: #6b5a4e; font-size: var(--fs-small); line-height: 1; }
+.slotDay { position: absolute; right: 12%; bottom: 14%; white-space: nowrap; color: #6b5a4e; font-size: var(--fs-small); line-height: 1; }
 .flag { position: absolute; right: -10%; top: -24%; width: 64%; aspect-ratio: 240 / 90; rotate: -12deg; transform-origin: 20% 80%; z-index: 1; filter: drop-shadow(0 2px 2px #2e201866); }
 /* 右牆的軟木佈告板：通行證和便條用圖釘釘著 */
 .cork { position: absolute; right: max(1.5rem, 4%); top: 17%; max-height: calc(100% - var(--counter) - 17% - 4rem); width: clamp(16rem, 21vw, 20rem); padding: 1.7rem 1.3rem 1.3rem; z-index: -1; }
 .pinned { position: relative; display: grid; align-content: start; gap: 1.1rem; max-height: 100%; overflow: auto; scrollbar-width: none; padding-top: .5rem; }
 .pinnedPass { position: relative; }
-.cork .pass { width: 100%; min-height: 0; margin: 0; padding: 1rem .9rem .9rem 1.8rem; gap: .7rem; rotate: -1.5deg; }
-.cork .passFace { flex-basis: 56px; height: 56px; }
-.cork .passNote { line-height: 1.5; }
-.cork .go { margin-top: .5rem; }
+/* (排成一張證件：最上面一行 NORTH POLE PASS，下面頭像和名字並排，說明和登入鈕佔滿整張寬。原本頭像在左、字全擠在右邊一欄，
+   佈告板窄的時候（例如 11 吋 iPad 橫拿）標題和「用 Google 登入」都斷成兩行) */
+.cork .pass { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; width: 100%; min-height: 0; margin: 0; padding: 1rem .9rem .9rem 1.8rem; gap: 0 .7rem; rotate: -1.5deg; }
+.cork .passText { display: contents; }
+.cork .passKind { grid-row: 1; grid-column: 1 / -1; margin-bottom: .4rem; white-space: nowrap; }
+.cork .passFace { grid-row: 2; grid-column: 1; width: 48px; height: 48px; }
+.cork .passName { grid-row: 2; grid-column: 2; margin: 0; }
+.cork .passNote { grid-row: 3; grid-column: 1 / -1; margin-top: .5rem; line-height: 1.5; }
+.cork .go { grid-row: 4; grid-column: 1 / -1; justify-self: start; margin-top: .6rem; white-space: nowrap; }
 .cork .stamp { width: 60px; right: .4rem; top: .2rem; }
 .pin { position: absolute; z-index: 1; left: 50%; top: -.45rem; width: 1.2rem; aspect-ratio: 1; translate: -50% 0; }
 .memo { position: relative; display: grid; gap: .6rem; padding: 1rem 1.1rem 1.1rem; rotate: 1.5deg; }
@@ -132,10 +139,11 @@
 @keyframes sleigh-glass { 0% { translate: -120% 0; } 45%, 100% { translate: 160% -20%; } }
 @keyframes lamp-glow { from { opacity: .65; } to { opacity: 1; } }
 @keyframes elf-wave { 20% { rotate: -5deg; translate: 0 -6px; } 45% { rotate: 4deg; translate: 0 -8px; } 70% { rotate: -2deg; translate: 0 -3px; } }
-/* 手機：吊牌、三欄信格、佈告板一個疊一個，最下面是櫃檯 */
-@media (max-width: 700px) {
+/* 手機與直拿的平板（例如 11 吋 iPad 834 × 1194）：吊牌、信格、佈告板一個疊一個，最下面是櫃檯（手機三欄、平板六欄）。
+   平板直拿原本照電腦排，吊牌壓在佈告板上。 */
+@media (max-width: 700px), (max-width: 1100px) and (orientation: portrait) {
   /* (a phone: the room is as tall as what it holds, so it is no size container) */
-  .room { container-type: normal; height: auto; min-height: calc(100svh - var(--tabbar, 0px) - 90px); padding: 12.2rem 1rem 0; display: grid; align-content: start; gap: 1.6rem; }
+  .room { container-type: normal; height: auto; min-height: calc(100svh - var(--tabbar, 0px) - 90px); padding: 12.2rem 1rem 0; display: grid; grid-template-rows: auto auto 1fr; align-content: start; gap: 1.6rem; }
   .window, .elf, .pad { display: none; }
   .room .board { --at: 2.4rem; top: var(--at); }
   .cabinet { position: relative; left: auto; bottom: auto; translate: none; width: 100%; margin-top: 2.6rem; padding: 1.4rem .8rem .8rem; }
@@ -143,7 +151,7 @@
   .cell { aspect-ratio: 120 / 84; }
   .cork { position: relative; right: auto; top: auto; bottom: auto; width: 100%; max-height: none; padding: 1.6rem 1.1rem 1.4rem; }
   .pinned { height: auto; overflow: visible; }
-  .counter { position: relative; inset: auto; height: 6rem; margin: 0 -1rem; }
+  .counter { position: relative; inset: auto; align-self: end; height: 6rem; margin: 0 -1rem; } /* (畫面比內容高時，櫃檯貼在最下面，不會在下面多露出一截牆) */
   .bell { left: auto; right: 1.4rem; top: -1.6rem; }
   .bundle { right: auto; left: 1.4rem; }
 }
@@ -180,7 +188,7 @@
 }
 @keyframes tag-swing { 30% { rotate: 12deg; } 65% { rotate: 2deg; } }
 @keyframes glass-fall { to { transform: translate(6px, 900%) rotate(120deg); } }
-@media (max-width: 700px) {
+@media (max-width: 700px), (max-width: 1100px) and (orientation: portrait) {
   .counter { height: 7.6rem; }
   .mailSlot { width: 8.6rem; left: 38%; bottom: .4rem; }
   .bubble { left: auto; right: 1rem; bottom: 8.4rem; width: 14rem; }
