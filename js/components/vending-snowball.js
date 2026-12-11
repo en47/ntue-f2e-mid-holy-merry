@@ -26,10 +26,11 @@ export function mountSnowballs(world, { sound = null, allowed = () => true } = {
   }
   if (document.documentElement.classList.contains('is-loading')) addEventListener('site-loader:done', () => later(1500, warm), { once: true }); else later(1500, warm);
 
-  // A flat picture that always faces the eye, `size` metres wide.
-  function card(map, size, parent = world.scene) {
-    const material = new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false, toneMapped: false }), sprite = new THREE.Sprite(material);
-    const { width = 1, height = 1 } = map.image ?? {}; sprite.scale.set(size, size * height / width, 1); parent.add(sprite); live.add(sprite);
+  // A flat picture that always faces the eye, `size` metres wide. `onTop`: drawn over everything in the square (the bubble
+  // and the ball: the pennants strung across the lane hang between the eye and the elf at the back, and hid its '!').
+  function card(map, size, parent = world.scene, { onTop = false } = {}) {
+    const material = new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false, depthTest: !onTop, toneMapped: false }), sprite = new THREE.Sprite(material);
+    const { width = 1, height = 1 } = map.image ?? {}; sprite.scale.set(size, size * height / width, 1); if (onTop) sprite.renderOrder = 10; parent.add(sprite); live.add(sprite);
     return sprite;
   }
   const drop = sprite => { sprite.removeFromParent(); sprite.material.dispose(); live.delete(sprite); };
@@ -60,7 +61,7 @@ export function mountSnowballs(world, { sound = null, allowed = () => true } = {
     const map = await art('ball', SNOWBALL, 64);
     if (gone) return;
     // From a little below and right of the eye (a right hand throwing), 1.2 m ahead; over in an arc 0.25 m high.
-    const ball = card(map, SIZE), from = new THREE.Vector3(.25, -.3, -1.2).applyMatrix4(world.camera.matrixWorld), to = new THREE.Vector3(), start = performance.now();
+    const ball = card(map, SIZE, world.scene, { onTop: true }), from = new THREE.Vector3(.25, -.3, -1.2).applyMatrix4(world.camera.matrixWorld), to = new THREE.Vector3(), start = performance.now();
     ball.position.copy(from);
     world.animate(() => {
       if (gone) return false;
@@ -99,7 +100,7 @@ export function mountSnowballs(world, { sound = null, allowed = () => true } = {
     const map = await art(says, bubble(says), 128);
     if (gone) return;
     const old = bubbles.get(elf); if (old) drop(old);
-    const sign = card(map, .36, elf.group), top = elf.height + .22; sign.position.set(.08, top, 0); bubbles.set(elf, sign);
+    const sign = card(map, .36, elf.group, { onTop: true }), top = elf.height + .22; sign.position.set(.08, top, 0); bubbles.set(elf, sign);
     const width = sign.scale.x, height = sign.scale.y, start = performance.now();
     world.animate(() => {
       if (gone || bubbles.get(elf) !== sign) return false;
