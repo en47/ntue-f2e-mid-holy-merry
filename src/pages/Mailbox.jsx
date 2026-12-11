@@ -25,9 +25,10 @@ const MARKS = { tree: ring('#3f6653'), waiting: ring('#b07b18'), secret: ring('#
 const day = at => { if (!at) return ''; const date = new Date(at); return `${date.getFullYear()}/${date.getMonth() + 1}/${date.getDate()}`; };
 const short = at => { if (!at) return ''; const date = new Date(at); return `${date.getMonth() + 1}/${date.getDate()}`; };
 const stateOf = ({ visibility, status }) => status === 'rejected' || visibility === 'private' ? ['secret', '只給聖誕老人'] : status === 'approved' ? ['tree', '掛在樹上'] : ['waiting', '等待中'];
-const phone = () => matchMedia('(max-width: 700px)').matches;
-// (a phone, or a tablet held upright: the room stacks its parts, as Mailbox.module.css does at the same sizes)
-const stacked = () => matchMedia('(max-width: 700px), (max-width: 1100px) and (orientation: portrait)').matches;
+// (a phone held either way, or a tablet held upright: the room stacks its parts, as Mailbox.module.css does at the same sizes)
+const STACKED = '(max-width: 700px), (max-width: 1100px) and (orientation: portrait), (max-height: 500px) and (orientation: landscape)';
+const stacked = () => matchMedia(STACKED).matches;
+const clamp = (low, value, high) => Math.min(high, Math.max(low, value));
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 // What the elf says when the bell is rung, one after another.
 const ELF = ['叮！歡迎來到北極郵局。', '插著紅色小卡的信，是聖誕老人回信了。', '回信通常要等上幾天，別著急喔。', '想再寫一封？櫃台前面有投信口。'];
@@ -77,10 +78,40 @@ async function postcard(wish) {
 }
 
 const SIGN_GAP = 46;
+// How many pigeonholes, wherever the page is open (docs/MAILBOX.md): as many across as fit at about CELL wide (3 to 8 when
+// the room is stacked, 3 to 6 beside the window and the cork board), and as many rows as there is room for under the
+// hanging sign on a computer (2 to 4; letters past them scroll in the cabinet), 2 on a phone or an upright tablet.
+const CELL = { stacked: 120, wide: 95 };
 function Room({ letters, opened, board, onOpen }) {
-  const [narrow] = useState(phone), [upright] = useState(stacked), [talk, setTalk] = useState(null), [waving, setWaving] = useState(false), [flight, setFlight] = useState(null), [landed, setLanded] = useState(null);
+  const [upright, setUpright] = useState(stacked), [grid, setGrid] = useState(() => (stacked() ? { columns: 3, rows: 2 } : { columns: 6, rows: 3 })), [talk, setTalk] = useState(null), [waving, setWaving] = useState(false), [flight, setFlight] = useState(null), [landed, setLanded] = useState(null);
   const sound = useRef(null), room = useRef(null), glass = useRef(null), cells = useRef(new Map()), said = useRef(0), quiet = useRef(null);
-  const sign = useRef(null), shelf = useRef(null), plate = useRef(null);
+  const sign = useRef(null), shelf = useRef(null), plate = useRef(null), list = useRef(null);
+  // (turning a tablet over changes the layout)
+  useEffect(() => { const query = matchMedia(STACKED), turn = () => setUpright(query.matches); query.addEventListener('change', turn); return () => query.removeEventListener('change', turn); }, []);
+  // Count the pigeonholes from the room as it is now, and again whenever it changes size.
+  useLayoutEffect(() => {
+    if (!room.current || !list.current || !shelf.current || !plate.current || !sign.current) return undefined;
+    const fit = () => {
+      const look = getComputedStyle(list.current), width = list.current.clientWidth, across = parseFloat(look.columnGap) || 0, down = parseFloat(look.rowGap) || 0;
+      if (!width) return;
+      const columns = upright ? clamp(3, Math.round(width / CELL.stacked), 8) : clamp(3, Math.round(width / CELL.wide), 6);
+      const cell = (width - across * (columns - 1)) / columns * (upright ? 84 : 92) / 120;
+      let rows = 2;
+      if (!upright) {
+        // the cabinet stands on the counter; above its name plate the sign needs its own height, SIGN_GAP, and its highest
+        // place (the room's CSS: clamp(1.6rem, 6cqh, 3rem) from the top)
+        const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16, box = room.current.getBoundingClientRect(), cabinet = shelf.current.getBoundingClientRect();
+        const highest = clamp(1.6 * rem, .06 * box.height, 3 * rem) + sign.current.offsetHeight + SIGN_GAP, above = cabinet.top - plate.current.getBoundingClientRect().top;
+        const space = cabinet.bottom - box.top - (shelf.current.offsetHeight - list.current.offsetHeight) - above - highest;
+        rows = clamp(2, Math.floor((space + down) / (cell + down)), 4);
+      }
+      list.current.style.setProperty('--shown', `${Math.floor(rows * cell + (rows - 1) * down) + 1}px`);
+      setGrid(old => (old.columns === columns && old.rows === rows ? old : { columns, rows }));
+    };
+    fit();
+    const watch = new ResizeObserver(fit); watch.observe(room.current); watch.observe(sign.current);
+    return () => watch.disconnect();
+  }, [upright]);
   // The hanging sign comes down to just above the cabinet's name plate (SIGN_GAP between them), wherever the plate is: on a
   // tall screen the room's top is far above it, and more letters make the cabinet taller (docs/MAILBOX.md). Never higher
   // than the room's CSS puts it; a phone stacks them and keeps its own.
@@ -95,8 +126,8 @@ function Room({ letters, opened, board, onOpen }) {
     return () => watch.disconnect();
   }, [upright]);
   useEffect(() => () => { sound.current?.destroy(); clearTimeout(quiet.current); }, []);
-  const columns = narrow ? 3 : 6, count = letters?.length ?? 0;
-  const slots = Array.from({ length: Math.max(narrow ? 6 : 18, Math.ceil(count / columns) * columns) }, (_, i) => letters?.[i] ?? null);
+  const { columns, rows } = grid, count = letters?.length ?? 0;
+  const slots = Array.from({ length: Math.max(columns * rows, Math.ceil(count / columns) * columns) }, (_, i) => letters?.[i] ?? null);
   // The bell: a ding, the elf waves, and says the next useful thing.
   const ringBell = () => {
     (sound.current ??= createSound()).play('ding'); setWaving(false); requestAnimationFrame(() => setWaving(true));
@@ -133,7 +164,7 @@ function Room({ letters, opened, board, onOpen }) {
       <div className={styles.cabinet} ref={shelf}>
         <PaperArt box="0 0 600 400" draw={cabinetBody} paper={SOFT} fit="none" className={styles.fill} />
         <div className={styles.plate} aria-hidden="true" ref={plate}><PaperArt box="0 0 360 64" draw={namePlate} paper={SOFT} fit="none" className={styles.fill} /><span className={styles.plateText} lang="en">NORTH POLE POST</span></div>
-        <ul className={styles.slots} aria-label="我的信" style={{ '--columns': columns }}>
+        <ul className={styles.slots} aria-label="我的信" ref={list} style={{ '--columns': columns }}>
           {slots.map((wish, i) => (
             <li key={wish?.id ?? `empty${i}`} className={`${styles.cell} ${wish ? '' : styles.vacant}`} ref={node => { if (wish && node) cells.current.set(wish.id, node); }}>
               <PaperArt box="0 0 120 90" draw={cubby} fit="none" className={styles.fill} />

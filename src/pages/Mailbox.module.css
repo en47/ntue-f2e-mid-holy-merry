@@ -80,7 +80,7 @@
 .cabinet { position: absolute; left: 50%; translate: -50% 0; bottom: calc(var(--counter) + 2.6rem); width: min(40rem, 42%); padding: 1.5rem 1rem .9rem; z-index: -1; }
 .plate { position: absolute; z-index: 1; left: 50%; top: -2.9rem; translate: -50% 0; width: min(17rem, 64%); aspect-ratio: 360 / 64; display: grid; place-items: center; filter: drop-shadow(0 2px 2px #3a261b33); }
 .plateText { position: relative; color: #a8423b; font: 700 var(--fs-body) var(--font-display); letter-spacing: .12em; }
-.slots { position: relative; display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: .35rem .4rem; max-height: calc(100svh - 108px - var(--counter) - 17rem); margin: .4rem 0 0; padding: 0; list-style: none; overflow-y: auto; scrollbar-width: thin; }
+.slots { position: relative; display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: .35rem .4rem; max-height: var(--shown, calc(100svh - 108px - var(--counter) - 17rem)); margin: .4rem 0 0; padding: 0; list-style: none; overflow-y: auto; scrollbar-width: thin; }
 .cell { position: relative; aspect-ratio: 120 / 92; }
 .vacant > .fill { opacity: .62; }
 .cellNo { position: absolute; left: 50%; bottom: 1%; translate: -50% 0; min-width: 1.5em; padding: 0 .25em; color: #6b4a33; background: #f6ead2; border-radius: 2px; font-size: var(--fs-small); line-height: 1.25; text-align: center; box-shadow: 0 1px 0 #8a6248; }
@@ -95,7 +95,7 @@
 .slotDay { position: absolute; right: 12%; bottom: 14%; white-space: nowrap; color: #6b5a4e; font-size: var(--fs-small); line-height: 1; }
 .flag { position: absolute; right: -10%; top: -24%; width: 64%; aspect-ratio: 240 / 90; rotate: -12deg; transform-origin: 20% 80%; z-index: 1; filter: drop-shadow(0 2px 2px #2e201866); }
 /* 右牆的軟木佈告板：通行證和便條用圖釘釘著 */
-.cork { position: absolute; right: max(1.5rem, 4%); top: 17%; max-height: calc(100% - var(--counter) - 17% - 4rem); width: clamp(16rem, 21vw, 20rem); padding: 1.7rem 1.3rem 1.3rem; z-index: -1; }
+.cork { position: absolute; right: max(1.5rem, 4%); top: 17%; max-height: calc(100% - var(--counter) - 17% - 4.8rem); width: clamp(16rem, 21vw, 20rem); padding: 1.7rem 1.3rem 1.3rem; z-index: -1; }
 .pinned { position: relative; display: grid; align-content: start; gap: 1.1rem; max-height: 100%; overflow: auto; scrollbar-width: none; padding-top: .5rem; }
 .pinnedPass { position: relative; }
 /* (排成一張證件：最上面一行 NORTH POLE PASS，下面頭像和名字並排，說明和登入鈕佔滿整張寬。原本頭像在左、字全擠在右邊一欄，
@@ -120,7 +120,9 @@
 .bell { position: absolute; left: calc(max(4rem, 11%) + clamp(6rem, min(9vw, 20cqh), 8.6rem) + .6rem); top: -1.7rem; width: 3.4rem; aspect-ratio: 80 / 70; padding: 0; border: 0; background: none; cursor: pointer; }
 .bell::after { content: ''; position: absolute; inset: -6px; }
 .bell:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; border-radius: 50%; }
-.pad { position: absolute; right: calc(max(1.5rem, 4%) + clamp(16rem, 21vw, 20rem) - 3rem); top: -1.9rem; width: 7.2rem; aspect-ratio: 140 / 70; }
+/* (the stamp pad stands on the counter under the cork board's left half, the bundle under its right: half of it used to stand
+   in front of the cabinet, and on narrower screens covered its corner) */
+.pad { position: absolute; right: calc(max(1.5rem, 4%) + clamp(16rem, 21vw, 20rem) - 7.7rem); top: -1.9rem; width: 7.2rem; aspect-ratio: 140 / 70; }
 .bundle { position: absolute; right: max(3rem, 8%); top: -1.5rem; width: 5.6rem; aspect-ratio: 130 / 70; rotate: 3deg; }
 .reading { position: fixed; inset: 0; z-index: 50; display: grid; padding: 1.5rem 1rem calc(1.5rem + var(--tabbar, 0px)); overflow-y: auto; overscroll-behavior: contain; background: #2e2018d9; }
 .readingCard { display: grid; justify-items: center; gap: 1rem; width: min(40rem, 100%); margin: auto; }
@@ -141,11 +143,11 @@
 @keyframes elf-wave { 20% { rotate: -5deg; translate: 0 -6px; } 45% { rotate: 4deg; translate: 0 -8px; } 70% { rotate: -2deg; translate: 0 -3px; } }
 /* 手機與直拿的平板（例如 11 吋 iPad 834 × 1194）：吊牌、信格、佈告板一個疊一個，最下面是櫃檯（手機三欄、平板六欄）。
    平板直拿原本照電腦排，吊牌壓在佈告板上。 */
-@media (max-width: 700px), (max-width: 1100px) and (orientation: portrait) {
+@media (max-width: 700px), (max-width: 1100px) and (orientation: portrait), (max-height: 500px) and (orientation: landscape) {
   /* (a phone: the room is as tall as what it holds, so it is no size container) */
-  .room { container-type: normal; height: auto; min-height: calc(100svh - var(--tabbar, 0px) - 90px); padding: 12.2rem 1rem 0; display: grid; grid-template-rows: auto auto 1fr; align-content: start; gap: 1.6rem; }
+  .room { container-type: normal; height: auto; min-height: calc(100svh - var(--tabbar, 0px) - 90px); padding: calc(3.9rem + min(22rem, 70vw) * .54) 1rem 0; display: grid; grid-template-rows: auto auto 1fr; align-content: start; gap: 1.6rem; }
   .window, .elf, .pad { display: none; }
-  .room .board { --at: 2.4rem; top: var(--at); }
+  .room .board { --at: 2.4rem; top: var(--at); width: min(22rem, 70%); } /* (the room's top padding leaves room for it: 2.4rem + its height + the letter and holly hanging below it + a gap) */
   .cabinet { position: relative; left: auto; bottom: auto; translate: none; width: 100%; margin-top: 2.6rem; padding: 1.4rem .8rem .8rem; }
   .slots { max-height: 21rem; }
   .cell { aspect-ratio: 120 / 84; }
@@ -162,7 +164,8 @@
 .glassFlake:nth-child(4) { left: 60%; --d: -6s; --t: 10s; } .glassFlake:nth-child(5) { left: 76%; --d: -3s; --t: 7.5s; } .glassFlake:nth-child(6) { left: 88%; --d: -5s; --t: 9.5s; }
 .glassFlake:nth-child(7) { left: 16%; --d: -7s; --t: 8.5s; width: 7%; }
 /* 小精靈說的話：一張紙的對話框，冒在他頭上 */
-.bubble { position: absolute; z-index: 3; left: calc(max(4rem, 11%) + 5.2rem); bottom: calc(var(--counter) + 10.6rem); width: 15rem; padding: .8rem 1rem 1.6rem; filter: drop-shadow(0 4px 6px #3a261b30); }
+/* (only as wide as the wall between the elf and the cabinet, so it never covers the letters: the words wrap instead) */
+.bubble { position: absolute; z-index: 3; left: calc(max(4rem, 11%) + 2.5rem); bottom: calc(var(--counter) + 10.6rem); width: min(15rem, calc(50% - min(20rem, 21%) - max(4rem, 11%) - 3.1rem)); padding: .8rem 1rem 1.6rem; filter: drop-shadow(0 4px 6px #3a261b30); }
 .bubble p { position: relative; margin: 0; color: #5b3d2e; font-family: var(--font-hand); font-size: var(--fs-small); line-height: 1.5; }
 /* 櫃檯正面的投信口：小銅片、微掀的蓋子、一封插了一半的信，旁邊用線掛一張手寫紙籤；點了去 Wish 再寫一封 */
 .mailSlot { position: absolute; left: 50%; bottom: .2rem; width: 9.5rem; aspect-ratio: 200 / 120; translate: -50% 0; text-decoration: none; }
@@ -188,8 +191,17 @@
 }
 @keyframes tag-swing { 30% { rotate: 12deg; } 65% { rotate: 2deg; } }
 @keyframes glass-fall { to { transform: translate(6px, 900%) rotate(120deg); } }
-@media (max-width: 700px), (max-width: 1100px) and (orientation: portrait) {
-  .counter { height: 7.6rem; }
+@media (max-width: 700px), (max-width: 1100px) and (orientation: portrait), (max-height: 500px) and (orientation: landscape) {
+  .counter { height: 7.6rem; margin-top: 3.4rem; } /* (room above it for the elf's bubble, clear of the cork board) */
   .mailSlot { width: 8.6rem; left: 38%; bottom: .4rem; }
   .bubble { left: auto; right: 1rem; bottom: 8.4rem; width: 14rem; }
+}
+/* 疊起來但夠寬的畫面（直拿的平板、橫放的手機）：小精靈回到櫃檯後面（左邊），服務鈴在他旁邊、信件包移到右邊，對話框冒在
+   他頭上。櫃檯上面至少留 6.5rem 給他站，信多的時候也不會壓到佈告板；畫面比內容高時，原本空著的那段牆由他補上。 */
+@media (min-width: 701px) and (max-width: 1100px) and (orientation: portrait), (min-width: 701px) and (max-height: 500px) and (orientation: landscape) {
+  .room .elf { display: block; left: 2.4rem; bottom: 6.8rem; width: 7rem; }
+  .counter { margin-top: 6.5rem; }
+  .bell { left: 10rem; right: auto; top: -1.7rem; }
+  .bundle { left: auto; right: 2.4rem; }
+  .bubble { left: 9.6rem; right: auto; bottom: 10.2rem; width: 15rem; }
 }
