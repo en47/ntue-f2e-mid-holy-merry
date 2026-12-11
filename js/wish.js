@@ -8,11 +8,29 @@ import { mountCottage } from './components/wish-cottage.js';
 import { mountSnowDoodle } from './components/snow-doodle.js';
 import { paperLayer } from './components/paper-art.js';
 import { airmailLetter, tagArt } from './components/paper-props.js';
+import { phoneModels } from './components/phone-models.js';
+
+// The tree, the elf and the elf's moves are fetched as soon as the page starts and handed to the scene, alongside
+// Firebase: on a phone the tree was the last thing the page waited for, and it only began once the scene's code (and
+// Three.js) had arrived, a second after Firebase (docs/LOAD-SPEED.md). The scene fetches anything that failed itself.
+function prefetchScene() {
+  const asked = response => { if (!response.ok) throw new Error(`HTTP ${response.status}`); return response; };
+  const early = {}, size = phoneModels() ? 'phone' : 'web';
+  for (const id of ['tree', 'elf']) {
+    // (a variable path, as the scene's own, so the bundler leaves it alone)
+    const path = `../assets/models/wish-${id}-${size}.glb`;
+    early[id] = fetch(new URL(path, import.meta.url)).then(asked).then(response => response.arrayBuffer());
+  }
+  early.actions = fetch(new URL('../assets/animations/elf-actions.json', import.meta.url)).then(asked).then(response => response.json());
+  for (const value of Object.values(early)) value.catch(() => {});
+  return early;
+}
 
 // Mounted by the React page (src/pages) when its route opens, unmounted when it closes (docs/REACT-SHELL.md): what the
 // page used to release on `pagehide` is released by the returned function, and its listeners on the window and the
 // document go with it.
 export function mount() {
+  const early = prefetchScene();
   const unmounting = new AbortController(), teardowns = [];
   const listen = (target, type, listener, options = {}) => target.addEventListener(type, listener, { ...(typeof options === 'boolean' ? { capture: options } : options), signal: options.signal && AbortSignal.any ? AbortSignal.any([options.signal, unmounting.signal]) : options.signal ?? unmounting.signal });
 
@@ -143,7 +161,7 @@ export function mount() {
     try {
       const { mountWishScene } = await import('./components/wish-scene.js');
       if (version !== sceneVersion) return;
-      sceneController = mountWishScene(room);
+      sceneController = mountWishScene(room, { early });
       sceneController.setWishes(treeWishes,showWish,{newWishId:pendingEnvelopeEntrance});
       pendingEnvelopeEntrance = null;
     } catch (error) {

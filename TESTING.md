@@ -1941,3 +1941,7 @@ node --experimental-vm-modules tests/smoke.mjs
 - 六頁桌機截圖前後對照看過；`check-load-speed.mjs` 六頁通過，與改前相近。`npm test`、`scripts/check-routes.mjs` 通過。
 - 使用者看過後：松樹改回原本畫法（與 490f6df 相同），只保留新冬青；其餘批次不做。Santa 紙板重新產生。`npm test`、`scripts/check-routes.mjs` 通過。
 
+## 2026-12-11 Wish：模型提早下載
+
+- 量過時間線：Wish 最後等的是聖誕樹模型（不是讀信）。三個場景檔案改在頁面一開始下載。本機 4G 模擬 Loading 5.20～5.28 → 4.97～5.13 秒，場景載入完成、無錯誤。說明見 `docs/LOAD-SPEED.md`。`npm test`、`scripts/check-routes.mjs` 通過。
+

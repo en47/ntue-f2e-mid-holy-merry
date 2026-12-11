@@ -49,7 +49,7 @@ function radialBounds(model, box) {
   return { height, radius, center, bottom: box.min.y, branchPoints, branchRadii };
 }
 
-export function mountWishScene(root) {
+export function mountWishScene(root, { early = {} } = {}) {
   if (mounted.has(root)) return mounted.get(root);
   const scene = new THREE.Scene(), camera = new THREE.OrthographicCamera(0, 1, 1, 0, .1, 50);
   camera.position.z = 15;
@@ -170,7 +170,9 @@ export function mountWishScene(root) {
     try {
       const file = `wish-${id}-${phoneModels() ? 'phone' : 'web'}.glb`;
       // (the path is a variable so the bundler leaves it alone: the file is fetched as it is, not every model copied in)
-      const path = `../../assets/models/${file}`, gltf = await loader.loadAsync(new URL(path, import.meta.url).href);
+      const path = `../../assets/models/${file}`, url = new URL(path, import.meta.url).href, ahead = early[id]; early[id] = null;
+      // (fetched already by the page, js/wish.js, when it started; fetched here if that failed)
+      const gltf = ahead ? await ahead.then(bytes => loader.parseAsync(bytes, url.slice(0, url.lastIndexOf('/') + 1)), () => loader.loadAsync(url)) : await loader.loadAsync(url);
       if (destroyed) { disposeObject(gltf.scene); return; }
       const model = gltf.scene;
       if (id === 'tree') {
@@ -180,9 +182,9 @@ export function mountWishScene(root) {
         const box = boundsOf(model), center = box.getCenter(new THREE.Vector3());
         elfBounds = { height: box.max.y - box.min.y }; elfModel = model;
         model.position.set(-center.x, 0, -center.z); elfTurn.add(model);
-        const response = await fetch(new URL('../../assets/animations/elf-actions.json', import.meta.url));
-        if (!response.ok) throw new Error('既有精靈相容動畫載入失敗');
-        const saved = await response.json();
+        const fetchActions = async () => { const response = await fetch(new URL('../../assets/animations/elf-actions.json', import.meta.url)); if (!response.ok) throw new Error('既有精靈相容動畫載入失敗'); return response.json(); };
+        const ahead = early.actions; early.actions = null;
+        const saved = ahead ? await ahead.catch(fetchActions) : await fetchActions();
         if (destroyed) return;
         elfAnimation = createElfAnimation(model, [...gltf.animations, ...saved.clips.map(clip => THREE.AnimationClip.parse(clip))]);
         elfBehavior = createElfBehavior({ durations: elfAnimation.durations, reduced: motion.matches });
