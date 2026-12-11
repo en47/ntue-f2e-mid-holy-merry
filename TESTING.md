@@ -1939,4 +1939,5 @@ node --experimental-vm-modules tests/smoke.mjs
 
 - 共用畫法 `holly`、`pine` 改成精緻版（`docs/ART-POLISH.md` 第 7 節），全站用到的地方一起換；Santa 紙板重新產生。
 - 六頁桌機截圖前後對照看過；`check-load-speed.mjs` 六頁通過，與改前相近。`npm test`、`scripts/check-routes.mjs` 通過。
+- 使用者看過後：松樹改回原本畫法（與 490f6df 相同），只保留新冬青；其餘批次不做。Santa 紙板重新產生。`npm test`、`scripts/check-routes.mjs` 通過。
 
