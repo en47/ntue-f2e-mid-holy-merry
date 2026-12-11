@@ -92,9 +92,12 @@
 .studio .shop-peg { position: absolute; z-index: 1; left: 50%; top: -1.15rem; width: 1rem; height: 2rem; translate: -50% 0; }
 
 /* 貼紙：一張右下角翹起來的貼紙紙片，三張貼紙排在正中間 */
-.studio-stickers { position: relative; display: flex; justify-content: center; align-items: center; gap: .5rem; width: 13rem; aspect-ratio: 196 / 102; padding: 0 .6rem .4rem; box-sizing: border-box; }
+/* (each sticker sits in the middle of its circle on the sheet: vending-workshop-art.js stickerSheet draws them at x 40, 98, 156,
+   y 58, r 22 in its 196 × 102) */
+.studio-stickers { position: relative; display: block; width: 13rem; aspect-ratio: 196 / 102; }
 .studio-sticker-sheet { position: absolute; inset: 0; }
-.studio-sticker { position: relative; width: 3rem; aspect-ratio: 1; border-radius: 50%; }
+.studio-sticker { position: absolute; top: 35.29%; width: 22.45%; aspect-ratio: 1; padding: 0; border-radius: 50%; }
+.studio-sticker:nth-of-type(1) { left: 9.18%; } .studio-sticker:nth-of-type(2) { left: 38.78%; } .studio-sticker:nth-of-type(3) { left: 68.37%; }
 .studio-sticker .sticker-art { position: absolute; inset: 0; }
 .studio-sticker[aria-pressed="true"] { translate: 0 -6px; filter: drop-shadow(0 4px 3px #3a261b55); }
 
@@ -125,7 +128,8 @@
 @keyframes rosette-pin { from { opacity: 0; scale: 1.6; rotate: -8deg; } }
 
 /* 作品集打開時，後面暗下來；關閉鈕疊在緞帶上面 */
-.studio.is-browsing > :not(.shop-album) { filter: brightness(.65); }
+/* (the dock's panels too: on a wide screen the dock is display: contents, and a filter on it does nothing) */
+.studio.is-browsing > :not(.shop-album, .studio-dock), .studio.is-browsing > .studio-dock > * { filter: brightness(.65); }
 .studio .shop-album-shut { z-index: 2; }
 
 @media (prefers-reduced-motion: no-preference) {

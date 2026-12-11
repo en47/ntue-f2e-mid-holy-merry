@@ -1917,3 +1917,10 @@ node --experimental-vm-modules tests/smoke.mjs
 - `elf-actions.json` 只留四位小數（由產生腳本重新產生）：3.45 → 1.33 MB，壓縮後 1.27 MB → 274 KB。本機量 Wish 6.1 → 5.2～5.3 秒。說明見 `docs/LOAD-SPEED.md`。
 - `tests/elf.test.mjs` 改成和原始動作誤差在 0.000051 以內；`npm test`、`scripts/check-routes.mjs` 通過。
 
+## 2026-12-11 畫室作品集：點外面收起、貼紙置中、後面全部變暗
+
+- 作品集打開時，點書本外面的任何地方就收起（原本只有 ✕ 與 Esc）。電腦、iPad、手機實測：打開 → 點書外 → 收起，無錯誤。
+- 貼紙原本用 flex 排、和紙卡上畫的圓圈對不上；改成照紙卡圖的圓心（x 40、98、156，y 58，r 22，整張 196 × 102）絕對定位。三種尺寸放大看過都在圓圈正中間。
+- 作品集打開時後面變暗的濾鏡只套在畫室的直接子元素；大螢幕上工具區（蠟筆、配色、貼紙）外層是 `display: contents`，濾鏡套不上，所以這三塊沒變暗。改成也套到工具區裡的每一塊。
+- `scripts/check-routes.mjs`、`npm test` 通過。
+

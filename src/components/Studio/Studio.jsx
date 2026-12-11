@@ -203,6 +203,8 @@ export default function Studio({ ref, sound = null, onBack = () => {}, photoHost
   }
   // A tap on nothing in particular (the table, the wall, the paper's margin) lets the ring go.
   function tapRoom(event) {
+    // The album open, a tap anywhere outside the book closes it.
+    if (album) { if (!event.target.closest('.shop-album')) openAlbum(false); return; }
     if (picked == null || event.target.closest('.studio-part, .color-sticker, button, .shop-album, .shop-card')) return;
     setPicked(null); setNote(held != null ? VENDING.inHand(CRAYONS[held][1]) : VENDING.howTo);
   }
