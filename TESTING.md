@@ -1907,3 +1907,8 @@ node --experimental-vm-modules tests/smoke.mjs
 - 量六種電腦尺寸吊牌到名牌的空隙：原本 1432 × 726 為 29px、1280 × 800 為 97px、1440 × 900 為 132px、1536 × 960 為 159px、1920 × 1080 為 256px；改後 29～34px（吊牌擺動造成幾 px 差）。使用者想再高「一點點」：試過 64px（太高，使用者說剛剛的比較好），定為 46px，1280～1920 寬空隙約 43px，比 36px 版高約 10px。1440 × 900、1920 × 1080 截圖看過：吊牌和拱窗、佈告板同一個高度帶，吊繩通到天花板，不碰到拱窗。
 - `scripts/check-routes.mjs` 九個網址電腦與手機都通過；`npm test` 通過。
 
+## 2026-12-11 Market：販賣機模型提早下載
+
+- 進到 Market 就開始下載販賣機四個模型。模擬手機 4G、擋掉 Service Worker 各量兩次：Loading 結束 6.5～6.6 → 5.2 秒。說明見 `docs/LOAD-SPEED.md`。
+- `check-load-speed.mjs` 改成擋掉 Service Worker（它會繞過模擬網速）。`scripts/check-routes.mjs` 九個網址通過、`npm test` 通過。
+

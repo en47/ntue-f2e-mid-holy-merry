@@ -11,7 +11,9 @@ const NET = { offline: false, latency: 85, downloadThroughput: 9e6 / 8, uploadTh
 const browser = await chromium.launch({ headless: false, args: ['--use-angle=metal', '--ignore-gpu-blocklist'] });
 let failed = 0;
 for (const name of pages) {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
+  // (no service worker: once it takes over it fetches for the page outside the slowed network, and files came in far too
+  // fast, 2026-12-11; a first visit has none yet anyway)
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
   const page = await context.newPage();
   await page.addInitScript(() => { try { sessionStorage.setItem('holy-merry:cabin:turn', '1'); } catch { /* 無 */ } window.__long = []; new PerformanceObserver(list => list.getEntries().forEach(entry => window.__long.push(entry.duration))).observe({ type: 'longtask', buffered: true }); });
   const cdp = await context.newCDPSession(page);

@@ -92,3 +92,11 @@ Santa、Market 仍比手機快很多，表示這兩頁多出來的時間在顯�
 
 - Market 販賣機建好時卡 1.4 秒的原因還沒找到。試過四個商品的手機版（顏色貼圖 2048 → 1024，和手機現在載入後自己縮的一樣）：只小一成（3.62 → 3.24 MB，重量在形狀），同一時段各量三次 4.06 對 4.20 秒，在誤差內，沒有採用。
 - 第一次來訪時 Service Worker 會在背景預先下載全站程式（約 4 MB 未壓縮），可能和下一頁搶網路；計時表的檔案清單可以看出影響。
+
+### Market：販賣機的四個模型提早下載（2026-12-11）
+
+- 計時表與量測顯示，Market 的 Loading 最後等的是販賣機四個商品模型（共 3.6 MB）：原本販賣機建好才開始下載。現在進到 Market 就開始下載（`vending-machine.js` 的 `fetchModels`，存進同一個快取），和建畫室、街景同時進行。
+- 模擬手機第一次來（CPU 慢 4 倍、4G、擋掉 Service Worker）：販賣機亮起 6.5 → 5.1 秒，Loading 結束 6.5～6.6 → 5.2 秒。
+- **量測要擋掉 Service Worker**：頁面載入後 PWA 的 Service Worker 接手下載，它不受模擬網速限制，檔案下載得不可能地快（3.6 MB 0.46 秒），之前量到的 Market 3.8～4.2 秒、Wish 2.9 秒都偏樂觀。`check-load-speed.mjs` 現在建立瀏覽器時加 `serviceWorkers: 'block'`。真的第一次來的人還沒有 Service Worker，這樣量才準。
+- 擋掉後六頁（同一時段）：Home 3.9、Intro 1.8、Game 3.3、Wish 6.1、Market 5.3、Santa 3.2 秒。Wish 是目前最慢的一頁（開頁前下載 5.6 MB），之後可查。
+

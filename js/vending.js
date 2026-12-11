@@ -14,7 +14,7 @@ import { SIGN_VIEW, TURN_ARROW_BOX, signBoard, turnArrow } from './components/ve
 import { mountCabinPaper } from './components/cabin-paper.js';
 import { createSound } from './components/cabin-sound.js';
 import { mountScene } from './components/vending-scene.js';
-import { mountMachine } from './components/vending-machine.js';
+import { mountMachine, fetchModels } from './components/vending-machine.js';
 import { mountAdvent } from './components/vending-advent.js';
 import { mountSnowballs } from './components/vending-snowball.js';
 import { drawingSvg, prepareSheet } from './components/vending-coloring.js';
@@ -159,6 +159,7 @@ export function mount({ studio } = {}) {
   const breath = () => new Promise(done => requestAnimationFrame(() => setTimeout(done, 0)));
   async function start() {
     const mine = ++run;
+    fetchModels(); // (the machine's four models start downloading now, while the rest is built)
     sound = createSound();
     workshop = studio(shop.querySelector('.shop-work'), { sound, onBack: leaveShop }); globalThis.performance?.mark?.('hm:畫室建好');
     if (document.documentElement.classList.contains('is-loading')) listen(window, 'site-loader:done', warm, { once: true }); else warm();

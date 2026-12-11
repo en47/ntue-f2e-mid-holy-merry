@@ -51,6 +51,14 @@ function parse(loader, name) {
   if (!parsed.has(name)) parsed.set(name, loader.loadAsync(`assets/models/${name}-web.glb`).then(({ scene }) => shrink(scene)).catch(error => { parsed.delete(name); throw error; }));
   return parsed.get(name).then(source => { const model = source.clone(true); model.traverse(node => { if (node.isMesh) node.material = node.material.clone(); }); return model; });
 }
+// The four models are fetched as soon as the market page starts (vending.js), while the workshop and the street are being
+// put up, not once the machine is: on a phone they were the last thing it waited for, the loader with it (docs/LOAD-SPEED.md).
+// They go into the same cache as `parse`, so the machine finds them there (one that failed is fetched again then).
+let early = null;
+export function fetchModels() {
+  early ??= new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  for (const { id } of ITEMS) parse(early, `vending-${id}`).catch(() => {});
+}
 function shrink(model) {
   const done = new Set();
   model.traverse(node => {
