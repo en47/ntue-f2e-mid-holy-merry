@@ -12,7 +12,8 @@ function ribbon(g) {
   }
   shape('path', { d: 'M38 12Q160 2 282 12V52Q160 42 38 52Z', fill: '#b5443c' }, g);
   shape('path', { d: 'M40 17Q160 7 280 17M40 47Q160 37 280 47', fill: 'none', stroke: '#e0b04f', 'stroke-width': 1.6 }, g);
-  holly(g, 44, 16, 1.1);
+  // (low and small enough that its leaves stay inside the ribbon's own picture: at 44, 16 × 1.1 the top leaf was cut off)
+  holly(g, 40, 36, .78);
   shape('path', { d: 'M276 6L279.5 15 289 15.5 281.5 21.5 284 31 276 25.5 268 31 270.5 21.5 263 15.5 272.5 15Z', fill: '#e0b04f' }, g);
 }
 // `words`: [English, Chinese] (data/cabin-titles.js). Put first in `parent` unless `before` says where.

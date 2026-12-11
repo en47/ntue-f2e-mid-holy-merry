@@ -1254,7 +1254,8 @@ export function fireplace({ paper: sheet }, size) {
   // Mantel beam with a garland, candles and three stockings.
   shape('rect', { x: 0, y: mantel, width, height: 42, rx: 8, fill: WOOD_LIT }, paper);
   shape('rect', { x: 0, y: mantel + 30, width, height: 12, fill: WOOD }, paper);
-  garland(paper, 10, width - 10, mantel - 6, 10);
+  // (its ends in from the board's sides, so the holly on each end is not cut off)
+  garland(paper, 30, width - 30, mantel - 6, 10);
   for (const x of [190, 410]) {
     shape('rect', { x: x - 14, y: mantel - 76, width: 28, height: 70, rx: 4, fill: CREAM }, paper);
     shape('path', { d: `M${x} ${mantel - 112}C${x + 13} ${mantel - 96} ${x + 9} ${mantel - 82} ${x} ${mantel - 80}C${x - 9} ${mantel - 82} ${x - 13} ${mantel - 96} ${x} ${mantel - 112}Z`, fill: '#f2a541' }, paper);

@@ -330,7 +330,7 @@
       "bytes": 13622
     },
     "hi/chair-back.webp": {
-      "fingerprint": "33d01bb97a8c1c59f6dc825ef52be7f520c8d8cd1f34bf2d2bd4e01d37d46b02",
+      "fingerprint": "637cab2bd13a771371f601c43de5f15111ae6676ee27cd800d442a338f3546cb",
       "sha256": "37230bf35c029dd588991ef326d57c924cc285203901c7b1e335b9487ba69f87",
       "width": 410,
       "height": 560,
@@ -428,14 +428,14 @@
       "bytes": 23710
     },
     "hi/decor-calendar.webp": {
-      "fingerprint": "4c73a36ce587e261738e84de7aa90c97a83ae41b5fb81c9faae7d2e89c55dcec",
+      "fingerprint": "a88faf40993a544ec6f3f75f3ae74b75e46a0861151ca7ab10a770484cf1c67a",
       "sha256": "d110048d3eba9fe27d3392692228047f47c8c4eccae73f4f7e73a9f0301325b3",
       "width": 504,
       "height": 714,
       "bytes": 22198
     },
     "hi/decor-candles.webp": {
-      "fingerprint": "775447e89fcb3dafaef8fa63b9e4230a4b8f8a0c7a1fdaac482bdec6ffdc74a4",
+      "fingerprint": "f550f42f93b5e5d2b0863a45a4276f74813e7fa5e7a61f79ff85d94c297be4dd",
       "sha256": "6bc0d36be6d69104d4f4c9ac4ca98bcbce401afcf5b47d07bb9d40e6302bb118",
       "width": 447,
       "height": 366,
@@ -456,7 +456,7 @@
       "bytes": 58626
     },
     "hi/decor-door.webp": {
-      "fingerprint": "6096a073b66abfffd260ad7cf5e3f1999a9cc1a6488f4e2f33b00979069407f3",
+      "fingerprint": "ad9a3641fb5ac1d6f944574e83d315af2eb264894c5767dd3f5f3984db34bf64",
       "sha256": "3f5062067a9f10391ad836bcf2ff7de3e0e9d042fb0ba6343be38671906452ca",
       "width": 768,
       "height": 1424,
@@ -477,7 +477,7 @@
       "bytes": 3196
     },
     "hi/decor-front-in-frame.webp": {
-      "fingerprint": "d05dc2bc158deaf87e7f522e0f38744980bd6c7d7bd63b8f11cb23f2fe34e45b",
+      "fingerprint": "bc4cc55239ccb1d91b17af2dceb119580dd3abaf7a5fcc157ddfe8f177e6d6bb",
       "sha256": "b0905e027e456bd31797733437fb83ced4b4fd1126afc44eb8743c28688c5baa",
       "width": 820,
       "height": 830,
@@ -519,7 +519,7 @@
       "bytes": 13362
     },
     "hi/decor-left-frame.webp": {
-      "fingerprint": "f28ccfb6c4f2aadc0b61b3ac4c30206cdbd1d11d41318e58af6a8afcbf18f7ad",
+      "fingerprint": "f027795979890f0422f9a87880382b558e2711f42b057a5c8041b1a0ebbb13e4",
       "sha256": "b739006584c56e8391c5911215297122cfa95668a33a9d38fbacde5ca1ab272e",
       "width": 940,
       "height": 940,
@@ -540,21 +540,21 @@
       "bytes": 18560
     },
     "hi/decor-photo.webp": {
-      "fingerprint": "66f73957ea2b7d6f010aedb62a42e1ea52280a16c0117756ea3c72a27fa1d7ee",
+      "fingerprint": "27e315b9c80c7006cfd06c54ae43abd5bfca08f9bc1dbf4d73ee67c60ac33b8d",
       "sha256": "e3734f33ccc584bad12c90cf61c93980c6c03d0192171facb941e0b96ae5c68c",
       "width": 437,
       "height": 372,
       "bytes": 22964
     },
     "hi/decor-picture.webp": {
-      "fingerprint": "c09e4efe1dc47cf1ebdddc804d8591edf3b78f083cd6d12a1bce00a4d84f2a74",
+      "fingerprint": "8ed8e876268035223d854328cf63e0c7906fd3bcc391762e5bd9ad83cdafaea8",
       "sha256": "1fc6ede813a4462825a89e02c0feef1fbaf6447a6e30801e30a5add653b4aab3",
       "width": 655,
       "height": 629,
       "bytes": 49416
     },
     "hi/decor-right-frame.webp": {
-      "fingerprint": "a102d6d78c5181eded2ce651d4630149aa50f718d271cf059ff172f709418620",
+      "fingerprint": "aabb1273964b391467c2f9b5f58f7e0e5fba6311e59790f3cefe245c4b42c1d4",
       "sha256": "89576186c41a81e4a6b1b7d9002cbf5ebe088aab5d9dc4c2417780299ef5db31",
       "width": 840,
       "height": 870,
@@ -582,14 +582,14 @@
       "bytes": 36920
     },
     "hi/desk-drawer-front--key-true.webp": {
-      "fingerprint": "e8717f594de31151b0d9c5b51e9d28d81d11bd6f0ee6a4ac2c2925551faed209",
+      "fingerprint": "8724979ab04ebf9b42e47dcfbf854f2cec94bb4ebcaf65c243f57ce280814b6e",
       "sha256": "60a45b11f32a111e011540f756e2a6aebeecd34fe41d82b34e24af564f6de77e",
       "width": 323,
       "height": 50,
       "bytes": 4042
     },
     "hi/desk-drawer-front.webp": {
-      "fingerprint": "2c13068ed444070bfc3e65b8acfa82a7e3f5678ea816c8020bb25518bc8729b0",
+      "fingerprint": "f8fe861e9977bba3c8695ae27d39b0cdb279305d522f4950826fc5470a781abc",
       "sha256": "2a191a42c311c4d33765e7b5899afd499a3e89202a9536c981bfbda01ef73748",
       "width": 323,
       "height": 50,
@@ -736,11 +736,11 @@
       "bytes": 48272
     },
     "hi/fireplace.webp": {
-      "fingerprint": "978bd8fe465873cbc6e09e69d4774ff695d6bb698dacc2cdd5f591025bb51e87",
-      "sha256": "7287a8c3bdbc2281c3cec344be52d290725045bc9cdad6ab4f66103c3c237082",
+      "fingerprint": "1603f9136f7ef14d8cd880ebd79bea18a5c28985ca2119032f196c2217e5a36a",
+      "sha256": "4227c92e03449aec0506def720b55d8ae4fd0f535240e29064069dcd174d3b2d",
       "width": 1050,
       "height": 1140,
-      "bytes": 110882
+      "bytes": 110760
     },
     "hi/flames.webp": {
       "fingerprint": "ad8a31f0cb08bfa811c7d8f9e30012593c2d88c3a9cb0f21d26dfacd30b8a11f",
@@ -764,14 +764,14 @@
       "bytes": 13306
     },
     "hi/front-out.webp": {
-      "fingerprint": "2176ad8c6472a90c56814e0625c288ef2956f139762ebe972c920cd3abdc70e1",
+      "fingerprint": "5c0c07904e00a12188c623f2a02900239cbaa8bf33537f485c8e8366909810db",
       "sha256": "62c6b0ed0b9635395ff6bbbabe26ff91393ad0f6413b2996b986887462e8e28f",
       "width": 1190,
       "height": 1050,
       "bytes": 61472
     },
     "hi/game-sign.webp": {
-      "fingerprint": "9e10319d6b21c6a6b5d1a99f5ee9db05ead688fd73d61726d5598151b526bc92",
+      "fingerprint": "db1f7c01d41300022bbe5a08b42606e0ef9335bd85f3b5e416df98df570fa92f",
       "sha256": "143d6b949cf2ae5357e9c5b783eb339fb42cf5e45a7deef035575cc118c9a546",
       "width": 360,
       "height": 330,
@@ -932,7 +932,7 @@
       "bytes": 4618
     },
     "hi/left-out.webp": {
-      "fingerprint": "f3d4030c5d55474aae06e018d56b5901716c7806636c580253c96b7a4995cc59",
+      "fingerprint": "e66990ef4c4076c3eea04942aefe76a3ebd314700dc1c735e6ee9dbbd96deb33",
       "sha256": "b6084cb3e66f160515a68c22e2f84cb2b9804aaede391b2a58a4600ac48251b8",
       "width": 1050,
       "height": 665,
@@ -1198,7 +1198,7 @@
       "bytes": 4280
     },
     "hi/outfit-top-hat.webp": {
-      "fingerprint": "61afb09658b698b0aae409a55524061b185f2af5865338de72b6b9501ceb8742",
+      "fingerprint": "aa23959417ccefb0c46f55f33fdad088fc5c5097785f269c129520a4a81be3be",
       "sha256": "27d090ad8268fb32d73b89bdc4b25fa31981d1e25830692b71e34d64034c06a6",
       "width": 448,
       "height": 448,
@@ -1261,7 +1261,7 @@
       "bytes": 16176
     },
     "hi/right-out.webp": {
-      "fingerprint": "f3d4030c5d55474aae06e018d56b5901716c7806636c580253c96b7a4995cc59",
+      "fingerprint": "e66990ef4c4076c3eea04942aefe76a3ebd314700dc1c735e6ee9dbbd96deb33",
       "sha256": "b6084cb3e66f160515a68c22e2f84cb2b9804aaede391b2a58a4600ac48251b8",
       "width": 1050,
       "height": 665,
@@ -1401,35 +1401,35 @@
       "bytes": 40792
     },
     "hi/sign--stars-1.webp": {
-      "fingerprint": "bd99432faab74334f06788bb1bf4f10d820bae10b28f4d6d38414c579acbb78f",
+      "fingerprint": "493db8b225defe8caff46315ed7fbbc15bc768d4f4bb04eb481f8653011dbeb4",
       "sha256": "90d983e4e1a5cc22ab20988c9941a4ccafe6e8d5125771938059dbf39071cf47",
       "width": 1050,
       "height": 650,
       "bytes": 88982
     },
     "hi/sign--stars-2.webp": {
-      "fingerprint": "b926c67d53675229202eb65a437444ca39115ccb299a86aa482eed3efb87a3ea",
+      "fingerprint": "649172fd1169342418c692c1ebe1174604a06c69337df01bb9ed4eb7a2390872",
       "sha256": "f246186714f42e43ef5d9d64f1574297d8dd74b8b65ed748bb6f7fa620a911e0",
       "width": 1050,
       "height": 650,
       "bytes": 89314
     },
     "hi/sign--stars-3.webp": {
-      "fingerprint": "56fcc1557fb269882aab82706d1a4f7896da74c2c6b5645e70d8674a4d87b3ce",
+      "fingerprint": "3fe1f2d6a38a17232191656c4a4415eeb1132209507c84c2100cb8056257f94f",
       "sha256": "2e16d8e0e7cebfadf4d7b1589c735bbc6b7cd8786dd205cb688e3d5c7ea125e5",
       "width": 1050,
       "height": 650,
       "bytes": 89698
     },
     "hi/sign--stars-4.webp": {
-      "fingerprint": "a7704fd874a62fafe94b2a036da374ebf5d608ac2c690e79a78e75eccdf1f1a3",
+      "fingerprint": "34dc2ec419f105e82444b650e77644bbd2d8bc9f453320b8a3f43cadc0456729",
       "sha256": "32127ebcb1ae9886a22a18c36797c03f8d767a908d011cba37460069bd4f20ad",
       "width": 1050,
       "height": 650,
       "bytes": 90032
     },
     "hi/sign.webp": {
-      "fingerprint": "847bcbbf13365a97bae7b4ae5af42a984e1a6fce7e5ae30ef5086f8eb21b95b9",
+      "fingerprint": "4bde3f4125952e3faeadf2812fcc5e8733498c7bbc71be3a9dd638dcf3477efc",
       "sha256": "988af56a661f9bce49e213bc9290d71d4f8280e53d5b98024c0fc456a8849571",
       "width": 1050,
       "height": 650,
@@ -1996,7 +1996,7 @@
       "bytes": 9664
     },
     "large/chair-back.webp": {
-      "fingerprint": "0e68b46b691a42e49248e87cf48fa2281222e60b570256c238015cf29c84bab9",
+      "fingerprint": "12c090ab4e5bc827ec7b3ba0e053740564d673600d7022c8fcd483fde431b592",
       "sha256": "59f463e4d21bd53d64799f1424b2df4cbccf14af7d2c0271626ee8deb7f3900d",
       "width": 308,
       "height": 420,
@@ -2094,14 +2094,14 @@
       "bytes": 17750
     },
     "large/decor-calendar.webp": {
-      "fingerprint": "a0b5aa1480cdf519ff1c4e7152ba7ea1d64781ef2298a5463933fa317258fb2f",
+      "fingerprint": "12447899178ff9d8687dc6e4840b75f0309ee97da04f71f70b11d3e52e3db835",
       "sha256": "0922ec23e5ef72d1d5b353f9cad59cff91c0992944cb926a3d42e0367b7a3c96",
       "width": 378,
       "height": 536,
       "bytes": 15796
     },
     "large/decor-candles.webp": {
-      "fingerprint": "fb9d084746c4ec89a89a551d5aa98fc0e1bd0d6bd56fa06e5768b6309616c425",
+      "fingerprint": "c247935c5c6ed274c96d9d6db448b84abbe8822c4bc77f19a6df71b603028a89",
       "sha256": "3ab5a89469985736d49a5b4e0d0de60a36a15f4bf704f8103f57652f54e1993c",
       "width": 335,
       "height": 275,
@@ -2122,7 +2122,7 @@
       "bytes": 41374
     },
     "large/decor-door.webp": {
-      "fingerprint": "f8b12bae61b1bcb1b128a3d6376b72db49340bb962d5f8cac9956108094718aa",
+      "fingerprint": "211c80409e5df1a71d4f74dccd3356ecd476d8a5082c135ee8cae71148ef0709",
       "sha256": "b2dbaea925eace478d0be0cfe12775e22ce4b1247705a7073d37e25373423508",
       "width": 576,
       "height": 1068,
@@ -2143,7 +2143,7 @@
       "bytes": 2340
     },
     "large/decor-front-in-frame.webp": {
-      "fingerprint": "26de390fe1dcf4c3d4782ea9c6080916b55581a23f07751cad90e1a065181d69",
+      "fingerprint": "bd936e1f375fc02ef1676265469045d39db7fa6c8dde6d9f38d0bb4da23d91e1",
       "sha256": "2198fef925615f405fc8d1ad9affc4d87ac2291bfd46e3d3f1db27c3a27f2ca7",
       "width": 615,
       "height": 623,
@@ -2185,7 +2185,7 @@
       "bytes": 9526
     },
     "large/decor-left-frame.webp": {
-      "fingerprint": "37ffa398123141fe149df692176d3fbf125ec4e8191e592d381460ee6f940154",
+      "fingerprint": "25f93b462cf98ad080b63bad92dbfab9776f3cd824ee3e65a820e5d8209dcd29",
       "sha256": "a3f92ce2d7cc19046213061300119ffcc79769cd4d9f12ab6090f52b35b54732",
       "width": 705,
       "height": 705,
@@ -2206,21 +2206,21 @@
       "bytes": 12750
     },
     "large/decor-photo.webp": {
-      "fingerprint": "e0d8054525770a2862d12fe18af07cfe68896aadf3036de910f6db45bc8b6861",
+      "fingerprint": "a3b5ee7325bf58353539f224da6805cc3c83ee29dc3c0c3b0d4f4c825056b9d3",
       "sha256": "a28e20204884bd4dcc2c23e3cb0799f1275875924538800861f462786e3402fe",
       "width": 328,
       "height": 279,
       "bytes": 16658
     },
     "large/decor-picture.webp": {
-      "fingerprint": "b081fd75d663353f0cae22bc96f622c1273df1f1b284a5c2749a8066d457a8d4",
+      "fingerprint": "4ecb42f14fd04504fa2638543be8fe1c9c383358135ec3bbc9d1cee6d1b765c1",
       "sha256": "5436dcf554fb9796880b60b1a0386ad5511d946de3ae3d94080f40103309dae1",
       "width": 491,
       "height": 472,
       "bytes": 34116
     },
     "large/decor-right-frame.webp": {
-      "fingerprint": "12eb2677ab66a0a6f5f7c8acad975d9472536aa76648b23f662a2e76e51804df",
+      "fingerprint": "78565f1b5bcede1e6a1ce3f3da8254aef9037c5a42d2079f4f31d7da1720050e",
       "sha256": "62f2b3fc05e8dbe2d58532b98cc56b2b520370f10d9795ec772cf023595c1038",
       "width": 630,
       "height": 653,
@@ -2248,14 +2248,14 @@
       "bytes": 25826
     },
     "large/desk-drawer-front--key-true.webp": {
-      "fingerprint": "c4fc2fe2ab9142ae29f503bc145607e1ff7244ab0dbd60807893c8b99fff7ca8",
+      "fingerprint": "b4d06a1634e902495aa8f86afe6b0cb4ea6fe4f4ceef27b5f61ae3d7a8d75bb4",
       "sha256": "88befb6ec57df5de66889a4cd6630078b25005a8e71a05420a09fee4aec854b7",
       "width": 242,
       "height": 38,
       "bytes": 2874
     },
     "large/desk-drawer-front.webp": {
-      "fingerprint": "d51bbc47bd5bdd165115f4215c8939affec6a58c0e4719f91b46d75a34c38f68",
+      "fingerprint": "adfd32164006448c991d4560866474ecaf5686447cca3ef712c89933071f6de1",
       "sha256": "29fad63e0e7307a80b46691df1884e6a786c63fc145c9f5fe97bf58c94e8ebe9",
       "width": 242,
       "height": 38,
@@ -2402,11 +2402,11 @@
       "bytes": 30964
     },
     "large/fireplace.webp": {
-      "fingerprint": "1dd94e477469e924abf66b799c618013e3caf454e662a82d234296b84ecdf766",
-      "sha256": "15ccdfcd438eba02ba0f22d72147d7a549e2f21cf832b024c562cb7999b1da5d",
+      "fingerprint": "35ef7e94bead0a5a41194d301312d8083a57c56925299cf659bde06860c71832",
+      "sha256": "74c65489a4b2dd732708297c948698a05fb8c37e0eb6d1657d84261c2a46a883",
       "width": 788,
       "height": 855,
-      "bytes": 71274
+      "bytes": 72054
     },
     "large/flames.webp": {
       "fingerprint": "dbb0002364c376b83cf0c1a27aef8bc51560e07f215c4b5c34249f63c937f8d0",
@@ -2430,14 +2430,14 @@
       "bytes": 10604
     },
     "large/front-out.webp": {
-      "fingerprint": "6e9700e4cb13df297cd6a99d1d8ab4a38852554e84f0fbaaaa04df19b691cff5",
+      "fingerprint": "8d6751581c4c5157f3dda77bcc99c9816b613ae2dc3cc89961e9590179479bcc",
       "sha256": "5268803fd5a7b1b2b2c916789821d08e3d08d5687b15e233a29ee5cd6102d612",
       "width": 892,
       "height": 787,
       "bytes": 43720
     },
     "large/game-sign.webp": {
-      "fingerprint": "84e21d705a5b80b9f1de37ef329a75280e3aeb19ab3ed25b29c0347f7acb21c8",
+      "fingerprint": "b54c8816ccbc900f58ddd8769380347461f6a6a7dde7a361a440f8e8fb6d18ef",
       "sha256": "cfda37846f7f026ca5643178e83c42705061e01482738d64dbeb8a11cde614f6",
       "width": 270,
       "height": 248,
@@ -2598,7 +2598,7 @@
       "bytes": 3384
     },
     "large/left-out.webp": {
-      "fingerprint": "a743471ce3b46175474e5104e8bd56c693882a39741da120006a4c462a4a21f3",
+      "fingerprint": "255273e6988c9c12e998102545dddc7c807075005fbca536ac2d297627637130",
       "sha256": "f24f4c8f7bfe7decda0ffee3e285c4a1594a942b4a1532b940e07e7b9b627662",
       "width": 787,
       "height": 499,
@@ -2864,7 +2864,7 @@
       "bytes": 3234
     },
     "large/outfit-top-hat.webp": {
-      "fingerprint": "3874c0baac4d9a19e6df0060279bb866f54c65041fe87e9d9ff8366796835c68",
+      "fingerprint": "a9bf3af3bcac1a37767882069b2f1cc0597685d6ae6cb2050b7d0b85d203e35b",
       "sha256": "e7c7cf55e3b32435aa8ddd20ccff966dae823e1069a24abbab31e5643c258060",
       "width": 336,
       "height": 336,
@@ -2927,7 +2927,7 @@
       "bytes": 10716
     },
     "large/right-out.webp": {
-      "fingerprint": "a743471ce3b46175474e5104e8bd56c693882a39741da120006a4c462a4a21f3",
+      "fingerprint": "255273e6988c9c12e998102545dddc7c807075005fbca536ac2d297627637130",
       "sha256": "f24f4c8f7bfe7decda0ffee3e285c4a1594a942b4a1532b940e07e7b9b627662",
       "width": 787,
       "height": 499,
@@ -3067,35 +3067,35 @@
       "bytes": 28454
     },
     "large/sign--stars-1.webp": {
-      "fingerprint": "c32ff5b967ff2e28b629ccfc97c8ea8dfcc260fbfe1bb761d06e9335a1447cda",
+      "fingerprint": "f1e8a30b5fd52e742b92248e37dfbf2f479f673917e301e04c7567883f32b306",
       "sha256": "b37d529a6032c10c2ad4af95d9ecd5efcf41b5df75eb787ff1826c5d41d2ef98",
       "width": 788,
       "height": 488,
       "bytes": 57940
     },
     "large/sign--stars-2.webp": {
-      "fingerprint": "349d1b4cc0e2ce0f8388a8565f7d2107b39658bd51f6a5345f8343273453b94f",
+      "fingerprint": "e9758e63fe45db4f349bdaa91355663d28034520d566096958c77ba8af9f39bb",
       "sha256": "dcd7e88a6ee1c237ae797bc649abb0e8a3f0b06b087e4d0395610ba09212904e",
       "width": 788,
       "height": 488,
       "bytes": 58334
     },
     "large/sign--stars-3.webp": {
-      "fingerprint": "3130982d5bf97901c9fdb7b585adbe1a0402d8f2f2ff88cbaf43cd0ab0e003ee",
+      "fingerprint": "afd1cc88e231b2ba8a6e1f7d50bfa90c8b094256daa629b756402929c5166441",
       "sha256": "67f680993be18803259ccc002b2f69fd6b794fd3ddb95b642b60835b96a7b9a2",
       "width": 788,
       "height": 488,
       "bytes": 58532
     },
     "large/sign--stars-4.webp": {
-      "fingerprint": "bb88caf6258b352604ccb3cc12b88b9b999452ff5d7260c1d89e55e213d7d65c",
+      "fingerprint": "831fff0d70ee03654fc45a05cb67970832269475ffa5e875d41df9a0486d281a",
       "sha256": "668f951e3d7e03560b0dc1e59013359f20ca7450d6b98f22f9893edf4b197e44",
       "width": 788,
       "height": 488,
       "bytes": 58818
     },
     "large/sign.webp": {
-      "fingerprint": "1908192816549533f1754e133d85f20d7669ebe31150300bb9be44051ced6011",
+      "fingerprint": "a7ed6867e9c26f26d7845b6aeed570650ffd4b6c315cb69546f0d2c272eec91b",
       "sha256": "f3559ab6a39f4d138e1f17c0d5616fe3191ba82638a2136c9473dba7cd1b26b3",
       "width": 788,
       "height": 488,
@@ -3662,7 +3662,7 @@
       "bytes": 4890
     },
     "small/chair-back.webp": {
-      "fingerprint": "4bb5b379b0f226f8c37ce771c37f7f8800ff5a93a1dc9654187019f40f5850c0",
+      "fingerprint": "d040ca0dd586ec370df2066f35db1ed6ab0054e0801be1a93c8e221e65c1fa61",
       "sha256": "466e6c539873216c327e063a84dc46cbf8dd8a7f274f8e00013847a18f261cc9",
       "width": 205,
       "height": 280,
@@ -3760,14 +3760,14 @@
       "bytes": 9058
     },
     "small/decor-calendar.webp": {
-      "fingerprint": "6755d503bbea23c55b797534979e09cfed74d9c040990141f052a2c4cf8b4df0",
+      "fingerprint": "e2b7470227186dd67fb7ec66a27236d1fd3513ed255c15c68a40f4b1d034e329",
       "sha256": "3a0cbbabccee3fb162a346e580f670f0be08bfd5dcd18b48c54a678bfff1a0b0",
       "width": 252,
       "height": 357,
       "bytes": 6950
     },
     "small/decor-candles.webp": {
-      "fingerprint": "1d9ffe7210061a5f53e381232bc3108eff509c7b863baa22a9885d2940b8edb0",
+      "fingerprint": "13e7205030cd652725cdfb6ba453baf8bb81d5395edac84dab085ab110cf2ac0",
       "sha256": "4093e89c36cffcaed1685a0097c1bcfc8e229ab6466b49e96e2a148f264f1f77",
       "width": 224,
       "height": 183,
@@ -3788,7 +3788,7 @@
       "bytes": 15280
     },
     "small/decor-door.webp": {
-      "fingerprint": "193e852bd31dbeeb6903cada2ea45c15606c5ee424059b1472f3a5ad9e98c9b4",
+      "fingerprint": "a71bf44bf23ce4e11f795ee5b33cbdfb104149d03b5a8d40ae3513240731feb9",
       "sha256": "657b6808b54b392ffc2290f85c46d0ff1f5bd18ce73975bd29113bc8edbd68fd",
       "width": 384,
       "height": 712,
@@ -3809,7 +3809,7 @@
       "bytes": 1228
     },
     "small/decor-front-in-frame.webp": {
-      "fingerprint": "5757d5c77f63de0a9c9ced1141ac1870c9046c3398b7cae44b3a59c94dc15820",
+      "fingerprint": "c29f1f8115cf8f6756bca5d3b0b65bc6172c3c7009c5f39af36738733ccc7463",
       "sha256": "5342c9cae24694c6de41c5f0a4921d826dba675be88116a09a2d5f27861a18a7",
       "width": 410,
       "height": 415,
@@ -3851,7 +3851,7 @@
       "bytes": 4270
     },
     "small/decor-left-frame.webp": {
-      "fingerprint": "f7441fab6440111ba01a5a2cdac9ae84f286e869c7ea3edb76c17de46ed2ddf7",
+      "fingerprint": "564eb77d153425c22e78c5a9cbf9cf8f65f10c6984c17bdee392d7295acaff0c",
       "sha256": "9a70a9cb429681db3f59d9d01ee3849eed5a2ef5cb7c7c091964cd8d503d02cd",
       "width": 470,
       "height": 470,
@@ -3872,21 +3872,21 @@
       "bytes": 5048
     },
     "small/decor-photo.webp": {
-      "fingerprint": "bd4ceed2aa27da075b2f23c5745af3960e4792fba07db6351691d60ccf9aed3c",
+      "fingerprint": "bbe35ca9afc9ca8471c62b9eb61d88de5c63daa1fca6123b089cdcdac58d8cd7",
       "sha256": "c970b2c0bad8ca661419b8a89f351c39d137191c856423b0e1331f69073cf97b",
       "width": 218,
       "height": 186,
       "bytes": 6722
     },
     "small/decor-picture.webp": {
-      "fingerprint": "52a8fc78c286ddeabafb9981c9c588ccc255a68c61963948b67b1f8e8e07c08a",
+      "fingerprint": "3864d77e8d8d47f592664a991af7807cad1971ad654adc5faa18006b565a1c92",
       "sha256": "2cc33788fe043e050de64d71cf9c9dc4c60eaddc25f636f122f52eb31ee7bcf7",
       "width": 328,
       "height": 315,
       "bytes": 12878
     },
     "small/decor-right-frame.webp": {
-      "fingerprint": "47a5d6ba6683e17e1415b763e68b2acefd9c45c56a53554a6df6c5f1d8386293",
+      "fingerprint": "bace00b8d931487855b3540d75bfd28b37185f920092d82dd0e3fbdb9158e4ee",
       "sha256": "471b3f3aff5c06e966414d43a9015d73f945704541445a758960d7fc77688c98",
       "width": 420,
       "height": 435,
@@ -3914,14 +3914,14 @@
       "bytes": 10352
     },
     "small/desk-drawer-front--key-true.webp": {
-      "fingerprint": "557f9a5bca2bbf7be2526c0a3ebd5168c4f546eb64ee0258af7a438cb3abaed3",
+      "fingerprint": "54b80542689113bc4570747c111cf785aed909f632e12cec775eca00a68dcbb9",
       "sha256": "ae77056cfa5314eecf92bacad40f678cda6844eb7171f087079e8bb59fe55ca9",
       "width": 162,
       "height": 25,
       "bytes": 840
     },
     "small/desk-drawer-front.webp": {
-      "fingerprint": "0205c2344b384507153fed2fc67362405641e3967cbd3d1ca293029c765da6af",
+      "fingerprint": "619f939361d10c318a57f103381c20ba1c3ad2d3090de3c114f902eedc6242a1",
       "sha256": "f0249a722d398e12c607548ddde0349a3e0979e659611d255e39b3c25c063c8a",
       "width": 162,
       "height": 25,
@@ -4068,11 +4068,11 @@
       "bytes": 10182
     },
     "small/fireplace.webp": {
-      "fingerprint": "35b1f3b161588c08b15a7edebc22ed8b7d67d71bf555edee40239cbe8f9df9e1",
-      "sha256": "b196d862436c098d386bae9a317662741d052ce70f7eecbe969b171f18a66ddc",
+      "fingerprint": "f184e9c6fbe31a650f48f8ff3326f2a384cc8e1624557b6677ce4620d90fdd59",
+      "sha256": "7dd7a3c2c6f1dd56b385401977d5e94de478a9f54f9d51569d970fe494015594",
       "width": 525,
       "height": 570,
-      "bytes": 21746
+      "bytes": 21884
     },
     "small/flames.webp": {
       "fingerprint": "c4d0ac10af67f5f50197352ccca60976865c4293f45ccae8e65d9e98e8156472",
@@ -4096,14 +4096,14 @@
       "bytes": 4986
     },
     "small/front-out.webp": {
-      "fingerprint": "f7fef48acade5116ab2aef33b593c8043031ab4ef282cf1cb441167240fd1478",
+      "fingerprint": "c675c4581efe1a10c8600e3ea191d47e2613390efc1af14832eb8251c0006423",
       "sha256": "7c9f9712356d7665d59e3b642c5ae0778f5f54566f18ed94617674086da067a1",
       "width": 595,
       "height": 525,
       "bytes": 16160
     },
     "small/game-sign.webp": {
-      "fingerprint": "40e70467706beb619b66d40781b16b174d0d50efe4afbbdda981561bca48e4f7",
+      "fingerprint": "c18b4534d98aacb676c1ac6edf73942aac8ae222e115ae9833f394c416f716c3",
       "sha256": "cf1945fc642db8e8fc0be530b65370b18cb5bcb227384faac315d7f8701d1074",
       "width": 180,
       "height": 165,
@@ -4264,7 +4264,7 @@
       "bytes": 1328
     },
     "small/left-out.webp": {
-      "fingerprint": "84dbbff0ce62b18c2e5e78e488e326f4d2eb39b768abbecb4a15834b7172fb98",
+      "fingerprint": "cd66d17643c8de2f5140958d5cb9be30643b86de1212344dfa2a29db65016897",
       "sha256": "e021cbc576dcb039487e0d2073b67afece4c97bed33524ea3dfd170465ef3dfa",
       "width": 525,
       "height": 333,
@@ -4530,7 +4530,7 @@
       "bytes": 1486
     },
     "small/outfit-top-hat.webp": {
-      "fingerprint": "355a6b8559dd38aade1d0612417d13fe7abc717f3113e126b5353e1e778fc66c",
+      "fingerprint": "59ce2afc983240407eb393bfcd10c54474ffb922304d957fba1792e278f8a3b2",
       "sha256": "6800bff13a52937a0c9eb51b6105aabe6fa4369bb3c095590f10c419e6ebf506",
       "width": 224,
       "height": 224,
@@ -4593,7 +4593,7 @@
       "bytes": 3922
     },
     "small/right-out.webp": {
-      "fingerprint": "84dbbff0ce62b18c2e5e78e488e326f4d2eb39b768abbecb4a15834b7172fb98",
+      "fingerprint": "cd66d17643c8de2f5140958d5cb9be30643b86de1212344dfa2a29db65016897",
       "sha256": "e021cbc576dcb039487e0d2073b67afece4c97bed33524ea3dfd170465ef3dfa",
       "width": 525,
       "height": 333,
@@ -4733,35 +4733,35 @@
       "bytes": 11922
     },
     "small/sign--stars-1.webp": {
-      "fingerprint": "6e4ff13174eeadd944eb6eef6575cef1c96b88fc74158908746c86ad322d1fb3",
+      "fingerprint": "d1f09cc5881450e2fe26556e27b680e68e6ee27a72da1c5d0777bb2c5caa5354",
       "sha256": "094393e7c8fde60c881cdbf313825792e45a88932f32025f83edc3e71184030f",
       "width": 525,
       "height": 325,
       "bytes": 17760
     },
     "small/sign--stars-2.webp": {
-      "fingerprint": "80f90a8d819b4080545e26747c5db94fbe31813e045153dccecda8d36c225229",
+      "fingerprint": "a564156d746830c2bb41d0d122778f17a19935fed03a72c6b7ad821a9aca55c0",
       "sha256": "8ec503a7c3450c4129e38dfffb70cc0f5e43d966337d90a26da2ab9ca26f6f56",
       "width": 525,
       "height": 325,
       "bytes": 17862
     },
     "small/sign--stars-3.webp": {
-      "fingerprint": "c82a0dcf3df4d1c22321e130b01727807764570801e1c70fb2c4ebdad70b3f4b",
+      "fingerprint": "5825d23c868c349f35f190362d79f9c3186bcd893e76d6768cd1b903f005238e",
       "sha256": "2295652fe440825ed90bb19853a4e9fd67b1ba9643dae9006e9fd37f59680d7c",
       "width": 525,
       "height": 325,
       "bytes": 17686
     },
     "small/sign--stars-4.webp": {
-      "fingerprint": "e92a276163de9e487fe9d620b9ba7608def5d4c994c1068f984e338491d336d6",
+      "fingerprint": "bc093e4b4072427029f8981350b98697d81e6f564c868619c8f64e2e350587a8",
       "sha256": "6e75c7c80c3929114ae1378e73b4a9c3dd963c3901a8fe53b346fb02f0584baa",
       "width": 525,
       "height": 325,
       "bytes": 17820
     },
     "small/sign.webp": {
-      "fingerprint": "939aec07e0045f16a56411861f3aeee3cd26d88cbb63bdee6aa8eaeb18ee5cc0",
+      "fingerprint": "2e17f993ac7cdfd34eb2703fbe5246d8d1e30de6f171c48c531c0db398846a22",
       "sha256": "1a44b17f24043b5b3c901264176183c95bad154ea9f8b89e8be57befd1fb2bd7",
       "width": 525,
       "height": 325,

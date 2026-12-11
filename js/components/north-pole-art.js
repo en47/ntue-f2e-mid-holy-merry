@@ -199,7 +199,7 @@ export function clerkElf(g) {
   C(80, 80, 30, '#f3cfa8', g); C(70, 80, 3, '#2e2420', g); C(90, 80, 3, '#2e2420', g); P('M72 92Q80 98 88 92', 'none', g, { stroke: '#a8564c', 'stroke-width': 2.5, 'stroke-linecap': 'round' });
   C(62, 90, 5, '#efb7ae', g, { opacity: .7 }); C(98, 90, 5, '#efb7ae', g, { opacity: .7 });
   P('M46 72C50 36 88 18 124 14 112 30 116 52 114 72Z', '#4f7d68', g); P('M44 66H116V78H44Z', '#fbf3df', g); C(126, 14, 7, '#e0b04f', g);
-  P('M120 120L148 96 154 106 128 132Z', '#4f7d68', g); P('M138 72L168 66 172 92 142 98Z', '#fbf3df', g); P('M138 72L155 84 168 66', 'none', g, { stroke: '#c9a46a', 'stroke-width': 2 }); C(155, 86, 3.5, '#b5443c', g);
+  P('M120 120L148 96 154 106 128 132Z', '#4f7d68', g); P('M124 70L152 64 156 90 128 96Z', '#fbf3df', g); P('M124 70L140 82 152 64', 'none', g, { stroke: '#c9a46a', 'stroke-width': 2 }); C(140, 84, 3.5, '#b5443c', g);
 }
 
 // The cork board on the right wall, 300 × 380: a wooden frame round speckled cork, a sprig of holly on its corner.
@@ -208,7 +208,7 @@ export function corkBoard(g) {
   let seed = 7; const rand = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
   for (let i = 0; i < 260; i++) C(18 + rand() * 264, 18 + rand() * 344, .8 + rand() * 1.6, rand() < .5 ? '#b58a55' : '#dcb784', g, { opacity: .8 });
   P('M14 14H286V22H14Z', '#7a5238', g, { opacity: .35 });
-  holly(g, 270, 16, .45);
+  holly(g, 270, 21, .45);
 }
 // A push pin, 24 × 24, red or green.
 export const pushPin = fill => g => { C(12, 14, 9, '#3a261b', g, { opacity: .25 }); C(12, 11, 9, fill, g); C(9, 8, 3, '#fffaf0', g, { opacity: .6 }); };

@@ -6,17 +6,17 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 import * as sdk from '../../js/services/firebase-sdk.js';
 import { getClient } from '../../js/services/firebase-client.js';
 import { adminRepository } from '../../js/services/wish-repository.js';
-import { markAdminDevice } from './adminDevice.js';
+import { markAdminDevice, forgetAdminDevice } from './adminDevice.js';
 
 // How an admin may sign in (firestore.rules admin() accepts the same two).
 const ADMIN_PROVIDERS = ['password', 'google.com'];
 async function session() {
   const client = await getClient('admin'), user = client.auth.currentUser;
-  if (!user) return { state: 'out' };
+  if (!user) { forgetAdminDevice(); return { state: 'out' }; }
   const token = await sdk.getIdTokenResult(user, true);
-  // (signed in as an admin: this browser remembers it, and its account card shows the way back here)
+  // (signed in as an admin: while that lasts, this tab's account card shows the way back here)
   if (token.claims.admin === true && ADMIN_PROVIDERS.includes(token.signInProvider)) { markAdminDevice(); return { state: 'admin', emulator: client.app.options.projectId.startsWith('demo-') }; }
-  await sdk.signOut(client.auth);
+  await sdk.signOut(client.auth); forgetAdminDevice();
   return { state: 'refused', uid: user.uid };
 }
 export const useAdminSession = () => useQuery({ queryKey: ['admin', 'session'], queryFn: session, retry: false });
@@ -41,7 +41,7 @@ export function useAdminGoogleSignIn() {
 }
 export function useAdminSignOut() {
   const queries = useQueryClient();
-  return useMutation({ mutationFn: async () => sdk.signOut((await getClient('admin')).auth), onSuccess: () => { queries.removeQueries({ queryKey: ['admin', 'letters'] }); queries.setQueryData(['admin', 'session'], { state: 'out' }); } });
+  return useMutation({ mutationFn: async () => sdk.signOut((await getClient('admin')).auth), onSuccess: () => { forgetAdminDevice(); queries.removeQueries({ queryKey: ['admin', 'letters'] }); queries.setQueryData(['admin', 'session'], { state: 'out' }); } });
 }
 export function useLetters(status, enabled) {
   return useInfiniteQuery({

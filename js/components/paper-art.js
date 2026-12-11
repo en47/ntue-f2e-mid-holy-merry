@@ -48,6 +48,8 @@ export function paperLayer(host, viewBox, className, draw, { paper = {}, origin,
     const [, , width, height] = viewBox.split(' ');
     layer.style.transformOrigin = `${origin[0] / width * 100}% ${origin[1] / height * 100}%`;
   }
+  // (a check for drawings that run past their own frame, scripts/check-art-clipping.mjs; nothing when no check is listening)
+  globalThis.__paperCheck?.(svg, viewBox, className);
   const image = rasterize(svg);
   if (!eager) image.loading = 'lazy';
   layer.append(image);
@@ -72,7 +74,7 @@ export function tint(hex, amount) {
 // vein; three berries of a size a little different, each with a shadow under it and a pale gleam.
 const HOLLY_LEAF = 'M0 0C-5-1-10-2-14-6C-9-9-8-14-12-19C-7-22-5-26-8-31C-4-33-2-37 0-42C2-37 4-33 8-31C5-26 7-22 12-19C8-14 9-9 14-6C10-2 5-1 0 0Z';
 export function holly(parent, x, y, size, fill = '#5f8a70', berry = '#b4544c') {
-  const group = shape('g', { transform: `translate(${x} ${y}) scale(${size})` }, parent);
+  const group = shape('g', { transform: `translate(${x} ${y}) scale(${size})`, 'data-holly': '' }, parent);
   for (const [angle, leafFill] of [[4, tint(fill, -.18)], [-68, fill], [72, tint(fill, .1)]]) {
     const blade = shape('g', { transform: `rotate(${angle})` }, group);
     shape('path', { d: HOLLY_LEAF, fill: leafFill }, blade);

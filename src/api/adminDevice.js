@@ -1,7 +1,12 @@
-// Whether an admin has signed in on this browser before (docs/ADMIN-REACT.md): then the account card shows a way to the
-// admin page; nobody else ever sees it. Only a shortcut: the admin page still asks for its own email and password, and
-// the rules still want the server's admin claim. Kept apart from api/admin.js so the card never loads Firebase for it.
+// While an admin is signed in, in this tab, the account card shows the way to the admin page (docs/ADMIN-REACT.md);
+// signed out, or anyone else, sees nothing of it. The admin's sign-in lasts for the tab only (api/admin.js), and so does
+// this mark: set when the admin page finds an admin signed in, cleared when it finds none or the admin signs out. Only a
+// shortcut: the rules still want the server's admin claim. Kept apart from api/admin.js so the card never loads Firebase
+// for it.
 export const ADMIN_DEVICE = 'holy-merry:admin-device';
-const store = () => { try { return globalThis.localStorage ?? null; } catch { return null; } };
-export const isAdminDevice = () => { try { return store()?.getItem(ADMIN_DEVICE) === '1'; } catch { return false; } };
-export const markAdminDevice = () => { try { store()?.setItem(ADMIN_DEVICE, '1'); } catch { /* a browser that keeps nothing shows no shortcut */ } };
+const tab = () => { try { return globalThis.sessionStorage ?? null; } catch { return null; } };
+// (it used to be kept for good, so a browser an admin had once used showed the way to everyone after: that old mark goes)
+try { globalThis.localStorage?.removeItem(ADMIN_DEVICE); } catch { /* nothing kept */ }
+export const isAdminDevice = () => { try { return tab()?.getItem(ADMIN_DEVICE) === '1'; } catch { return false; } };
+export const markAdminDevice = () => { try { tab()?.setItem(ADMIN_DEVICE, '1'); } catch { /* a browser that keeps nothing shows no shortcut */ } };
+export const forgetAdminDevice = () => { try { tab()?.removeItem(ADMIN_DEVICE); } catch { /* nothing kept */ } };

@@ -159,7 +159,7 @@ export function doorSign(g) {
   P(g, 'M8 34H132Q138 34 138 40V76Q138 82 132 82H8Q2 82 2 76V40Q2 34 8 34Z', '#a8774d');
   for (const y of [48, 62]) P(g, `M8 ${y}H132`, 'none', { stroke: WOOD, 'stroke-width': 2, opacity: .6 });
   P(g, 'M14 58L30 46V54H44V62H30V70Z', '#fbf3df');
-  holly(g, 126, 38, .5);
+  holly(g, 117, 38, .5);
 }
 // The way back to the market (docs/VENDING-DESIGN.md #2): the workshop's wooden door sign, the same up at the machine
 // and at the advent house; its words, in the hand, laid over it.

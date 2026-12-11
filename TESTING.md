@@ -1949,3 +1949,10 @@ node --experimental-vm-modules tests/smoke.mjs
 
 - 郵筒包裹便條（`.parcel-note`）的米色紙條是 cabin-paper 套在整個框上的紙張背景，文字沒有內距也沒置中，字貼著紙條左緣。加內距、置中；電腦與手機截圖看過。`npm test`、`scripts/check-routes.mjs` 通過。
 
+## 2026-12-11 冬青被切掉、小精靈的信被切掉、管理頁入口
+
+- 新增 `scripts/check-art-clipping.mjs`：七頁在電腦與手機尺寸打開，量每一張紙雕圖裡每一個冬青是否超出圖的 viewBox；Santa 頁另外量每一片紙板與紙卡緞帶。找到 5 處：Santa 紙卡緞帶（上 31）、市集畫室門牌（右 8）、Santa 壁爐花環兩端（左右 15）、信箱佈告板（上 3）。都改在圖內，重跑結果「沒有冬青超出邊界」；Santa 紙板重新產生。
+- 信箱小精靈手上的信畫到 x 172、圖框只有 160：信往左移 14。
+- 管理頁入口原本記在 `localStorage`（管理員登入過一次就永遠顯示，登出後一般訪客也看得到）。改成只在管理員登入中、同一個分頁顯示（`sessionStorage`），登出或管理頁發現沒登入就清掉；舊記號自動移除。實測：放了舊記號的瀏覽器，訪客帳號紙卡只有「我的信箱／用 Google 登入」。
+- 截圖看過修正後的緞帶、門牌、佈告板、小精靈、壁爐。`npm test`、`scripts/check-routes.mjs` 通過。
+

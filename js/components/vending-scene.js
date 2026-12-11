@@ -56,6 +56,7 @@ export async function cut({ box, draw, under }, { paper = PAPER, px = 1024, writ
   draw(shape('g', paper ? { filter: paperFilter(svg, id, paper) } : {}, svg));
   const key = write ? null : `${px}:${new XMLSerializer().serializeToString(svg).replaceAll(id, 'paper')}`;
   if (key && kept.has(key)) { const canvas = kept.get(key); kept.delete(key); kept.set(key, canvas); await slot(); return canvas; }
+  globalThis.__paperCheck?.(svg, box.join(' '), 'market'); // (scripts/check-art-clipping.mjs)
   const image = rasterize(svg);
   await image.decode();
   await slot();
