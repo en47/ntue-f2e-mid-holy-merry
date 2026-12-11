@@ -188,7 +188,9 @@
   .studio-tin { width: min(22rem, 90%); }
   .studio .color-name { display: flex; }
   .studio .shop-presets { border: 0; margin: 0; padding-top: 1.2rem; }
-  .studio .shop-card { position: relative; left: auto; bottom: auto; translate: none; grid-area: tools / tools / stickers / stickers; justify-self: center; align-self: center; width: min(19rem, 100%); margin: 0; padding: 1.4rem 1.2rem 1.2rem; }
+  /* (centred in the room right of the sheet, not in the tools' column, which runs on to the edge: it stood 24px from the
+     window's edge and 156px from the sheet at 1440; 4.8vw puts it midway at 1100 to 1920) */
+  .studio .shop-card { position: relative; left: auto; bottom: auto; translate: -4.8vw 0; grid-area: tools / tools / stickers / stickers; justify-self: center; align-self: center; width: min(19rem, 100%); margin: 0; padding: 1.4rem 1.2rem 1.2rem; }
   .studio.is-card .studio-sheet { transform: none; }
   .studio .shop-card .shop-card-actions { grid-template-columns: 1fr; }
   .studio .shop-card .shop-card-line { margin: .3rem 0 1rem; font-size: var(--fs-body); }
