@@ -1935,3 +1935,8 @@ node --experimental-vm-modules tests/smoke.mjs
 - 新增 `images/share.jpg` 與 `index.html` 的 og／twitter 標籤，說明見 `docs/SHARE-IMAGE.md`。花圈拆成可重用的畫法、聖誕老人臉從頭像拆出；Game 頁花圈截圖看過和原本一樣（亮紅蝴蝶結、鈴鐺）。
 - `npm test`、`scripts/check-routes.mjs` 通過。
 
+## 2026-12-11 全站紙雕精緻化第一批：冬青、松樹
+
+- 共用畫法 `holly`、`pine` 改成精緻版（`docs/ART-POLISH.md` 第 7 節），全站用到的地方一起換；Santa 紙板重新產生。
+- 六頁桌機截圖前後對照看過；`check-load-speed.mjs` 六頁通過，與改前相近。`npm test`、`scripts/check-routes.mjs` 通過。
+
