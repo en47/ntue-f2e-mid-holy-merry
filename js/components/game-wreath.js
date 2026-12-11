@@ -31,18 +31,28 @@ function berries(parent, random) {
   }
 }
 
-const BOX = '0 0 400 400';
-
-function tails(parent) {
-  shape('path', { d: 'M192 104C168 126 150 146 136 170L160 166 168 186C178 154 194 130 206 108Z', fill: '#b5322e' }, parent);
-  shape('path', { d: 'M208 104C232 126 250 146 264 170L240 166 232 186C222 154 206 130 194 108Z', fill: '#a62b2a' }, parent);
+export const WREATH_BOX = '0 0 400 400';
+// The wreath itself in WREATH_BOX (its middle at 200, 214): three rings of leaves and the berries, laid the same way every
+// time (the Games page, and the picture shown when the site is shared, share-art.js).
+export function wreathLeaves(parent, seed = 4217) {
+  const random = sequence(seed);
+  ring(parent, 22, 132, 1.5, GREENS.slice(0, 2), random);
+  ring(parent, 20, 104, 1.45, GREENS.slice(1), random);
+  ring(parent, 15, 118, 1, GREENS.slice(2), random);
+  berries(parent, random);
 }
 
-function bow(parent) {
-  shape('path', { d: 'M196 92C164 60 118 58 114 86 111 112 158 122 196 104Z', fill: '#c03b34' }, parent);
-  shape('path', { d: 'M204 92C236 60 282 58 286 86 289 112 242 122 204 104Z', fill: '#b5322e' }, parent);
+// (`reds`: the bow's own bright reds on the Games page; the share picture takes the site's softer brick reds)
+export function wreathTails(parent, reds = ['#b5322e', '#a62b2a']) {
+  shape('path', { d: 'M192 104C168 126 150 146 136 170L160 166 168 186C178 154 194 130 206 108Z', fill: reds[0] }, parent);
+  shape('path', { d: 'M208 104C232 126 250 146 264 170L240 166 232 186C222 154 206 130 194 108Z', fill: reds[1] }, parent);
+}
+
+export function wreathBow(parent, reds = ['#c03b34', '#b5322e', '#d04a3e']) {
+  shape('path', { d: 'M196 92C164 60 118 58 114 86 111 112 158 122 196 104Z', fill: reds[0] }, parent);
+  shape('path', { d: 'M204 92C236 60 282 58 286 86 289 112 242 122 204 104Z', fill: reds[1] }, parent);
   shape('path', { d: 'M184 104C150 104 138 88 132 84M216 104C250 104 262 88 268 84', stroke: '#7f211f', 'stroke-width': 2.4, 'stroke-opacity': .5, fill: 'none' }, parent);
-  shape('rect', { x: 184, y: 84, width: 32, height: 30, rx: 11, fill: '#d04a3e' }, parent);
+  shape('rect', { x: 184, y: 84, width: 32, height: 30, rx: 11, fill: reds[2] }, parent);
 }
 
 function bell(parent) {
@@ -53,21 +63,15 @@ function bell(parent) {
 
 export function mountWreath(slot) {
   if (!slot) return;
-  const random = sequence(4217);
   const root = document.createElement('div');
   root.className = 'game-wreath';
   const swing = document.createElement('div');
   swing.className = 'art-layer wreath-swing';
   root.append(swing);
-  paperLayer(swing, BOX, '', parent => shape('path', { d: 'M200 0V64', stroke: '#a9845b', 'stroke-width': 3, fill: 'none' }, parent), { paper: null });
-  paperLayer(swing, BOX, 'wreath-ring', parent => {
-    ring(parent, 22, 132, 1.5, GREENS.slice(0, 2), random);
-    ring(parent, 20, 104, 1.45, GREENS.slice(1), random);
-    ring(parent, 15, 118, 1, GREENS.slice(2), random);
-    berries(parent, random);
-  });
-  paperLayer(swing, BOX, 'wreath-bell', bell, { origin: [200, 112] });
-  paperLayer(swing, BOX, 'wreath-tail', tails, { origin: [200, 92] });
-  paperLayer(swing, BOX, 'wreath-bow', bow);
+  paperLayer(swing, WREATH_BOX, '', parent => shape('path', { d: 'M200 0V64', stroke: '#a9845b', 'stroke-width': 3, fill: 'none' }, parent), { paper: null });
+  paperLayer(swing, WREATH_BOX, 'wreath-ring', parent => wreathLeaves(parent));
+  paperLayer(swing, WREATH_BOX, 'wreath-bell', bell, { origin: [200, 112] });
+  paperLayer(swing, WREATH_BOX, 'wreath-tail', parent => wreathTails(parent), { origin: [200, 92] });
+  paperLayer(swing, WREATH_BOX, 'wreath-bow', parent => wreathBow(parent));
   slot.append(root);
 }

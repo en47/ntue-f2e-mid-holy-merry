@@ -12,6 +12,21 @@ const E = (cx, cy, rx, ry, fill, g, extra = {}) => shape('ellipse', { cx, cy, rx
 export const PAPER = { paper: { scale: .5, grain: .45, shadow: .25 }, eager: true };
 export const SOFT = { paper: { scale: .7, grain: .4, shadow: .2 }, eager: true };
 
+// Santa's face on its own (no card under it), in the avatars' 100 × 100: the avatar, and the picture shown when the site is
+// shared (share-art.js).
+export function santaFace(g) {
+  E(50, 56, 17, 15, '#f3cfa8', g);
+  P('M30 58C28 74 38 86 50 87C62 86 72 74 70 58C66 66 58 69 50 69C42 69 34 66 30 58Z', '#fffdf8', g);
+  P('M28 42C30 28 38 18 50 15C62 12 74 18 80 32L74 35C70 26 64 23 60 24C66 30 70 36 72 42Z', '#c0443b', g);
+  P('M23 40Q50 33 77 40Q79 45 77 50Q50 44 23 50Q21 45 23 40Z', '#fffdf8', g); C(78, 37, 5.5, '#fffdf8', g);
+  for (const [a, b] of [[38, 47], [53, 62]]) P(`M${a} 51Q${(a + b) / 2} 48 ${b} 51`, 'none', g, { stroke: '#fffdf8', 'stroke-width': 2.6, 'stroke-linecap': 'round' });
+  C(43, 55, 2.3, '#2e2420', g); C(57, 55, 2.3, '#2e2420', g);
+  C(38, 61, 3.4, '#e6998a', g, { opacity: .75 }); C(62, 61, 3.4, '#e6998a', g, { opacity: .75 });
+  P('M50 65C46 61 38 61 35 65C40 69 46 69 50 65ZM50 65C54 61 62 61 65 65C60 69 54 69 50 65Z', '#fffdf8', g);
+  E(50, 62, 4.2, 3.4, '#d77a6e', g);
+  P('M47 72Q50 74 53 72', 'none', g, { stroke: '#d9c8b4', 'stroke-width': 1.6, 'stroke-linecap': 'round' });
+}
+
 // ——— the six avatars (on a cream paper disc) ———
 const disc = g => { C(50, 50, 47, '#f3e6cc', g); C(50, 50, 42, '#fbf3df', g); };
 export const AVATARS = {
@@ -34,19 +49,7 @@ export const AVATARS = {
   penguin: g => { disc(g); E(50, 54, 25, 30, '#33414f', g); E(50, 60, 16, 22, '#fffdf8', g); C(43, 42, 2.6, '#fffdf8', g); C(57, 42, 2.6, '#fffdf8', g); C(43, 42, 1.4, '#1d2228', g); C(57, 42, 1.4, '#1d2228', g); P('M45 48L55 48 50 55Z', '#e8a03a', g); P('M30 26C38 16 62 16 70 26L66 30H34Z', '#b5443c', g); C(50, 16, 4.5, '#fffdf8', g); },
   // (Santa: a red hat drooping to one side with its white brim and bobble, white brows, rosy cheeks, a round nose, a
   // curled moustache and a full white beard round the bottom of his face)
-  santa: g => {
-    disc(g);
-    E(50, 56, 17, 15, '#f3cfa8', g);
-    P('M30 58C28 74 38 86 50 87C62 86 72 74 70 58C66 66 58 69 50 69C42 69 34 66 30 58Z', '#fffdf8', g);
-    P('M28 42C30 28 38 18 50 15C62 12 74 18 80 32L74 35C70 26 64 23 60 24C66 30 70 36 72 42Z', '#c0443b', g);
-    P('M23 40Q50 33 77 40Q79 45 77 50Q50 44 23 50Q21 45 23 40Z', '#fffdf8', g); C(78, 37, 5.5, '#fffdf8', g);
-    for (const [a, b] of [[38, 47], [53, 62]]) P(`M${a} 51Q${(a + b) / 2} 48 ${b} 51`, 'none', g, { stroke: '#fffdf8', 'stroke-width': 2.6, 'stroke-linecap': 'round' });
-    C(43, 55, 2.3, '#2e2420', g); C(57, 55, 2.3, '#2e2420', g);
-    C(38, 61, 3.4, '#e6998a', g, { opacity: .75 }); C(62, 61, 3.4, '#e6998a', g, { opacity: .75 });
-    P('M50 65C46 61 38 61 35 65C40 69 46 69 50 65ZM50 65C54 61 62 61 65 65C60 69 54 69 50 65Z', '#fffdf8', g);
-    E(50, 62, 4.2, 3.4, '#d77a6e', g);
-    P('M47 72Q50 74 53 72', 'none', g, { stroke: '#d9c8b4', 'stroke-width': 1.6, 'stroke-linecap': 'round' });
-  },
+  santa: g => { disc(g); santaFace(g); },
 };
 export const AVATAR_NAMES = { snowman: '雪人', reindeer: '麋鹿', gingerbread: '薑餅人', elf: '小精靈', penguin: '企鵝', santa: '聖誕老人' };
 

@@ -1930,3 +1930,8 @@ node --experimental-vm-modules tests/smoke.mjs
 - 使用者說的是整張完成卡要往左（不是標題；先前誤改成移動標題，已還原，文字照舊置中）。電腦版完成卡置中在畫紙右緣與視窗右緣之間：1100／1280／1440／1920 寬，卡片離畫紙 55／72／87／176px、離右緣 53／66／93／174px（原本 1440 寬為 156px 與 24px）。
 - 實測（電腦、手機）：塗一塊 → 完成 → 紙卡三個按鈕是 存成圖片／再畫一張／回到市集 → 按再畫一張打開作品集，無錯誤。`scripts/check-routes.mjs`、`npm test` 通過。
 
+## 2026-12-11 分享預覽圖
+
+- 新增 `images/share.jpg` 與 `index.html` 的 og／twitter 標籤，說明見 `docs/SHARE-IMAGE.md`。花圈拆成可重用的畫法、聖誕老人臉從頭像拆出；Game 頁花圈截圖看過和原本一樣（亮紅蝴蝶結、鈴鐺）。
+- `npm test`、`scripts/check-routes.mjs` 通過。
+
