@@ -188,7 +188,7 @@ function Pass({ who, avatar, session }) {
         <p className={styles.passKind} lang="en">NORTH POLE PASS</p>
         <p className={styles.passName} id="pass-name">{google ? who.name || '朋友' : '訪客'}</p>
         <p className={styles.passNote}>{google ? '你的信和聖誕老人的回信都保存在帳號裡，換手機登入也看得到。' : '用 Google 登入，信就會保存在帳號裡，換手機也看得到。我們不保存你的 email。'}</p>
-        {!google && <button type="button" className={styles.go} disabled={session.busy} onClick={session.start}>{session.busy ? '登入中……' : '用 Google 登入'}</button>}
+        {!google && <button type="button" className={styles.go} disabled={waiting || session.busy} onClick={session.start}>{waiting ? '準備中……' : session.busy ? '登入中……' : '用 Google 登入'}</button>}
       </div>
       {google && <span className={styles.stamp}><PaperArt box="0 0 120 120" draw={MARKS.pass} className={styles.fill} /><span className={styles.stampText}>已登記</span></span>}
     </section>
@@ -226,6 +226,8 @@ function Envelope({ wish, open, onToggle, index }) {
 }
 export default function Mailbox() {
   const who = useAccount(), letters = useMyWishes(who.data?.uid), read = useReadReply(who.data?.uid), session = useSignIn(), avatar = useAvatar(who.data);
+  // Firebase is still waking (fetched only now): signing in waits for it, or a phone blocks the sign-in window.
+  const waiting = !who.data && !who.isError;
   const [opened, setOpened] = useState(null), [photo, setPhoto] = useState(null), [saving, setSaving] = useState(false);
   useEffect(() => { document.title = '我的信箱 — Holy Merry!'; document.body.className = 'mailbox-page'; document.body.dataset.pageReady = 'page'; }, []);
   const close = () => { setOpened(null); setPhoto(null); };

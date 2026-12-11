@@ -53,6 +53,7 @@ export const NOTICES = {
   conflict: unsaved => `這個 Google 帳號已經有自己的信了。這支裝置上還有 ${unsaved ?? 0} 封信沒有保存，切換之後就看不到了；已經公開的信，還是會掛在聖誕樹上。`,
   signOut: '登出後，這支裝置會變成新的訪客。你的信都還在帳號裡，再登入就會回來。',
   failed: '登入沒有成功，請稍後再試一次。',
+  popupBlocked: '登入視窗被瀏覽器擋住了，請再按一次「用 Google 登入」。',
 };
 export function useSignIn() {
   const queries = useQueryClient(), [notice, setNotice] = useState(null), refresh = () => queries.invalidateQueries();
@@ -68,6 +69,7 @@ export function useSignIn() {
       try {
         const result = await signIn.mutateAsync();
         if (result.blocked) setNotice({ kind: 'blocked' });
+        else if (result.popupBlocked) setNotice({ kind: 'popupBlocked' });
         else if (result.conflict) setNotice({ kind: 'conflict', unsaved: result.unsaved, credential: result.credential });
       } catch { setNotice({ kind: 'failed' }); }
     },

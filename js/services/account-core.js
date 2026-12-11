@@ -18,8 +18,10 @@ export function createAccount(sdk, getVisitor, { agent = globalThis.navigator?.u
     const result = await sdk.getDocsFromServer(sdk.query(sdk.collection(client.db, 'users', client.auth.currentUser.uid, 'wishes'), sdk.limit(60)));
     return result.size;
   }
-  // `credential`: a Google credential already in hand (the emulator's tests); otherwise Google's own sign-in window, or
-  // the whole page going to Google and back where a window is not allowed.
+  // `credential`: a Google credential already in hand (the emulator's tests); otherwise Google's own sign-in window. A phone
+  // blocks that window when it opens a moment after the tap (Firebase still waking up): then the visitor is asked to tap
+  // again, the window now opening at once. (Going over to Google and back in the whole page is no way round it here: this
+  // site is not on the sign-in domain, and Safari keeps the result from it.)
   async function signIn({ credential = null } = {}) {
     if (!credential && inAppBrowser(agent)) return { blocked: true };
     const client = await getVisitor(), user = client.auth.currentUser;
@@ -32,7 +34,8 @@ export function createAccount(sdk, getVisitor, { agent = globalThis.navigator?.u
       if (error?.code === 'auth/credential-already-in-use' || error?.code === 'auth/email-already-in-use') {
         return { conflict: true, unsaved: await letters(client), credential: credential ?? sdk.GoogleAuthProvider.credentialFromError(error) };
       }
-      if (error?.code === 'auth/popup-blocked' || error?.code === 'auth/operation-not-supported-in-this-environment') { await sdk.linkWithRedirect(user, provider()); return { redirecting: true }; }
+      if (error?.code === 'auth/popup-blocked') return { popupBlocked: true };
+      if (error?.code === 'auth/operation-not-supported-in-this-environment') return { blocked: true };
       if (error?.code === 'auth/popup-closed-by-user' || error?.code === 'auth/cancelled-popup-request') return { cancelled: true };
       throw error;
     }
@@ -43,8 +46,6 @@ export function createAccount(sdk, getVisitor, { agent = globalThis.navigator?.u
     if (!isVisitor(client.auth.currentUser)) throw new Error('Not a visitor account');
     return { ok: true, ...state(client.auth.currentUser) };
   }
-  // Back from Google after a whole-page sign-in (a phone that would not open the window).
-  async function returned() { const client = await getVisitor(); try { await sdk.getRedirectResult(client.auth); } catch (error) { if (error?.code !== 'auth/no-auth-event') throw error; } return state(client.auth.currentUser); }
   // The avatar (one of six), kept with the account so a signed-in visitor finds it on any device; a guest keeps it on
   // this browser only (the page does that).
   const AVATARS = ['snowman', 'reindeer', 'gingerbread', 'elf', 'penguin', 'santa'];
@@ -61,5 +62,5 @@ export function createAccount(sdk, getVisitor, { agent = globalThis.navigator?.u
     await sdk.setDoc(sdk.doc(client.db, 'users', user.uid), { avatar: id }); return true;
   }
   async function signOut() { const client = await getVisitor(); await sdk.signOut(client.auth); await getVisitor(); return current(); }
-  return { current, signIn, switchTo, returned, signOut, avatar, saveAvatar, letters: async () => letters(await getVisitor()) };
+  return { current, signIn, switchTo, signOut, avatar, saveAvatar, letters: async () => letters(await getVisitor()) };
 }

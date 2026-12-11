@@ -19,13 +19,15 @@ const CARD = sheet();
 export function Avatar({ id, guest = false, className = '' }) {
   return <PaperArt box="-6 -6 112 112" draw={AVATARS[id] ?? AVATARS.snowman} paper={PAPER} className={`${className} ${styles.bleed} ${guest ? styles.guest : ''}`} />;
 }
-function Row({ icon, children, badge, onClick, href }) {
+function Row({ icon, children, badge, onClick, href, disabled = false }) {
   const inside = <><PaperArt box="0 0 40 40" draw={SMALL[icon]} className={styles.icon} /><span>{children}</span>{badge ? <b className={styles.badge}>{badge}</b> : null}</>;
-  return href ? <a className={styles.row} href={href}>{inside}</a> : <button type="button" className={styles.row} onClick={onClick}>{inside}</button>;
+  return href ? <a className={styles.row} href={href}>{inside}</a> : <button type="button" className={styles.row} onClick={onClick} disabled={disabled}>{inside}</button>;
 }
 export default function Account() {
   const open = useSelector(state => state.account.cardOpen), dispatch = useDispatch(), { pathname } = useLocation();
   const who = useAccount(open || knownVisitor() || pathname === '/mailbox'), google = who.data?.kind === 'google';
+  // Firebase is still waking (fetched only now): signing in waits for it, or a phone blocks the sign-in window.
+  const waiting = !who.data && !who.isError;
   const letters = useMyWishes(who.data?.uid), unread = letters.data?.filter(wish => wish.reply && !wish.replyRead).length ?? 0;
   const avatar = useAvatar(who.data), save = useSaveAvatar(who.data?.uid), session = useSignIn(), [picking, setPicking] = useState(false), [hop, setHop] = useState(0);
   const root = useRef(null), card = useRef(null);
@@ -78,7 +80,9 @@ export default function Account() {
               <div className={styles.list}>
                 <Row icon="mail" href="/mailbox" badge={unread ? `${unread} 封新回信` : ''}>我的信箱</Row>
                 {google ? <><Row icon="face" onClick={() => setPicking(true)}>換頭像</Row><Row icon="door" onClick={session.askSignOut}>登出</Row></>
-                  : <Row icon="google" onClick={session.start}>{session.busy ? '登入中……' : '用 Google 登入'}</Row>}
+                  // (only once the account is known: Firebase is fetched when the card opens, and a phone blocks a sign-in window
+                  // that opens a moment after the tap)
+                  : <Row icon="google" onClick={session.start} disabled={waiting || session.busy}>{waiting ? '準備中……' : session.busy ? '登入中……' : '用 Google 登入'}</Row>}
                 {/* (only on a browser an admin has signed in on, docs/ADMIN-REACT.md) */}
                 {isAdminDevice() && <Row icon="key" href="/admin">管理頁</Row>}
               </div>
