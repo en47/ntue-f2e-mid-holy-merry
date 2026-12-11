@@ -139,8 +139,8 @@ html:has(body.vending-page), body.vending-page { overscroll-behavior-y: none; }
 .shop-card-tape { position: absolute; top: -.35rem; width: 3.4rem; aspect-ratio: 60 / 18; }
 .shop-card-tape.is-left { left: -.6rem; rotate: -32deg; } .shop-card-tape.is-right { right: -.6rem; rotate: 32deg; }
 .shop-card-title { margin: 0; color: #a8423b; font-family: var(--font-hand); font-size: var(--fs-title); line-height: 1.2; }
-/* (「完成了！」: a full-width ！ draws its mark at the left of its square, so the words looked set left of the card's middle) */
-.shop-card-title { translate: .28em 0; }
+/* (「完成了！」 a little to the left of the card's middle, as the visitor asked, 2026-12-11) */
+.shop-card-title { translate: -.3em 0; }
 .shop-card-line { margin: .3rem 0 1rem; color: #5b3d2e; font-family: var(--font-hand); font-size: var(--fs-body); line-height: 1.6; }
 .shop-card-actions { display: grid; gap: .5rem; }
 .shop-card-actions .color-tool { display: flex; flex-direction: row-reverse; justify-content: center; align-items: center; gap: .5rem; padding: .5rem 1rem; }
