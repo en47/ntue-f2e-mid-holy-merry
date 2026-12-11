@@ -237,7 +237,9 @@ export default function Studio({ ref, sound = null, onBack = () => {}, photoHost
       studio?.scrollIntoView({ block: 'start', behavior: still() ? 'auto' : 'smooth' });
     }
   }, [phase]); // eslint-disable-line react-hooks/exhaustive-deps
-  function again() { setPhase(''); setNote(VENDING.howTo); quiet(partNodes.current[0]); }
+  // 再畫一張: the album, its four blank sheets on the left (a tap begins a new one; the work just finished is on the right,
+  // its pencil there to change it again).
+  const again = () => openAlbum(true);
 
   // Saved as it looks: the paper (its own picture, grain and rim), then the drawing, stickers and stamp over it, three
   // times the sheet's size. Made as soon as the card comes up, so a phone's share sheet can open the moment 存成圖片 is

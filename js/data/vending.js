@@ -32,7 +32,7 @@ export const VENDING = {
   region: (name, i) => `${name}的第 ${i} 塊`,
   crayon: name => `${name}的蠟筆`,
   crayons: '蠟筆盒',
-  undo: '復原', redo: '重做', reset: '重新上色', finish: '完成', save: '存成圖片', back: '回到市集', again: '再修改',
+  undo: '復原', redo: '重做', reset: '重新上色', finish: '完成', save: '存成圖片', back: '回到市集', again: '再畫一張',
   // The workshop: the shelf of works, the swatch cards, the stickers, a gentle word, the card when it is done.
   // The shelf on the wall (two works the elves made, the newest of one's own) and the album it opens.
   albumOpen: n => `打開作品集（${n} 件作品）`,
