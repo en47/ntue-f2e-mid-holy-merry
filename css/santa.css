@@ -158,7 +158,7 @@
 @keyframes feed-glint { 0%, 100% { opacity: .2; scale: .55; } 50% { opacity: 1; scale: 1; } }
 .mail-thing { position: absolute; width: auto; cursor: pointer; pointer-events: auto; }
 .mail-thing .art-layer { position: absolute; inset: 0; width: 100%; height: 100%; }
-.parcel-note { margin: .2rem 0 1rem; font-family: var(--font-hand); font-size: var(--fs-body); line-height: 1.8; color: #4f5d6b; rotate: -1deg; }
+.parcel-note { margin: .2rem 0 1rem; padding: .75rem 1.2rem; font-family: var(--font-hand); font-size: var(--fs-body); line-height: 1.8; color: #4f5d6b; text-align: center; rotate: -1deg; }
 .parcel-pouch { position: relative; display: block; width: 7rem; aspect-ratio: 1; margin: 0 auto 1rem; padding: 0; background: none; border: 0; cursor: pointer; }
 .parcel-pouch .art-layer { position: absolute; inset: 0; width: 100%; height: 100%; }
 .parcel-pouch:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }

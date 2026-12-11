@@ -1945,3 +1945,7 @@ node --experimental-vm-modules tests/smoke.mjs
 
 - 量過時間線：Wish 最後等的是聖誕樹模型（不是讀信）。三個場景檔案改在頁面一開始下載。本機 4G 模擬 Loading 5.20～5.28 → 4.97～5.13 秒，場景載入完成、無錯誤。說明見 `docs/LOAD-SPEED.md`。`npm test`、`scripts/check-routes.mjs` 通過。
 
+## 2026-12-11 Santa：包裹便條的字置中
+
+- 郵筒包裹便條（`.parcel-note`）的米色紙條是 cabin-paper 套在整個框上的紙張背景，文字沒有內距也沒置中，字貼著紙條左緣。加內距、置中；電腦與手機截圖看過。`npm test`、`scripts/check-routes.mjs` 通過。
+
