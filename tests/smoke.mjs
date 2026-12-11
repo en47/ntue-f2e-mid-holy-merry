@@ -959,7 +959,7 @@ await test('第五頁 Christmas Market：黃昏雪地的老城聖誕市集（照
   assert.ok(entry.includes("mountTitleArt(page.querySelector('#vending-title'), 'christmas-market');") && ['piece(arm(\'cup\')', 'piece(arm(\'bauble\', ', "elf({ load: 'gifts'", 'piece(LEG,', 'piece(PUFF,'].every(part => scene.includes(part)) && scene.includes('if (visible) steps.forEach(step => step(clock));') && scene.includes('steps.forEach(step => step(6.4));'), 'A coloured title; three elves shopping in a loop, still under reduced motion');
   const moves = css.slice(css.indexOf('@media (prefers-reduced-motion: no-preference) {'));
   assert.ok(['cal-note-in .45s', 'shop-in .65s .32s', 'shop-out .45s', 'market-snowfall 13s', 'machine-twinkle 4.6s', 'tag-sway 2.6s'].every(move => moves.indexOf(move) > 0 && moves.indexOf(move) < moves.indexOf('\n}\n')) && scene.includes('if (!motion.matches) {\n      glows.forEach((glow, i) =>') && advent.includes('world.onFrame(() => { if (still.matches) return;') && scene.includes('if (motion.matches) { eye.set(...target.eye);'), 'Everything moves only without reduced motion');
-  assert.ok(paper.includes("['.cal-note', 'letter'],") && paper.includes("['.color-tool:not(.is-thing), .cal-back, .cal-inside, .vending-picker button', 'pale'],") && paper.includes("['.shop-title, .shop-shelf', 'wood'],") && loader.includes("vending: function () { var stage = document.querySelector('#vending-stage');"), 'The same paper as Santa\'s page; the loader waits for the machine');
+  assert.ok(paper.includes("['.cal-note', 'letter'],") && paper.includes("['.color-tool:not(.is-thing), .cal-back, .cal-inside, .vending-picker button', 'pale'],") && paper.includes("['.shop-title, .shop-shelf', 'wood'],") && loader.includes("vending: () => Boolean(document.querySelector('#vending-stage')) && loading('#vending-stage'),"), 'The same paper as Santa\'s page; the loader waits for the machine');
   const words = await read('js/data/vending.js');
   assert.ok(!/替身|[NKHEO]\.[」）]|\b[NKHEO]\.\s/.test(words), 'Nothing on this page gives away the story on Santa\'s page');
 });
@@ -1339,12 +1339,12 @@ await test('Loading：六頁各自主題、有時間上限、頁面動畫等它�
   for (const [page, kind] of [['index', 'home'], ['intro', 'intro'], ['game', 'game'], ['wish', 'wish'], ['vending', 'vending'], ['santa', 'santa']]) {
     const html = await fs.readFile(path.join(project, `${page}.html`), 'utf8');
     assert.ok(html.includes(`data-loader="${kind}"`), page);
-    assert.ok(new RegExp(`\\b${kind}: (function|')`).test(js), kind);
+    assert.ok(new RegExp(`\\b${kind}: ['\x60]`).test(js), kind);
   }
   assert.ok(js.includes('MAX_WAIT') && css.includes('animation-play-state: paused') && css.includes('prefers-reduced-motion'));
   // One document now: its first script picks the page's loader from the address, then the loader runs before anything paints.
   const shell = await realFs.readFile(path.join(project, 'index.html'), 'utf8');
-  assert.match(shell, /<body>\s*<!--[^>]*-->\s*<script>\(function \(\) \{ var pages = \{ '\/': 'home', '\/intro': 'intro', '\/game': 'game', '\/wish': 'wish', '\/vending': 'vending', '\/santa': 'santa' \};[^<]*<\/script>\s*<script src="\/js\/site-loader\.js"><\/script>/, 'Runs before the page paints');
+  assert.match(shell, /<body>\s*<!--[^>]*-->\s*<script>\{ const pages = \{ '\/': 'home', '\/intro': 'intro', '\/game': 'game', '\/wish': 'wish', '\/vending': 'vending', '\/santa': 'santa' \};[^<]*<\/script>\s*<script src="\/js\/site-loader\.js"><\/script>/, 'Runs before the page paints');
   assert.ok(js.includes('room.cloud !== undefined') && js.includes('room.envelopes'), 'Wish waits for the letters as well as the tree');
   const wishHtml = await fs.readFile(path.join(project, 'wish.html'), 'utf8'), sdk = await fs.readFile(path.join(project, 'js/services/firebase-sdk.js'), 'utf8');
   const sdkVersion = sdk.match(/firebasejs\/([\d.]+)\//)[1]; assert.equal(wishHtml.match(/rel="modulepreload" href="[^"]*firebasejs\/[\d.]+/g).length, 3); assert.ok(!wishHtml.match(/firebasejs\/[\d.]+/g).some(item => !item.endsWith(sdkVersion)), 'Preloads must match the SDK version');

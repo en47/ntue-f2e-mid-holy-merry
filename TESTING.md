@@ -1885,3 +1885,9 @@ node --experimental-vm-modules tests/smoke.mjs
 - 減少動態：不飛、不晃，直接出現對話框、驚訝的臉與帽子上的雪。iPad 橫拿無錯誤；手機直拿不啟動。點販賣機照常走近（mode 變成 near）。游標移到小精靈上變成手指。
 - `npm test` 通過。
 
+## 2026-12-11 Loading 程式改成新寫法
+
+- 老師要求 JS 用新寫法。掃過自己寫的 211 個檔案（`js/`、`src/`，不含 `vendor/` 原作副本），只有 `js/site-loader.js` 與 `index.html` 的一行行內程式還是舊寫法（`var`、`function () {}`、字串相加）。改成 `const`／`let`、箭頭函式、樣板字串、`?.`／`??`、`replaceAll`、`Array.from`／`every`，用區塊 `{}` 代替立即函式；長的紙雕 SVG 字串內容不動，行為不變。改完全站沒有 `var`。
+- 實測（打包版）：六頁第一次開啟都在時限內結束（模擬手機 1.7～4.1 秒）；電腦、手機各從分頁列換頁 6 次，每次都有蓋上 Loading 也都會結束，無錯誤；首頁彩蛋、Game 摩天輪、Santa 走路的 Loading 畫面和原本一樣。
+- `npm test` 通過（smoke 三處綁舊寫法的字串改成新版）。
+
