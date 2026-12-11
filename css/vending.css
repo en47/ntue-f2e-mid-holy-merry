@@ -50,7 +50,7 @@
 .machine-tag::after { content: ''; position: absolute; top: 50%; width: .7rem; aspect-ratio: 1; background: #fffdf6; translate: 0 -50%; rotate: 45deg; }
 .machine-tag[data-side="left"]::after { right: -.32rem; }
 .machine-tag[data-side="right"]::after { left: -.32rem; }
-.vending-scene.is-pointing-machine { cursor: pointer; }
+.vending-scene.is-pointing-machine, .vending-scene.is-pointing-elf { cursor: pointer; }
 .machine-bulb { position: absolute; z-index: 1; width: var(--bulb, 16px); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(closest-side, #fff4d0e0, #ffd88a55 48%, #ffd88a00); opacity: .8; pointer-events: none; }
 .vending-stage:is([data-state="loading"], [data-state="failed"]) .machine-bulb { display: none; }
 .machine-hit { position: absolute; z-index: 1; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; pointer-events: auto; }

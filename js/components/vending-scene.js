@@ -11,7 +11,7 @@
 import * as THREE from 'three';
 import { paperFilter, rasterize, shape } from './paper-art.js';
 import * as ART from './vending-plaza-art.js';
-import { HIP, LEG, PUFF, SHOULDER, arm, elf } from './vending-square-art.js';
+import { HIP, LEG, PUFF, SHOULDER, SKIN_TONE, SNOW_CAP, arm, elf, elfFace } from './vending-square-art.js';
 import { lens, lookOf, walkAt } from '../services/market-view.js';
 import { BANKS, BUSHES as BUSHES_AT, FRAME, FRAME_TALL, CORNER as CORNER_AT, CRATE as CRATE_AT, EASEL as EASEL_AT, ELVES, FIR as FIR_AT, FOREST as FOREST_AT, GIFTS as GIFTS_AT, HOUSE as HOUSE_AT, LAMP as LAMP_AT, LEFT_TOWN as LEFT_TOWN_AT, MACHINE as MACHINE_AT, MOUNTAINS as MOUNTAINS_AT, PATCHES, RIGHT_HOUSE as RIGHT_HOUSE_AT, SKY as SKY_AT, SMALL_TREE as SMALL_TREE_AT, STALLS, STARS as STARS_AT, TOWN as TOWN_AT, VIEW, WINGS, along } from '../services/market-layout.js';
 
@@ -227,30 +227,63 @@ export function mountScene(host, front) {
   // The elves, each a few pieces of paper on a little group standing on the cobbles; each `step(t)` sets where
   // its pieces are at time t (seconds). A piece turns about its `pivot` (in its drawing's units).
   const elfPaper = { scale: .25, grain: .35, shadow: .25, rim: '#fbf3e3' }, H = ELVES.height, W = H * 100 / 162, unit = H / 162;
-  function piece(art, width, [pu, pv], parent, px = 256) {
-    const height = width * art.box[3] / art.box[2], geometry = keep(geometries, new THREE.PlaneGeometry(width, height)), [bx, by, bw, bh] = art.box;
+  // (a sheet with no picture yet; `piece` cuts its picture at once)
+  function sheet(box, width, [pu, pv], parent) {
+    const height = width * box[3] / box[2], geometry = keep(geometries, new THREE.PlaneGeometry(width, height)), [bx, by, bw, bh] = box;
     geometry.translate(width * (.5 - (pu - bx) / bw), height * ((pv - by) / bh - .5), 0);
-    const material = keep(materials, new THREE.MeshBasicMaterial({ transparent: true, alphaTest: .35, toneMapped: false })), mesh = new THREE.Mesh(geometry, material); mesh.visible = false; parent.add(mesh);
-    cut(art, { paper: elfPaper, px }).then(canvas => { if (disposed) return; material.map = texture(canvas); material.needsUpdate = true; mesh.visible = true; wake(); });
+    const material = keep(materials, new THREE.MeshBasicMaterial({ transparent: true, alphaTest: .35, toneMapped: false })), mesh = new THREE.Mesh(geometry, material); mesh.visible = false; (parent.userData.inner ?? parent).add(mesh);
     return mesh;
   }
-  const stand = ([x, z]) => { const group = new THREE.Group(); group.position.set(x, 0, z); scene.add(group); return group; };
+  function piece(art, width, pivot, parent, px = 256) {
+    const mesh = sheet(art.box, width, pivot, parent);
+    cut(art, { paper: elfPaper, px }).then(canvas => { if (disposed) return; mesh.material.map = texture(canvas); mesh.material.needsUpdate = true; mesh.visible = true; wake(); });
+    return mesh;
+  }
+  // Each elf stands in two groups: the outer one where it is in the square (and how it moves about), the inner one
+  // what a snowball does to it (a jolt), so the two never fight over the same turn.
+  const stand = ([x, z]) => { const group = new THREE.Group(), inner = new THREE.Group(); group.position.set(x, 0, z); group.add(inner); group.userData.inner = inner; scene.add(group); return group; };
+  // The elves a visitor can throw a snowball at (vending-snowball.js, docs/VENDING-DESIGN.md §9): its face a piece of its
+  // own (calm, surprised, laughing: each mood cut once, shared by all three), a heap of snow for its hat, and for the one
+  // that walks, a pause.
+  const facePaper = { scale: .25, grain: .35, shadow: 0, rim: SKIN_TONE }, moods = new Map(), elves = [];
+  const moodMap = mood => { if (!moods.has(mood)) moods.set(mood, cut(elfFace(mood), { paper: facePaper, px: 128 }).then(canvas => texture(canvas))); return moods.get(mood); };
+  let capMap = null;
+  function tease(id, group, body, { hold = () => {}, throwable = true } = {}) {
+    const face = sheet(elfFace('calm').box, W * .4, [50, 162], body); face.position.z = .004;
+    const cap = sheet(SNOW_CAP.box, 34 * unit, [22, 22], body); cap.position.set((50 - 50) * unit, (162 - 25) * unit, .006); cap.rotation.z = .1;
+    const mood = name => { face.userData.mood = name; moodMap(name).then(map => { if (disposed || face.userData.mood !== name) return; face.material.map = map; face.material.needsUpdate = true; face.visible = true; wake(); }); };
+    mood('calm');
+    elves.push({ id, group, inner: group.userData.inner, body, height: H, width: W, throwable, hold, mood,
+      // where its head is in the square
+      head: (out = new THREE.Vector3()) => out.set(0, (162 - 54) * unit + body.position.y, 0).applyMatrix4(group.userData.inner.matrixWorld),
+      cap(on) {
+        if (!on) { cap.visible = false; wake(); return; }
+        capMap ??= cut(SNOW_CAP, { paper: elfPaper, px: 64 }).then(canvas => texture(canvas));
+        capMap.then(map => { if (disposed) return; cap.material.map = map; cap.material.needsUpdate = true; cap.visible = true; wake(); });
+      },
+      // its other moods cut ahead, so the first snowball does not wait for them
+      warm: () => { moodMap('surprised'); moodMap('laugh'); capMap ??= cut(SNOW_CAP, { paper: elfPaper, px: 64 }).then(canvas => texture(canvas)); } });
+  }
   const shoulder = (mesh, z = .01) => mesh.position.set((SHOULDER[0] - 50) * unit, H - SHOULDER[1] * unit, z);
-  { const group = stand(ELVES.cocoa), body = piece(elf({}), W, [50, 162], group), hand = piece(arm('cup'), 22 * unit, [0, 0], group); shoulder(hand);
-    shadow([ELVES.cocoa[0], ELVES.cocoa[1] + .05], .6, .25);
+  { const group = stand(ELVES.cocoa), body = piece(elf({ face: false }), W, [50, 162], group), hand = piece(arm('cup'), 22 * unit, [0, 0], group); shoulder(hand);
+    shadow([ELVES.cocoa[0], ELVES.cocoa[1] + .05], .6, .25); tease('cocoa', group, body);
     const puffs = [0, 1, 2].map(() => { const puff = piece(PUFF, .1, [20, 20], group, 64); puff.material.alphaTest = .01; return puff; });
     steps.push(t => {
       const lift = Math.max(0, (Math.sin(t * .9) + 1) / 2 - .35) / .65; hand.rotation.z = 2.1 * lift + .15; body.position.y = Math.sin(t * 1.8) * .005;
       const reach = .32 * H / 1.15, cup = [hand.position.x + Math.sin(hand.rotation.z) * reach, hand.position.y - Math.cos(hand.rotation.z) * reach];
       puffs.forEach((puff, i) => { const u = (t * .35 + i / 3) % 1; puff.position.set(cup[0] + Math.sin(u * 6 + i) * .03, cup[1] + .04 + u * .3, .02); puff.scale.setScalar(.6 + u); puff.material.opacity = (1 - u) * .8 * (lift > .5 ? 1 : .35); });
     }); }
-  { const group = stand(ELVES.bauble), body = piece(elf({ load: 'basket', tiptoe: true, tunic: '#a84a42', hat: '#4f7d68' }), W, [50, 162], group), hand = piece(arm('bauble', '#a84a42'), 22 * unit, [0, 0], group); shoulder(hand);
-    group.rotation.y = .35; shadow([ELVES.bauble[0], ELVES.bauble[1] + .05], .6, .25);
+  { const group = stand(ELVES.bauble), body = piece(elf({ load: 'basket', tiptoe: true, tunic: '#a84a42', hat: '#4f7d68', face: false }), W, [50, 162], group), hand = piece(arm('bauble', '#a84a42'), 22 * unit, [0, 0], group); shoulder(hand);
+    group.rotation.y = .35; shadow([ELVES.bauble[0], ELVES.bauble[1] + .05], .6, .25); tease('bauble', group, body);
     steps.push(t => { const reach = (Math.sin(t * .7) + 1) / 2; hand.rotation.z = Math.PI * .9 * reach; body.position.y = .04 * reach; shoulder(hand); hand.position.y += .04 * reach; group.rotation.z = -.04 * reach; }); }
-  { const { z, from, to } = ELVES.walk, group = stand([from, z]), body = piece(elf({ load: 'gifts', tunic: '#4f6b7d', legs: false }), W, [50, 162], group);
+  { const { z, from, to } = ELVES.walk, group = stand([from, z]), body = piece(elf({ load: 'gifts', tunic: '#4f6b7d', legs: false, face: false }), W, [50, 162], group);
     const legs = [-1, 1].map(side => { const mesh = piece(LEG, 30 * unit, [5, 0], group, 128); mesh.position.set((side * 11) * unit, H - HIP * unit, -.004 * side); return mesh; });
-    steps.push(t => {
-      const u = (t * .07) % 1, stride = t * 5.2; group.position.x = from + (to - from) * u;
+    // (hit by a snowball, it stops where it is for a moment: its own time stands still while `until` is ahead)
+    let lost = 0, before = null, until = -1;
+    tease('gifts', group, body, { hold: seconds => { until = clock + seconds; wake(); } });
+    steps.push(time => {
+      if (before !== null && time < until) lost += time - before; before = time;
+      const t = time - lost, u = (t * .07) % 1, stride = t * 5.2; group.position.x = from + (to - from) * u;
       legs.forEach((mesh, i) => { mesh.rotation.z = Math.sin(stride + i * Math.PI) * .38; });
       group.position.y = Math.abs(Math.cos(stride)) * .025; body.rotation.z = Math.sin(stride) * .03;
     }); }
@@ -417,6 +450,7 @@ export function mountScene(host, front) {
   const api = {
     host, scene, camera, renderer, keep: { textures, materials, geometries }, texture, wake,
     get mode() { return mode; },
+    elves,
     // Where a point of the square shows on the page, in px from the market's corner, and how far ahead of the eye it is.
     project([x, y, z]) {
       point.set(x, y, z).applyMatrix4(camera.matrixWorldInverse); const depth = -point.z;

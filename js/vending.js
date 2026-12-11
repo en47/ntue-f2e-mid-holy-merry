@@ -16,6 +16,7 @@ import { createSound } from './components/cabin-sound.js';
 import { mountScene } from './components/vending-scene.js';
 import { mountMachine } from './components/vending-machine.js';
 import { mountAdvent } from './components/vending-advent.js';
+import { mountSnowballs } from './components/vending-snowball.js';
 import { drawingSvg, prepareSheet } from './components/vending-coloring.js';
 import { backSign } from './components/vending-workshop-art.js';
 import { MACHINE, SIGN } from './services/market-layout.js';
@@ -131,11 +132,15 @@ export function mount({ studio } = {}) {
       if (world.mode === 'street' && onMachine(event)) { up(); return true; }
       return false;
     }));
-    const hover = event => world.host.classList.toggle('is-pointing-machine', event.pointerType !== 'touch' && world?.mode === 'street' && !atMachine && onMachine(event));
+    const hover = event => {
+      const machineHere = event.pointerType !== 'touch' && world?.mode === 'street' && !atMachine && onMachine(event);
+      world.host.classList.toggle('is-pointing-machine', machineHere);
+      world.host.classList.toggle('is-pointing-elf', event.pointerType !== 'touch' && !machineHere && Boolean(snow?.over(event)));
+    };
     world.host.addEventListener('pointermove', hover); offs.push(() => world.host.removeEventListener('pointermove', hover));
   }
 
-  let world = null, sound = null, machine = null, advent = null, workshop = null, timer = 0;
+  let world = null, sound = null, machine = null, advent = null, workshop = null, snow = null, timer = 0;
   // The workshop's paper (its walls, table, crayons, tools: pictures of paper a phone draws slowly the first time) is
   // drawn once, unseen, a little after the market has opened, so tapping the thing on the stage opens it at once.
   let warmTimer = 0;
@@ -178,6 +183,8 @@ export function mount({ studio } = {}) {
       if (state === 'failed') offer();
     } });
     watchMachine(); globalThis.performance?.mark?.('hm:販賣機建好');
+    // Snowballs for the elves down the street (vending-snowball.js): not while at the machine, the house or in the workshop.
+    snow = mountSnowballs(world, { sound, allowed: () => !atMachine && shop.hidden && page.dataset.view !== 'advent' });
     // A phone held upright drags the view between the machine and the house (vending-scene.js); not while at either, or
     // in the workshop.
     world.draggable = () => !atMachine && shop.hidden && page.dataset.view !== 'advent';
@@ -227,8 +234,8 @@ export function mount({ studio } = {}) {
   // The page leaves and comes back through the back-forward cache: everything holding a WebGL context or timers goes, and
   // is built again.
   function stop() {
-    run++; clearTimeout(timer); offs.forEach(off => off()); offs = []; machine?.destroy(); advent?.destroy(); workshop?.destroy(); sound?.destroy(); world?.destroy();
-    machine = advent = workshop = sound = world = null; signAt = ''; atMachine = leaving = false; lift.hidden = false; shut.hidden = true; stage.inert = false;
+    run++; clearTimeout(timer); offs.forEach(off => off()); offs = []; machine?.destroy(); advent?.destroy(); snow?.destroy(); workshop?.destroy(); sound?.destroy(); world?.destroy();
+    machine = advent = snow = workshop = sound = world = null; signAt = ''; atMachine = leaving = false; lift.hidden = false; shut.hidden = true; stage.inert = false;
     shop.hidden = true; market.inert = false; page.dataset.mode = 'market'; delete page.dataset.view;
   }
   teardowns.push(stop);

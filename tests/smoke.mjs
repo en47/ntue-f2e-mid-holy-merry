@@ -165,6 +165,13 @@ await test('Wish 壓縮模型：網頁載入壓縮檔、雜湊正確、原始 GL
   const elf = await fs.readFile(path.join(project, 'assets/models/wish-elf-web.glb')), data = JSON.parse(elf.toString('utf8', 20, 20 + elf.readUInt32LE(12)).trim());
   assert.equal(data.skins[0].joints.length, 65); assert.equal(data.animations.length, 1);
 });
+await test('市集雪球：只在整條街都在畫面上時、販賣機之後掛上、離開時收掉；小精靈的臉是獨立紙片', async () => {
+  const read = file => fs.readFile(path.join(project, file), 'utf8');
+  const [snow, scene, page, art] = await Promise.all(['js/components/vending-snowball.js', 'js/components/vending-scene.js', 'js/vending.js', 'js/components/vending-square-art.js'].map(read));
+  assert.ok(snow.includes('world.stops === 1') && snow.includes("if (gone || world.stops !== 1) return;"), 'A phone held upright gets no snowballs, not even their paper');
+  assert.ok(page.indexOf('mountSnowballs(world') > page.indexOf('watchMachine();') && page.includes('snow?.destroy()'), 'Mounted after the machine (its taps come first), destroyed with the page');
+  assert.ok(scene.includes('elves,') && (scene.match(/face: false/g) ?? []).length === 3 && art.includes('export const elfFace'));
+});
 await test('手機輕量模型：雜湊正確、比網頁版小、四頁在手機上改讀', async () => {
   for (const [phone, web] of [['reindeer-phone', 'reindeer-web'], ['santa-dance-phone', 'santa-dance-web'], ['santa-new-phone', 'santa-new'], ['wish-tree-phone', 'wish-tree-web'], ['wish-elf-phone', 'wish-elf-web']]) {
     const bytes = await fs.readFile(path.join(project, `assets/models/${phone}.glb`)), meta = JSON.parse(await fs.readFile(path.join(project, `assets/models/${phone}.json`), 'utf8')), full = await fs.stat(path.join(project, `assets/models/${web}.glb`));

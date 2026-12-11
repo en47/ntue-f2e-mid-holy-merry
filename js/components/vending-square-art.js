@@ -111,7 +111,7 @@ function sleeve(g, x, hx, hy, tunic) {
   shape('path', { d: `M${f(x + nx)} ${f(76 + ny)}L${f(hx + nx * .85)} ${f(hy - 6 + ny * .85)}L${f(hx - nx * .85)} ${f(hy - 6 - ny * .85)}L${f(x - nx)} ${f(76 - ny)}Z`, fill: tunic }, g);
   shape('circle', { cx: f(hx), cy: f(hy), r: 5.5, fill: SKIN }, g);
 }
-function elfDrawing(g, { tunic = TUNIC, hat = HAT, load = null, tiptoe = false, legs = true } = {}) {
+function elfDrawing(g, { tunic = TUNIC, hat = HAT, load = null, tiptoe = false, legs = true, face = true } = {}) {
   if (legs) for (const side of [-1, 1]) leg(g, 50 + side * 11 - 5, { tiptoe, toe: side });
   shape('path', { d: 'M30 72H70L80 120H20Z', fill: tunic }, g);
   for (let k = 0; k < 6; k++) shape('path', { d: `M${20 + k * 10} 118Q${25 + k * 10} 128 ${30 + k * 10} 118Z`, fill: CREAM }, g);
@@ -122,8 +122,8 @@ function elfDrawing(g, { tunic = TUNIC, hat = HAT, load = null, tiptoe = false, 
   if (load === 'basket') sleeve(g, 33, 30, 98, shade(tunic)); else if (load !== 'gifts') sleeve(g, 33, 20, 108, shade(tunic));
   for (const side of [-1, 1]) shape('path', { d: `M${50 + side * 16} 52L${50 + side * 30} 42L${50 + side * 18} 60Z`, fill: SKIN }, g);
   shape('circle', { cx: 50, cy: 54, r: 18, fill: SKIN }, g);
-  for (const side of [-1, 1]) { shape('circle', { cx: 50 + side * 7, cy: 54, r: 2.2, fill: '#3c3238' }, g); shape('circle', { cx: 50 + side * 11, cy: 60, r: 3.4, fill: '#f0a8a0' }, g); }
-  shape('path', { d: 'M45 62Q50 66 55 62', fill: 'none', stroke: '#8a4a3c', 'stroke-width': 1.8, 'stroke-linecap': 'round' }, g);
+  // (its face is a piece of its own where it changes, `elfFace`: the elves a snowball hits)
+  if (face) features(g, 'calm');
   shape('path', { d: 'M30 46Q50 10 78 8Q66 22 70 44Z', fill: hat }, g); rect(g, 29, 40, 42, 9, CREAM, { rx: 4 }); shape('circle', { cx: 79, cy: 9, r: 6, fill: CREAM }, g);
   if (load === 'gifts') {
     for (const [y, w, fill, ribbon] of [[100, 44, '#b5443c', '#e0b04f'], [80, 36, '#4f7d68', CREAM], [62, 26, '#e0b04f', '#b5443c']]) { rect(g, 50 - w / 2, y - 18, w, 20, fill); rect(g, 47, y - 18, 6, 20, ribbon); }
@@ -135,6 +135,58 @@ function elfDrawing(g, { tunic = TUNIC, hat = HAT, load = null, tiptoe = false, 
   }
 }
 export const elf = options => ({ box: [0, 0, 100, 162], draw: g => elfDrawing(g, options) });
+// An elf's eyes, cheeks and mouth, in the elf's own units: as it always looks (`calm`), hit by a snowball (`surprised`:
+// brows up, round eyes, an O of a mouth) and laughing it off (`laugh`: eyes shut in two arcs, the mouth open).
+const INK = '#3c3238', LIP = '#8a4a3c';
+function features(g, mood) {
+  const cheek = mood === 'laugh' ? 3.9 : 3.4, line = (d, stroke, width) => shape('path', { d, fill: 'none', stroke, 'stroke-width': width, 'stroke-linecap': 'round' }, g);
+  for (const side of [-1, 1]) shape('circle', { cx: 50 + side * 11, cy: 60, r: cheek, fill: mood === 'laugh' ? '#ee9c94' : '#f0a8a0' }, g);
+  if (mood === 'surprised') {
+    for (const side of [-1, 1]) { line(`M${50 + side * 4} 47.5Q${50 + side * 7} 45 ${50 + side * 10} 47.5`, LIP, 1.4); shape('circle', { cx: 50 + side * 7, cy: 54, r: 3, fill: INK }, g); shape('circle', { cx: 50 + side * 7 - .9, cy: 53, r: .9, fill: CREAM }, g); }
+    shape('ellipse', { cx: 50, cy: 64.5, rx: 2.6, ry: 3.2, fill: LIP }, g);
+  } else if (mood === 'laugh') {
+    for (const side of [-1, 1]) line(`M${50 + side * 7 - 2.6} 55Q${50 + side * 7} 51.5 ${50 + side * 7 + 2.6} 55`, INK, 1.8);
+    shape('path', { d: 'M44.5 61.5Q50 71 55.5 61.5Z', fill: LIP }, g);
+  } else {
+    for (const side of [-1, 1]) shape('circle', { cx: 50 + side * 7, cy: 54, r: 2.2, fill: INK }, g);
+    line('M45 62Q50 66 55 62', LIP, 1.8);
+  }
+}
+export const elfFace = mood => ({ box: [30, 42, 40, 30], draw: g => features(g, mood) });
+export const SKIN_TONE = SKIN;
+
+// A snowball the visitor throws (docs/VENDING-DESIGN.md §9): a ball of snow cut by hand (its edge in small lumps), a
+// crescent of shade at its lower right and a few lumps on it, as the snowballs by the snow fort in Santa's yard.
+const BALL = '#fbf8f1', BALL_SHADE = '#d9e5ea';
+const lumpy = (cx, cy, r, bumps, seed, depth = .08) => `${path(Array.from({ length: bumps * 3 }, (_, i) => { const a = i / (bumps * 3) * Math.PI * 2, k = 1 + Math.sin(i / 3 * Math.PI * 2 / 1 + seed) * depth * .5 + (noise(seed * 7 + i) - .5) * depth; return [cx + Math.cos(a) * r * k, cy + Math.sin(a) * r * k]; }))}Z`;
+export const SNOWBALL = { box: [0, 0, 64, 64], draw: g => {
+  shape('path', { d: lumpy(32, 32, 26, 11, 3), fill: BALL }, g);
+  shape('path', { d: 'M50 22Q58 38 46 52Q34 60 20 54Q36 54 44 44Q51 34 50 22Z', fill: BALL_SHADE }, g);
+  for (const [x, y, r] of [[22, 22, 4], [34, 16, 3], [40, 30, 2.6]]) shape('path', { d: lumpy(x, y, r, 5, x), fill: '#ffffff' }, g);
+} };
+// The bits it breaks into: three small lumps of snow.
+export const SNOW_BITS = [[12, 12, 8, 6, 1], [12, 12, 6, 5, 4], [12, 12, 7, 4, 9]].map(([cx, cy, r, bumps, seed]) => ({ box: [0, 0, 24, 24], draw: g => {
+  shape('path', { d: lumpy(cx, cy, r, bumps, seed, .2), fill: BALL }, g);
+  shape('path', { d: lumpy(cx + r * .35, cy + r * .35, r * .45, 4, seed + 2, .2), fill: BALL_SHADE }, g);
+} }));
+// What stays on the hat: a little heap of snow, flat underneath.
+export const SNOW_CAP = { box: [0, 0, 44, 24], draw: g => {
+  shape('path', { d: `M3 21Q2 12 10 10Q12 3 21 4Q28 1 33 7Q42 8 41 17Q43 22 38 22Z`, fill: BALL }, g);
+  shape('path', { d: 'M8 20Q20 16 38 19Q36 22 30 22H9Z', fill: BALL_SHADE }, g);
+} };
+// A little speech bubble of paper over an elf's head (the mailbox elf's bubble, north-pole-art.js speechBubble, made
+// small and rounder), what it says cut in red: '!' when hit, '!?' when hit again.
+const BUBBLE_RED = '#b5443c';
+const bang = (g, x) => { shape('path', { d: `M${x - 5} 16H${x + 5}L${x + 2.4} 49H${x - 2.4}Z`, fill: BUBBLE_RED }, g); shape('circle', { cx: x, cy: 61, r: 5.2, fill: BUBBLE_RED }, g); };
+export const bubble = says => ({ box: [0, 0, 110, 100], draw: g => {
+  shape('path', { d: 'M16 8C40 5 72 5 94 8C102 9 105 14 105 22V60C105 68 101 73 93 74H58L36 96 42 74H17C9 73 5 68 5 60V22C5 14 8 9 16 8Z', fill: '#fffaf0' }, g);
+  if (says === '!') bang(g, 55);
+  else {
+    bang(g, 38);
+    shape('path', { d: 'M60 27Q60 16 70 16Q81 16 81 27Q81 35 71 39V47', fill: 'none', stroke: BUBBLE_RED, 'stroke-width': 7.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
+    shape('circle', { cx: 71, cy: 61, r: 5.2, fill: BUBBLE_RED }, g);
+  }
+} });
 // One leg from the hip down (the hip at 5, 0), for an elf that walks.
 export const LEG = { box: [-6, -2, 30, 46], draw: g => leg(shape('g', { transform: `translate(0 ${-118})` }, g), 0, { toe: 1 }) };
 // An arm from the shoulder (at 0, 0) hanging down, in the elf's own tunic, the hand holding `thing`: a cup of cocoa, a
