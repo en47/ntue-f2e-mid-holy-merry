@@ -30,7 +30,7 @@ export function mountTimingPanel() {
     if (stuck.length) lines.push(`卡住：${stuck.slice(0, 8).map(stall => `${seconds(stall.gap)}s@${seconds(stall.at - t0)}`).join(' ')}`);
     const files = performance.getEntriesByType('resource').filter(after);
     const downloaded = files.reduce((sum, file) => sum + (file.transferSize || 0), 0);
-    lines.push(`檔案 ${files.length} 個，下載 ${(downloaded / 1e6).toFixed(2)} MB（SW＝經 Service Worker，量不到大小）`);
+    lines.push(`檔案 ${files.length} 個，下載 ${(downloaded / 1e6).toFixed(2)} MB（SW 是經 Service Worker 轉手、量不到大小）`);
     for (const file of [...files].sort((a, b) => b.duration - a.duration).slice(0, 8)) {
       const size = file.transferSize || file.encodedBodySize || 0, how = file.transferSize > 0 ? '下載' : file.workerStart > 0 ? 'SW' : '快取';
       lines.push(`${seconds(file.responseEnd - t0).padStart(5)} ${short(file.name).padEnd(26)} ${String(Math.round(size / 1024)).padStart(5)}KB ${seconds(file.duration)}s ${how}`);
