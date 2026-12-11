@@ -9,6 +9,7 @@ import { createElfAnimation } from './elf-animation.js';
 import { mountElfInteraction } from './elf-interaction.js';
 import { mountWishInteraction } from './wish-interaction.js';
 import { createWishPicker } from './wish-picking.js';
+import { phoneModels } from './phone-models.js';
 
 const mounted = new WeakMap();
 function disposeObject(root) {
@@ -167,7 +168,7 @@ export function mountWishScene(root) {
   }
   async function load(id) {
     try {
-      const file = `wish-${id}-web.glb`;
+      const file = `wish-${id}-${phoneModels() ? 'phone' : 'web'}.glb`;
       // (the path is a variable so the bundler leaves it alone: the file is fetched as it is, not every model copied in)
       const path = `../../assets/models/${file}`, gltf = await loader.loadAsync(new URL(path, import.meta.url).href);
       if (destroyed) { disposeObject(gltf.scene); return; }

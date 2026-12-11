@@ -5,12 +5,14 @@ import { RoomEnvironment } from '../../vendor/three/examples/jsm/environments/Ro
 import { fitViewHeight, gestureIntent, returnAngle, wrapAngle } from './character-motion.js';
 import { sliceSantaDance, createReindeerDance, softenSantaLoop } from './character-animation.js';
 import { createHeadTracker } from './santa-head.js';
+import { HOME_BOUNDS } from '../data/home-bounds.js';
+import { phoneModels } from './phone-models.js';
 
 const instances = new WeakMap();
 const PITCH = .075;
 const MODELS = [
-  { id: 'santa', label: '聖誕老人', src: new URL('../../assets/models/santa-dance-web.glb', import.meta.url).href, height: 2.15, speed: 1 },
-  { id: 'reindeer', label: '麋鹿', src: new URL('../../assets/models/reindeer-web.glb', import.meta.url).href, height: 2.05, speed: 1, headTracking: { neckBone: 'tripoHead_1', headBone: 'tripoHead_2', maxYaw: .34, maxPitch: .12, unanimated: true } },
+  { id: 'santa', label: '聖誕老人', src: phoneModels() ? new URL('../../assets/models/santa-dance-phone.glb', import.meta.url).href : new URL('../../assets/models/santa-dance-web.glb', import.meta.url).href, height: 2.15, speed: 1 },
+  { id: 'reindeer', label: '麋鹿', src: phoneModels() ? new URL('../../assets/models/reindeer-phone.glb', import.meta.url).href : new URL('../../assets/models/reindeer-web.glb', import.meta.url).href, height: 2.05, speed: 1, headTracking: { neckBone: 'tripoHead_1', headBone: 'tripoHead_2', maxYaw: .34, maxPitch: .12, unanimated: true } },
 ];
 
 export function disposeModel(model) {
@@ -223,7 +225,9 @@ export function mountCharacters(root) {
         view.action = view.mixer.clipAction(view.clip);
         view.action.setLoop(THREE.LoopRepeat, Infinity).play();
       }
-      const bounds = await animationBounds(view.model, view.mixer, view.clip, () => disposed);
+      // 整段舞蹈的外框事先算好（scripts/build-home-bounds.mjs）；逐姿勢重算在手機上要好幾秒，只留給沒有資料的模型。
+      const known = HOME_BOUNDS[view.id];
+      const bounds = known ? new THREE.Box3(new THREE.Vector3(...known.min), new THREE.Vector3(...known.max)) : await animationBounds(view.model, view.mixer, view.clip, () => disposed);
       if (disposed) return;
       if (!bounds || bounds.isEmpty()) throw new Error('Empty model');
       if (view.id === 'santa') view.loop = softenSantaLoop(view.mixer, view.action, view.clip);
@@ -238,7 +242,7 @@ export function mountCharacters(root) {
       view.radius = Math.hypot(size.x / 2, size.z / 2) * scale;
       view.model.traverse(node => { if (node.isMesh) { node.castShadow = true; if (node.isSkinnedMesh) node.frustumCulled = false; } });
       view.head = createHeadTracker(view.model, view.slot, { onMove: requestFrame, ...view.headTracking });
-      view.ready = true;
+      view.ready = true; globalThis.performance?.mark?.(`hm:${view.label}登場`);
       view.slot.dataset.state = 'ready'; view.slot.setAttribute('aria-busy', 'false');
       view.slot.dataset.clip = view.clip?.name ?? 'whole-model-sway';
       view.fallback.hidden = true;

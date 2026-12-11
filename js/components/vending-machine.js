@@ -134,7 +134,7 @@ export function mountMachine(stage, { world, place, onState = () => {}, sound = 
   const halos = marquee.map((_, i) => { const node = element('span', 'machine-bulb', stage); node.setAttribute('aria-hidden', 'true'); node.style.setProperty('--delay', `${(-i * .73).toFixed(2)}s`); node.style.setProperty('--k', i); return node; });
   const nameOf = () => ITEMS.find(({ id }) => id === chosen)?.name ?? '';
   function set(value, note = '') {
-    state = value; stage.dataset.state = state;
+    state = value; stage.dataset.state = state; globalThis.performance?.mark?.(`hm:販賣機 ${state}`);
     for (const hit of hits.values()) hit.disabled = !['idle', 'chosen', 'ready'].includes(state);
     tray.disabled = state !== 'ready'; tray.setAttribute('aria-label', VENDING.tray(nameOf()));
     handle.setAttribute('aria-disabled', String(!['idle', 'chosen', 'pulling'].includes(state)));

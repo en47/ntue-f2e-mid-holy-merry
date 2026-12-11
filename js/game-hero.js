@@ -1,6 +1,7 @@
 import { mountGameScene } from './components/game-scene.js';
 import { mountHeroSigns } from './components/game-hero-signs.js';
 import { createHeadTracker } from './components/santa-head.js';
+import { phoneModels } from './components/phone-models.js';
 
 // Mounted by the React page (src/pages) when its route opens, unmounted when it closes (docs/REACT-SHELL.md): what the
 // page used to release on `pagehide` is released by the returned function, and its listeners on the window and the
@@ -115,7 +116,7 @@ export function mount() {
       light.position.set(-3, 6, 4); scene.add(light);
       const fill = new THREE.DirectionalLight(0xe2f0ff, .8);
       fill.position.set(4, 3, -2); scene.add(fill);
-      const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(new URL('../assets/models/santa-new.glb', import.meta.url).href);
+      const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(phoneModels() ? new URL('../assets/models/santa-new-phone.glb', import.meta.url).href : new URL('../assets/models/santa-new.glb', import.meta.url).href);
       if (run !== generation) { disposeModel(gltf.scene); return; }
       model = gltf.scene;
       const bounds = new THREE.Box3().setFromObject(model);

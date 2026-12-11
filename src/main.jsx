@@ -17,6 +17,10 @@ addEventListener('vite:preloadError', event => {
   event.preventDefault(); location.reload();
 });
 registerApp();
+// ?timing: the load timing panel (js/components/timing-panel.js), fetched only when someone asks for it.
+let timing = false;
+try { timing = /[?&]timing(=|&|$)/.test(location.search) || sessionStorage.getItem('holy-merry:timing') === '1'; } catch (error) { /* no panel */ }
+if (timing) import('../js/components/timing-panel.js').then(panel => { if (panel.timingWanted()) panel.mountTimingPanel(); });
 const queries = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, retry: 1, refetchOnWindowFocus: false } } });
 createRoot(document.querySelector('#root')).render(
   <Provider store={store}>

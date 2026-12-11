@@ -155,12 +155,14 @@ export function mount({ studio } = {}) {
   async function start() {
     const mine = ++run;
     sound = createSound();
-    workshop = studio(shop.querySelector('.shop-work'), { sound, onBack: leaveShop });
+    workshop = studio(shop.querySelector('.shop-work'), { sound, onBack: leaveShop }); globalThis.performance?.mark?.('hm:畫室建好');
     if (document.documentElement.classList.contains('is-loading')) listen(window, 'site-loader:done', warm, { once: true }); else warm();
     await breath(); if (mine !== run) return;
     try { world = mountScene(page.querySelector('.vending-scene'), page.querySelector('.market-front')); } catch (error) { console.error('The market could not be drawn', error); stage.dataset.state = 'failed'; offer(); return; }
+    globalThis.performance?.mark?.('hm:街景建好');
     await breath(); if (mine !== run) return;
     advent = mountAdvent(page.querySelector('#advent-stand'), { world, sound, onLift: near => { if (near) page.dataset.view = 'advent'; else delete page.dataset.view; } });
+    globalThis.performance?.mark?.('hm:降臨曆建好');
     await breath(); if (mine !== run) return;
     // What the machine is doing, read out: a pick, the delivery setting off, the thing on the stage; or why the lever did not go.
     machine = mountMachine(stage, { world, place: MACHINE, sound, onState: (state, id, note) => {
@@ -169,7 +171,7 @@ export function mount({ studio } = {}) {
       if (words) status.textContent = typeof words === 'function' ? words(nameOf(id)) : words;
       if (state === 'failed') offer();
     } });
-    watchMachine();
+    watchMachine(); globalThis.performance?.mark?.('hm:販賣機建好');
     // A phone held upright drags the view between the machine and the house (vending-scene.js); not while at either, or
     // in the workshop.
     world.draggable = () => !atMachine && shop.hidden && page.dataset.view !== 'advent';

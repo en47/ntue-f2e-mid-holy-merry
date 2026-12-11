@@ -39,3 +39,46 @@ PROFILE=vending node scripts/check-load-speed.mjs vending               # 印出
 - 原因：`/js/site-loader.js` 是打包外的傳統 script，網址沒有版本號，Firebase 預設快取 1 小時；手機留著上一次部署、還沒有換頁 Loading（`window.holyLoader`）的舊版，所以換頁時什麼都不蓋。頁面網址（`/`、`/santa`…）的 HTML 也是快取 1 小時，部署後可能拿舊 HTML 去要已經不存在的檔案。
 - 修正：`vite.config.js` 打包時在 `site-loader.js` 後面加這次建置的 `?v=`；`firebase.final.json` 讓沒有副檔名的頁面網址一律 `no-cache`（`/_app/` 維持長期快取）；`src/main.jsx` 遇到舊分頁要不到新檔案（`vite:preloadError`）時重新整理一次。
 - 同時修：從 Wish 換頁時信下雪地塗鴉的 ResizeObserver 在頁面拔掉後還量一次，丟出 `offsetTop` 錯誤（`snow-doodle.js` 先看房間還在不在）。
+
+## 2026-12-11 iPhone 實測慢很多：Home 外框、手機輕量模型、?timing 計時表
+
+使用者 12/11 用 iPhone 無痕模式錄影（第一次來、沒有快取）：Home 約 11 秒、Santa 約 13 秒、Market 約 18 秒才離開 Loading。
+電腦模擬（`scripts/check-load-speed.mjs`，CPU 慢 4 倍、4G）只要 2.6～4.2 秒；CPU 調到慢 12 倍時 Home 和手機相近，
+Santa、Market 仍比手機快很多，表示這兩頁多出來的時間在顯示卡那一側（貼圖送進 3D、畫第一格），電腦上模擬不出來。
+
+### 已做
+
+1. **Home 角色外框事先算好**：原本開頁前把兩個角色整段舞蹈取 41 個姿勢、每個頂點重算一次，量最大外框（模擬手機 1.2 秒）。
+   外框只跟模型與舞步有關，改由 `scripts/build-home-bounds.mjs` 算好寫進 `js/data/home-bounds.js`；換模型或舞步後重跑，
+   `tests/home-motion.test.mjs` 會比對檔案是否過期。畫面完全不變（手機、電腦截圖比對過）。
+   模擬手機：Loading 3.3 → 2.3 秒；CPU 慢 12 倍：9.8 → 5.2 秒。
+2. **手機輕量模型**：`scripts/build-phone-models.mjs` 用和網頁版同一條做法、只把貼圖縮小，產生 `*-phone.glb`（雜湊記在同名 `.json`）。
+   手機（直拿 700px 以下，或橫拿高度 500px 以下的觸控螢幕，`js/components/phone-models.js`）在 Home、Game、Wish、Santa 改讀輕量版：
+
+   | 模型 | 網頁版 | 手機版 |
+   | --- | --- | --- |
+   | 麋鹿 | 1.69 MB | 0.94 MB |
+   | 跳舞聖誕老人 | 1.56 MB | 0.98 MB |
+   | Game 聖誕老人 | 1.17 MB | 0.73 MB |
+   | 聖誕樹 | 2.25 MB | 1.92 MB |
+   | Wish 小精靈 | 1.22 MB | 0.85 MB |
+
+   使用者看過手機上的前後對照圖後同意更換。
+3. **Santa 的麋鹿在手機上開頁後才載入**：牠站在手機第一個畫面的邊上，原本有時會讓整個村莊多等一個模型。
+
+### ?timing 計時表
+
+網址加上 `?timing`（例如 `https://holymerry-final.web.app/?timing`），左上角出現計時表，同一個分頁之後換頁都留著；`?timing=off` 關掉。
+每次換頁從 Loading 蓋上開始計時，列出：
+
+- 各步驟：Home 角色登場；Santa 煙、紙板、第一格開始畫／畫完、麋鹿、屋內聖誕老人；Market 畫室、街景、降臨曆、販賣機建好與狀態；
+  Loading 結束（若是等到 12 秒上限才放行會註明）。標記寫法是 `performance.mark('hm:…')`，沒有開計時表時不顯示、幾乎不花時間。
+- 卡住：畫面卡住超過 0.25 秒的時間點與長度（iPhone 沒有 longtask 可量，用計時器延遲量）。
+- 檔案：總下載量，以及最花時間的 8 個檔案（大小、花多久、下載或快取）。
+
+量第一次來的速度要用無痕／私密分頁，否則檔案都已在快取裡。
+
+### 待查
+
+- Santa、Market 在 iPhone 上慢在哪一步：等使用者用計時表在手機上量。
+- 第一次來訪時 Service Worker 會在背景預先下載全站程式（約 4 MB 未壓縮），可能和下一頁搶網路；計時表的檔案清單可以看出影響。

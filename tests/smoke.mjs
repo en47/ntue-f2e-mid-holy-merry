@@ -156,7 +156,7 @@ await test('Firebase 模擬器：只有本機主機名稱啟用，且一定換�
 });
 await test('Wish 壓縮模型：網頁載入壓縮檔、雜湊正確、原始 GLB 保留', async () => {
   const scene = await fs.readFile(path.join(project, 'js/components/wish-scene.js'), 'utf8');
-  assert.ok(scene.includes('`wish-${id}-web.glb`') && scene.includes('setMeshoptDecoder'));
+  assert.ok(scene.includes("`wish-${id}-${phoneModels() ? 'phone' : 'web'}.glb`") && scene.includes('setMeshoptDecoder'));
   for (const [name, limit] of [['wish-tree-web', 3e6], ['wish-elf-web', 2e6]]) {
     const bytes = await fs.readFile(path.join(project, `assets/models/${name}.glb`)), meta = JSON.parse(await fs.readFile(path.join(project, `assets/models/${name}.json`), 'utf8'));
     assert.equal(createHash('sha256').update(bytes).digest('hex'), meta.sha256); assert.ok(bytes.length < limit, name);
@@ -164,6 +164,16 @@ await test('Wish 壓縮模型：網頁載入壓縮檔、雜湊正確、原始 GL
   for (const name of ['wish-tree', 'wish-elf-original']) await fs.access(path.join(project, `assets/models/${name}.glb`));
   const elf = await fs.readFile(path.join(project, 'assets/models/wish-elf-web.glb')), data = JSON.parse(elf.toString('utf8', 20, 20 + elf.readUInt32LE(12)).trim());
   assert.equal(data.skins[0].joints.length, 65); assert.equal(data.animations.length, 1);
+});
+await test('手機輕量模型：雜湊正確、比網頁版小、四頁在手機上改讀', async () => {
+  for (const [phone, web] of [['reindeer-phone', 'reindeer-web'], ['santa-dance-phone', 'santa-dance-web'], ['santa-new-phone', 'santa-new'], ['wish-tree-phone', 'wish-tree-web'], ['wish-elf-phone', 'wish-elf-web']]) {
+    const bytes = await fs.readFile(path.join(project, `assets/models/${phone}.glb`)), meta = JSON.parse(await fs.readFile(path.join(project, `assets/models/${phone}.json`), 'utf8')), full = await fs.stat(path.join(project, `assets/models/${web}.glb`));
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), meta.sha256, phone); assert.ok(bytes.length < full.size * .9, `${phone} lighter than ${web}`);
+  }
+  const read = file => fs.readFile(path.join(project, file), 'utf8');
+  const [home, game, wish, cabin] = await Promise.all(['js/components/characters-scene.js', 'js/game-hero.js', 'js/components/wish-scene.js', 'js/components/cabin-scene.js'].map(read));
+  assert.ok(home.includes('santa-dance-phone.glb') && home.includes('reindeer-phone.glb') && game.includes('santa-new-phone.glb') && wish.includes("phoneModels() ? 'phone' : 'web'") && cabin.includes('reindeer-phone.glb'));
+  assert.ok(home.includes('HOME_BOUNDS[view.id]'), 'Home reads its dance bounds instead of measuring every pose on load');
 });
 await test('Santa 小屋：壓縮坐姿模型、封閉紙雕小屋與聖誕村、屋外環視與走進屋內 360°、排隊 Loading 跟著真實進度', async () => {
   const gltf = async name => { const glb = await fs.readFile(path.join(project, `assets/models/${name}.glb`)); return { bytes: glb, data: JSON.parse(glb.toString('utf8', 20, 20 + glb.readUInt32LE(12)).trim()) }; };

@@ -10,6 +10,7 @@ import { BALLOONS, COASTER, CAROUSEL, FLOATS, LIFT, LIGHTHOUSE, POND, PROPS, RIG
 import { PLACES, itemFor } from './cabin-wardrobe.js';
 import { PIECES, cutBoard, cutSet, outfitBoard } from './cabin-paint.js';
 import { createHeadTracker } from './santa-head.js';
+import { phoneModels } from './phone-models.js';
 
 // Head turns stay small and are shared with the neck: larger angles crease the beard (see docs/SANTA-CABIN.md).
 const HEAD = { maxYaw: .24, maxPitch: .1 };
@@ -188,7 +189,9 @@ export async function mountCabin(stage, { onProgress = () => {}, onView = () => 
   for (const board of [...BOARDS, ...WORLD]) (board.decor ? decor : indoor(board) || WORLD.includes(board) && !seen(board) ? after : first).push(board);
   let furnished = null;
   function furnish() { furnished ??= Promise.all(decor.map(board => addBoard(board).catch(error => console.error('Decoration failed', board.id, error)))).then(() => redraw()); return furnished; }
-  const reindeerFirst = flying || inSight(sweep, REINDEER.x, REINDEER.z, 1.4);
+  // On a phone he comes just after the page opens even when the first view catches him: he stands at its edge, and
+  // waiting for him kept the whole village behind the Loading screen.
+  const reindeerFirst = flying || !phoneModels() && inSight(sweep, REINDEER.x, REINDEER.z, 1.4);
   let painted = 0, reindeerShare = reindeerFirst ? 0 : 1;
   const report = () => onProgress(Math.min(1, painted / (first.length + 1) * .6 + reindeerShare * .4));
   // Sheets by id, so a game can redraw one (the snowman's hat, the hay in the loft) and a tap can wiggle one.
@@ -535,15 +538,17 @@ export async function mountCabin(stage, { onProgress = () => {}, onView = () => 
   const loadSanta = () => loader.loadAsync(new URL('../../assets/models/santa-seated-web.glb', import.meta.url).href)
     .then(gltf => {
       if (disposed) { free(gltf.scene); return false; }
+      globalThis.performance?.mark?.('hm:屋內聖誕老人到了');
       santaModel = gltf.scene; chair.add(fitModel(santaModel, 1));
       spine = santaModel.getObjectByName('mixamorigSpine2'); spineRest = spine?.quaternion.clone();
       tracker = createHeadTracker(santaModel, stage, { ...HEAD, unanimated: true, onMove: () => wake() });
       redraw(); return true;
     }).catch(error => { console.error('Seated Santa failed to load', error); return false; });
   // The reindeer from the Home page waits outside; most visitors already have this file cached.
-  const loadReindeer = () => loader.loadAsync(new URL('../../assets/models/reindeer-web.glb', import.meta.url).href, event => { if (event.total && reindeerFirst) { reindeerShare = event.loaded / event.total; report(); } })
+  const loadReindeer = () => loader.loadAsync((phoneModels() ? new URL('../../assets/models/reindeer-phone.glb', import.meta.url) : new URL('../../assets/models/reindeer-web.glb', import.meta.url)).href, event => { if (event.total && reindeerFirst) { reindeerShare = event.loaded / event.total; report(); } })
     .then(gltf => {
       if (disposed) { free(gltf.scene); return false; }
+      globalThis.performance?.mark?.('hm:麋鹿到了');
       const holder = fitModel(gltf.scene, REINDEER.height); holder.position.set(REINDEER.x, GROUND, REINDEER.z); holder.rotation.y = REINDEER.turn; world.add(holder); reindeerShadow = shadow(REINDEER.x, REINDEER.z, 1.2, .6, 1);
       reindeerHolder = holder; reindeerScale = holder.scale.x; gltf.scene.traverse(node => { if (node.isBone && /Head_0$/.test(node.name)) reindeerHead = node; if (node.isBone && /Head_3$/.test(node.name)) reindeerSkull = node; }); reindeerRest = reindeerHead?.quaternion.clone();
       if (ready) redraw();
@@ -553,6 +558,8 @@ export async function mountCabin(stage, { onProgress = () => {}, onView = () => 
     .finally(() => { reindeerShare = 1; report(); });
 
   const reindeer = reindeerFirst ? loadReindeer() : null;
+  Promise.all(boards).then(() => globalThis.performance?.mark?.(`hm:紙板 ${first.length} 張畫好`), () => {});
+  smokeReady.then(() => globalThis.performance?.mark?.('hm:煙畫好'), () => {});
   await Promise.all([Promise.all(boards), smokeReady, reindeer]);
   // The snowman's wardrobe: a small sheet for each place, laid just in front of him so it moves, turns and bows with him.
   // Each accessory is cut the first time it is worn and kept, so trying it on again is instant.
@@ -1235,7 +1242,7 @@ export async function mountCabin(stage, { onProgress = () => {}, onView = () => 
   if (flying) {
     perched = true; eye.set(...ARRIVAL.eye); goalEye.copy(eye); heading = goalHeading = ARRIVAL.heading; pitch = goalPitch = ARRIVAL.pitch; fov = goalFov = ARRIVAL.fov;
   }
-  pose(); tracker?.update(0); draw();
+  globalThis.performance?.mark?.('hm:第一格開始畫'); pose(); tracker?.update(0); draw(); globalThis.performance?.mark?.('hm:第一格畫完');
   resize = new ResizeObserver(() => { frameView(); wake(); if (motion.matches || frame === undefined) draw(); });
   visible = new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; if (inView && !motion.matches) start(); else stop(); });
   resize.observe(stage); visible.observe(stage);

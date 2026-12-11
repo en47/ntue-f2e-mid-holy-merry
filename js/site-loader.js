@@ -65,6 +65,8 @@
     loader.innerHTML = snow + '<div class="loader-stage">' + (scenes[page] || scenes.home) + '</div>';
     root.classList.add('is-loading');
     document.body.prepend(loader);
+    // Time marks for the ?timing panel (js/components/timing-panel.js); harmless when nobody reads them.
+    try { performance.mark('hm:cover:' + page); } catch (error) { /* Old browsers: no marks. */ }
 
     var seen = false;
     try { seen = sessionStorage.getItem('holy-merry:loader:' + page) === '1'; sessionStorage.setItem('holy-merry:loader:' + page, '1'); } catch (error) { /* A convenience only. */ }
@@ -90,6 +92,7 @@
     }
     function finish() {
       if (done) return; done = true; clearTimeout(timer); current = null;
+      try { performance.mark(Date.now() - started >= MAX_WAIT ? 'hm:Loading 結束（等到 12 秒上限）' : 'hm:Loading 結束'); } catch (error) { /* Old browsers: no marks. */ }
       root.classList.remove('is-loading');
       window.dispatchEvent(new Event('site-loader:done'));
       loader.classList.add('is-done');
