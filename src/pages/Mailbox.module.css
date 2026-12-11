@@ -62,10 +62,11 @@
 .room { --counter: 15%; position: relative; isolation: isolate; height: clamp(620px, calc(100svh - var(--tabbar, 0px) - 108px), 980px); overflow: hidden; overflow: clip; container-type: size; }
 .room > .wall, .room > .bulbs { position: absolute; inset: 0; z-index: -2; }
 .wall :global(img), .bulbs :global(img), .counter > .fill :global(img), .cork > .fill :global(img), .plate > .fill :global(img) { width: 100%; height: 100%; }
-.room .board { top: clamp(1.6rem, 6cqh, 3rem); z-index: 2; width: min(clamp(13rem, 40cqh, 22rem), 70%); aspect-ratio: 500 / 220; }
-.room .board::before, .room .board::after { top: -3rem; height: 3.6rem; width: 2px; background: #6b4a33; }
+/* (the sign hangs just above the cabinet's name plate: --sign-top is set by the page from where the plate is; never higher
+   than its place at the room's top) and its strings run up to the ceiling however far down it hangs */
+.room .board { --at: max(clamp(1.6rem, 6cqh, 3rem), var(--sign-top, 0px)); top: var(--at); z-index: 2; width: min(clamp(13rem, 40cqh, 22rem), 70%); aspect-ratio: 500 / 220; }
+.room .board::before, .room .board::after { top: calc(-1 * var(--at) - 1rem); height: calc(var(--at) + 1rem); width: 2px; background: #6b4a33; }
 .room .board::before { left: 20%; } .room .board::after { right: 20%; }
-.room .board::before, .room .board::after { height: 3rem; }
 /* 木牌和市集招牌同一塊紙板（室內版：不積雪，頂端銅環掛繩、右下插一封信），畫得比木牌本身大一圈：照 POST_SIGN_VIEW 往外放 */
 .room .signPaper { inset: -10.9% -8% -21% -8%; }
 .room .signPaper :global(img) { width: 100%; height: 100%; }
@@ -136,7 +137,7 @@
   /* (a phone: the room is as tall as what it holds, so it is no size container) */
   .room { container-type: normal; height: auto; min-height: calc(100svh - var(--tabbar, 0px) - 90px); padding: 12.2rem 1rem 0; display: grid; align-content: start; gap: 1.6rem; }
   .window, .elf, .pad { display: none; }
-  .room .board { top: 2.4rem; }
+  .room .board { --at: 2.4rem; top: var(--at); }
   .cabinet { position: relative; left: auto; bottom: auto; translate: none; width: 100%; margin-top: 2.6rem; padding: 1.4rem .8rem .8rem; }
   .slots { max-height: 21rem; }
   .cell { aspect-ratio: 120 / 84; }

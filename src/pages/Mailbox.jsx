@@ -74,9 +74,24 @@ async function postcard(wish) {
   return { file: new File([blob], `santa-reply-${short(wish.createdAt).replace('/', '-')}.png`, { type: 'image/png' }), url: canvas.toDataURL('image/png') };
 }
 
+const SIGN_GAP = 36;
 function Room({ letters, opened, board, onOpen }) {
   const [narrow] = useState(phone), [talk, setTalk] = useState(null), [waving, setWaving] = useState(false), [flight, setFlight] = useState(null), [landed, setLanded] = useState(null);
   const sound = useRef(null), room = useRef(null), glass = useRef(null), cells = useRef(new Map()), said = useRef(0), quiet = useRef(null);
+  const sign = useRef(null), shelf = useRef(null), plate = useRef(null);
+  // The hanging sign comes down to just above the cabinet's name plate (SIGN_GAP between them), wherever the plate is: on a
+  // tall screen the room's top is far above it, and more letters make the cabinet taller (docs/MAILBOX.md). Never higher
+  // than the room's CSS puts it; a phone stacks them and keeps its own.
+  useLayoutEffect(() => {
+    if (narrow || !room.current || !sign.current || !plate.current) return undefined;
+    const place = () => {
+      const top = plate.current.getBoundingClientRect().top - room.current.getBoundingClientRect().top;
+      room.current.style.setProperty('--sign-top', `${Math.round(top - SIGN_GAP - sign.current.offsetHeight)}px`);
+    };
+    place();
+    const watch = new ResizeObserver(place); watch.observe(room.current); watch.observe(shelf.current);
+    return () => watch.disconnect();
+  }, [narrow]);
   useEffect(() => () => { sound.current?.destroy(); clearTimeout(quiet.current); }, []);
   const columns = narrow ? 3 : 6, count = letters?.length ?? 0;
   const slots = Array.from({ length: Math.max(narrow ? 6 : 18, Math.ceil(count / columns) * columns) }, (_, i) => letters?.[i] ?? null);
@@ -109,13 +124,13 @@ function Room({ letters, opened, board, onOpen }) {
         </div>
         <PaperArt box="0 0 300 384" draw={postWindowFrame} paper={SOFT} className={styles.fill} />
       </div>
-      <div className={styles.board}>
+      <div className={styles.board} ref={sign}>
         <PaperArt box={POST_SIGN_VIEW.join(' ')} draw={postSign} paper={BOARD} className={styles.signPaper} />
         <h1 className={styles.title} lang="en" ref={node => { if (node && !node.querySelector('.title-art')) { node.textContent = 'My Mailbox'; mountTitleArt(node, 'my-mailbox'); } }} />
       </div>
-      <div className={styles.cabinet}>
+      <div className={styles.cabinet} ref={shelf}>
         <PaperArt box="0 0 600 400" draw={cabinetBody} paper={SOFT} fit="none" className={styles.fill} />
-        <div className={styles.plate} aria-hidden="true"><PaperArt box="0 0 360 64" draw={namePlate} paper={SOFT} fit="none" className={styles.fill} /><span className={styles.plateText} lang="en">NORTH POLE POST</span></div>
+        <div className={styles.plate} aria-hidden="true" ref={plate}><PaperArt box="0 0 360 64" draw={namePlate} paper={SOFT} fit="none" className={styles.fill} /><span className={styles.plateText} lang="en">NORTH POLE POST</span></div>
         <ul className={styles.slots} aria-label="我的信" style={{ '--columns': columns }}>
           {slots.map((wish, i) => (
             <li key={wish?.id ?? `empty${i}`} className={`${styles.cell} ${wish ? '' : styles.vacant}`} ref={node => { if (wish && node) cells.current.set(wish.id, node); }}>
