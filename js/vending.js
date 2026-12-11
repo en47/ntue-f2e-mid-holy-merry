@@ -161,9 +161,15 @@ export function mount({ studio } = {}) {
     try { world = mountScene(page.querySelector('.vending-scene'), page.querySelector('.market-front')); } catch (error) { console.error('The market could not be drawn', error); stage.dataset.state = 'failed'; offer(); return; }
     globalThis.performance?.mark?.('hm:街景建好');
     await breath(); if (mine !== run) return;
-    advent = mountAdvent(page.querySelector('#advent-stand'), { world, sound, onLift: near => { if (near) page.dataset.view = 'advent'; else delete page.dataset.view; } });
-    globalThis.performance?.mark?.('hm:降臨曆建好');
-    await breath(); if (mine !== run) return;
+    const putUpAdvent = () => {
+      if (mine !== run || advent) return;
+      advent = mountAdvent(page.querySelector('#advent-stand'), { world, sound, onLift: near => { if (near) page.dataset.view = 'advent'; else delete page.dataset.view; } });
+      globalThis.performance?.mark?.('hm:降臨曆建好');
+    };
+    // On a phone held upright the Advent House is the second stop, out of sight at first: it is put up once the page has
+    // opened, so its paper does not hold up the machine and the loader (docs/LOAD-SPEED.md).
+    if (world.stops > 1 && document.documentElement.classList.contains('is-loading')) listen(window, 'site-loader:done', () => setTimeout(putUpAdvent, 300), { once: true });
+    else { putUpAdvent(); await breath(); if (mine !== run) return; }
     // What the machine is doing, read out: a pick, the delivery setting off, the thing on the stage; or why the lever did not go.
     machine = mountMachine(stage, { world, place: MACHINE, sound, onState: (state, id, note) => {
       if (state === 'running' && id) prepareSheet(id);
