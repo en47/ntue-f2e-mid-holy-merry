@@ -74,7 +74,7 @@ async function postcard(wish) {
   return { file: new File([blob], `santa-reply-${short(wish.createdAt).replace('/', '-')}.png`, { type: 'image/png' }), url: canvas.toDataURL('image/png') };
 }
 
-const SIGN_GAP = 36;
+const SIGN_GAP = 64;
 function Room({ letters, opened, board, onOpen }) {
   const [narrow] = useState(phone), [talk, setTalk] = useState(null), [waving, setWaving] = useState(false), [flight, setFlight] = useState(null), [landed, setLanded] = useState(null);
   const sound = useRef(null), room = useRef(null), glass = useRef(null), cells = useRef(new Map()), said = useRef(0), quiet = useRef(null);
