@@ -62,7 +62,8 @@ export function useSignIn() {
   const signOut = useMutation({ mutationFn: async () => (await accountApi()).signOut(), onSuccess: refresh });
   return {
     notice, busy: signIn.isPending || switchTo.isPending || signOut.isPending, dismiss: () => setNotice(null),
-    text: notice && (notice.kind === 'conflict' ? NOTICES.conflict(notice.unsaved) : NOTICES[notice.kind]),
+    // (a failure carries Firebase's code, e.g. auth/network-request-failed, so a screenshot says what went wrong)
+    text: notice && (notice.kind === 'conflict' ? NOTICES.conflict(notice.unsaved) : notice.code ? `${NOTICES[notice.kind]}（${notice.code}）` : NOTICES[notice.kind]),
     confirmLabel: notice && { conflict: '切換到這個帳號', signOut: '登出' }[notice.kind],
     async start() {
       setNotice(null);
@@ -71,7 +72,7 @@ export function useSignIn() {
         if (result.blocked) setNotice({ kind: 'blocked' });
         else if (result.popupBlocked) setNotice({ kind: 'popupBlocked' });
         else if (result.conflict) setNotice({ kind: 'conflict', unsaved: result.unsaved, credential: result.credential });
-      } catch { setNotice({ kind: 'failed' }); }
+      } catch (error) { setNotice({ kind: 'failed', code: error?.code ?? error?.name ?? '' }); }
     },
     askSignOut: () => setNotice({ kind: 'signOut' }),
     async confirm() {
