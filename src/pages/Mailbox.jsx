@@ -236,7 +236,7 @@ function Pass({ who, avatar, session }) {
       <div className={styles.passText}>
         <p className={styles.passKind} lang="en">NORTH POLE PASS</p>
         <p className={styles.passName} id="pass-name">{google ? who.name || '朋友' : '訪客'}</p>
-        <p className={styles.passNote}>{google ? '你的信和聖誕老人的回信都保存在帳號裡，換手機登入也看得到。' : '用 Google 登入，信就會保存在帳號裡，換手機也看得到。我們不保存你的 email。'}</p>
+        <p className={styles.passNote}>{google ? '你的信和聖誕老人的回信都保存在帳號裡，換裝置也能看到。' : 'Google 登入後，信就會保存在你的帳號裡，換裝置也能看到。'}</p>
         {!google && <button type="button" className={styles.go} disabled={session.busy} onClick={session.start}>{session.busy ? '登入中……' : '用 Google 登入'}</button>}
       </div>
       {google && <span className={styles.stamp}><PaperArt box="0 0 120 120" draw={MARKS.pass} className={styles.fill} /><span className={styles.stampText}>已登記</span></span>}

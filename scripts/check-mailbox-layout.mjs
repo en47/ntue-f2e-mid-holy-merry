@@ -1,6 +1,6 @@
 // 信箱頁版面檢查（2026-12-11 使用者：「版面配置也要反覆檢查」）：在電腦、平板、手機的十幾種尺寸，各用沒有信、3 封、
 // 20 封打開 /mailbox，量吊牌、拱窗、信格櫃、佈告板、小精靈、櫃檯等區塊有沒有互相重疊、超出畫面，通行證的字有沒有
-// 擠出來，信格至少看得到兩排，按服務鈴後小精靈的對話框沒有蓋到佈告板、信格櫃、吊牌。截圖存到 --shots 指定的資料夾（不給就不存）。
+// 擠出來、佈告板上的東西有沒有跑出框，信格至少看得到兩排，按服務鈴後小精靈的對話框沒有蓋到佈告板、信格櫃、吊牌。截圖存到 --shots 指定的資料夾（不給就不存）。
 // 先開 Firebase 模擬器與 npm run dev；node scripts/check-mailbox-layout.mjs [網址，預設 http://127.0.0.1:5190] [--shots 資料夾]
 import { chromium, devices } from 'playwright';
 import { mkdirSync } from 'node:fs';
@@ -46,7 +46,12 @@ function measure() {
   const pass = pick('pass'), squeezed = pass ? [...pass.querySelectorAll('p, button')].filter(n => n.scrollWidth > n.clientWidth + 1 || n.getBoundingClientRect().right > pass.getBoundingClientRect().right + 1).map(n => n.textContent.slice(0, 12)) : [];
   const lines = node => { const range = document.createRange(); range.selectNodeContents(node); return new Set([...range.getClientRects()].map(r => Math.round(r.top))).size; };
   const wraps = pass ? [...pass.querySelectorAll('[class*="_passKind_"], button')].filter(n => lines(n) > 1).map(n => n.textContent) : [];
-  return { parts, slots, squeezed, wraps, width: document.documentElement.clientWidth, scrollWidth: document.documentElement.scrollWidth };
+  // everything pinned on the cork board stays inside its frame (and fits without scrolling)
+  const cork = pick('cork'), pinned = pick('pinned'), frame = cork?.getBoundingClientRect();
+  const spill = cork && pinned ? [...pinned.children].filter(n => { const r = n.getBoundingClientRect(); return r.height && (r.bottom > frame.bottom - 8 || r.right > frame.right - 4 || r.left < frame.left + 4); }).map(n => n.textContent.slice(0, 10)) : [];
+  // (a few px is only the tilted pass and note sticking out of their own boxes)
+  const hidden = pinned && getComputedStyle(pinned).overflowY !== 'visible' ? pinned.scrollHeight - pinned.clientHeight : 0;
+  return { parts, slots, squeezed, wraps, spill, hidden, width: document.documentElement.clientWidth, scrollWidth: document.documentElement.scrollWidth };
 }
 
 const browser = await chromium.launch();
@@ -83,6 +88,8 @@ for (const [name, options] of SIZES) {
     for (const [part, r] of Object.entries(m.parts)) if (r && part !== '櫃檯' && (r.left < -1 || r.right > m.width + 1)) problems.push(`${where}｜${part}超出畫面左右`);
     if (m.scrollWidth > m.width + 1) problems.push(`${where}｜頁面可以左右捲動（${m.scrollWidth} > ${m.width}）`);
     if (m.squeezed.length) problems.push(`${where}｜通行證的字擠出來：${m.squeezed.join('、')}`);
+    if (m.spill.length) problems.push(`${where}｜佈告板上的東西跑出框：${m.spill.join('、')}`);
+    if (m.hidden > 12) problems.push(`${where}｜佈告板放不下，要捲動才看得到 ${m.hidden}px`);
     if (m.wraps.length) problems.push(`${where}｜通行證斷行：${m.wraps.join('、')}`);
     if (m.slots && m.slots.shown + 2 < Math.min(2, Math.ceil(m.slots.cells / m.slots.columns)) * m.slots.cell) problems.push(`${where}｜信格看不到兩整排（高 ${m.slots.shown}px，一格 ${Math.round(m.slots.cell)}px）`);
     table.push(`${where}｜${m.slots ? `${m.slots.columns} 欄、${m.slots.cells} 格、一格 ${Math.round(m.slots.cellWidth)}px 寬、看得到 ${(m.slots.shown / m.slots.cell).toFixed(1)} 排` : '沒有信格'}`);
