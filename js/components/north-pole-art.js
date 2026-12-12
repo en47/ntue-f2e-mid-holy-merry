@@ -1,6 +1,6 @@
 // The North Pole's paper pieces (docs/MAILBOX.md): the six avatars a visitor can choose, the six pages' icons for the
 // phone's menu, the account card's small icons, and the mailbox: inside the North Pole post office (its wall, window,
-// title board, pigeonhole cabinet, cork board, counter and letter slot), the pass, the envelopes with their postmarks
+// title board, drawer cabinet, cork board, counter and gold postbox), the pass, the envelopes with their postmarks
 // and the letters. Each is a drawing for paperLayer (paper-art.js),
 // cut once into a picture like every other piece of paper on the site.
 import { holly, pine, shape } from './paper-art.js';
@@ -98,6 +98,9 @@ export function wingedLetter(g) {
 export const flake = g => { for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; P(`M20 20L${20 + Math.cos(a) * 16} ${20 + Math.sin(a) * 16}`, 'none', g, { stroke: '#cfe0ea', 'stroke-width': 3, 'stroke-linecap': 'round' }); } C(20, 20, 3.5, '#cfe0ea', g); };
 export function kraftPass(g) { P('M8 10C120 6 240 6 352 10 356 70 356 130 352 190 240 194 120 194 8 190 4 130 4 70 8 10Z', '#d8b98d', g); P('M18 20C120 17 240 17 342 20 345 70 345 130 342 180 240 183 120 183 18 180 15 130 15 70 18 20Z', '#e6cca4', g); C(30, 100, 7, '#c9a87e', g); C(30, 100, 4.5, '#f1e4cc', g); }
 export const ring = color => g => { C(60, 60, 54, 'none', g, { stroke: color, 'stroke-width': 4 }); C(60, 60, 44, 'none', g, { stroke: color, 'stroke-width': 2 }); for (const y of [36, 84]) P(`M14 ${y}C30 ${y - 5} 44 ${y + 5} 60 ${y}S90 ${y - 5} 106 ${y}`, 'none', g, { stroke: color, 'stroke-width': 2, opacity: .7 }); };
+// The same postmark small enough for a drawer's label (docs/MAILBOX-DESIGN.md §3.1), 120 × 120: a thick ring of ink round an
+// inked middle, so its colour still reads at 20-odd pixels.
+export const inkMark = color => g => { C(60, 60, 46, 'none', g, { stroke: color, 'stroke-width': 13 }); C(60, 60, 22, color, g, { opacity: .85 }); };
 export function envelopeBody(g) {
   P('M8 10C120 6 240 6 352 10 356 80 356 150 352 214 240 218 120 218 8 214 4 150 4 80 8 10Z', '#fbf3df', g);
   for (const [c, o] of [['#b5443c', 0], ['#4f6f9a', 14]]) shape('rect', { x: 16, y: 18, width: 328, height: 188, rx: 4, fill: 'none', stroke: c, 'stroke-width': 5, 'stroke-dasharray': '14 14', 'stroke-dashoffset': o, opacity: .75 }, g);
@@ -121,15 +124,26 @@ export const SMALL = {
 
 // ——— inside the post office (the mailbox, docs/MAILBOX.md) ———
 // The back wall, 1600 × 900 (shown cropped to fit): striped cream paper under a dark beam, a string of bulbs along it,
-// a picture rail, and wood panelling low down behind the counter.
+// a picture rail, and wood panelling low down behind the counter. A stacked mailbox (a phone, an upright tablet) shows the
+// same three bands as pieces of their own, each lined up with what hangs on it (docs/MAILBOX-DESIGN.md §4.2).
 export function postWall(g) {
+  postStripes(g); postBeam(g);
+  postPanels(shape('g', { transform: 'translate(0 552)' }, g));
+}
+// the cream paper with its stripes, 1600 × 900
+export function postStripes(g) {
   P('M0 0H1600V900H0Z', '#f1e3c6', g);
-  for (let x = 0; x < 1600; x += 48) P(`M${x} 70H${x + 22}V900H${x}Z`, '#ead8b6', g, { opacity: .7 });
+  for (let x = 0; x < 1600; x += 48) P(`M${x} 0H${x + 22}V900H${x}Z`, '#ead8b6', g, { opacity: .7 });
+}
+// the beam along the ceiling and the cord the bulbs hang on, 1600 × 160 (the bulbs are postBulbs, drawn over it)
+export function postBeam(g) {
   P('M0 0H1600V64H0Z', '#7a5238', g); P('M0 60H1600V72H0Z', '#5e3d2c', g);
-  const cord = 'M0 84Q200 132 400 88T800 88T1200 88T1600 84';
-  P(cord, 'none', g, { stroke: '#4f3627', 'stroke-width': 2.4 });
-  P('M0 560H1600V900H0Z', '#b98a5a', g); P('M0 552H1600V566H0Z', '#8a6248', g);
-  for (let x = 30; x < 1600; x += 170) P(`M${x} 600H${x + 140}V880H${x}Z`, 'none', g, { stroke: '#8f6342', 'stroke-width': 4, 'stroke-opacity': .6 });
+  P('M0 84Q200 132 400 88T800 88T1200 88T1600 84', 'none', g, { stroke: '#4f3627', 'stroke-width': 2.4 });
+}
+// the panelling under the picture rail, 1600 × 348
+export function postPanels(g) {
+  P('M0 8H1600V348H0Z', '#b98a5a', g); P('M0 0H1600V14H0Z', '#8a6248', g);
+  for (let x = 30; x < 1600; x += 170) P(`M${x} 48H${x + 140}V328H${x}Z`, 'none', g, { stroke: '#8f6342', 'stroke-width': 4, 'stroke-opacity': .6 });
 }
 // The bulbs on the beam's cord (their own layer, lit in turn), each right on the cord.
 export function postBulbs(g) {
@@ -164,17 +178,33 @@ export function cabinetBody(g) {
   P('M0 20H600V400H0Z', '#8a6248', g); P('M14 34H586V392H14Z', '#5e3d2c', g);
   P('M-10 0H610V26H-10Z', '#a8774d', g); P('M-10 22H610V30H-10Z', '#7a5238', g);
 }
-// One pigeonhole, 120 × 90: its dark inside, the wooden shelf it sits on, a little brass label plate.
-// Drawn as a hole with depth: its back wall set in, the walls slanting to it (the top darkest; light from the left, so
-// the left wall in shade and the right one lit), the floor of it paler.
-export function cubby(g) {
-  P('M4 4H116V80H4Z', '#8a6247', g);
-  P('M4 4H116L102 17H18Z', '#5f402c', g);
-  P('M4 4L18 17V69L4 80Z', '#6e4b34', g);
-  P('M116 4L102 17V69L116 80Z', '#a47a57', g);
-  P('M18 69H102L116 80H4Z', '#b58a60', g);
-  P('M18 17H102V69H18Z', '#7d583f', g); P('M18 17H102V22H18Z', '#5f402c', g, { opacity: .45 });
-  P('M0 76H120V90H0Z', '#c99a68', g); P('M0 77H120', 'none', g, { stroke: '#e6c799', 'stroke-width': 2.5 });
+// One drawer of the letter cabinet, 100 × 72 (docs/MAILBOX-DESIGN.md §3.1): a card-catalogue drawer front, its edges lit
+// from the upper left (the top and left bevels pale, the bottom and right dark), a raised panel, a brass frame holding a
+// cream label card (the date is written on it in the page), and a brass cup handle under it with a screw at each end.
+export function drawer(g) {
+  P('M2 2H98V70H2Z', '#7d583f', g);
+  P('M2 2H98L94 6H6Z', '#b58a60', g); P('M2 2L6 6V66L2 70Z', '#a47a57', g);
+  P('M98 2L94 6V66L98 70Z', '#6e4b34', g); P('M6 66H94L98 70H2Z', '#5f402c', g);
+  P('M6 6H94V66H6Z', '#9a6e4e', g);
+  P('M12 11H88V61H12Z', '#a47a57', g); P('M12 11H88V14H12Z', '#b58a60', g); P('M12 58H88V61H12Z', '#8a6247', g);
+  P('M24 15H76V36H24Z', '#a8782a', g); P('M25 15H75V34H25Z', '#d9a441', g); P('M28 18H72V32H28Z', '#fbf3df', g); P('M28 30H72V32H28Z', '#e9dcc0', g);
+  P('M35 43H65C65 51 58 56 50 56 42 56 35 51 35 43Z', '#a8782a', g); P('M35 42H65C65 50 58 54 50 54 42 54 35 50 35 42Z', '#d9a441', g);
+  P('M39 43H61C60 48 56 51 50 51 44 51 40 48 39 43Z', '#5f402c', g, { opacity: .5 }); P('M35 42H65V44H35Z', '#f0d68a', g);
+  C(31, 43, 2, '#a8782a', g); C(69, 43, 2, '#a8782a', g); C(30.6, 42.6, .8, '#f0d68a', g); C(68.6, 42.6, .8, '#f0d68a', g);
+}
+// The gold postbox standing on the counter, 120 × 150 (docs/MAILBOX-DESIGN.md §3.3): a domed cap (its sign stands in it), a
+// round-topped body in three shades of brass (lit down its left side), the letter slot with a lip over it, a plate with
+// an envelope stamped on it, a little door with its knob, and a foot.
+export function goldPostbox(g) {
+  P('M18 140H102L106 148H14Z', '#a8782a', g);
+  P('M26 54C26 34 42 22 60 22 78 22 94 34 94 54V141H26Z', '#d9a441', g);
+  P('M30 62H40V136H30Z', '#f0d68a', g, { opacity: .75 }); P('M82 62H94V141H82Z', '#a8782a', g, { opacity: .6 });
+  P('M20 56C20 30 38 12 60 12 82 12 100 30 100 56Z', '#c9932f', g); P('M30 44C32 30 44 20 58 19', 'none', g, { stroke: '#f0d68a', 'stroke-width': 3, 'stroke-linecap': 'round', opacity: .8 });
+  P('M17 54H103V62H17Z', '#a8782a', g); P('M17 54H103V56H17Z', '#e0b757', g);
+  P('M36 72H84V76H36Z', '#a8782a', g); P('M38 76H82V83H38Z', '#4a3222', g); P('M38 76H82V78H38Z', '#2e2018', g, { opacity: .6 });
+  P('M34 90H86V110H34Z', '#c9932f', g); P('M34 108H86V110H34Z', '#a8782a', g);
+  P('M46 94H74V106H46Z', '#a8782a', g); P('M46 94L60 102 74 94', 'none', g, { stroke: '#f0d68a', 'stroke-width': 1.6, 'stroke-linejoin': 'round' });
+  P('M44 116H76V136H44Z', '#c9932f', g); P('M44 116H76V118H44Z', '#e0b757', g); C(70, 126, 2.4, '#f0d68a', g); C(70, 126.6, 1.2, '#a8782a', g);
 }
 // A letter standing in a pigeonhole, 100 × 80: an airmail envelope, upright, its top edge and stamp showing.
 export function slotLetter(g) {
@@ -215,8 +245,10 @@ export function corkBoard(g) {
   let seed = 7; const rand = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
   for (let i = 0; i < 260; i++) C(18 + rand() * 264, 18 + rand() * 344, .8 + rand() * 1.6, rand() < .5 ? '#b58a55' : '#dcb784', g, { opacity: .8 });
   P('M14 14H286V22H14Z', '#7a5238', g, { opacity: .35 });
-  holly(g, 270, 21, .45);
 }
+// The sprig of holly on the cork board's top right corner, 60 × 44: its own picture, so it keeps its shape however tall
+// the board is (drawn on the board, it was squashed once the board held only the pass).
+export function corkHolly(g) { holly(g, 30, 22, .45); }
 // A push pin, 24 × 24, red or green.
 export const pushPin = fill => g => { C(12, 14, 9, '#3a261b', g, { opacity: .25 }); C(12, 11, 9, fill, g); C(9, 8, 3, '#fffaf0', g, { opacity: .6 }); };
 // The ink pad and the postmark stamp beside it, 140 × 70.
@@ -250,35 +282,12 @@ export function postSign(g) {
   for (let x = -42; x < 42; x += 14) P(`M${x} 24h8v4h-8Z`, x % 28 ? '#4f6f9a' : '#b5443c', letter, { opacity: .7 });
   C(0, 6, 10, '#a8342f', letter); C(0, 6, 6.5, '#c2453e', letter);
 }
-// The letter slot on the counter's front, 200 × 120: a small bevelled brass plate with a screw at each corner, its flap
-// lifted a little over the dark opening, and a sealed letter pushed half in (the part inside drawn as its own layer,
-// slotLetterIn, so it can slide down into the slot).
-export function mailSlot(g) {
-  P('M24 46H176Q190 46 190 60V100Q190 114 176 114H24Q10 114 10 100V60Q10 46 24 46Z', '#8a6a30', g);
-  P('M24 42H176Q188 42 188 54V96Q188 108 176 108H24Q12 108 12 96V54Q12 42 24 42Z', '#c8a256', g);
-  P('M26 46H174Q184 46 184 56', 'none', g, { stroke: '#ead39a', 'stroke-width': 3, 'stroke-linecap': 'round' });
-  P('M16 96Q16 104 26 104H174Q184 104 184 96', 'none', g, { stroke: '#9c7a3a', 'stroke-width': 3, 'stroke-linecap': 'round' });
-  for (const [x, y] of [[26, 56], [174, 56], [26, 94], [174, 94]]) { C(x, y, 4, '#9c7a3a', g); P(`M${x - 2.6} ${y}H${x + 2.6}`, 'none', g, { stroke: '#ead39a', 'stroke-width': 1.2 }); }
-  P('M46 60Q46 56 50 56H150Q154 56 154 60V64Q154 68 150 68H50Q46 68 46 64Z', '#5e3d2c', g);
-}
-// The flap over the slot, its hinge along the top, lifted a little (drawn over the letter).
-export function slotFlap(g) {
-  P('M44 54Q44 50 48 50H152Q156 50 156 54L158 66Q158 70 154 70H46Q42 70 42 66Z', '#b8924a', g);
-  P('M46 52H154', 'none', g, { stroke: '#ead39a', 'stroke-width': 2, 'stroke-linecap': 'round' });
-}
-// The letter pushed half into the slot (the part still showing above it), with its wax seal.
-export function slotLetterIn(g) {
-  const t = shape('g', { transform: 'rotate(-5 100 40)' }, g);
-  P('M64 6H136V62H64Z', '#fbf3df', t);
-  for (let x = 64; x < 136; x += 12) P(`M${x} 6h6v4h-6Z`, x % 24 ? '#4f6f9a' : '#b5443c', t, { opacity: .75 });
-  P('M64 10L100 34 136 10', 'none', t, { stroke: '#c9a46a', 'stroke-width': 2 });
-  C(100, 34, 7, '#a8342f', t); C(100, 34, 4.4, '#c2453e', t);
-}
-// The little paper tag hung beside the slot on a thread, 150 × 64: its hole, its thread.
-export function slotTag(g) {
-  P('M0 6Q18 16 26 28', 'none', g, { stroke: '#8a6248', 'stroke-width': 1.6 });
-  P('M28 22L44 8H142Q148 8 148 14V50Q148 56 142 56H44L28 42Z', '#f6ead2', g);
-  C(38, 32, 3.6, '#d9c3a0', g);
+// The little sign standing on top of the gold postbox, 150 × 84 (the user: put it above the box, a little smaller): a
+// paper tag with rounded corners on a short brass stick pushed into the top of the dome (no holly there: the user).
+export function postboxSign(g) {
+  P('M72 50H78V84H72Z', '#a8782a', g); P('M72 50H74V84H72Z', '#f0d68a', g, { opacity: .7 });
+  P('M12 6C50 3 100 3 138 6 145 7 147 11 147 18V40C147 47 144 51 137 52 100 55 50 55 13 52 6 51 3 47 3 40V18C3 11 6 7 12 6Z', '#f6ead2', g);
+  C(16, 29, 3.4, '#d9c3a0', g);
 }
 // A speech bubble of paper, 260 × 120, its tail at the lower left.
 export function speechBubble(g) { P('M18 8C90 4 170 4 242 8 252 9 256 16 256 26V74C256 84 250 90 240 90H70L36 116 44 90H20C10 90 4 84 4 74V26C4 14 8 9 18 8Z', '#fffaf0', g); }
