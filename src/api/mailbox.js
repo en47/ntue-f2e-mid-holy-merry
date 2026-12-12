@@ -22,7 +22,9 @@ export function useAccount(enabled = true) {
   return query;
 }
 export function useMyWishes(uid) {
-  return useQuery({ queryKey: ['wishes', uid], enabled: Boolean(uid), queryFn: async () => (await visitorRepository()).myWishes() });
+  // (read again every time the mailbox opens: a letter written on the Wish page a moment ago must be in its drawer; with the
+  // site's 30-second cache the mailbox showed the list from before it, the user found it missing)
+  return useQuery({ queryKey: ['wishes', uid], enabled: Boolean(uid), staleTime: 0, refetchOnMount: 'always', queryFn: async () => (await visitorRepository()).myWishes() });
 }
 // The avatar: a signed-in visitor's from their account (or this browser's choice until they pick one there); a guest
 // is the pale snowman.

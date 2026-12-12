@@ -1,6 +1,6 @@
 // The North Pole's paper pieces (docs/MAILBOX.md): the six avatars a visitor can choose, the six pages' icons for the
 // phone's menu, the account card's small icons, and the mailbox: inside the North Pole post office (its wall, window,
-// title board, drawer cabinet, cork board, counter and gold postbox), the pass, the envelopes with their postmarks
+// title board, drawer cabinet, cork board, counter and gold postbox), the pass, the postmarks
 // and the letters. Each is a drawing for paperLayer (paper-art.js),
 // cut once into a picture like every other piece of paper on the site.
 import { holly, pine, shape } from './paper-art.js';
@@ -63,7 +63,7 @@ export const ICONS = {
   Santa: g => { P('M18 52L60 20 102 52V84H18Z', '#f3e6cc', g); P('M10 54L60 14 110 54', 'none', g, { stroke: '#5b3d2e', 'stroke-width': 7, 'stroke-linejoin': 'round' }); P('M78 26V12H88V34Z', '#a8564c', g); C(85, 9, 3.6, '#fbf8f1', g, { opacity: .8 }); C(91, 5.5, 2.4, '#fbf8f1', g, { opacity: .6 }); P('M52 58H68V84H52Z', '#3f6653', g); P('M28 60H42V72H28Z M78 60H92V72H78Z', '#f3d48a', g); holly(g, 60, 40, .35); },
 };
 
-// ——— account card, menu panel, mailbox scene, envelope parts ———
+// ——— account card, menu panel, mailbox scene, letters ———
 export const sheet = (fill = '#fffaf0') => g => P('M6 6C80 3 180 4 254 6 257 100 256 200 254 294 180 297 80 296 6 294 3 200 4 100 6 6Z', fill, g);
 export function panelSheet(g) {
   P('M0 0H400V478C360 470 330 490 290 482 250 474 220 494 180 486 140 478 110 496 70 488 40 482 20 490 0 484Z', '#fbf3df', g);
@@ -101,16 +101,23 @@ export const ring = color => g => { C(60, 60, 54, 'none', g, { stroke: color, 's
 // The same postmark small enough for a drawer's label (docs/MAILBOX-DESIGN.md §3.1), 120 × 120: a thick ring of ink round an
 // inked middle, so its colour still reads at 20-odd pixels.
 export const inkMark = color => g => { C(60, 60, 46, 'none', g, { stroke: color, 'stroke-width': 13 }); C(60, 60, 22, color, g, { opacity: .85 }); };
-export function envelopeBody(g) {
-  P('M8 10C120 6 240 6 352 10 356 80 356 150 352 214 240 218 120 218 8 214 4 150 4 80 8 10Z', '#fbf3df', g);
-  for (const [c, o] of [['#b5443c', 0], ['#4f6f9a', 14]]) shape('rect', { x: 16, y: 18, width: 328, height: 188, rx: 4, fill: 'none', stroke: c, 'stroke-width': 5, 'stroke-dasharray': '14 14', 'stroke-dashoffset': o, opacity: .75 }, g);
-  P('M20 206L150 120M340 206L210 120', 'none', g, { stroke: '#e2d0ac', 'stroke-width': 2 });
-  // its stamp
-  P('M282 28H330V84H282Z', '#fffdf6', g); P('M287 33H325V79H287Z', '#dcebdf', g); pine(g, 306, 74, 36);
-}
-export const flap = g => P('M10 10C120 7 240 7 350 10L196 120C188 126 172 126 164 120Z', '#f6ead2', g);
-export function lined(g) { P('M6 6C80 3 220 4 294 6 297 120 296 240 294 354 220 357 80 356 6 354 3 240 4 120 6 6Z', '#fffdf8', g); for (let y = 70; y < 340; y += 28) P(`M24 ${y}H276`, 'none', g, { stroke: '#d6e2ec', 'stroke-width': 1.5 }); P('M40 20V346', 'none', g, { stroke: '#efb7ae', 'stroke-width': 1.5 }); }
-export function replySheet(g) { P('M6 6C80 3 220 4 294 6 297 120 296 240 294 354 220 357 80 356 6 354 3 240 4 120 6 6Z', '#fbf1da', g); holly(g, 262, 34, .55); star(g, 238, 22, 6); C(246, 316, 18, '#a8342f', g); C(246, 316, 12, '#c2453e', g); star(g, 246, 316, 7, '#7a2420'); }
+// The letters in the reading view (Mailbox.jsx Reading), 300 wide and as tall as what is written on them: `rules` ruled
+// lines 28 apart from y 70, a red margin at x 40 (the visitor's own letter); the same height in Santa's cream paper with
+// holly at the top and his wax seal at the foot (his reply). The words are set on the lines in the page.
+export const LETTER = { width: 300, first: 70, rule: 28, foot: 40 };
+export const letterHeight = rules => LETTER.first + LETTER.rule * (rules - 1) + LETTER.foot;
+const letterEdge = h => `M6 6C80 3 220 4 294 6 297 ${h * .33} 296 ${h * .66} 294 ${h - 6} 220 ${h - 3} 80 ${h - 4} 6 ${h - 6} 3 ${h * .66} 4 ${h * .33} 6 6Z`;
+export const linedPaper = rules => g => {
+  const h = letterHeight(rules);
+  P(letterEdge(h), '#fffdf8', g);
+  for (let i = 0; i < rules; i++) P(`M24 ${LETTER.first + i * LETTER.rule}H276`, 'none', g, { stroke: '#d6e2ec', 'stroke-width': 1.5 });
+  P(`M40 20V${h - 14}`, 'none', g, { stroke: '#efb7ae', 'stroke-width': 1.5 });
+};
+export const replyPaper = rules => g => {
+  const h = letterHeight(rules) + 24;
+  P(letterEdge(h), '#fbf1da', g); holly(g, 262, 34, .55); star(g, 238, 22, 6);
+  C(246, h - 40, 18, '#a8342f', g); C(246, h - 40, 12, '#c2453e', g); star(g, 246, h - 40, 7, '#7a2420');
+};
 
 // small icons for the account card's rows
 export const SMALL = {
@@ -237,6 +244,9 @@ export function clerkElf(g) {
   C(62, 90, 5, '#efb7ae', g, { opacity: .7 }); C(98, 90, 5, '#efb7ae', g, { opacity: .7 });
   P('M46 72C50 36 88 18 124 14 112 30 116 52 114 72Z', '#4f7d68', g); P('M44 66H116V78H44Z', '#fbf3df', g); C(126, 14, 7, '#e0b04f', g);
   P('M120 120L148 96 154 106 128 132Z', '#4f7d68', g); P('M124 70L152 64 156 90 128 96Z', '#fbf3df', g); P('M124 70L140 82 152 64', 'none', g, { stroke: '#c9a46a', 'stroke-width': 2 }); C(140, 84, 3.5, '#b5443c', g);
+  // (the hand that holds it, over its lower corner: since the letter moved in to stay inside the picture, the arm stopped
+  // short of it and the letter seemed to float)
+  P('M141 101Q148 95 156 101L153 108Q147 104 140 107Z', '#fbf3df', g); C(149, 95, 7, '#f3cfa8', g); C(146, 92, 2.2, '#f9dcbc', g, { opacity: .8 });
 }
 
 // The cork board on the right wall, 300 × 380: a wooden frame round speckled cork, a sprig of holly on its corner.
@@ -282,6 +292,13 @@ export function postSign(g) {
   for (let x = -42; x < 42; x += 14) P(`M${x} 24h8v4h-8Z`, x % 28 ? '#4f6f9a' : '#b5443c', letter, { opacity: .7 });
   C(0, 6, 10, '#a8342f', letter); C(0, 6, 6.5, '#c2453e', letter);
 }
+// A button of paper, 200 × 64 (the mailbox's buttons: the user wanted them paper-cut like the rest): a hand-cut slip on a
+// darker one a little below it, a cap of snow on its top left. No stitching.
+export const paperButton = (fill, edge) => g => {
+  const body = 'M14 8C60 5 140 5 186 8 194 9 197 14 196 22 195 30 195 36 196 44 197 52 193 56 186 57 140 60 60 60 14 57 6 56 3 52 4 44 5 36 5 30 4 22 3 14 6 9 14 8Z';
+  P(body, edge, g, { transform: 'translate(0 4)' }); P(body, fill, g);
+  P('M9 12C28 3 58 3 82 8 78 14 69 15 63 11 57 17 46 17 41 12 33 17 19 17 9 12Z', '#fbf8f1', g);
+};
 // The little sign standing on top of the gold postbox, 150 × 84 (the user: put it above the box, a little smaller): a
 // paper tag with rounded corners on a short brass stick pushed into the top of the dome (no holly there: the user).
 export function postboxSign(g) {

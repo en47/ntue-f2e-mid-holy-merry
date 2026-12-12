@@ -37,7 +37,7 @@ function measure() {
   const list = pick('slots'), cell = list?.querySelector('li'), slots = list ? { columns: getComputedStyle(list).gridTemplateColumns.split(' ').length, cells: list.children.length, shown: list.clientHeight, cell: cell?.getBoundingClientRect().height ?? 0, cellWidth: cell?.getBoundingClientRect().width ?? 0 } : null;
   const pass = pick('pass'), squeezed = pass ? [...pass.querySelectorAll('p, button')].filter(n => n.scrollWidth > n.clientWidth + 1 || n.getBoundingClientRect().right > pass.getBoundingClientRect().right + 1).map(n => n.textContent.slice(0, 12)) : [];
   const lines = node => { const range = document.createRange(); range.selectNodeContents(node); return new Set([...range.getClientRects()].map(r => Math.round(r.top))).size; };
-  const wraps = pass ? [...pass.querySelectorAll('[class*="_passKind_"], button')].filter(n => lines(n) > 1).map(n => n.textContent) : [];
+  const wraps = pass ? [...pass.querySelectorAll('[class*="_passKind_"], button')].filter(n => lines(n.querySelector('[class*="_label_"]') ?? n) > 1).map(n => n.textContent)  /* (a paper button: count its words' lines, not its paper's) */ : [];
   // everything pinned on the cork board stays inside its frame (and fits without scrolling)
   const cork = pick('cork'), pinned = pick('pinned'), frame = cork?.getBoundingClientRect();
   const spill = cork && pinned ? [...pinned.children].filter(n => { const r = n.getBoundingClientRect(); return r.height && (r.bottom > frame.bottom - 8 || r.right > frame.right - 4 || r.left < frame.left + 4); }).map(n => n.textContent.slice(0, 10)) : [];

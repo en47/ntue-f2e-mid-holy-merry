@@ -7,11 +7,11 @@
 // behind it (ring the bell and he waves and says something useful), the stamp pad and a bundle of letters, and on its
 // front the brass letter slot that leads to the Wish Room to write another. A letter tapped slides out of its hole and
 // opens; Santa's reply can be kept as a postcard picture.
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, animate, motion, useMotionValue } from 'framer-motion';
 import PaperArt from '../components/PaperArt.jsx';
 import { Avatar } from '../components/Account/Account.jsx';
-import { POST_SIGN_VIEW, SOFT, cabinetBody, namePlate, clerkElf, corkBoard, corkHolly, counterArt, counterBell, drawer, envelopeBody, flake, flap, goldPostbox, kraftPass, lampDot, letterBundle, lined, postboxSign, postBeam, postBulbs, postPanels, postSign, postStripes, postWall, postWindowFrame, postWindowView, pushPin, replySheet, ring, inkMark, sheet, sleigh, slotLetter, speechBubble, stampPad, wingedLetter } from '../../js/components/north-pole-art.js';
+import { POST_SIGN_VIEW, SOFT, cabinetBody, namePlate, clerkElf, paperButton, corkBoard, corkHolly, counterArt, counterBell, drawer,  flake, goldPostbox, kraftPass, lampDot, letterBundle, LETTER, letterHeight, linedPaper, replyPaper, postboxSign, postBeam, postBulbs, postPanels, postSign, postStripes, postWall, postWindowFrame, postWindowView, pushPin, ring, inkMark, sheet, sleigh, slotLetter, speechBubble, stampPad, wingedLetter } from '../../js/components/north-pole-art.js';
 import { tagArt } from '../../js/components/paper-props.js';
 import { createSound } from '../../js/components/cabin-sound.js';
 import { mountTitleArt } from '../../js/components/title-art.js';
@@ -21,6 +21,11 @@ import styles from './Mailbox.module.css';
 
 const BOARD = { paper: { scale: .8, grain: .4, shadow: .25, rim: '#f7efe2' }, eager: true }, PINS = [pushPin('#b5443c'), pushPin('#4f7d68')];
 const NOTE = sheet('#fffaf0'), REPLIED = tagArt('#ad3c3b', '#87302f');
+// the mailbox's buttons are slips of paper: cream, or red for the one to press
+const BUTTONS = { cream: paperButton('#f6ead2', '#cdb48b'), red: paperButton('#b5443c', '#86302b') };
+function PaperButton({ tone = 'cream', className = '', buttonRef, children, ...rest }) {
+  return <button type="button" className={`${styles.paperButton} ${styles[tone]} ${className}`} ref={buttonRef} {...rest}><PaperArt box="0 0 200 64" draw={BUTTONS[tone]} paper={SOFT} fit="none" className={styles.fill} /><span className={styles.label}>{children}</span></button>;
+}
 const MARKS = { tree: ring('#3f6653'), waiting: ring('#b07b18'), secret: ring('#6b5a4e'), pass: ring('#b5443c') };
 const INK = { tree: inkMark('#3f6653'), waiting: inkMark('#b07b18'), secret: inkMark('#6b5a4e') };
 const day = at => { if (!at) return ''; const date = new Date(at); return `${date.getFullYear()}/${date.getMonth() + 1}/${date.getDate()}`; };
@@ -88,9 +93,9 @@ const SIGN_GAP = 46, WALK = 55, BACK = 220, TALK = 4200, FIRST_TALK = 6000, PULL
 // hanging sign on a computer (2 to 4; up to 4 when stacked, the page scrolling), but no more than the letters need with
 // one spare row; letters past them scroll in the cabinet.
 const CELL = { stacked: 120, tablet: 155, wide: 95 };
-function Room({ letters, settled, guest, opened, board, onOpen }) {
+function Room({ letters, settled, guest, opened, board, onOpen, cells }) {
   const [upright, setUpright] = useState(stacked), [grid, setGrid] = useState(() => (stacked() ? { columns: 3, rows: 2 } : { columns: 6, rows: 3 })), [talk, setTalk] = useState(null), [waving, setWaving] = useState(false), [flight, setFlight] = useState(null), [landed, setLanded] = useState(null), [pulled, setPulled] = useState(null), [walking, setWalking] = useState(false);
-  const sound = useRef(null), room = useRef(null), glass = useRef(null), cells = useRef(new Map()), said = useRef(0), quiet = useRef(null);
+  const sound = useRef(null), room = useRef(null), glass = useRef(null), said = useRef(0), quiet = useRef(null);
   const sign = useRef(null), shelf = useRef(null), plate = useRef(null), list = useRef(null), cork = useRef(null), filled = useRef(0);
   filled.current = letters?.length ?? 0;
   // (turning a tablet over changes the layout)
@@ -247,7 +252,7 @@ function Room({ letters, settled, guest, opened, board, onOpen }) {
             <li key={wish?.id ?? `empty${i}`} className={`${styles.cell} ${wish ? '' : styles.vacant} ${wish && (pulled === wish.id || opened === wish.id) ? styles.pulled : ''}`} ref={node => { if (wish && node) cells.current.set(wish.id, node); }}>
               <div className={styles.front}>
                 <PaperArt box="0 0 100 72" draw={drawer} fit="none" className={styles.fill} />
-                {wish && <DrawerLetter wish={wish} index={i} inside={opened !== wish.id} hideFlag={flight?.id === wish.id} popFlag={landed === wish.id} onOpen={() => pull(wish)} />}
+                {wish && <DrawerLetter wish={wish} index={i} hideFlag={flight?.id === wish.id} popFlag={landed === wish.id} onOpen={() => pull(wish)} />}
                 {wish?.reply && !wish.replyRead && flight?.id !== wish.id && <PaperArt box="0 0 24 24" draw={lampDot} className={styles.lamp} />}
               </div>
             </li>
@@ -308,14 +313,12 @@ function Pane({ glass = null, twin = false }) {
 }
 // A letter in its drawer (docs/MAILBOX-DESIGN.md §3.1): on the drawer's label card the day it was sent, and over the
 // card's left edge a little postmark for where the wish stands; a red tag hung on the handle once Santa has replied
-// (swaying until it is read; popping out as a new one lands). The envelope itself stays inside, unseen, until the
-// drawer is opened: the reading view lifts it out from there (and puts it back).
-function DrawerLetter({ wish, index, inside, hideFlag, popFlag, onOpen }) {
+// (swaying until it is read; popping out as a new one lands). Opened, the letter flies out of it (Reading, below).
+function DrawerLetter({ wish, index, hideFlag, popFlag, onOpen }) {
   const [mark, label] = stateOf(wish), unread = wish.reply && !wish.replyRead;
   return (
     <motion.button type="button" className={`${styles.drawerButton} ${unread ? styles.unread : ''}`} onClick={onOpen} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: .3 + index * .04 }}
       aria-label={`${day(wish.createdAt)} 的信，${label}${wish.reply ? (unread ? '，聖誕老人回信了，還沒讀' : '，聖誕老人回信了') : ''}`}>
-      {inside && <motion.span layoutId={`letter-${wish.id}`} className={styles.inDrawer} />}
       <span className={styles.drawerDay}>{short(wish.createdAt)}</span>
       <span className={styles.drawerMark}><PaperArt box="0 0 120 120" draw={INK[mark]} className={styles.fill} /></span>
       {wish.reply && !hideFlag && (
@@ -337,48 +340,109 @@ function Pass({ who, avatar, session }) {
         <p className={styles.passKind} lang="en">NORTH POLE PASS</p>
         <p className={styles.passName} id="pass-name">{google ? who.name || '朋友' : '訪客'}</p>
         <p className={styles.passNote}>{google ? '你的信和聖誕老人的回信都保存在帳號裡，換裝置也能看到。' : 'Google 登入後，信就會保存在你的帳號裡，換裝置也能看到。'}</p>
-        {!google && <button type="button" className={styles.go} disabled={session.busy} onClick={session.start}>{session.busy ? '登入中……' : '用 Google 登入'}</button>}
+        {!google && <PaperButton tone="red" className={styles.go} disabled={session.busy} onClick={session.start}>{session.busy ? '登入中……' : '用 Google 登入'}</PaperButton>}
       </div>
       {google && <span className={styles.stamp}><PaperArt box="0 0 120 120" draw={MARKS.pass} className={styles.fill} /><span className={styles.stampText}>已登記</span></span>}
     </section>
   );
 }
-function Envelope({ wish, open, onToggle, index }) {
-  const [mark, label] = stateOf(wish), unread = wish.reply && !wish.replyRead;
+// A letter on its paper: the words set on the ruled lines (one line of type to a rule, starting right of the red margin),
+// and the paper as long as they are (at least `least` rules). How many rules: the words' height in lines, measured, plus
+// one; it depends only on the width, so measuring never changes it. The two papers' drawings, each length cut once.
+const papers = new Map(), paperFor = (kind, rules) => { const key = `${kind}${rules}`; if (!papers.has(key)) papers.set(key, (kind === 'reply' ? replyPaper : linedPaper)(rules)); return papers.get(key); };
+function Letter({ kind, sheetRef, least = 7, className, children }) {
+  const box = useRef(null), words = useRef(null), [rules, setRules] = useState(least);
+  useLayoutEffect(() => {
+    const count = () => { const width = box.current?.offsetWidth; if (!width || !words.current) return; const line = width * LETTER.rule / LETTER.width; const top = parseFloat(getComputedStyle(words.current).paddingTop) || 0; setRules(Math.max(least, Math.round((words.current.offsetHeight - top) / line) + 1)); };
+    count(); const watch = new ResizeObserver(count); watch.observe(box.current); return () => watch.disconnect();
+  }, [least]);
+  const height = letterHeight(rules) + (kind === 'reply' ? 24 : 0), draw = useMemo(() => paperFor(kind, rules), [kind, rules]);
   return (
-    <motion.article layout className={`${styles.envelope} ${open ? styles.open : ''} ${unread ? styles.unread : ''}`} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * .06, layout: { type: 'spring', stiffness: 260, damping: 28 } }}>
-      <button type="button" className={styles.front} aria-expanded={open} aria-label={`${day(wish.createdAt)} 的信，${label}${wish.reply ? '，聖誕老人回信了' : ''}`} onClick={onToggle}>
-        <PaperArt box="0 0 360 220" draw={envelopeBody} paper={SOFT} fit="none" className={styles.layer} />
-        <PaperArt box="0 0 360 220" draw={flap} paper={SOFT} fit="none" className={`${styles.layer} ${styles.flap}`} />
-        <span className={styles.words}><span className={styles.to} lang="en">To: Santa Claus, North Pole</span><span className={styles.from}>From {wish.nickname}・{day(wish.createdAt)}</span></span>
-        <span className={`${styles.postmark} ${styles[mark]}`}><PaperArt box="0 0 120 120" draw={MARKS[mark]} className={styles.fill} /><span className={styles.postmarkText}>{label}</span></span>
-        {wish.reply && <span className={styles.replied}><PaperArt box="0 0 240 90" draw={REPLIED} fit="none" className={styles.fill} /><span className={styles.repliedText} lang="en">Santa replied</span></span>}
-      </button>
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.div className={styles.inside} key="inside" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}>
-            <motion.div className={`${styles.sheet} ${styles.mine}`} initial={{ y: -40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: .15, type: 'spring', stiffness: 220, damping: 22 }}>
-              <PaperArt box="0 0 300 360" draw={lined} paper={SOFT} fit="none" className={styles.sheetPaper} />
-              <p className={styles.head} lang="en">Dear Santa,</p><p className={styles.text}>{wish.content}</p><p className={styles.sign}>—— {wish.nickname}</p>
-            </motion.div>
-            {wish.reply ? (
-              <motion.div className={`${styles.sheet} ${styles.reply}`} initial={{ y: -40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: .4, type: 'spring', stiffness: 220, damping: 22 }}>
-                <PaperArt box="0 0 300 360" draw={replySheet} paper={SOFT} fit="none" className={styles.sheetPaper} />
-                <p className={styles.head} lang="en">Dear {wish.nickname},</p><p className={styles.text}>{wish.reply}</p><p className={`${styles.sign} ${styles.santa}`} lang="en">Santa</p>
-              </motion.div>
-            ) : <p className={styles.wait}>聖誕老人還在讀這封信。回信到了，信封上會插一張紅色小卡。</p>}
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </motion.article>
+    <div className={`${styles.letter} ${className}`} style={{ aspectRatio: `${LETTER.width} / ${height}` }} ref={node => { box.current = node; if (sheetRef) sheetRef.current = node; }}>
+      <PaperArt box={`0 0 ${LETTER.width} ${height}`} draw={draw} paper={SOFT} fit="none" className={styles.sheetPaper} />
+      <div className={styles.words} ref={words}>{children}</div>
+    </div>
+  );
+}
+// Reading a letter (docs/MAILBOX-DESIGN.md §3.1, redone 12/12: the user found the old view jerky, the envelope jumping to
+// the top and everything off to one side). No envelope: the drawer is pulled, the letter itself flies out of it to the
+// middle of the screen, and Santa's reply slides out from behind it; side by side on a computer or a tablet, one under the
+// other on a phone. Put back, it flies back into its drawer. Only transforms and opacity move; under reduced motion it
+// simply fades. `drawer()` is where its drawer is on the screen now.
+function Reading({ wish, drawer, onClosed, keep, saving, photo }) {
+  const [mark, label] = stateOf(wish), veil = useRef(null), mine = useRef(null), reply = useRef(null), rest = useRef(null), gone = useRef(false);
+  // from the drawer to `sheet`'s own place: the offset and the size it starts (or ends) at
+  const offset = sheet => {
+    const from = drawer(); if (!from || !sheet) return null;
+    const to = sheet.getBoundingClientRect();
+    return { x: from.left + from.width / 2 - (to.left + to.width / 2), y: from.top + from.height / 2 - (to.top + to.height / 2), scale: Math.max(.08, from.width * .7 / to.width) };
+  };
+  useLayoutEffect(() => {
+    const quiet = still(), at = quiet ? null : offset(mine.current);
+    animate(veil.current, { opacity: [0, 1] }, { duration: .25 });
+    if (at) animate(mine.current, { x: [at.x, 0], y: [at.y, 0], scale: [at.scale, 1], rotate: [-8, 0], opacity: [1, 1] }, { duration: .7, ease: [.2, .8, .25, 1] });
+    else animate(mine.current, { opacity: [0, 1] }, { duration: .25 });
+    if (reply.current) animate(reply.current, quiet ? { opacity: [0, 1] } : { x: [-90, 0], rotate: [-4, 0], opacity: [0, 1] }, { duration: quiet ? .25 : .45, delay: quiet ? 0 : .55, ease: 'easeOut' });
+    animate(rest.current, quiet ? { opacity: [0, 1] } : { opacity: [0, 1], y: [10, 0] }, { duration: .3, delay: quiet ? 0 : .7 });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // Put back in one movement (the user found it stopped twice: the letter set off slowly, then sat on its drawer while the
+  // dark faded): it leaves at once, the dark fades as it flies, it fades into its drawer, and the drawer shuts as it lands.
+  async function close() {
+    if (gone.current) return;
+    gone.current = true;
+    const quiet = still(), at = quiet ? null : offset(mine.current), fly = .46;
+    animate(rest.current, { opacity: 0 }, { duration: .12 });
+    if (reply.current) animate(reply.current, quiet ? { opacity: 0 } : { x: -90, rotate: -4, opacity: 0 }, { duration: .22 });
+    animate(veil.current, { opacity: 0 }, { duration: quiet ? .2 : fly * .8, delay: quiet ? 0 : fly * .2 });
+    if (at) {
+      animate(mine.current, { opacity: 0 }, { duration: fly * .3, delay: fly * .7 });
+      await animate(mine.current, { x: at.x, y: at.y, scale: at.scale, rotate: -8 }, { duration: fly, ease: [.35, 0, .25, 1] });
+    } else await animate(mine.current, { opacity: 0 }, { duration: .2 });
+    onClosed();
+  }
+  useEffect(() => { const shut = event => { if (event.key === 'Escape') close(); }; addEventListener('keydown', shut); return () => removeEventListener('keydown', shut); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <div className={styles.reading} role="dialog" aria-modal="true" aria-label="讀信" onClick={event => { if (event.target === event.currentTarget || event.target.dataset.desk !== undefined) close(); }}>
+      <div className={styles.veil} ref={veil} aria-hidden="true" />
+      <div className={styles.desk} data-desk="">
+        <div className={styles.pair}>
+          <Letter kind="mine" sheetRef={mine} least={6} className={styles.mine}>
+            <p className={styles.slip}><span className={styles.slipMark}><PaperArt box="0 0 120 120" draw={INK[mark]} className={styles.fill} /></span>{day(wish.createdAt)} 寄出・{label}</p>
+            <p className={styles.head} lang="en">Dear Santa,</p><p className={styles.text}>{wish.content}</p><p className={styles.sign}>—— {wish.nickname}</p>
+          </Letter>
+          {wish.reply ? (
+            <Letter kind="reply" sheetRef={reply} least={4} className={styles.reply}>
+              <p className={styles.head} lang="en">Dear {wish.nickname},</p><p className={styles.text}>{wish.reply}</p><p className={`${styles.sign} ${styles.santa}`} lang="en">Santa</p>
+            </Letter>
+          ) : (
+            <div className={styles.waitNote} ref={reply}>
+              <PaperArt box="0 0 260 300" draw={NOTE} paper={SOFT} fit="none" className={styles.notePaper} />
+              <PaperArt box="0 0 24 24" draw={PINS[0]} className={styles.pin} />
+              <p>聖誕老人還在讀這封信。回信到了，抽屜的把手會掛一張紅色小卡。</p>
+            </div>
+          )}
+        </div>
+        <div className={styles.rest} ref={rest}>
+          {photo ? (
+            <div className={styles.photo}>
+              <img src={photo} alt="聖誕老人回信的明信片" />
+              <p>長按圖片，選「加入照片」就能存到手機</p>
+            </div>
+          ) : null}
+          <div className={styles.readingActions}>
+            {wish.reply && !photo && <PaperButton tone="red" disabled={saving} onClick={keep}>{saving ? '做明信片中……' : '把回信存成明信片'}</PaperButton>}
+            <PaperButton buttonRef={node => node?.focus({ preventScroll: true })} onClick={close}>放回抽屜</PaperButton>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }
 export default function Mailbox() {
   const who = useAccount(), letters = useMyWishes(who.data?.uid), read = useReadReply(who.data?.uid), session = useSignIn(), avatar = useAvatar(who.data);
   const [opened, setOpened] = useState(null), [photo, setPhoto] = useState(null), [saving, setSaving] = useState(false);
   useEffect(() => { document.title = '我的信箱 — Holy Merry!'; document.body.className = 'mailbox-page'; document.body.dataset.pageReady = 'page'; }, []);
-  const close = () => { setOpened(null); setPhoto(null); };
-  useEffect(() => { if (!opened) return; const shut = event => { if (event.key === 'Escape') close(); }; addEventListener('keydown', shut); return () => removeEventListener('keydown', shut); }, [opened]);
+  const closed = () => { setOpened(null); setPhoto(null); }, cells = useRef(new Map());
   const open = wish => { setOpened(wish.id); if (wish.reply && !wish.replyRead) read.mutate(wish.id); };
   const reading = letters.data?.find(wish => wish.id === opened) ?? null;
   // Santa's reply kept as a postcard: shared or downloaded, or (an app's own browser) shown large to press and hold.
@@ -389,7 +453,7 @@ export default function Mailbox() {
   }
   return (
     <main className={styles.page} id="main">
-      <Room letters={letters.data} guest={who.data?.kind !== 'google'} settled={letters.data !== undefined || letters.isError || who.isError} opened={opened} onOpen={open} board={<>
+      <Room letters={letters.data} guest={who.data?.kind !== 'google'} settled={letters.data !== undefined || letters.isError || who.isError} opened={opened} onOpen={open} cells={cells} board={<>
         {who.data && <div className={styles.pinnedPass}><Pass who={who.data} avatar={avatar} session={session} /><PaperArt box="0 0 24 24" draw={PINS[0]} className={styles.pin} /></div>}
         {/* (a note pinned only while there is something to say: the hints are the elf's now) */}
         {(session.notice || who.isError || letters.isError || who.isLoading || letters.isLoading) && (
@@ -399,7 +463,7 @@ export default function Mailbox() {
             <AnimatePresence>{session.notice && (
               <motion.div className={styles.notice} role="alert" initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
                 <p>{session.text}</p>
-                <div className={styles.noticeActions}>{session.confirmLabel && <button type="button" className={styles.go} disabled={session.busy} onClick={session.confirm}>{session.confirmLabel}</button>}<button type="button" className={styles.quiet} onClick={session.dismiss}>{session.confirmLabel ? '先不要' : '好'}</button></div>
+                <div className={styles.noticeActions}>{session.confirmLabel && <PaperButton tone="red" disabled={session.busy} onClick={session.confirm}>{session.confirmLabel}</PaperButton>}<PaperButton onClick={session.dismiss}>{session.confirmLabel ? '先不要' : '好'}</PaperButton></div>
               </motion.div>
             )}</AnimatePresence>
             {who.isError && <p className={styles.empty}>現在連不上北極郵局，請稍後再試。</p>}
@@ -408,27 +472,7 @@ export default function Mailbox() {
           </div>
         )}
       </>} />
-      <AnimatePresence>
-        {reading && (
-          <motion.div className={styles.reading} key="reading" role="dialog" aria-modal="true" aria-label="讀信" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={event => { if (event.target === event.currentTarget) close(); }}>
-            <div className={styles.readingCard}>
-              <motion.div layoutId={`letter-${reading.id}`} className={styles.lift} transition={{ type: 'spring', stiffness: 200, damping: 26 }}>
-                <Envelope wish={reading} index={0} open onToggle={close} />
-              </motion.div>
-              {photo ? (
-                <div className={styles.photo}>
-                  <img src={photo} alt="聖誕老人回信的明信片" />
-                  <p>長按圖片，選「加入照片」就能存到手機</p>
-                </div>
-              ) : null}
-              <div className={styles.readingActions}>
-                {reading.reply && !photo && <button type="button" className={styles.go} disabled={saving} onClick={keep}>{saving ? '做明信片中……' : '把回信存成明信片'}</button>}
-                <button type="button" className={`${styles.quiet} ${styles.putBack}`} ref={node => node?.focus({ preventScroll: true })} onClick={close}>放回抽屜</button>
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {reading && <Reading key={reading.id} wish={reading} drawer={() => cells.current.get(reading.id)?.getBoundingClientRect() ?? null} onClosed={closed} keep={keep} saving={saving} photo={photo} />}
     </main>
   );
 }

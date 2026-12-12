@@ -15,30 +15,22 @@
 .passKind { margin: 0; color: #8f3530; font: 700 var(--fs-small) var(--font-display); letter-spacing: .08em; }
 .passName { margin: .1rem 0 .3rem; font-size: var(--fs-body); font-weight: 700; }
 .passNote { margin: 0; font-size: var(--fs-small); line-height: 1.6; }
-.go, .quiet { min-height: 44px; margin-top: .7rem; padding: .4rem 1.1rem; font: 700 var(--fs-small) var(--font-body); border: 0; border-radius: 8px; cursor: pointer; }
-.go { color: var(--cream); background: var(--red); box-shadow: 0 3px 0 var(--red-dark); }
-.quiet { color: var(--ink); background: #efe4cc; box-shadow: 0 3px 0 #d6c6a4; }
-.go:disabled { opacity: .6; cursor: progress; }
+/* 紙片按鈕（PaperButton）：手剪的紙、下面一層深色落影、頂端一小塊雪；米色或紅色 */
+.paperButton { position: relative; min-height: 44px; padding: .55rem 1.5rem .8rem; color: var(--ink); font: 700 var(--fs-small) var(--font-body); background: none; border: 0; cursor: pointer; transition: translate .15s; }
+.paperButton > .label { position: relative; }
+.paperButton.red { color: var(--cream); }
+.paperButton:hover:not(:disabled) { translate: 0 -1px; }
+.paperButton:active:not(:disabled) { translate: 0 2px; }
+.paperButton:focus-visible { outline: 2px solid #f4c668; outline-offset: 3px; border-radius: 10px; }
+.paperButton:disabled { opacity: .6; cursor: progress; }
 .stamp { position: absolute; right: 1rem; top: .6rem; width: 78px; aspect-ratio: 1; display: grid; place-items: center; rotate: 12deg; opacity: .9; }
 .stampText { position: relative; color: #b5443c; font-weight: 800; font-size: var(--fs-small); }
 .notice { position: relative; z-index: 2; padding: 1rem 1.2rem; font-size: var(--fs-small); line-height: 1.7; background: #fffaf0; border-left: 4px solid var(--red); border-radius: 4px; box-shadow: 0 6px 16px #3a261b14; }
 .notice p { margin: 0; }
 .noticeActions { display: flex; flex-wrap: wrap; gap: .6rem; }
 .empty { text-align: center; color: var(--muted); font-size: var(--fs-small); }
-/* 讀信：航空信封、自己的信、聖誕老人的回信 */
-.front { position: relative; display: block; width: 100%; aspect-ratio: 360 / 220; padding: 0; color: inherit; font: inherit; border: 0; background: none; cursor: pointer; perspective: 900px; filter: drop-shadow(0 8px 10px #3a261b22); }
-.front:focus-visible { outline: 2px solid var(--red); outline-offset: 4px; border-radius: 6px; }
-.flap { transform-origin: 50% 4%; transition: transform .6s cubic-bezier(.3, .9, .4, 1), opacity .25s .35s; }
-.open .flap { transform: rotateX(178deg); opacity: 0; }
-.words { position: absolute; left: 12%; right: 30%; top: 50%; display: grid; gap: .3rem; text-align: left; }
-.to { color: #4f6f9a; font: 700 var(--fs-body) var(--font-display); }
-.from { color: var(--muted); font-size: var(--fs-small); }
-.postmark { position: absolute; left: 6%; top: 9%; width: clamp(64px, 20%, 86px); aspect-ratio: 1; display: grid; place-items: center; rotate: -14deg; }
-.postmarkText { position: relative; width: 70%; font-weight: 800; font-size: var(--fs-small); line-height: 1.2; text-align: center; }
+/* 讀信：自己的信、聖誕老人的回信（版面在下面 .reading） */
 .tree { color: #3f6653; } .waiting { color: #b07b18; } .secret { color: #6b5a4e; }
-.replied { position: absolute; right: -10px; bottom: 10%; width: clamp(118px, 36%, 150px); aspect-ratio: 240 / 90; display: grid; place-items: center; rotate: -7deg; transform-origin: 90% 50%; }
-.repliedText { position: relative; padding-left: 10%; color: #fbf3df; font: 700 var(--fs-small) var(--font-display); }
-.inside { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: -1.2rem; padding: 0 .4rem; overflow: hidden; }
 .sheet { position: relative; min-height: 260px; padding: 1.6rem 1.4rem 1.4rem 2rem; }
 .sheetPaper { z-index: -1; filter: drop-shadow(0 6px 10px #3a261b22); }
 .mine { rotate: -1deg; } .reply { rotate: 1.2deg; }
@@ -47,7 +39,7 @@
 .sign { margin: .8rem 0 0; text-align: right; color: var(--muted); font-size: var(--fs-small); }
 .santa { padding-right: 3rem; color: #8f3530; font: 700 var(--fs-title) var(--font-display); }
 .wait { align-self: center; margin: 0; padding: 1rem; color: var(--muted); font-size: var(--fs-small); line-height: 1.7; }
-@media (max-width: 700px), (max-width: 1100px) and (orientation: portrait) { .inside { grid-template-columns: 1fr; } .pass { padding-left: 2.2rem; } .passFace { flex-basis: 64px; height: 64px; } }
+@media (max-width: 700px), (max-width: 1100px) and (orientation: portrait) { .pass { padding-left: 2.2rem; } .passFace { flex-basis: 64px; height: 64px; } }
 @media (prefers-reduced-motion: no-preference) {
   .board { animation: sway 4s ease-in-out infinite alternate; }
   .sleigh :global(img) { animation: bob 1.4s ease-in-out infinite alternate; }
@@ -66,8 +58,10 @@
 /* (the sign hangs just above the cabinet's name plate: --sign-top is set by the page from where the plate is; never higher
    than its place at the room's top) and its strings run up to the ceiling however far down it hangs */
 .room .board { --at: max(clamp(1.6rem, 6cqh, 3rem), var(--sign-top, 0px)); top: var(--at); z-index: 2; width: min(clamp(13rem, 40cqh, 22rem), 70%); aspect-ratio: 500 / 220; }
-.room .board::before, .room .board::after { top: calc(-1 * var(--at) - 1rem); height: calc(var(--at) + 1rem); width: 2px; background: #6b4a33; }
-.room .board::before { left: 20%; } .room .board::after { right: 20%; }
+/* (each string tied to the top of its brass ring, 13 of 220 above the board, and centred on it: they used to run down to the
+   board's edge, one into its ring's middle and the other across it, so the two rings looked different) */
+.room .board::before, .room .board::after { top: auto; bottom: calc(100% + 100% * 13 / 220); height: calc(var(--at) + 1rem); width: 2px; background: #6b4a33; }
+.room .board::before { left: calc(20% - 1px); } .room .board::after { right: calc(20% - 1px); }
 /* 木牌和市集招牌同一塊紙板（室內版：不積雪，頂端銅環掛繩、右下插一封信），畫得比木牌本身大一圈：照 POST_SIGN_VIEW 往外放 */
 .room .signPaper { inset: -10.9% -8% -21% -8%; }
 .room .signPaper :global(img) { width: 100%; height: 100%; }
@@ -92,7 +86,6 @@
 .cell.pulled .front { scale: 1.07; translate: 0 5%; filter: drop-shadow(0 8px 6px #2e201870); }
 .drawerButton { position: absolute; inset: 0; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 4px; }
 .drawerButton:focus-visible { outline: 2px solid #f4c668; outline-offset: 2px; }
-.inDrawer { position: absolute; left: 24%; right: 24%; top: 18%; aspect-ratio: 100 / 80; opacity: 0; pointer-events: none; }
 .drawerDay { position: absolute; left: 31%; right: 25%; letter-spacing: -.02em; top: 25%; height: 19.5%; display: grid; place-items: center; color: #6b4a33; font-size: var(--fs-small); font-weight: 700; line-height: 1; white-space: nowrap; }
 .drawerMark { position: absolute; left: 3%; top: 12%; width: 25%; aspect-ratio: 1; rotate: -14deg; }
 .flag { position: absolute; left: 53%; top: 66%; width: 38%; aspect-ratio: 240 / 90; rotate: 30deg; transform-origin: 4% 40%; z-index: 1; filter: drop-shadow(0 2px 2px #2e201866); }
@@ -112,7 +105,7 @@
 .cork .passName { grid-row: 2; grid-column: 2; margin: 0; }
 .cork .passNote { grid-row: 3; grid-column: 1 / -1; margin-top: .5rem; line-height: 1.5; }
 /* (a smaller button, kept inside the pass's inner edge with its shadow) */
-.cork .go { grid-row: 4; grid-column: 1 / -1; justify-self: start; min-height: 38px; margin-top: .6rem; padding: .25rem .9rem; white-space: nowrap; }
+.cork .go { grid-row: 4; grid-column: 1 / -1; justify-self: start; min-height: 40px; margin-top: .5rem; padding: .4rem 1.1rem .6rem; white-space: nowrap; }
 .corkHolly { position: absolute; right: .2rem; top: -.4rem; width: 3.6rem; aspect-ratio: 60 / 44; }
 .cork .stamp { width: 60px; right: .4rem; top: .2rem; }
 .pin { position: absolute; z-index: 3; left: 50%; top: -.45rem; width: 1.2rem; aspect-ratio: 1; translate: -50% 0; }
@@ -131,13 +124,33 @@
    in front of the cabinet, and on narrower screens covered its corner) */
 .pad { position: absolute; right: calc(max(1.5rem, 4%) + clamp(16rem, 21vw, 20rem) - 7.7rem); top: -1.9rem; width: 7.2rem; aspect-ratio: 140 / 70; }
 .bundle { position: absolute; right: max(3rem, 8%); top: -1.5rem; width: 5.6rem; aspect-ratio: 130 / 70; rotate: 3deg; }
-.reading { position: fixed; inset: 0; z-index: 50; display: grid; padding: 1.5rem 1rem calc(1.5rem + var(--tabbar, 0px)); overflow-y: auto; overscroll-behavior: contain; background: #2e2018d9; }
-.readingCard { display: grid; justify-items: center; gap: 1rem; width: min(40rem, 100%); margin: auto; }
-.readingCard .envelope { width: 100%; rotate: none; }
-.readingCard .front { width: min(100%, 24rem); margin: 0 auto; }
-.readingCard .inside { margin-top: .8rem; }
-.readingCard .wait { color: #fbf3df; text-align: center; }
-.putBack { margin-top: 0; }
+/* 讀信（docs/MAILBOX-DESIGN.md §3.1，12/12 重做）：沒有信封，信從抽屜飛到畫面中間；電腦、平板兩張信並排上下置中，手機上下排 */
+.reading { position: fixed; inset: 0; z-index: 50; overflow-y: auto; overscroll-behavior: contain; }
+.veil { position: fixed; inset: 0; background: #2e2018d9; opacity: 0; }
+.desk { position: relative; min-height: 100%; display: grid; align-content: center; justify-items: center; gap: 1.4rem; padding: 2rem 1rem calc(2rem + var(--tabbar, 0px)); }
+.pair { display: flex; align-items: center; justify-content: center; gap: 1.8rem; width: 100%; }
+.letter { position: relative; container-type: inline-size; width: min(22rem, 44vw); transform-origin: 50% 50%; }
+.letter.mine { z-index: 1; }
+/* 字一行一條線：行高＝格線間距（寬度的 28/300），第一行坐在第一條線上（70/300），從紅色邊線（40/300）右邊開始寫；內文和署名用
+   手寫字 */
+.words { position: relative; padding: calc(100cqw * 49 / 300) calc(100cqw * 30 / 300) 0 calc(100cqw * 50 / 300); line-height: calc(100cqw * 28 / 300); }
+.words .head, .words .text, .words .sign { margin: 0; line-height: inherit; }
+.words .text, .words .sign { font-family: var(--font-hand); font-size: var(--fs-body); }
+.words .santa { font-family: var(--font-display); font-size: var(--fs-title); padding-right: 2.6rem; }
+.words .slip { position: absolute; top: calc(100cqw * 16 / 300); left: calc(100cqw * 50 / 300); right: calc(100cqw * 30 / 300); margin: 0; line-height: 1.2; }
+.reading .mine { opacity: 0; }
+.slip { display: flex; align-items: center; gap: .4rem; color: var(--muted); font-size: var(--fs-small); }
+.slipMark { position: relative; flex: 0 0 1.3rem; aspect-ratio: 1; opacity: .85; }
+/* (the note is pinned over the letter's right edge, as if the post office clipped it on) */
+.waitNote { position: relative; z-index: 2; width: min(13rem, 40vw); align-self: flex-start; margin: 2.6rem 0 0 -3.4rem; padding: 1.3rem 1.2rem 1.3rem; rotate: 3deg; opacity: 0; }
+.waitNote p { position: relative; margin: 0; color: #5b3d2e; font-size: var(--fs-small); line-height: 1.7; }
+.rest { display: grid; justify-items: center; gap: .8rem; opacity: 0; }
+@media (max-width: 700px) {
+  .pair { flex-direction: column; gap: 1.2rem; }
+  .letter { width: min(21rem, 100%); }
+  .desk { align-content: start; padding-top: 1.4rem; }
+  .waitNote { width: min(17rem, 84%); align-self: flex-end; margin: -2.4rem .4rem 0 0; }
+}
 @media (prefers-reduced-motion: no-preference) {
   .glass .sleigh { animation: sleigh-glass 12s linear infinite; }
   .unread .flag { animation: tag-sway 2.6s ease-in-out infinite; }
@@ -175,7 +188,6 @@
 /* 新回信從窗外飛進信格 */
 .flight { position: absolute; z-index: 6; left: 0; top: 0; width: 80px; aspect-ratio: 80 / 50; pointer-events: none; filter: drop-shadow(0 4px 4px #3a261b40); }
 /* 讀信：信從格子裡滑出來；回信可以存成明信片 */
-.lift { width: 100%; }
 .readingActions { display: flex; flex-wrap: wrap; justify-content: center; gap: .8rem; }
 .readingActions button { margin-top: 0; }
 .photo { display: grid; justify-items: center; gap: .6rem; }
@@ -198,7 +210,7 @@
     --desk: clamp(7.6rem, 13svh + 1rem, 12rem); }
   .window, .pad, .bundle { display: none; }
   /* (the strings run up out of sight: the room clips them at the ceiling, wherever the sign ends up) */
-  .room .board::before, .room .board::after { top: -100vh; height: 100vh; }
+  .room .board::before, .room .board::after { height: 100vh; }
   /* the three bands of the wall: the beam strip (always this tall, so it no longer grows with a tall screen and sits over
      the sign, the window and the cork board), the cream paper, and the panelling from the cabinet's foot down behind the
      elf to the counter */
