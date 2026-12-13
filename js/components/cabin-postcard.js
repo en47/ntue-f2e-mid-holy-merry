@@ -76,7 +76,7 @@ async function render({ kind, truth, mark }) {
   return canvas.toDataURL('image/png');
 }
 
-export function postcard({ host, kind, truth = false, mark = '', hidden = false, sound, onClose = () => {} }) {
+export function postcard({ host, kind, truth = false, mark = '', leaving = false, hidden = false, sound, onClose = () => {} }) {
   const sheet = element('article', 'cabin-letter postcard-card', host); sheet.setAttribute('aria-label', POSTCARD.title);
   banner(sheet, TITLES.postcard);
   const picture = element('img', 'postcard-image', sheet); picture.alt = [...(truth ? POSTCARD.truth : POSTCARD.lines[kind]), truth ? POSTCARD.sign.truth : POSTCARD.sign[kind]].join(' ');
@@ -84,13 +84,14 @@ export function postcard({ host, kind, truth = false, mark = '', hidden = false,
   if (hidden) element('p', 'postcard-hidden', sheet, TRUTH.hidden);
   const actions = element('div', 'postcard-actions', sheet);
   const save = element('button', 'register-sign', actions, POSTCARD.save); save.type = 'button'; save.disabled = true;
-  const home = element('a', 'register-sign postcard-home', actions, POSTCARD.home); home.href = '/';
-  const stay = element('button', 'cabin-letter-close', sheet, POSTCARD.stay); stay.type = 'button';
+  // Gone home (A, B for real): home is the only way on, the card's own button; staying on (C), the village is still there.
+  const home = leaving ? element('a', 'cabin-letter-close postcard-home is-homeward', sheet, POSTCARD.homeward) : element('a', 'register-sign postcard-home', actions, POSTCARD.home); home.href = '/';
+  const stay = leaving ? null : element('button', 'cabin-letter-close', sheet, POSTCARD.stay); if (stay) stay.type = 'button';
   let url = '';
   render({ kind, truth, mark }).then(data => { url = data; picture.src = data; save.disabled = false; }).catch(error => { console.error('Postcard failed', error); save.hidden = true; });
   // Saved as a file: the browser downloads the very picture shown.
   save.addEventListener('click', () => { if (!url) return; const link = document.createElement('a'); link.href = url; link.download = POSTCARD.file(kind); link.click(); sound.play('pick'); });
-  stay.addEventListener('click', () => { sheet.remove(); sound.play('remove'); onClose(); });
-  sound.play('open'); stay.focus({ preventScroll: true });
+  stay?.addEventListener('click', () => { sheet.remove(); sound.play('remove'); onClose(); });
+  sound.play('open'); (stay ?? home).focus({ preventScroll: true });
   return { close: () => sheet.remove() };
 }

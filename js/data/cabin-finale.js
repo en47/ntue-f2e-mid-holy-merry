@@ -76,7 +76,7 @@ export const ENDINGS = {
 export const TRUTH = { kicker: '＋真相', star: '真相', lines: ['登記簿裡夾著一封信，信封上寫著你的縮寫。'], late: '登記簿上，「真相」那顆金星亮了起來。', hidden: '還有一個秘密沒解開……荷莉的願望，好像不只是這樣。' };
 // The postcard after an ending, to keep (saved as a picture): its words by ending, and the deeper one for a true telling.
 export const POSTCARD = {
-  title: '紀念明信片', save: '存成圖片', home: '回到 Home', stay: '留在村子 ✓', file: kind => `holy-merry-postcard-${kind.toLowerCase()}.png`,
+  title: '紀念明信片', save: '存成圖片', home: '回到 Home', homeward: '回到首頁 ✓', stay: '留在村子 ✓', file: kind => `holy-merry-postcard-${kind.toLowerCase()}.png`,
   from: '北極　聖誕村', date: '2026.12.25',
   lines: {
     A: ['謝謝你來小屋作客。', '村子的小秘密，就放在你心裡吧。'],
@@ -87,7 +87,7 @@ export const POSTCARD = {
   sign: { A: '—— S.', B: '—— S.', C: '—— S.', truth: '—— H.' },
 };
 // The theatre's buttons, and the line a true telling ends on.
-export const THEATRE = { skip: '跳過', again: '再看一次', close: '回到村子', last: '原來，聖誕老人從來不只是一個人。' };
+export const THEATRE = { skip: '跳過', again: '再看一次', close: '回到村子', keep: '收下明信片', last: '原來，聖誕老人從來不只是一個人。' };
 export const HOLLY = {
   greeting: mark => `親愛的 ${mark}.：`,
   body: '你也看到那一頁了吧。我的願望，在 2003 年就實現了。那年平安夜，替身們把媽媽送回了家。\n從那天起我就想：換我來，把這份溫暖，再傳給下一個人。',

@@ -119,6 +119,15 @@ function watchOverlaps() {
   const note = (kind, a, b) => { const key = `${kind}|${name(a)}|${name(b)}`; if (seen.has(key)) return; seen.add(key); window.__overlaps.push({ kind, what: name(a), by: name(b), part: 'live' }); };
   // A caption that comes and goes again and again with the same words (it flickered at a card's edge, 2026-12-13).
   // (flips right after a tap or a key are the caption answering the visitor, not flickering)
+  // How long after the last caption came the clue book's note slides out (2026-12-14: it waited seven or eight seconds).
+  let captionAt = 0, captionText = '', noteUp = false;
+  setInterval(() => {
+    const caption = document.querySelector('.cabin-caption'), noteNode = document.querySelector('.notebook-next');
+    if (caption && !caption.hidden && caption.textContent !== captionText) { captionText = caption.textContent; captionAt = Date.now(); }
+    const up = Boolean(noteNode && !noteNode.hidden && !noteNode.classList.contains('is-leaving'));
+    if (up && !noteUp) window.__overlaps.push({ kind: 'note-after-caption', what: (noteNode.textContent || '').slice(0, 14), by: `${((Date.now() - captionAt) / 1000).toFixed(1)}s after「${captionText.slice(0, 12)}」`, part: 'live' });
+    noteUp = up;
+  }, 100);
   const flips = [];
   let lastShown = null, acted = 0;
   for (const type of ['pointerdown', 'keydown', 'click']) document.addEventListener(type, () => { acted = Date.now(); }, true);

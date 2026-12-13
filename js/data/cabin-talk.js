@@ -10,6 +10,15 @@ export const TALK = {
   where: '麋鹿又把飼料弄翻了，我出去收拾了一下。',
   // All four jobs done while out in the yard: his portrait calls you back in for the last choice.
   four: '聖誕老人笑著招招手：「四件工作都做完了！回小屋來，我有件事想問你。」',
+  // Back after going home (A or B, for real): a line in the yard as the page opens, and his welcome when you go in to him;
+  // with welcome gifts still to find (once the secret is known), a word about them.
+  back: {
+    yard: '你又回到聖誕村了。小屋的門口亮著燈——聖誕老人好像在等你。',
+    A: '你又回來啦！登記簿最下面那一格，還替你留著。想逛逛也好，想幫忙也好。',
+    partner: '你又回來啦！收尾工作還等著你，慢慢來。',
+    B: '你又回來啦！願望還好嗎？村子還在這裡，想逛多久都可以。',
+    gifts: left => `對了，替身們藏的見面禮還有 ${left} 個沒找到，再去找找看吧？`,
+  },
   book: '要是卡住了，翻翻線索本，按「給我一點提示」，那裡都記著呢。',
   again: '慢慢來，不急。',
   now: {

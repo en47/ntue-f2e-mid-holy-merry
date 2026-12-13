@@ -161,7 +161,20 @@ await checkpoint('the tree');
 // The endings (docs/SANTA-POLISH-1212.md 7-1): going home is asked of Santa (here only asked, then 再逛逛); the last choice,
 // a wish (B, told true); the other as "what if" (C, told true); A watched from the register (counts as seen). The signpost
 // only points to Santa, and walking out of the house tells nothing.
-const told = async () => { const kind = await theatre(), truth = await page.evaluate(() => Boolean(document.querySelector('.ending-theatre .theatre-act'))); await leaveTheatre(); const card = await page.evaluate(() => Boolean(document.querySelector('.postcard-card'))); await page.waitForFunction(() => document.querySelector('.postcard-image')?.src.startsWith('data:image/png'), null, { timeout: 15000 }); await shot(`postcard-${kind}`); await must('留在村子'); await wait(1500); return `${kind}${truth ? '＋真相' : ''}${card ? '（明信片）' : ''}${await page.evaluate(() => document.querySelector('.ending-theatre') ? '，又接了一段' : '')}`; };
+const told = async () => { const kind = await theatre(), truth = await page.evaluate(() => Boolean(document.querySelector('.ending-theatre .theatre-act'))); await leaveTheatre(); const card = await page.evaluate(() => Boolean(document.querySelector('.postcard-card'))); await page.waitForFunction(() => document.querySelector('.postcard-image')?.src.startsWith('data:image/png'), null, { timeout: 15000 }); await shot(`postcard-${kind}`);
+  // Gone home for real (A, B): the postcard has only 回到首頁, no way back in; coming back later is opening the page again.
+  const home = !(await button('留在村子'));
+  if (home) {
+    if (!(await page.evaluate(() => Boolean(document.querySelector('.postcard-home.is-homeward')) && !document.querySelector('.ending-theatre')))) throw new Error('a home ending without its way home');
+    await page.goto(`${BASE}/santa`); await page.waitForFunction(() => !document.querySelector('.site-loader') && document.querySelector('#cabin-stage').dataset.state === 'ready', null, { timeout: 120000 });
+    await page.evaluate(() => document.querySelector('.cabin').scrollIntoView()); await wait(3200);
+    log.push(`back in the yard: ${await page.evaluate(() => document.querySelector('.cabin-caption')?.textContent ?? '')}`); await shot('back-yard');
+    await page.evaluate(() => document.querySelector('.cabin-explore [data-spot="inside"]').click()); await wait(8000);
+    log.push(`santa calling: ${await page.evaluate(() => document.querySelector('.cabin-chat').classList.contains('is-calling'))}`);
+    await page.click('.chat-fold'); await wait(900); log.push(`welcome back: ${await page.evaluate(() => [...document.querySelectorAll('.from-santa .chat-bubble')].at(-1)?.textContent ?? '')}`); await shot('back-santa');
+    await page.click('.chat-close'); await wait(500);
+  } else await wait(1500);
+  return `${kind}${truth ? '＋真相' : ''}${card ? '（明信片）' : ''}${home ? '（回家，只能回到首頁）' : ''}${await page.evaluate(() => document.querySelector('.ending-theatre') ? '，又接了一段' : '')}`; };
 const openTalk = async () => { if (!(await page.evaluate(() => document.querySelector('.cabin-chat').classList.contains('is-folded')))) { await page.click('.chat-close'); await wait(400); } await page.click('.chat-fold'); await wait(800); };
 // Going home, asked of Santa before the last choice: his card asks once more; "再逛逛" keeps you.
 await openTalk(); log.push(`home asked: ${await hear('我想回家')}`); await page.waitForSelector('.signpost-card', { timeout: 6000 }); await must('再逛逛'); await wait(500);

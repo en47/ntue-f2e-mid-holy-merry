@@ -88,10 +88,10 @@ export function mountPlay(stage, cabin, { onFound = () => {}, announce = () => {
   // Every save also lets the clue book see whether the goal has moved on (it says so, `notebook.check`), starts the quiet
   // minute (`quiet`, below) over, and notes when the story has got further (`milestone`): the clue book then says what
   // comes next (`owed`, below).
-  let notebook = null, quiet = Date.now(), reached = '', owed = false;
+  let notebook = null, quiet = Date.now(), reached = '', owed = false, owedAt = 0;
   const progress = readProgress(storage, known), save = () => {
     quiet = Date.now(); writeProgress(progress, storage); notebook?.check();
-    const now = milestone(progress); if (now !== reached) { reached = now; owed = true; }
+    const now = milestone(progress); if (now !== reached) { reached = now; owed = true; owedAt = Date.now(); }
   }, sound = createSound();
   reached = milestone(progress);
   let cleanup = () => {};
@@ -129,16 +129,16 @@ export function mountPlay(stage, cabin, { onFound = () => {}, announce = () => {
     clearTimeout(sayTimer); clearTimeout(sayGone);
     if (!up()) return;
     caption.classList.add('is-leaving'); saidAt = Date.now();
-    sayGone = setTimeout(() => { caption.hidden = true; caption.classList.remove('is-leaving'); saidAt = Date.now(); }, 260);
+    sayGone = setTimeout(() => { caption.hidden = true; caption.classList.remove('is-leaving'); saidAt = Date.now(); notebook?.relay(); }, 260);
   }
   function show(text) {
     clearTimeout(sayTimer); clearTimeout(sayGone); waiting = '';
     const fresh = !up();
     caption.classList.remove('is-leaving'); caption.textContent = text; caption.hidden = false; saidAt = shownAt = Date.now();
-    if (notebook?.tuck()) owed = true;
     // A card filling the screen (no room above or below it): the line waits until the card is put away; the card says
     // what happened in it itself. Only the latest such line is kept.
     if (!place()) { caption.hidden = true; waiting = text; return; }
+    notebook?.relay(); // (the clue book's note stays out, hung below the caption where it now is)
     if (fresh) { caption.classList.remove('is-in'); void caption.offsetWidth; caption.classList.add('is-in'); }
     announce(text);
     sayTimer = setTimeout(hush, readFor(text));
@@ -174,6 +174,7 @@ export function mountPlay(stage, cabin, { onFound = () => {}, announce = () => {
   const replace = () => {
     if (waiting) { if (fits(waiting)) show(waiting); return; }
     if (up() && !place()) { waiting = caption.textContent; clearTimeout(sayTimer); caption.hidden = true; }
+    notebook?.relay();
   };
   // A card put away goes with a little fold (shrinks a touch and fades) instead of vanishing: a copy of it, which nothing
   // can be clicked in, stands where it was for a moment. A card swapped for the same kind of card (redrawn) needs none.
@@ -401,11 +402,15 @@ export function mountPlay(stage, cabin, { onFound = () => {}, announce = () => {
   const reach = kind => { if (!finale.endings.includes(kind)) { finale.endings.push(kind); save(); } };
   const tell = kind => { reach(kind); if (kind !== 'A' && trueMiracle(finale) && !finale.truth) { finale.truth = true; save(); } };
   let theatre = null, card = null;
-  function ending(kind, { replay = false, truth = !replay && kind !== 'A' && finale.twist, only = false } = {}) {
+  // Reached for real, A and B take the visitor home: its postcard has no way back into the village (only home), and the
+  // theatre's button says the postcard is taken. Watched again, or as Santa's "what if" (`whatIf`), it is back to the village.
+  function ending(kind, { replay = false, truth = !replay && kind !== 'A' && finale.twist, only = false, whatIf = false } = {}) {
     if (!replay) tell(kind);
     theatre?.close(); card?.close(); talk?.hide(); calling = null; talk?.call(false);
-    const mark = progress.volunteer.mark;
-    theatre = endingTheatre({ host: layer, ending: kind, truth, only, mark, both: Boolean(finale.wish && finale.stayed), wish: finale.wish, sound, onClose: () => { theatre = null; if (!replay) card = postcard({ host: layer, kind, truth, mark, hidden: !finale.truth, sound, onClose: () => { card = null; } }); } });
+    const mark = progress.volunteer.mark, leaving = !replay && !whatIf && kind !== 'C';
+    // (gone home: next time the page opens, the village and Santa welcome the visitor back, `welcomeBack`)
+    if (leaving) { finale.away = kind; save(); }
+    theatre = endingTheatre({ host: layer, ending: kind, truth, only, leaving, mark, both: Boolean(finale.wish && finale.stayed), wish: finale.wish, sound, onClose: () => { theatre = null; if (!replay) card = postcard({ host: layer, kind, truth, mark, leaving, hidden: !finale.truth, sound, onClose: () => { card = null; } }); } });
   }
   // Watched from the register or the clue book: any of the three once one has been reached, the truth once it was.
   // Watched counts as seen (one choice reaches only one of B and C, and A only before choosing: docs/SANTA-POLISH-1212.md 7-1).
@@ -543,6 +548,15 @@ export function mountPlay(stage, cabin, { onFound = () => {}, announce = () => {
   // Something he has been waiting to say (`calling`: his portrait in the corner hops until it is tapped) comes first.
   const asked = new Map();
   let calling = null;
+  // Back in the village after going home (A or B for real): a line in the yard, and Santa's portrait calling with his
+  // welcome (`TALK.back`); with welcome gifts still to find, he says so. Said once: talking to him puts it away (`chat`).
+  function welcomeBack() {
+    if (!finale.away) return;
+    const left = GIFTS.filter(mark => !progress.ornaments.includes(mark)).length;
+    const hello = finale.away === 'B' ? TALK.back.B : signedUp(progress.volunteer) ? TALK.back.partner : TALK.back.A;
+    calling = `${hello}${knowsSantas(progress.story.seen) && left ? TALK.back.gifts(left) : ''}`; talk?.call(true);
+    setTimeout(() => { if (cabin.where === 'yard') say(TALK.back.yard); }, 2500);
+  }
   function chat() {
     if (!talk) return;
     if (!cabin.santaHome) { chairNote(); return; }
@@ -550,6 +564,7 @@ export function mountPlay(stage, cabin, { onFound = () => {}, announce = () => {
     if (story.opened && knowsSantas(story.seen) && !story.told) { tellSecret(); return; }
     const told = story.told, said = calling ?? (decided(finale) ? TALK.hello.after : signedUp(progress.volunteer) ? TALK.hello.partner : told ? TALK.hello.told : TALK.hello.guest);
     calling = null; talk.call(false);
+    if (finale.away) { finale.away = null; save(); }
     const lines = () => [...TALK.now[goal(progress)] ?? [], TALK.book], once = new Set();
     const now = { text: TALK.asks.now, more: () => (asked.get(goal(progress)) ?? 0) < lines().length, answer: () => { const id = goal(progress), count = asked.get(id) ?? 0; asked.set(id, count + 1); return lines()[count]; } };
     const one = (id, text, answer) => ({ text, more: () => !once.has(id), answer: () => { once.add(id); return answer(); } });
@@ -561,7 +576,7 @@ export function mountPlay(stage, cabin, { onFound = () => {}, announce = () => {
     if (canGoHome(progress) && told) questions.push(one('home', ASKS.home, () => { later(700, homeward); return ASKS.homeLine; }));
     // The ending not chosen, told as "what if": your choice stays as it was.
     const other = otherEnding(finale);
-    if (other) questions.push(one('other', ASKS.other, () => { later(700, () => ending(other)); return ASKS.otherLine; }));
+    if (other) questions.push(one('other', ASKS.other, () => { later(700, () => ending(other, { whatIf: true })); return ASKS.otherLine; }));
     talk.open({ said, questions, closing: TALK.again });
   }
   // Santa tells you the secret, once: home from the reindeer (or from his chair, already in), in the chat card a line at a
@@ -623,10 +638,12 @@ export function mountPlay(stage, cabin, { onFound = () => {}, announce = () => {
     // The shift log put right: once the card is put away (or after a while), out to the room, where he comes in.
     if (knownAt && cabin.view !== 'secret') knownAt = 0;
     if (knownAt && (now - knownAt > 9000 || (now - knownAt > 3000 && now - busy >= SETTLE))) { knownAt = 0; cabin.setView('inside'); }
-    // The note waits, too, while a caption is up (and a second after it), and in a close-up game, which is the task itself.
     // The five ornaments found: a second after the card the fifth was in is put away, wherever the visitor is (`treeTime`).
     if (treeOwed && !document.hidden && !covered && now - busy >= 1000) { treeOwed = false; treeTime(); }
-    if (owed && !document.hidden && now - busy >= SETTLE && !layer.querySelector('.volunteer-stamp') && caption.hidden && !waiting && !lines.length && now - saidAt >= 1000 && ['inside', 'outside', 'secret'].includes(cabin.view)) { owed = false; notebook.remind(); }
+    // The clue book's note comes a second and a half after what moved the story on, below whatever caption is up (waiting
+    // for the caption to go held it back seven or eight seconds); not over a card, not before the job's stamp has flown into
+    // the book, not in a close-up game, which is the task itself.
+    if (owed && !document.hidden && now - owedAt >= 1500 && now - busy >= SETTLE && !layer.querySelector('.volunteer-stamp') && ['inside', 'outside', 'secret'].includes(cabin.view)) { owed = false; notebook.remind(); }
     if (still() || document.hidden || now - quiet < QUIET || now - beckoned < EVERY || now - busy < AFTER) return;
     const id = beckon(progress, cabin.where, { used, calling: !mail.seen, home: cabin.santaHome, turn: turns });
     if (id && cabin.beckon(id)) { beckoned = now; turns++; }
@@ -706,6 +723,7 @@ export function mountPlay(stage, cabin, { onFound = () => {}, announce = () => {
     // his trough (and stepped aside), the snowman's drift dug, the crank on the barn's winch.
     restore(ids) {
       ids.forEach(id => corners.add(id));
+      welcomeBack();
       const had = id => ever(progress.bag, id), gone = id => had(id) && !holds(progress.bag, id);
       for (const place of Object.keys(PLACES)) cabin.dress(place, progress.outfit[place]);
       cabin.hoist(progress.hoist.locked ? 1 : 0); cabin.fitCrank(gone('handle')); if (gone('matches')) cabin.light(true);

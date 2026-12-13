@@ -33,7 +33,7 @@ function ribbonLine(g) {
 }
 const element = (tag, className, parent, text) => { const node = document.createElement(tag); node.className = className; if (text) node.textContent = text; parent?.append(node); return node; };
 
-export function endingTheatre({ host, ending, truth = false, only = false, mark = '', both = false, wish = null, sound, onClose = () => {} }) {
+export function endingTheatre({ host, ending, truth = false, only = false, leaving = false, mark = '', both = false, wish = null, sound, onClose = () => {} }) {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches, before = document.activeElement, timers = new Set();
   // The dialog itself takes the focus as it opens (Tab reaches 跳過 next), so nothing is ringed while the scene plays.
   const theatre = element('dialog', 'ending-theatre', host); theatre.dataset.ending = ending; theatre.tabIndex = -1;
@@ -112,7 +112,7 @@ export function endingTheatre({ host, ending, truth = false, only = false, mark 
     // The scene may go on a little after the last word; the way out comes about 1.5 s after the last word is written (`at` already holds a .6 s pause), not after the scene.
     length = Math.max(over, at + .4); const told = Math.min(length, at + .9); theatre.style.setProperty('--end', `${told.toFixed(2)}s`);
     const actions = element('div', 'theatre-actions', words);
-    const again = element('button', 'theatre-again', actions, THEATRE.again), close = element('button', 'theatre-close', actions, THEATRE.close);
+    const again = element('button', 'theatre-again', actions, THEATRE.again), close = element('button', 'theatre-close', actions, leaving ? THEATRE.keep : THEATRE.close);
     again.type = 'button'; close.type = 'button';
     skip.addEventListener('click', finish);
     again.addEventListener('click', () => { sound.play('pick'); timers.forEach(clearTimeout); timers.clear(); build(); });

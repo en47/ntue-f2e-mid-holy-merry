@@ -112,12 +112,14 @@ test('volunteering is kept: a valid initial and the known jobs, once each', () =
   storage.setItem('holy-merry:cabin:v1', JSON.stringify({ volunteer: { mark: 'N', tasks: 'hay' } }));
   assert.deepEqual(readProgress(storage).volunteer, { mark: '', tasks: [] }, 'a name tag\'s initial, or tasks that are not a list, are dropped');
 });
-test('the end is kept: offered, untied, the wish, staying, the endings seen, told true, asked; nothing else', () => {
-  assert.deepEqual(readProgress(memory()).finale, { invited: false, twist: false, unlocked: false, slip: 'none', wish: null, stayed: false, endings: [], truth: false, asked: false });
+test('the end is kept: offered, untied, the wish, staying, the endings seen, told true, asked, gone home; nothing else', () => {
+  assert.deepEqual(readProgress(memory()).finale, { invited: false, twist: false, unlocked: false, slip: 'none', wish: null, stayed: false, endings: [], truth: false, asked: false, away: null });
   const store = memory({ 'holy-merry:cabin:v1': JSON.stringify({ finale: { invited: true, twist: true, wish: 'snow', stayed: true, endings: ['B', 'D', 'B', 'Z'] } }) });
-  assert.deepEqual(readProgress(store).finale, { invited: true, twist: true, unlocked: true, slip: 'none', wish: 'snow', stayed: true, endings: ['B'], truth: true, asked: false }, 'an older record\'s ending D: B or C was told true');
-  assert.deepEqual(readProgress(memory({ 'holy-merry:cabin:v1': JSON.stringify({ finale: { endings: ['C', 'A'], truth: true, asked: true } }) })).finale, { invited: false, twist: false, unlocked: false, slip: 'none', wish: null, stayed: false, endings: ['A', 'C'], truth: true, asked: true });
-  assert.deepEqual(readProgress(memory({ 'holy-merry:cabin:v1': JSON.stringify({ finale: { twist: 'yes', wish: 'pony', endings: 'A', truth: 'yes', asked: 1 } }) })).finale, { invited: false, twist: false, unlocked: false, slip: 'none', wish: null, stayed: false, endings: [], truth: false, asked: false });
+  assert.deepEqual(readProgress(store).finale, { invited: true, twist: true, unlocked: true, slip: 'none', wish: 'snow', stayed: true, endings: ['B'], truth: true, asked: false, away: null }, 'an older record\'s ending D: B or C was told true');
+  assert.deepEqual(readProgress(memory({ 'holy-merry:cabin:v1': JSON.stringify({ finale: { endings: ['C', 'A'], truth: true, asked: true } }) })).finale, { invited: false, twist: false, unlocked: false, slip: 'none', wish: null, stayed: false, endings: ['A', 'C'], truth: true, asked: true, away: null });
+  assert.deepEqual(readProgress(memory({ 'holy-merry:cabin:v1': JSON.stringify({ finale: { twist: 'yes', wish: 'pony', endings: 'A', truth: 'yes', asked: 1 } }) })).finale, { invited: false, twist: false, unlocked: false, slip: 'none', wish: null, stayed: false, endings: [], truth: false, asked: false, away: null });
+  assert.equal(readProgress(memory({ 'holy-merry:cabin:v1': JSON.stringify({ finale: { away: 'B' } }) })).finale.away, 'B', 'gone home after B: welcomed back next time');
+  assert.equal(readProgress(memory({ 'holy-merry:cabin:v1': JSON.stringify({ finale: { away: 'C' } }) })).finale.away, null, 'only A and B take the visitor home');
 });
 test('the clue book is kept: known clues once each, hints asked for by goal, nothing else', () => {
   const storage = memory({ 'holy-merry:cabin:v1': JSON.stringify({ clues: ['tags', 'barn-note', 'nonsense', 'tags', 3], hints: { room: 2, jobs: 9, bookcase: -1, nonsense: 1, secret: 'x' } }) });
