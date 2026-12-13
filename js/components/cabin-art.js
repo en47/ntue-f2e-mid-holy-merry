@@ -1279,7 +1279,7 @@ export function flames({ paper }, { width, height }) {
   }
 }
 
-export function tree({ paper: sheet }, size) {
+export function tree({ paper: sheet }, size, state = {}) {
   const width = 475, height = 875, paper = shape('g', { transform: `scale(${size.width / width} ${size.height / height})` }, sheet);
   const cx = width / 2, base = height - 70;
   shape('rect', { x: cx - 26, y: base - 40, width: 52, height: 60, fill: '#7d5636' }, paper);
@@ -1303,6 +1303,31 @@ export function tree({ paper: sheet }, size) {
     shape('path', { d: `M${x + w / 2} ${height - 20 - h}c-30-34-50-6-18 2m18-2c30-34 50-6 18 2`, stroke: ribbon, 'stroke-width': 10, fill: 'none', 'stroke-linecap': 'round' }, paper);
   };
   gift(cx - 230, 110, 80, '#8aa9ad', CREAM); gift(cx + 90, 130, 100, '#b5625a', '#efdcae'); gift(cx - 70, 80, 56, '#e9d9b8', RED);
+  // Trimmed (all five welcome gifts found, cabin-play.js `trimmed`): the five ornaments hang on its branches, and at the
+  // top, under the star, a red one with a gold star: the newest substitute's (the visitor's own letter is on the one in the
+  // little show; this picture is cut ahead, so it carries a star).
+  if (!state.trimmed) return;
+  const hang = (draw, x, y, size) => draw(shape('g', { transform: `translate(${x - size / 2} ${y}) scale(${size / 100})` }, paper));
+  for (const [mark, x, y] of [['N', cx - 58, 268], ['K', cx + 60, 282], ['H', cx - 4, 392], ['O', cx - 118, 540], ['E', cx + 116, 556]]) hang(g => ornament(mark, g), x, y, 74);
+  hang(g => { shape('path', { d: 'M50 0V24', stroke: '#8f6a4c', 'stroke-width': 1.6 }, g); shape('rect', { x: 42, y: 22, width: 16, height: 10, rx: 2, fill: ORNAMENT_GOLD }, g); shape('circle', { cx: 50, cy: 70, r: 38, fill: '#c63a33' }, g); shape('circle', { cx: 38, cy: 56, r: 8, fill: '#fff', opacity: .45 }, g); star(g, 50, 72, 18, ORNAMENT_GOLD); }, cx, 140, 70);
+}
+
+// The welcome gifts' ornaments (cabin-ornaments.js), in a 100 × 130 box hung from a loop at the top: a star, a heart, a
+// bauble, a snowflake, a bell, each in its maker's colour with their initial.
+const ORNAMENT_GOLD = '#e0b04f', ORNAMENT_CREAM = '#fffaf0';
+// Each ornament's shape, in a 100 × 130 box hung from a loop at the top: a star, a heart, a bauble, a snowflake, a bell.
+const ORNAMENT_SHAPES = {
+  N: (g, c) => { star(g, 50, 74, 40, c); star(g, 50, 74, 28, '#a8564c'); },
+  O: (g, c) => shape('path', { d: 'M50 112C24 92 10 76 12 58 14 42 32 36 50 52 68 36 86 42 88 58 90 76 76 92 50 112Z', fill: c }, g),
+  E: (g, c) => { shape('circle', { cx: 50, cy: 74, r: 36, fill: c }, g); for (const y of [60, 88]) shape('path', { d: `M${50 - Math.sqrt(36 ** 2 - (y - 74) ** 2)} ${y}Q50 ${y + 5} ${50 + Math.sqrt(36 ** 2 - (y - 74) ** 2)} ${y}`, fill: 'none', stroke: ORNAMENT_CREAM, 'stroke-width': 3.4, opacity: .85 }, g); },
+  K: (g, c) => { for (let i = 0; i < 6; i++) { const arm = shape('g', { transform: `rotate(${i * 60} 50 74)` }, g); shape('path', { d: 'M46 74V36Q50 31 54 36V74Z', fill: c }, arm); shape('path', { d: 'M50 50L40 42 43 39 50 45 57 39 60 42Z', fill: c }, arm); } shape('circle', { cx: 50, cy: 74, r: 18, fill: c }, g); },
+  H: (g, c) => { shape('path', { d: 'M50 36C32 36 28 54 28 74 28 90 20 96 18 102H82C80 96 72 90 72 74 72 54 68 36 50 36Z', fill: c }, g); shape('circle', { cx: 50, cy: 106, r: 7, fill: ORNAMENT_GOLD }, g); holly(g, 50, 38, .3); },
+};
+export function ornament(mark, g) {
+  shape('path', { d: 'M50 0V24', stroke: '#8f6a4c', 'stroke-width': 1.6 }, g);
+  shape('rect', { x: 42, y: 22, width: 16, height: 10, rx: 2, fill: ORNAMENT_GOLD }, g);
+  ORNAMENT_SHAPES[mark](g, Object.fromEntries(SUBSTITUTES)[mark]);
+  letter(g, mark, 50, mark === 'O' ? 70 : mark === 'H' ? 76 : 75, 30, 34, { fill: ORNAMENT_CREAM, stroke: '#00000022', 'stroke-width': 1 });
 }
 
 export function chairBack({ paper }, { width, height }) {

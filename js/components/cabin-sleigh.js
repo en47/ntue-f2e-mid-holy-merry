@@ -74,8 +74,11 @@ export function sleighGame({ layer, stage, cabin, say, sound, later, progress, o
       });
       for (let i = shown.length; i < ROUTE.length; i++) element('li', 'sleigh-slot is-empty', rack).setAttribute('aria-hidden', 'true');
       if (loaded()) return;
+      const next = [...ROUTE].reverse()[stack.length];
       for (const city of PILE.filter(each => !stack.includes(each))) {
         const node = button(city, pile); node.setAttribute('aria-label', `給${city}的備用禮物袋：放上貨架`);
+        // (the one that goes on next: the guide's pencil line points at it, not at whichever lies first on the snow)
+        if (city === next) node.dataset.next = '';
         on(node, 'click', () => put(city));
       }
     }

@@ -5,7 +5,9 @@
 // and a sixth, red, with the visitor's own initial, is already there at the top (cabin-play.js shows it).
 import { paperLayer, holly, shape } from './paper-art.js';
 import { star } from './paper-props.js';
-import { SUBSTITUTES, letter } from './cabin-art.js';
+import { SUBSTITUTES, letter, ornament } from './cabin-art.js';
+
+export { ornament };
 
 const element = (tag, className, parent, text) => { const node = document.createElement(tag); node.className = className; if (text) node.textContent = text; parent?.append(node); return node; };
 const COLOURS = Object.fromEntries(SUBSTITUTES), CREAM = '#fffaf0', GOLD = '#e0b04f';
@@ -16,20 +18,7 @@ export const ORNAMENTS = {
   K: { name: '克莉絲', where: '摩天輪的動力箱', note: '摩天輪交給你了。下次，換你帶新人來修。—— K.', hand: 'k' },
   H: { name: '荷莉', where: '最小的那頂聖誕帽', note: '這頂帽子，是我第一次來的那年戴的。歡迎你。—— H.', hand: 'h' },
 };
-// Each ornament's shape, in a 100 × 130 box hung from a loop at the top: a star, a heart, a bauble, a snowflake, a bell.
-const SHAPES = {
-  N: (g, c) => { star(g, 50, 74, 40, c); star(g, 50, 74, 28, '#a8564c'); },
-  O: (g, c) => shape('path', { d: 'M50 112C24 92 10 76 12 58 14 42 32 36 50 52 68 36 86 42 88 58 90 76 76 92 50 112Z', fill: c }, g),
-  E: (g, c) => { shape('circle', { cx: 50, cy: 74, r: 36, fill: c }, g); for (const y of [60, 88]) shape('path', { d: `M${50 - Math.sqrt(36 ** 2 - (y - 74) ** 2)} ${y}Q50 ${y + 5} ${50 + Math.sqrt(36 ** 2 - (y - 74) ** 2)} ${y}`, fill: 'none', stroke: CREAM, 'stroke-width': 3.4, opacity: .85 }, g); },
-  K: (g, c) => { for (let i = 0; i < 6; i++) { const arm = shape('g', { transform: `rotate(${i * 60} 50 74)` }, g); shape('path', { d: 'M46 74V36Q50 31 54 36V74Z', fill: c }, arm); shape('path', { d: 'M50 50L40 42 43 39 50 45 57 39 60 42Z', fill: c }, arm); } shape('circle', { cx: 50, cy: 74, r: 18, fill: c }, g); },
-  H: (g, c) => { shape('path', { d: 'M50 36C32 36 28 54 28 74 28 90 20 96 18 102H82C80 96 72 90 72 74 72 54 68 36 50 36Z', fill: c }, g); shape('circle', { cx: 50, cy: 106, r: 7, fill: GOLD }, g); holly(g, 50, 38, .3); },
-};
-export function ornament(mark, g) {
-  shape('path', { d: 'M50 0V24', stroke: '#8f6a4c', 'stroke-width': 1.6 }, g);
-  shape('rect', { x: 42, y: 22, width: 16, height: 10, rx: 2, fill: GOLD }, g);
-  SHAPES[mark](g, COLOURS[mark]);
-  letter(g, mark, 50, mark === 'O' ? 70 : mark === 'H' ? 76 : 75, 30, 34, { fill: CREAM, stroke: '#00000022', 'stroke-width': 1 });
-}
+// Each ornament as cut (its shape, colour and letter): drawn in cabin-art.js, so the cabin's own tree can wear them too.
 const PAPER = { paper: { scale: .3, grain: .45, shadow: .3, rim: '#fbf6ea' }, eager: true };
 // An ornament just found, with the line its maker wrote on the little tag tied to it.
 export function showOrnament(parent, mark, before = null) {

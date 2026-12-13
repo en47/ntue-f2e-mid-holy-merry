@@ -1568,6 +1568,13 @@
       "height": 550,
       "bytes": 34838
     },
+    "hi/tree--trimmed-true.webp": {
+      "fingerprint": "6ef074b01679dbe67fb1fb17c1fe805200a09246fe1aadd6be319639f56a24a5",
+      "sha256": "c5ef5d9b092db84c7f4e814186ef99d89fd697b48f7ca57c99c718e59bfa0edc",
+      "width": 814,
+      "height": 1496,
+      "bytes": 113486
+    },
     "hi/tree-lights.webp": {
       "fingerprint": "fe49daaf74dfe9ffbc80ef21a73d44d187f52371f6ba966f36fbebf11250fb34",
       "sha256": "e139a846ffa823febfe6bd7027768654f59b52b08b38b00be6f2aa9f55f890f0",
@@ -3241,6 +3248,13 @@
       "height": 413,
       "bytes": 22966
     },
+    "large/tree--trimmed-true.webp": {
+      "fingerprint": "aa8c8e2786fb606188de7e110a0e390597dfce6db8ee9a58c2ba8e2a32872313",
+      "sha256": "66fc9c19b8d333754164039c3622f8578a0978d6d074fa3f98bf24747e4682ea",
+      "width": 611,
+      "height": 1122,
+      "bytes": 77288
+    },
     "large/tree-lights.webp": {
       "fingerprint": "47cce03b799a96a7e5c29d5ebf1ca04e97432c30e74d70d1cca7a16ed6b845f3",
       "sha256": "7d43750948ea412f0d12e9a7261077b88fb7ed0d5ea9139f57d9a9b0a4b04c94",
@@ -4913,6 +4927,13 @@
       "width": 425,
       "height": 275,
       "bytes": 5968
+    },
+    "small/tree--trimmed-true.webp": {
+      "fingerprint": "83bc3ce597445b993b099f6909a8c66f7ff73971a11e015a545ba12d14b422d2",
+      "sha256": "2d33d246453fbb703a392efdc7b2b8908952fcffd52451daa9bf13bf4e1b3357",
+      "width": 407,
+      "height": 748,
+      "bytes": 28338
     },
     "small/tree-lights.webp": {
       "fingerprint": "1f68de4631f9abac904240cbc12ec8eb84f4fe8a6fc04f1fceb7487fd4329150",

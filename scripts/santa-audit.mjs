@@ -133,6 +133,12 @@ function watchOverlaps() {
   setInterval(() => {
     const stage = document.querySelector('#cabin-stage'); if (!stage) return;
     const words = [...stage.querySelectorAll(WORDS)].filter(up), corners = [...document.querySelectorAll(CORNERS)].filter(up), cards = [...stage.querySelectorAll(CARDS)].filter(up);
+    // A card taller than the stage, or that has to be scrolled to be read whole (2026-12-13: 1440 × 700).
+    for (const card of cards) {
+      const box = card.getBoundingClientRect(), frame = stage.getBoundingClientRect();
+      if (box.top < frame.top - 2 || box.bottom > frame.bottom + 2) note('card-off-stage', card, stage);
+      else { const scroller = [card, ...card.querySelectorAll('*')].find(node => /(auto|scroll)/.test(getComputedStyle(node).overflowY) && node.scrollHeight > node.clientHeight + 4); if (scroller) note('card-scrolls', card, scroller); }
+    }
     words.forEach((a, i) => {
       const box = a.getBoundingClientRect();
       for (const b of words.slice(i + 1)) if (share(box, b.getBoundingClientRect()) > .04) note('words-overlap', a, b);

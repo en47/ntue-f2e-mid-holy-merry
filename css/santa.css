@@ -182,7 +182,8 @@
 .barn-slip > :not(.slip-paper, .slip-tape) { position: relative; z-index: 1; }
 .barn-slip .note-first { line-height: 1.75; }
 .barn-slip .cabin-letter-close { margin-top: .2rem; }
-.drawer-empty { text-align: center; }
+.drawer-empty { grid-column: 1 / -1; text-align: center; }
+@media (prefers-reduced-motion: no-preference) { .drawer-empty { animation: theatre-appear .5s ease-out both; } }
 .care-log-card .note-line { margin-bottom: .5rem; font-size: var(--fs-body); color: #6c7178; }
 .care-log-card .log-title { color: var(--muted); font-size: var(--fs-small); letter-spacing: .12em; }
 .care-log-card .log-gold { color: #b98a3c; font-weight: 700; }
@@ -1150,7 +1151,17 @@ html.theatre-open { overflow: hidden; }
 .tree-card { width: min(25rem, calc(100% - 2rem)); }
 .tree-dusk { position: absolute; inset: 0; background: #1f2a3d; opacity: .34; pointer-events: none; }
 .tree-dusk.is-gone { opacity: 0; }
-.ornament-tree { position: relative; width: min(17rem, 84%); aspect-ratio: 200 / 240; margin: .2rem auto .6rem; }
+.ornament-tree { position: relative; width: min(17rem, 84%, calc((100svh - 27rem) * .833)); aspect-ratio: 200 / 240; margin: .2rem auto .6rem; }
+/* 寬比高大的畫面（電腦、平板橫放）：字在左、樹在右，樹跟著視窗高度縮放，1440×700 也放得下；手機照舊上下排。 */
+@media (min-width: 701px) and (min-aspect-ratio: 1/1) {
+  .cabin .tree-card { width: min(42rem, calc(100% - 2rem)); display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "banner banner" "first tree" "then tree" "last tree" "done done"; column-gap: 1.6rem; align-items: center; }
+  .cabin .tree-card > .card-banner { grid-area: banner; }
+  .cabin .tree-card > .piece-words:not(.tree-then) { grid-area: first; }
+  .cabin .tree-card > .tree-then:not(.tree-last) { grid-area: then; }
+  .cabin .tree-card > .tree-last { grid-area: last; }
+  .cabin .tree-card > .ornament-tree { grid-area: tree; width: min(15rem, calc((100svh - 17rem) * .833)); margin: 0; }
+  .cabin .tree-card > .cabin-letter-close { grid-area: done; }
+}
 .tree-halo { opacity: .85; }
 .tree-body { transform-origin: 50% 92%; }
 .tree-rays { opacity: .7; transform-origin: 50% 10.8%; }
@@ -1607,6 +1618,18 @@ html.theatre-open { overflow: hidden; }
 .gearbox-name { letter-spacing: .06em; }
 /* 雪橇：貨架站在紙雕雪橇上，最下面那袋的名字不再被橫條劃過。 */
 .sleigh-stand { display: grid; justify-items: center; margin: 0 0 .6rem; }
+/* 雪橇卡在電腦與平板：左欄說明、路線、地上的袋子、提示；右欄雪橇和貨架。卡片變寬變矮，矮視窗（約 1318×658）也不用捲。手機照舊上下排。 */
+@media (min-width: 701px) {
+  .cabin .sleigh-card { width: min(40rem, calc(100% - 2rem)); grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "banner banner" "rule stand" "route stand" "pile stand" "note stand" "done done"; column-gap: 1.8rem; align-items: start; }
+  .cabin .sleigh-card > .card-banner { grid-area: banner; }
+  .cabin .sleigh-card > .sleigh-rule { grid-area: rule; }
+  .cabin .sleigh-card > .sleigh-route { grid-area: route; }
+  .cabin .sleigh-card > .sleigh-pile { grid-area: pile; align-self: center; margin-top: .4rem; }
+  .cabin .sleigh-card > .secret-note { grid-area: note; }
+  .cabin .sleigh-card > .sleigh-stand { grid-area: stand; align-self: center; margin: 0; }
+  .cabin .sleigh-card > .cabin-letter-close { grid-area: done; }
+  .cabin .sleigh-card .sleigh-slot { height: 4rem; }
+}
 .sleigh-base { position: relative; width: 8.4rem; aspect-ratio: 160 / 48; margin-top: -.3rem; }
 .sleigh-base .art-layer { position: absolute; inset: 0; width: 100%; height: 100%; }
 @media (max-width: 700px) { .sleigh-base { width: 7rem; } }
@@ -1688,6 +1711,16 @@ html.theatre-open { overflow: hidden; }
   .story-options.is-many .story-option { grid-template-columns: none; justify-items: center; padding: .9rem .6rem 1.1rem; }
   .story-options.is-many .story-option-icon { grid-row: auto; width: 2.8rem; }
   .story-options.is-many .story-option-text { text-align: center; }
+}
+/* 矮的電腦視窗（例如 1440×700）：故事卡收緊間距、選擇卡片與小圖縮小，不用捲 */
+@media (min-width: 701px) and (max-height: 820px) {
+  .cabin-letter.story-card { padding: 1.7rem 2.2rem 1.8rem; }
+  .story-card .card-banner { margin-bottom: .5rem; }
+  .story-body { gap: .7rem; }
+  .story-line, .story-aside-words { line-height: 1.7; }
+  .story-photo { flex-basis: 4.6rem; }
+  .story-option { min-height: 7.6rem; padding: .8rem .8rem 1rem; }
+  .story-option-icon { width: 3.4rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .story-card { animation: story-in .45s cubic-bezier(.25, 1.2, .4, 1) both; }

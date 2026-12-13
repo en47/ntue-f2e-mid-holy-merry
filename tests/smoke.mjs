@@ -512,9 +512,13 @@ await test('Santa 房間牆面佈置：每件裝飾與聖誕樹是自己的紙�
   assert.ok(/\{ id: 'tree', [^}]*detail: 2\.2, decor: true \}/.test(art) && /\{ id: 'tree-lights', [^}]*detail: 2\.2, decor: true \}/.test(art), 'The tree is cut finer, and fetched with the decorations');
   // What they cost to download, per picture set (a large screen, a phone).
   const { BOARDS } = await import(pathToFileURL(path.join(project, 'js/components/cabin-art.js')).href), lazy = BOARDS.filter(board => board.decor).map(board => board.id);
-  const size = async set => { let bytes = 0; for (const name of await fs.readdir(path.join(project, 'images/cabin', set))) if (lazy.some(id => name === `${id}.webp` || name.startsWith(`${id}--`))) bytes += (await fs.stat(path.join(project, 'images/cabin', set, name))).size; return bytes / 1024; };
+  // (the trimmed tree is only fetched once all five gifts are found, in place of the plain one: it is weighed on its own)
+  const later = name => name.startsWith('tree--trimmed');
+  const size = async set => { let bytes = 0; for (const name of await fs.readdir(path.join(project, 'images/cabin', set))) if (!later(name) && lazy.some(id => name === `${id}.webp` || name.startsWith(`${id}--`))) bytes += (await fs.stat(path.join(project, 'images/cabin', set, name))).size; return bytes / 1024; };
   const [large, small] = [await size('large'), await size('small')];
   assert.ok(large <= 540 && small <= 215, `Decorations and the tree stay light: ${large.toFixed(0)} KB on a large screen, ${small.toFixed(0)} KB on a phone`);
+  const trimmedSize = async set => (await fs.stat(path.join(project, 'images/cabin', set, 'tree--trimmed-true.webp'))).size / 1024;
+  assert.ok(await trimmedSize('large') <= 90 && await trimmedSize('small') <= 35, 'The trimmed tree, fetched only once it is trimmed, is no heavier than the plain one and a little more');
 });
 await test('Santa 引導：每個目標都有一句白話的「現在要做什麼」（只寫在線索本裡），目標一換線索本只冒紅點、不跳文字，聖誕老人開口邀請加入', async () => {
   const read = name => fs.readFile(path.join(project, name), 'utf8');

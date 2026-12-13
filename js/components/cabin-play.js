@@ -100,7 +100,9 @@ export function mountPlay(stage, cabin, { onFound = () => {}, announce = () => {
   // The pocket in the other corner: what has been picked up, to be used where it fits (cabin-bag.js).
   const bag = mountBag(stage, { progress, save, sound, say: text => say(text) });
   // A substitute's welcome ornament, found: kept and written down (false if it was found before).
-  const gift = mark => { if (progress.ornaments.includes(mark)) return false; progress.ornaments.push(mark); save(); clue(`gift-${mark}`); return true; };
+  // The fifth found: the tree is trimmed then and there, once the card it was found in is put away (`treeOwed`, `calls`).
+  let treeOwed = false;
+  const gift = mark => { if (progress.ornaments.includes(mark)) return false; progress.ornaments.push(mark); save(); clue(`gift-${mark}`); if (GIFTS.every(each => progress.ornaments.includes(each)) && !progress.tree) treeOwed = true; return true; };
   // One line at a time (docs/SANTA-POLISH-1212.md 11): up for as long as it takes to read it (2 s and .18 s a character,
   // 3.5 to 8 s), then it lifts away. While it is up the clue book's note stays in (it comes after, `calls` below).
   // A line that comes by itself while another is still being read waits its turn: each stays at least long enough to read
@@ -498,11 +500,11 @@ export function mountPlay(stage, cabin, { onFound = () => {}, announce = () => {
   // little show of their own (cabin-ornaments.js), and at its top comes a red one with your initial; a tick as each
   // catches, a jingle for yours. What it says about the red one waits until it is there.
   function trimmed() {
-    if (layer.dataset.game) return;
-    progress.tree = true; save(); sound.play('cheer');
+    if (progress.tree) return;
+    progress.tree = true; save(); say(''); sound.play('cheer'); cabin.restyle('tree', { trimmed: true });
     const dusk = element('div', 'tree-dusk', layer), card = element('article', 'cabin-letter tree-card', layer); card.setAttribute('aria-label', '小屋的聖誕樹');
     banner(card, TITLES.tree);
-    element('p', 'piece-words', card).textContent = '五位替身的吊飾都找齊了。你把它們掛上小屋的聖誕樹——';
+    element('p', 'piece-words', card).textContent = '五位替身的吊飾都找齊了。小屋的聖誕樹上，它們一個接一個掛了上去——';
     treeCard(card, progress.volunteer.mark);
     const landed = TRIM.mine + TRIM.lower, then = (className, text, at) => { const line = element('p', `piece-words tree-then${className}`, card); line.textContent = text; line.style.setProperty('--at', `${at}s`); };
     then('', '最上面，不知道什麼時候，多了一個紅色的，寫著你的縮寫。', landed);
@@ -604,6 +606,8 @@ export function mountPlay(stage, cabin, { onFound = () => {}, announce = () => {
   // A card in sight (a desk's letter waits in the page hidden: that one does not count).
   const carded = () => [...stage.querySelectorAll('article:not(.is-leaving), dialog[open], .cabin-chat:not(.is-folded)')].some(node => node.getClientRects().length);
   stage.addEventListener('pointerdown', () => { touched = Date.now(); });
+  // A line and a bell, then the tree (plain timers: moving on in the meantime must not lose it).
+  function treeTime() { say('五個見面禮都找齊了！'); sound.play('jingle'); setTimeout(trimmed, 2200); }
   const calls = setInterval(() => {
     const now = Date.now();
     // A card or Santa's talk open: the note of what comes next waits until it is put away (it comes out again then).
@@ -620,6 +624,8 @@ export function mountPlay(stage, cabin, { onFound = () => {}, announce = () => {
     if (knownAt && cabin.view !== 'secret') knownAt = 0;
     if (knownAt && (now - knownAt > 9000 || (now - knownAt > 3000 && now - busy >= SETTLE))) { knownAt = 0; cabin.setView('inside'); }
     // The note waits, too, while a caption is up (and a second after it), and in a close-up game, which is the task itself.
+    // The five ornaments found: a second after the card the fifth was in is put away, wherever the visitor is (`treeTime`).
+    if (treeOwed && !document.hidden && !covered && now - busy >= 1000) { treeOwed = false; treeTime(); }
     if (owed && !document.hidden && now - busy >= SETTLE && !layer.querySelector('.volunteer-stamp') && caption.hidden && !waiting && !lines.length && now - saidAt >= 1000 && ['inside', 'outside', 'secret'].includes(cabin.view)) { owed = false; notebook.remind(); }
     if (still() || document.hidden || now - quiet < QUIET || now - beckoned < EVERY || now - busy < AFTER) return;
     const id = beckon(progress, cabin.where, { used, calling: !mail.seen, home: cabin.santaHome, turn: turns });
@@ -707,6 +713,7 @@ export function mountPlay(stage, cabin, { onFound = () => {}, announce = () => {
       if (gone('lichen')) { cabin.repaint('trough', had('key') ? { eaten: true, taken: true } : { eaten: true }); cabin.reindeerStep(true, true); }
       if (had('handle')) cabin.repaint('snow-pile', { dug: true });
       if (progress.volunteer.tasks.includes('hay')) cabin.repaint('sleigh', { loaded: true });
+      if (progress.tree) cabin.restyle('tree', { trimmed: true });
       // The desk's drawer with its key turned and its magnifier and blotter taken; the music box's drawer, its catch undone and Nils's star found.
       cabin.drawer('desk', { front: gone('key') ? { key: true } : {}, inside: { taken: had('magnifier'), blotter: had('blotter') } });
       cabin.drawer('barn', { inside: had('matches') ? { taken: true } : {} });

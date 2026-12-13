@@ -129,9 +129,11 @@ export function deskGame({ layer, stage, cabin, say, later, sound, progress, sav
       if (bag.ever(id)) continue;
       const thing = element('button', 'drawer-thing', things); thing.type = 'button'; thing.setAttribute('aria-label', `${label}：收進口袋`);
       paperLayer(thing, '0 0 100 100', '', ITEM_ART[id], PAPER); element('span', 'drawer-label', thing, name);
-      on(thing, 'click', () => { const from = local(thing.getBoundingClientRect()); thing.remove(); bag.give(id, from); if (id === 'blotter') clue('blotter'); cabin.drawer('desk', { inside: inside() }); (things.firstElementChild ?? card.querySelector('.cabin-letter-close'))?.focus({ preventScroll: true }); });
+      on(thing, 'click', () => { const from = local(thing.getBoundingClientRect()); thing.remove(); bag.give(id, from); if (id === 'blotter') clue('blotter'); cabin.drawer('desk', { inside: inside() }); if (!things.children.length) empty(); (things.querySelector('.drawer-thing') ?? card.querySelector('.cabin-letter-close'))?.focus({ preventScroll: true }); });
     }
-    if (!things.children.length) element('p', 'secret-note', things, '抽屜裡空空的，放大鏡和吸墨器都在你的口袋裡。');
+    // (empty when it is opened, or once the last thing has gone to the pocket: it says where they went, not an empty card)
+    function empty() { element('p', 'secret-note drawer-empty', things, '抽屜裡空空的，放大鏡和吸墨器都在你的口袋裡。'); }
+    if (!things.children.length) empty();
     const done = element('button', 'cabin-letter-close', card, '關上抽屜 ✓'); done.type = 'button';
     on(done, 'click', () => { card.remove(); card = null; slide(false); sound.play('drop'); drawer.focus({ preventScroll: true }); });
     (things.firstElementChild ?? done).focus({ preventScroll: true });

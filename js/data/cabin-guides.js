@@ -7,7 +7,7 @@ export const GUIDES = [
   { id: 'feed', target: '.feed-basket .play-item', words: '拖到麋鹿嘴邊，或點一下就餵' },
   { id: 'log', target: '.shift-tool:not(:disabled)', words: '先點工具，再點交接表', from: '.shift-note' },
   { id: 'rack', target: '.rack-pile .rack-letter', words: '把信拖進當晚值班的人那一格', from: '.rack-rule' },
-  { id: 'sleigh', target: '.sleigh-pile .sleigh-sack', words: '照路線：最後一站的袋子先放', from: '.sleigh-rule' },
+  { id: 'sleigh', target: '.sleigh-pile .sleigh-sack[data-next]', words: '照路線：最後一站的袋子先放', from: '.sleigh-rule' },
   { id: 'gear', target: '.gearbox-piece', words: '先點齒輪，再點軸釘', from: '.gearbox-guide' },
   { id: 'crank', target: '.gearbox-crank.is-ready', words: '按住曲柄轉一轉', from: '.gearbox-guide' },
   { id: 'musicbox', target: '.musicbox-knob', words: '按住鑰匙，順時針轉' },
