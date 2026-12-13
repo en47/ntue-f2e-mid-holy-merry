@@ -724,8 +724,10 @@ export async function mountCabin(stage, { onProgress = () => {}, onView = () => 
     // The seat and the note on it show only while he is out: sitting, his thighs slope down below the seat's front edge.
     for (const id of ['chair-note', 'chair-seat']) { const holder = sheets.get(id)?.holder; if (holder) holder.visible = story.away; }
     if (story.door && !trip) { const u = THREE.MathUtils.clamp((t - story.door.start) / story.door.length, 0, 1); rigs.get('door').rotation.y = lerp(story.door.from, story.door.to, ease(u)); }
-    // Calling: the shut door rattles in its frame, as in a gust.
-    const knock = moving('door'); if (knock !== null && !story.door && !trip) rigs.get('door').rotation.y = shiver(knock, 6, .035);
+    // Calling: the shut door is pushed in and out in its frame, as in a gust. It stays square to its frame while it does:
+    // turned on its hinge, its free edge opened a slit of daylight that flashed in the room (2026-12-13).
+    const knock = moving('door'); if (knock !== null && !story.door && !trip) rigs.get('door').position.z = DOOR.z + shiver(knock, 6, .012);
+    else if (rigs.get('door').position.z !== DOOR.z) rigs.get('door').position.z = DOOR.z;
     // The bookcase swings on its hinge into the room. The little room behind it stays while the eye walks out through the
     // front door (the view is already 'outside' then): hidden at once, its doorway would show the village behind the house.
     if (story.opening) { const u = THREE.MathUtils.clamp((t - story.opening.start) / 2.6, 0, 1); story.open = story.opening.from + (story.opening.to - story.opening.from) * ease(u); }

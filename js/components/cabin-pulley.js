@@ -14,6 +14,18 @@ import { TITLES } from '../data/cabin-titles.js';
 
 const element = (tag, className, parent, text) => { const node = document.createElement(tag); node.className = className; if (text) node.textContent = text; parent?.append(node); return node; };
 // The note folded in the drawer, 100 × 100: cream paper folded twice, a line of blue writing showing on the top fold.
+// The note read up close, 300 × 200: a leaf of a little notepad, pale yellow and ruled in blue with a red margin, torn
+// off along the top; and the strip of washi tape that held it, 90 × 30.
+function notepad(parent) {
+  const tear = Array.from({ length: 16 }, (_, i) => `L${(i + 1) * 300 / 16} ${10 + (i % 3 === 0 ? 5 : i % 2 ? 1 : 3.5)}`).join('');
+  shape('path', { d: `M0 12${tear}L300 196L0 196Z`, fill: '#fdf4cf' }, parent);
+  for (let y = 52; y < 190; y += 26) shape('path', { d: `M8 ${y}H294`, stroke: '#9fbad3', 'stroke-width': 1.2, opacity: .7 }, parent);
+  shape('path', { d: 'M38 16V196', stroke: '#d98a86', 'stroke-width': 1.4, opacity: .75 }, parent);
+}
+function tape(parent) {
+  shape('path', { d: 'M4 4L86 2 88 27 2 28Z', fill: '#cfe1c6', opacity: .82 }, parent);
+  for (let x = 12; x < 84; x += 12) shape('path', { d: `M${x} 4L${x - 6} 27`, stroke: '#ffffff', 'stroke-width': 3, opacity: .45 }, parent);
+}
 function folded(parent) {
   shape('path', { d: 'M14 30L84 22L88 74L18 82Z', fill: '#fffdf6' }, parent);
   shape('path', { d: 'M16 56L86 48', stroke: '#e6d8bb', 'stroke-width': 2.5 }, parent);
@@ -145,11 +157,15 @@ export function pulleyGame({ layer, stage, cabin, say, later, sound, progress, s
     if (!bag.ever('matches')) {
       const matches = element('button', 'drawer-thing drawer-matches', things); matches.type = 'button'; matches.setAttribute('aria-label', '抽屜裡的火柴盒');
       paperLayer(matches, '0 0 100 100', '', ITEM_ART.matches, { paper: { scale: .35, grain: .4, shadow: .25 }, eager: true }); element('span', 'drawer-label', matches, '火柴');
-      on(matches, 'click', () => { const box = stage.getBoundingClientRect(), rect = matches.getBoundingClientRect(); if (!bag.give('matches', { left: rect.left - box.left, top: rect.top - box.top, width: rect.width, height: rect.height })) return; matches.remove(); cabin.drawer('barn', { inside: { taken: true } }); paper.focus({ preventScroll: true }); });
+      on(matches, 'click', () => { const box = stage.getBoundingClientRect(), rect = matches.getBoundingClientRect(); if (!bag.give('matches', { left: rect.left - box.left, top: rect.top - box.top, width: rect.width, height: rect.height })) return; matches.remove(); cabin.drawer('barn', { inside: { taken: true } }); things.querySelector('.drawer-note')?.focus({ preventScroll: true }); });
     }
-    const paper = element('button', 'drawer-thing drawer-note', things); paper.type = 'button'; paper.setAttribute('aria-label', '抽屜裡摺起來的紙條');
-    paperLayer(paper, '0 0 100 100', '', folded, { paper: { scale: .35, grain: .4, shadow: .25 }, eager: true }); element('span', 'drawer-label', paper, '紙條');
-    on(paper, 'click', () => readNote(paper));
+    // Once read, the note is kept in the clue book (it went there), so the drawer has nothing more to show.
+    if (!state.found) {
+      const paper = element('button', 'drawer-thing drawer-note', things); paper.type = 'button'; paper.setAttribute('aria-label', '抽屜裡摺起來的紙條');
+      paperLayer(paper, '0 0 100 100', '', folded, { paper: { scale: .35, grain: .4, shadow: .25 }, eager: true }); element('span', 'drawer-label', paper, '紙條');
+      on(paper, 'click', () => readNote(paper));
+    }
+    if (!things.children.length) element('p', 'secret-note drawer-empty', contents, '抽屜空了。紙條夾在線索本裡。');
     const done = element('button', 'cabin-letter-close', contents, '關上抽屜 ✓'); done.type = 'button';
     on(done, 'click', () => { slide(false); sound.play('drop'); drawer.focus({ preventScroll: true }); });
     (things.firstElementChild ?? done).focus({ preventScroll: true });
@@ -158,16 +174,24 @@ export function pulleyGame({ layer, stage, cabin, say, later, sound, progress, s
   // The note in two hands: one wrote the night's handover, someone else answered it.
   function readNote(paper) {
     sound.play('open'); say('');
-    const note = element('article', 'cabin-letter cabin-note', layer); note.setAttribute('aria-label', '抽屜裡的紙條');
+    // A slip torn from a notepad (pale yellow, ruled, a torn top edge, a strip of tape), not a card of its own.
+    const note = element('article', 'cabin-letter cabin-note barn-slip', layer); note.setAttribute('aria-label', '抽屜裡的紙條');
+    paperLayer(element('div', 'slip-paper', note), '0 0 300 200', '', notepad, { paper: { scale: .3, grain: .45, shadow: .3 }, preserveAspectRatio: 'none', eager: true });
+    paperLayer(element('div', 'slip-tape', note), '0 0 90 30', '', tape, { paper: { scale: .2, grain: .3, shadow: .1 }, eager: true });
     const first = element('p', 'note-line note-first', note); first.textContent = '12/24 夜班：禮物已分類。壁爐記得添柴。下一位辛苦了！';
     const second = element('p', 'note-line note-second', note); second.textContent = '收到';
     const mark = shape('svg', { viewBox: '0 0 90 34', class: 'note-mark', 'aria-hidden': 'true' }, second);
     shape('path', { d: 'M4 18L12 27 30 5', fill: 'none', stroke: 'currentColor', 'stroke-width': 3.4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, mark);
     shape('path', { d: 'M40 24C44 10 50 8 52 16S56 30 60 18 66 6 70 18C72 24 78 26 86 14', fill: 'none', stroke: 'currentColor', 'stroke-width': 2.4, 'stroke-linecap': 'round' }, mark);
-    const close = element('button', 'cabin-letter-close', note); close.type = 'button'; close.textContent = '收好紙條 ✓'; clue('barn-note');
+    const close = element('button', 'cabin-letter-close', note); close.type = 'button'; close.textContent = '夾進線索本 ✓'; clue('barn-note');
+    // Filed: the slip flies into the clue book in the corner, which hops; it is gone from the drawer.
     on(close, 'click', () => {
-      note.remove(); state.found = true; save(); onFound('stable'); sound.play('remove');
-      say('紙條放回抽屜了。上面有兩種不同顏色的筆跡……'); paper.focus({ preventScroll: true });
+      state.found = true; save(); onFound('stable'); sound.play('remove'); close.disabled = true;
+      const book = stage.querySelector('.notebook-button'), go = () => { note.classList.add('is-leaving'); note.remove(); paper.remove(); if (contents) drawerCard(); book?.classList.remove('is-new'); void book?.offsetWidth; book?.classList.add('is-new'); say('紙條夾進線索本了。上面有兩種不同顏色的筆跡……'); };
+      if (!book || !matchMedia('(prefers-reduced-motion: no-preference)').matches) { go(); return; }
+      const to = book.getBoundingClientRect(), from = note.getBoundingClientRect();
+      const dx = to.left + to.width / 2 - (from.left + from.width / 2), dy = to.top + to.height / 2 - (from.top + from.height / 2);
+      note.animate([{ translate: '-50% -50%' }, { translate: `calc(-50% + ${dx}px) calc(-50% + ${dy}px)`, scale: .12, rotate: '14deg', opacity: .3 }], { duration: 560, easing: 'cubic-bezier(.5, 0, .7, .4)', fill: 'forwards' }).finished.then(go, go);
     });
     close.focus({ preventScroll: true });
   }

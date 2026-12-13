@@ -1603,6 +1603,13 @@
       "height": 414,
       "bytes": 44036
     },
+    "hi/vending.webp": {
+      "fingerprint": "d57271d00f37548680e3b4cfe6023a5149107f89f9fc0144fd65b9d75f06b468",
+      "sha256": "ecf1942a9e5d195e8d76b16b6b5035b1938f3f6cb88a2442593fa4b76bf4bd92",
+      "width": 488,
+      "height": 502,
+      "bytes": 32238
+    },
     "hi/village.webp": {
       "fingerprint": "186cb96f96cd35d69f8127d44c9166fa75af7b97dc489a81bccf3d14313dceab",
       "sha256": "30ac8b0b480f88af37269e014bd5a69270080468595f9b266eb84ab0f51e20f2",
@@ -3269,6 +3276,13 @@
       "height": 311,
       "bytes": 29166
     },
+    "large/vending.webp": {
+      "fingerprint": "c9ad13e08674820337636d83e0439d6531fa28282497bb314685ec97940ed013",
+      "sha256": "2488f1b0134ef5a73b4cf547de7d04f0602d56a8e3051abde3cef951f821f755",
+      "width": 366,
+      "height": 377,
+      "bytes": 22158
+    },
     "large/village.webp": {
       "fingerprint": "0bb1fc0c8db31adefde36c02787506b0daae122600a3157deb1c78e126d48dfc",
       "sha256": "e1317746766e9fe88e98b7c79b474e505be6555897e994cbbf723576214358df",
@@ -4934,6 +4948,13 @@
       "width": 428,
       "height": 207,
       "bytes": 10240
+    },
+    "small/vending.webp": {
+      "fingerprint": "e176cc70a8d06923703b42e39606cafad2d4ed550c52146191144fb136fb770c",
+      "sha256": "df65b8803fdd6632e1a5064155d0fb6843cda8a0e962f5d4640cd052683d530f",
+      "width": 244,
+      "height": 251,
+      "bytes": 8296
     },
     "small/village.webp": {
       "fingerprint": "e975d18181ba7a8c3ec3b2a26a9db1cda77a21fd1bc00472dafe54f207fb6c0f",

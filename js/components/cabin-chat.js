@@ -6,7 +6,7 @@
 // time, each moved on by your reply, ending in a choice. While he is out the corner shows the note he left on his chair;
 // when he has something to say, his portrait hops now and then with a little speech bubble beside it (`call`).
 // The writing line stays in the card, hidden and switched off, for a reply written by an AI later.
-import { bow } from './cabin-paper.js';
+import { bow, reveal } from './cabin-paper.js';
 import { leaf, paperLayer, shape } from './paper-art.js';
 
 const PAPER = { paper: { scale: .6, grain: .45, shadow: .18 }, eager: true };
@@ -75,7 +75,7 @@ export function mountCabinChat(stage, { onOpen = () => {}, onNote = () => {} } =
     const item = element('li', `chat-line ${mine ? 'from-me' : 'from-santa'}`, log);
     element('p', 'chat-bubble', item, text);
     while (log.children.length > 6) log.firstElementChild.remove();
-    item.scrollIntoView({ block: 'nearest' });
+    reveal(item, false);
   }
   // The paper tags under the lines: [words, what tapping them does].
   function choices(list) {
@@ -101,6 +101,8 @@ export function mountCabinChat(stage, { onOpen = () => {}, onNote = () => {} } =
       line(said); choices([[reply, () => { line(reply, true); scene.at += 1; step(); }]]);
       return;
     }
+    // (a story card takes it from here: the last question is asked on a card of its own, cabin-story-card.js)
+    if (last.open) { scene = null; last.open(); return; }
     line(last.line);
     choices(last.choices.map(({ text, reply, then }) => [text, () => { line(text, true); line(reply); asks.replaceChildren(); scene = null; then(); close.focus({ preventScroll: true }); }]));
   }

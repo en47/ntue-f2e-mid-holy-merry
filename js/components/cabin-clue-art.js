@@ -249,8 +249,6 @@ export const GOAL_ART = {
     line('M7 16Q12 15 17 16M7 20Q12 19 17 20M7 24Q12 23 15 24M23 16Q28 15 33 16M23 20Q28 19 33 20', PENCIL, g, 1.1);
     line('M20 32Q17 36 12 37M20 32Q24 36 29 36', RED, g, 1.6);
   },
-  // Three stamps' worth: three gold stars.
-  wish(g) { star(g, 10.5, 25, 7); star(g, 20, 14, 9); star(g, 29.5, 25, 7); },
   // The last choice: a paper heart.
   choose(g) { shape('path', { d: 'M20 34C9 26 4 19 6 13 8 7 15 6 20 12 25 6 32 7 34 13 36 19 31 26 20 34Z', fill: RED, ...EDGE }, g); },
   // The signpost in the yard, pointing two ways.

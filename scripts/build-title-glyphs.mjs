@@ -37,6 +37,8 @@ const headings = {
   'ending-b': heading([['Wish Granted', 150]], 220),
   'ending-c': heading([['Staying On', 150]], 220),
   'ending-d': heading([['Christmas', 150], ['Miracle', 290]], 360),
+  // 真相那一頁（結局劇場第二頁、單獨重看真相）：一行，跟另外三個結局一樣大。
+  'ending-truth': heading([['Christmas Miracle', 150]], 220),
   // Santa 頁第一次來的歡迎緞帶：小字一行、大字一行。
   'welcome-to': heading([['Welcome to', 150]], 220),
   'christmas-village': heading([['Christmas Village', 150]], 220),

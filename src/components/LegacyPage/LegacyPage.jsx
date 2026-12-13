@@ -13,7 +13,10 @@ import styles from './LegacyPage.module.css';
 const RELOADED = 'holy-merry:css-reload';
 function stylesheet(href) {
   const link = document.createElement('link');
-  link.rel = 'stylesheet'; link.href = `/${href}?v=${__BUILD__}`; link.dataset.page = '';
+  // (while developing, a fresh copy each time the page opens: the build's stamp stays the same while the files change, and
+  // the browser would go on using the sheet it had, under modules that are already new)
+  const fresh = import.meta.env.DEV ? `&t=${Date.now()}` : '';
+  link.rel = 'stylesheet'; link.href = `/${href}?v=${__BUILD__}${fresh}`; link.dataset.page = '';
   const ready = new Promise(done => {
     let tries = 0;
     link.onload = done;

@@ -1,6 +1,8 @@
 // Small paper-and-bell sounds for the games in Santa's yard, made on the spot with Web Audio: no files to download.
 // They follow the site's music switch (music-player.js marks the widget data-music="playing"): with the music off, or the
 // browser still holding it, the yard stays silent too. Volume follows the music's volume slider.
+import { SONGS } from '../data/cabin-songs.js';
+
 const NOTE = { C5: 523.25, E5: 659.25, G5: 783.99, A5: 880, C6: 1046.5, E6: 1318.5, G6: 1568, C7: 2093 };
 
 export function createSound(widget = document.querySelector('.music-widget'), audio = document.querySelector('#site-audio')) {
@@ -17,7 +19,9 @@ export function createSound(widget = document.querySelector('.music-widget'), au
     for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length);
     return context;
   }
-  const level = () => Math.min(1, Math.max(0, Number(audio?.volume ?? .3))) * .55;
+  // (while an ending's song plays, the site's own music is faded down: the yard's sounds keep to the volume it had)
+  let ducked = null;
+  const level = () => Math.min(1, Math.max(0, Number(ducked ?? audio?.volume ?? .3))) * .55;
   // A short tone that rings and fades, like a tiny bell or a plucked string.
   function tone(frequency, at, length, { type = 'triangle', gain = .22, slide } = {}) {
     const oscillator = context.createOscillator(), volume = context.createGain(), time = context.currentTime + at;
@@ -68,7 +72,41 @@ export function createSound(widget = document.querySelector('.music-widget'), au
   let tuneTimer = 0;
   const boxReady = () => !on() && start() && (context.state !== 'suspended' || (context.resume().catch(() => {}), true));
   function stopTune() { clearTimeout(tuneTimer); tuneTimer = 0; }
+  // Each ending's own song (js/data/cabin-songs.js), on the music box's voice.
+  const pitch = name => { const [, letter, sharp, octave] = /^([A-G])(#?)(\d)$/.exec(name); return 440 * 2 ** (({ C: -9, D: -7, E: -5, F: -4, G: -2, A: 0, B: 2 }[letter] + (sharp ? 1 : 0) + (Number(octave) - 4) * 12) / 12); };
+  let songTimer = 0, fading = 0;
+  // The site's music faded down while a song plays (and back up after), never paused: its switch stays as it was.
+  function duck(down) {
+    if (!audio) return;
+    clearInterval(fading);
+    if (down && ducked === null) { if (!on()) return; ducked = audio.volume; }
+    if (ducked === null) return;
+    const target = down ? 0 : ducked, from = audio.volume, started = performance.now();
+    fading = setInterval(() => {
+      const u = Math.min(1, (performance.now() - started) / 900);
+      try { audio.volume = from + (target - from) * u; } catch { /* some browsers will not set it */ }
+      if (u >= 1) { clearInterval(fading); if (!down) ducked = null; }
+    }, 40);
+  }
+  function stopSong() { clearTimeout(songTimer); songTimer = 0; duck(false); }
   return {
+    // An ending's song, from its start and over again until it is stopped; another one takes its place.
+    song(name) {
+      clearTimeout(songTimer); songTimer = 0;
+      const song = SONGS[name]; if (!song || !start()) return;
+      if (context.state === 'suspended') context.resume().catch(() => {});
+      duck(true); let index = 0;
+      const step = () => {
+        const [note, beats] = song.notes[index++ % song.notes.length], length = song.beat * beats;
+        try {
+          if (note) { tone(pitch(note), 0, Math.max(.5, length * 1.7), { type: 'sine', gain: .2 }); tone(pitch(note) * 2, 0, Math.min(.5, length), { type: 'triangle', gain: .045 }); }
+          if (song.bells && beats >= 1) rustle(0, .07, 6200, 7400, .05);
+        } catch { /* a missed note is not worth an error */ }
+        songTimer = setTimeout(step, length * 1000);
+      };
+      step();
+    },
+    stopSong,
     // The music box: `wound()` says how wound it is (0–1); a click of its ratchet; whether the site's music is playing.
     tune(wound) {
       stopTune(); let index = 0;
@@ -95,6 +133,6 @@ export function createSound(widget = document.querySelector('.music-widget'), au
       if (context.state === 'suspended') context.resume().catch(() => {});
       try { SOUNDS[name](...args); } catch { /* a missed sound is not worth an error */ }
     },
-    destroy() { stopTune(); context?.close().catch(() => {}); context = null; },
+    destroy() { stopTune(); stopSong(); context?.close().catch(() => {}); context = null; },
   };
 }

@@ -85,20 +85,24 @@ export const pending = (volunteer, task) => signedUp(volunteer) && TASKS.include
 export function record(volunteer, task) { if (!pending(volunteer, task)) return false; volunteer.tasks.push(task); return true; }
 // The end of the story. The old record book opens to its code whenever it is found (`finale.unlocked`): Holly's wish,
 // granted long ago, and her on the night shift every year since. Understood (`finale.twist`, the second twist) once it has
-// been read with the secret known, in either order. Three stamps buy a wish (granted by another substitute); all four
-// jobs done, the early shift on Christmas morning can be signed (staying on). Endings: A, a visitor who saw the register's
-// blank row and, not signed up, chose the way home at the world signpost (nothing else ends the visit); B, a wish granted;
-// C, staying on. B and C have a truer telling (`finale.truth`) for whoever understood what Holly knew (the second twist).
-export const WISH_COST = 3;
+// been read with the secret known, in either order. Two moments decide the story, both asked by Santa to your face
+// (docs/SANTA-POLISH-1212.md 7-1, the user 12/12): once the secret is told, help or go home; all four jobs done, take a
+// wish home or stay on (one or the other, once: `decided`). Endings: A, going home (told him so: any time before the
+// last choice, signed up or not); B, a wish granted; C, staying on. B and C have a truer telling (`finale.truth`) for
+// whoever understood what Holly knew (the second twist); understood only after choosing, it is there to watch.
+export const WISH_COST = 4;
 // The cord's little lock: four dials, opened by the year Holly's wish came true (the snow globe's base, H. · 2003).
 export const LOCK = '2003';
 export const opens = dials => Array.isArray(dials) && dials.join('') === LOCK;
 // The blank slip under the cord: still there, in the visitor's pocket, or held to the fire and read.
 export const SLIP = ['none', 'taken', 'read'];
-export const canWish = (volunteer, finale) => signedUp(volunteer) && points(volunteer) >= WISH_COST && !finale.wish;
-export const canStay = (volunteer, finale) => signedUp(volunteer) && points(volunteer) === TASKS.length && !finale.stayed;
-export const trueMiracle = finale => finale.twist && Boolean(finale.wish || finale.stayed);
-export const canGoHome = ({ volunteer, finale }) => finale.invited && !signedUp(volunteer);
+export const decided = finale => Boolean(finale.wish || finale.stayed);
+export const canChoose = (volunteer, finale) => signedUp(volunteer) && points(volunteer) === TASKS.length && !decided(finale);
+export const canWish = canChoose, canStay = canChoose;
+export const trueMiracle = finale => finale.twist && decided(finale);
+export const canGoHome = ({ finale }) => finale.invited && !decided(finale);
+// The ending not chosen, watched as "what if" (Santa tells it when asked): the other of B and C.
+export const otherEnding = finale => finale.wish ? 'C' : finale.stayed ? 'B' : null;
 export const ENDING_KINDS = ['A', 'B', 'C'];
 export const allEndings = finale => ENDING_KINDS.every(kind => finale.endings.includes(kind)) && finale.truth === true;
 // Once any ending has been reached, all three can be watched (from the register or the clue book), as an ending seen is
@@ -114,8 +118,8 @@ export function goal({ story, volunteer, finale, bag }) {
   if (!knowsSantas(story.seen)) return 'log';
   if (!story.told) return 'secret';
   if (!signedUp(volunteer)) return allEndings(finale) ? 'done' : finale.endings.length ? 'endings' : 'join';
-  // The jobs, then the last choice (Santa asks it, on a card of its own); three stamps can already buy a wish.
-  if (!finale.wish && !finale.stayed) return points(volunteer) === TASKS.length ? 'choose' : points(volunteer) >= WISH_COST ? 'wish' : 'jobs';
+  // The jobs, then the last choice (Santa asks it, on a card of its own).
+  if (!decided(finale)) return points(volunteer) === TASKS.length ? 'choose' : 'jobs';
   return allEndings(finale) ? 'done' : 'endings';
 }
 // Beside the jobs, never in their way: the old record book on the little room's desk, for the truer ending (`finale.twist`).
@@ -128,7 +132,7 @@ export const sideGoal = ({ story, volunteer, finale }) => !story.told || !signed
 // (the books are not to be touched while he is: the room's things send him out again first); `turn`: how many moves there
 // have been, to take the gold books in turn. The letters job starts at the rack: the register beside it lists the jobs.
 const GOLD = BOOK_IDS.filter((id, i) => 'MORE'.includes(LETTERS[i])), ROOM_THINGS = ['hearth', 'desk', 'musicbox', 'globe'];
-const BECKONS = { log: ['little', 'secret-log'], secret: ['room', 'chair'], join: ['little', 'register'], wish: ['room', 'chair'], choose: ['room', 'chair'], endings: ['little', 'register'] };
+const BECKONS = { log: ['little', 'secret-log'], secret: ['room', 'chair'], join: ['little', 'register'], choose: ['room', 'chair'], endings: ['little', 'register'] };
 export function beckon(state, place, { used = new Set(), calling = false, home = false, turn = 0 } = {}) {
   const { story, volunteer, bag } = state, now = goal(state);
   const at = ([where, id]) => where === place ? id : place === 'little' ? null : place === 'room' && where === 'little' ? 'bookcase' : 'door';

@@ -17,7 +17,7 @@ import { banner } from './cabin-banner.js';
 import { TITLES } from '../data/cabin-titles.js';
 
 const PAPER = { paper: { scale: .6, grain: .45, shadow: .2 }, eager: true };
-const CRAYON = { paper: { scale: .25, grain: .5, shadow: 0, rim: '#ffffff00' }, eager: true };
+export const CRAYON = { paper: { scale: .25, grain: .5, shadow: 0, rim: '#ffffff00' }, eager: true };
 const element = (tag, className, parent, text) => { const node = document.createElement(tag); node.className = className; if (text) node.textContent = text; parent?.append(node); return node; };
 const centre = rect => ({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
 const near = (point, rect, pad) => rect && point.x >= rect.left - pad && point.x <= rect.left + rect.width + pad && point.y >= rect.top - pad && point.y <= rect.top + rect.height + pad;
@@ -28,7 +28,7 @@ const TOOLS = {
 };
 // A child's crayon drawing in the corner of their letter, in a 100 × 80 box.
 const line = (d, colour, parent, width = 4) => shape('path', { d, fill: 'none', stroke: colour, 'stroke-width': width, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, parent);
-const DOODLES = {
+export const DOODLES = {
   sled: parent => { line('M14 56H78Q90 56 90 44', '#c0392b', parent); line('M22 56V44H70V56', '#c0392b', parent); line('M30 44V30H62V44', '#8e5a3a', parent, 3.5); line('M10 64H84Q94 64 96 54', '#5d6d7e', parent, 3); },
   reindeer: parent => { line('M26 52Q30 38 52 38Q72 38 74 50Q72 60 52 60Q32 60 26 52Z', '#8e5a3a', parent); line('M34 60V74M44 60V74M60 60V74M68 60V74', '#8e5a3a', parent, 3.5); line('M74 46Q84 40 86 30', '#8e5a3a', parent); line('M84 30L80 16M84 30L92 18M82 24L74 18', '#a0522d', parent, 3); shape('circle', { cx: 88, cy: 32, r: 4.5, fill: '#e74c3c' }, parent); },
   book: parent => { line('M14 26Q30 20 50 28Q70 20 86 26V66Q70 60 50 68Q30 60 14 66Z', '#2e86c1', parent); line('M50 28V68', '#2e86c1', parent, 3); line('M22 38Q32 35 42 39M22 48Q32 45 42 49M58 39Q68 35 78 38M58 49Q68 45 78 48', '#f39c12', parent, 2.5); },

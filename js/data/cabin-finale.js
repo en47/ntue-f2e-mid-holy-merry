@@ -26,12 +26,14 @@ export const RECORD = {
   card: ['Someone once made Christmas special for me. I wanted to do the same.', '曾經有人讓我的聖誕節變得特別，所以我也想這樣做。'],
   surface: '2003 年，一個孩子的願望實現了。後面一整排夜班，都簽著 H.……夜班是什麼？',
 };
+// The second job done: the register's red cord works loose and drops its blank slip into the pocket (cabin-play.js).
+export const CORD_FALL = '登記簿的紅繩鬆了，掉下一張空白紙條，聞起來有檸檬味……收進口袋了。';
 export const TWIST = '荷莉的願望，二十多年前就實現了，她卻每年都還在交接表上……原來，有人的願望早就實現了，卻還是留了下來。';
 // The rules booklet's pencil line, readable once the old page has been seen.
 export const PENCIL = '（最下面的鉛筆字，現在看得清楚了：「我的願望已經實現了。不過，我想再多幫一個人。—— H.」）';
 
-// Three stamps buy a wish; another substitute grants it and leaves a note in their own hand.
-export const WISH = { title: '用三個章，許一個願望', invite: '守則上寫著：集到三個章，就能許一個願望，帶著它回家。你已經有三個章了，要許一個願望嗎？', sign: '蓋章許願', made: wish => `你許了願：${wish}。`, sure: wish => `許了願，就會帶著它回家。確定要用三個章，許「${wish}」嗎？`, yes: '確定許願', no: '再想想' };
+// Four stamps (all the jobs) buy a wish, at the last choice; another substitute grants it and leaves a note in their own hand.
+export const WISH = { title: '用四個章，許一個願望', invite: '守則上寫著：集到四個章，就能許一個願望，帶著它回家。', sign: '蓋章許願', made: wish => `你許了願：${wish}。`, sure: wish => `許了願，就會帶著它回家。確定要用四個章，許「${wish}」嗎？`, yes: '確定許願', no: '再想想' };
 export const WISHES = [
   { id: 'sleigh', name: '坐一次聖誕老人的雪橇', by: 'K.', hand: 'k', note: '你的願望，交給我了。抓緊扶手，我們繞村子一圈！' },
   { id: 'snow', name: '看一場好大的雪', by: 'E.', hand: 'e', note: '你的願望，交給我了。今天下的雪，都是給你的。' },
@@ -44,18 +46,21 @@ export const WISHES = [
 export const STAY = { invite: '交接表最下面，2027 年聖誕季的夜班還沒有人簽名。今天的收尾工作你都做完了，要簽上你的縮寫，正式留下來嗎？', sign: '簽下明年的夜班', tag: '最右邊的掛勾上，掛著你的名牌；帽架的第六個掛鉤，掛著你的帽子。', sure: '簽了名，就正式排進明年的夜班了：下一個聖誕季，你會跟著前輩，飛你的第一段。確定要留下來嗎？', yes: '確定簽名', no: '再想想' };
 // The world signpost in the yard: the only way home (ending A), and only for a visitor who knows the secret and is not
 // signed up; a volunteer finds a card hung on it; anyone else reads only what the signpost says.
-export const SIGNPOST = { title: '世界路標', home: '踏上回家的路', sure: '要離開聖誕村、踏上回家的路了嗎？村子的小秘密，會一直放在你心裡。', yes: '確定回家', no: '再逛逛', volunteer: '路標上掛著一張小卡：「替身要先在登記簿劃掉縮寫，才能踏上回家的路。」', close: '好 ✓' };
+export const SIGNPOST = { title: '世界路標', home: '踏上回家的路', sure: '要離開聖誕村、踏上回家的路了嗎？村子的小秘密，會一直放在你心裡。', yes: '確定回家', no: '再逛逛', ask: '路標上掛著一張小卡：「想回家的話，跟聖誕老人說一聲。」', close: '好 ✓' };
 // The last choice, on a card of its own: Santa asks it once all four jobs are done (or when told you want to wish), and
 // whatever is chosen there, once confirmed, is told at once (no walking off to the register or the shift log).
 export const CHOICE = {
   title: '最後的選擇',
   four: '聖誕老人放下茶杯：「今天的收尾工作，你都做完了。想帶著一個願望回家，還是留下來，明年跟我們一起飛？」',
-  three: '聖誕老人笑了笑：「三個章，夠許一個願望了。想好了嗎？」',
+  // Not yet knowing what Holly knew: he says she once stood here too (docs/SANTA-POLISH-1212.md 7-2).
+  holly: '「選之前……你知道嗎？二十多年前，荷莉也站在這裡，做過一樣的選擇。」',
+  learn: '我想先多了解荷莉', learnLine: '「去小房間看看那本紅繩綁著的舊紀錄簿吧。想好了，再回來告訴我。」',
   wish: '帶著一個願望回家', stay: '留下來，簽下明年的夜班', later: '再逛逛', back: '換一個',
-  pick: '想許什麼願望？選一個。', stayNote: '做完四件收尾工作，才能簽下明年的夜班。',
+  wishSub: '許一個願，替身們會幫你實現，你帶著它回家。', staySub: '在交接表簽名，下一個聖誕節跟大家一起飛。',
+  pick: '想許什麼願望？選一個。',
 };
 // Asked of Santa in his talk (cabin-play.js): a wish, the last choice, or going home; what he says as the card opens.
-export const ASKS = { wish: '我想許願', choose: '我想好了', home: '我想回家', wishLine: '「好，我們來看看。」', homeLine: '「好。謝謝你幫我補好交接表。」' };
+export const ASKS = { choose: '我想好了', home: '我想回家', other: '如果當初選另一個呢？', wishLine: '「好，我們來看看。」', homeLine: '「好。謝謝你幫我補好交接表。」', otherLine: '「呵呵，那樣的話，故事會是這樣的……」' };
 // Going home from Santa's talk (ending A), asked once more, as at the signpost.
 export const HOME = { title: '踏上回家的路' };
 // The endings. A: you knew, and went home; B: a wish granted; C: staying on. Each is told once each time it is chosen, in
@@ -63,12 +68,12 @@ export const HOME = { title: '踏上回家的路' };
 // scripts/build-title-glyphs.mjs).
 export const ENDINGS = {
   A: { title: '結局 A　普通訪客', en: 'Going Home', lines: ['聖誕老人送你到門口，塞給你一張明信片：', '「謝謝你來小屋作客。村子的小秘密，就放在你心裡吧。」', '「哪天想回來幫忙，登記簿最下面那一格，永遠留給你。」'], sign: '—— S.' },
-  B: { title: '結局 B　願望旅人', en: 'Wish Granted', lines: ['你用三個章，換了一個願望。', '替身們把它送到了。你帶著實現的願望，和一段北極的回憶回家。'] },
+  B: { title: '結局 B　願望旅人', en: 'Wish Granted', lines: ['你用四個章，換了一個願望。', '替身們把它送到了。你帶著實現的願望，和一段北極的回憶回家。'] },
   C: { title: '結局 C　自願留下', en: 'Staying On', lines: ['你在交接表上，簽下了明年的夜班。', '聖誕老人把你的名牌掛上第六個掛勾；旁邊，一頂新的紅色帽子，也有了屬於自己的位置。', '「今年辛苦了。下一個聖誕節，我們一起把願望送出去吧。」'], sign: '—— S.' },
 };
 // The truer telling of B or C, for whoever understood what Holly knew: after it, the village at night, every name lit and
 // the light passed on to every window, with Holly's letter (the old ending D, no longer told on its own).
-export const TRUTH = { kicker: '＋真相', star: '真相', lines: ['登記簿裡夾著一封信，信封上寫著你的縮寫。'] };
+export const TRUTH = { kicker: '＋真相', star: '真相', lines: ['登記簿裡夾著一封信，信封上寫著你的縮寫。'], late: '登記簿上，「真相」那顆金星亮了起來。', hidden: '還有一個秘密沒解開……荷莉的願望，好像不只是這樣。' };
 // The postcard after an ending, to keep (saved as a picture): its words by ending, and the deeper one for a true telling.
 export const POSTCARD = {
   title: '紀念明信片', save: '存成圖片', home: '回到 Home', stay: '留在村子 ✓', file: kind => `holy-merry-postcard-${kind.toLowerCase()}.png`,

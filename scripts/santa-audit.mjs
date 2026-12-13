@@ -4,6 +4,7 @@
 // - covered／text：卡片裡的按鈕或文字，被卡片以外的東西（口袋、線索本、返回鍵、字幕……）蓋住。
 //   卡片打開時，後面的場景先不檢查（口袋、線索本、返回鍵照樣檢查），場景上的點擊區被卡片蓋住也不算。
 // - outside：按鈕跑出畫面左右。
+// - talk-hidden：字幕、接下來便條、完成章、提示被卡片或結局劇場蓋住（2026-12-12 使用者回報）。
 // 整個舞台本身（`.cabin-gesture`，拖曳環顧用）不算按鈕。
 // 結果依「問題＋元素＋蓋住它的東西」合併，記下在哪些時機出現，結束時寫成 JSON。
 import fs from 'node:fs';
@@ -17,8 +18,12 @@ export function auditor(page, { mobile, width, script }) {
     all[`${script}@${width}`] = [...found.values()];
     fs.writeFileSync(file, JSON.stringify(all, null, 1));
   });
+  // Between the screenshots too: every 200 ms the page notes words that lie over each other or over the buttons in the
+  // corners (docs/SANTA-POLISH-1212.md 11), and each check collects what was noted since.
+  page.addInitScript(watchOverlaps);
   return async label => {
-    const issues = await page.evaluate(inspect, { mobile }).catch(() => []);
+    const noted = await page.evaluate(() => { const all = window.__overlaps ?? []; window.__overlaps = []; return all; }).catch(() => []);
+    const issues = [...noted, ...await page.evaluate(inspect, { mobile }).catch(() => [])];
     for (const issue of issues) {
       const key = `${issue.kind}|${issue.what}|${issue.by ?? ''}`;
       if (found.has(key)) found.get(key).at.push(label); else found.set(key, { ...issue, at: [label] });
@@ -86,5 +91,54 @@ function inspect({ mobile }) {
     const covers = points(view).map(point => coverAt(node, point)).filter(by => by && wrong(node, by));
     if (covers.length >= 2) issues.push({ kind: 'text', what: describe(node), by: describe(covers[0].closest('button, a, .cabin-bag, .notebook-button, .cabin-back, .cabin-caption, .cabin-chat, .music-toggle, ' + FRONT) ?? covers[0]), part: `${covers.length}/5` });
   }
+  // What is said (the caption, the clue book's next note, the job stamp, the hints) hidden under a card or the theatre
+  // (the user, 2026-12-12: after a game was done and before its card was closed, what was said sat behind the card).
+  // Words that let taps through cannot be found under a point, so for a moment they are made to catch them.
+  for (const node of document.querySelectorAll('.cabin-caption, .notebook-next, .volunteer-stamp, .reindeer-bubble, .hearth-hint, .hoist-hint, .cabin-tip')) {
+    if (!roots.some(root => root.contains(node)) || !shown(node) || !(node.textContent.trim() || node.matches('.volunteer-stamp'))) continue;
+    const view = seen(node); if (!view) continue;
+    const before = node.style.pointerEvents; node.style.pointerEvents = 'auto';
+    const under = points(view).map(([x, y]) => document.elementFromPoint(x, y)).filter(top => top && !node.contains(top) && top.closest(FRONT) && !top.closest(FRONT).contains(node));
+    node.style.pointerEvents = before;
+    if (under.length >= 2) issues.push({ kind: 'talk-hidden', what: describe(node), by: describe(under[0].closest(FRONT)), part: `${under.length}/5` });
+  }
   return issues;
 }
+
+// Runs in the page from its start: words up at the same moment that lie over each other (the caption, the clue book's
+// note, the hints, a bubble) or over the corner buttons; and the caption lying over a card (allowed only with no room
+// above or below the card, so noted as its own kind).
+function watchOverlaps() {
+  window.__overlaps = []; const seen = new Set();
+  const WORDS = '.cabin-caption, .notebook-next, .reindeer-bubble, .hearth-hint, .hoist-hint, .cabin-tip:not(.is-gone)';
+  const CORNERS = '.notebook-button, .cabin-back, .chat-fold, .bag-pocket, .music-toggle';
+  const CARDS = '.cabin-letter, .notebook-card, .inspect-card, .gearbox, .wardrobe, .wish-card, .chat-card';
+  const up = node => !node.hidden && !node.classList.contains('is-leaving') && node.getClientRects().length && getComputedStyle(node).visibility !== 'hidden' && Number(getComputedStyle(node).opacity) > .3;
+  const name = node => `${node.className.split(' ')[0]}「${(node.textContent || node.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 14)}」`;
+  const share = (a, b) => { const x = Math.min(a.right, b.right) - Math.max(a.left, b.left), y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top); return x > 0 && y > 0 ? x * y / Math.min(a.width * a.height, b.width * b.height) : 0; };
+  const note = (kind, a, b) => { const key = `${kind}|${name(a)}|${name(b)}`; if (seen.has(key)) return; seen.add(key); window.__overlaps.push({ kind, what: name(a), by: name(b), part: 'live' }); };
+  // A caption that comes and goes again and again with the same words (it flickered at a card's edge, 2026-12-13).
+  // (flips right after a tap or a key are the caption answering the visitor, not flickering)
+  const flips = [];
+  let lastShown = null, acted = 0;
+  for (const type of ['pointerdown', 'keydown', 'click']) document.addEventListener(type, () => { acted = Date.now(); }, true);
+  setInterval(() => {
+    const caption = document.querySelector('.cabin-caption'); if (!caption) return;
+    const shown = !caption.hidden && !caption.classList.contains('is-leaving');
+    if (lastShown !== null && shown !== lastShown && Date.now() - acted > 400) flips.push({ at: Date.now(), text: caption.textContent });
+    lastShown = shown;
+    const recent = flips.filter(flip => Date.now() - flip.at < 3000);
+    if (recent.length >= 4 && recent.every(flip => flip.text === recent[0].text)) note('caption-flicker', caption, caption);
+  }, 50);
+  setInterval(() => {
+    const stage = document.querySelector('#cabin-stage'); if (!stage) return;
+    const words = [...stage.querySelectorAll(WORDS)].filter(up), corners = [...document.querySelectorAll(CORNERS)].filter(up), cards = [...stage.querySelectorAll(CARDS)].filter(up);
+    words.forEach((a, i) => {
+      const box = a.getBoundingClientRect();
+      for (const b of words.slice(i + 1)) if (share(box, b.getBoundingClientRect()) > .04) note('words-overlap', a, b);
+      for (const b of corners) if (!b.contains(a) && share(box, b.getBoundingClientRect()) > .04) note('words-on-corner', a, b);
+      for (const b of cards) if (!b.contains(a) && share(box, b.getBoundingClientRect()) > .04) note('words-on-card', a, b);
+    });
+  }, 200);
+}
+

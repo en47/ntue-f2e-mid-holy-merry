@@ -65,7 +65,7 @@
 .cabin-explore button.is-found::after { content: ' ★'; color: #c08a3e; }
 /* 小遊戲：紙雕道具疊在場景上，只有道具本身接收觸控。 */
 .cabin-play { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
-.cabin-caption { position: absolute; left: 50%; top: 1rem; max-width: min(34rem, calc(100% - 9rem)); margin: 0; padding: .5rem 1.1rem; translate: -50% 0; color: var(--ink); background: var(--cream); border-radius: 14px; box-shadow: 0 5px 0 -1px #dccaa9; font-size: var(--fs-small); text-align: center; }
+.cabin-caption { position: absolute; z-index: 9; pointer-events: none; left: 50%; top: 1rem; max-width: min(34rem, calc(100% - 9rem)); margin: 0; padding: .5rem 1.1rem; translate: -50% 0; color: var(--ink); background: var(--cream); border-radius: 14px; box-shadow: 0 5px 0 -1px #dccaa9; font-size: var(--fs-small); text-align: center; }
 .play-basket, .play-pile { position: absolute; left: 50%; bottom: 1.2rem; translate: -50% 0; display: flex; gap: .6rem; padding: .5rem .9rem; border-radius: 18px; background: #a8774dcc; box-shadow: inset 0 0 0 3px #8f5a3c, 0 6px 0 -2px #6b4a33; pointer-events: auto; }
 .play-pile { background: #fffbed99; box-shadow: none; }
 .play-item { position: relative; width: clamp(56px, 7vw, 76px); aspect-ratio: 1; padding: 0; border: 0; border-radius: 12px; background: none; cursor: grab; touch-action: none; transition: translate .25s ease; }
@@ -175,6 +175,14 @@
 .note-first { color: #3f5a7a; font-size: var(--fs-body); }
 .note-second { display: flex; align-items: center; gap: .4rem; margin: .2rem 0 1rem 2.4rem; color: #3f6653; font-size: var(--fs-title); letter-spacing: .12em; rotate: -6deg; }
 .note-mark { width: 5.5rem; height: auto; }
+/* 牧場抽屜裡的紙條：便條紙（淡黃格線、上緣撕開、紙膠帶），不是一張卡片 */
+.cabin-letter.barn-slip { padding: 2.4rem 1.6rem 1.2rem 3.4rem; background: none; box-shadow: none; border-radius: 0; rotate: 2.5deg; }
+.barn-slip .slip-paper { position: absolute; inset: 0; z-index: 0; filter: drop-shadow(0 10px 16px #3b2a2440); }
+.barn-slip .slip-tape { position: absolute; z-index: 2; left: 50%; top: -.7rem; width: 5.4rem; aspect-ratio: 3; translate: -50% 0; rotate: -4deg; }
+.barn-slip > :not(.slip-paper, .slip-tape) { position: relative; z-index: 1; }
+.barn-slip .note-first { line-height: 1.75; }
+.barn-slip .cabin-letter-close { margin-top: .2rem; }
+.drawer-empty { text-align: center; }
 .care-log-card .note-line { margin-bottom: .5rem; font-size: var(--fs-body); color: #6c7178; }
 .care-log-card .log-title { color: var(--muted); font-size: var(--fs-small); letter-spacing: .12em; }
 .care-log-card .log-gold { color: #b98a3c; font-weight: 700; }
@@ -272,6 +280,8 @@
 .cabin[data-paper] .cabin-letter-close { padding: .55rem 1.25rem; }
 .cabin[data-paper] .wardrobe { padding: 1rem .95rem; }
 .cabin[data-paper] .wardrobe-tabs button { padding: .5rem 0; }
+/* (the tab picked is its red paper tag only: the flat red behind it showed as a square around the tag, the user, 12/12) */
+.cabin[data-paper] .wardrobe-tabs button[aria-pressed="true"] { background-color: transparent; }
 .cabin[data-paper] .wardrobe-reset { padding: .6rem; }
 .cabin[data-paper] .cabin-explore:focus-within { padding: 1rem; }
 .cabin[data-paper] .cabin-explore button { padding: .45rem .9rem; }
@@ -470,16 +480,23 @@
 .register-leave { color: #6b5a4c; background: none; text-decoration: underline; }
 .letter-back[data-hand="you"] :is(.letter-note, .letter-sign) { color: var(--red); rotate: -1.5deg; }
 /* 完成一件替身工作：一張北極郵票蓋在畫面右上（齒孔、紅綠雙框、冬青、郵戳），寫著完成，金星是點數。 */
-.volunteer-stamp { position: absolute; top: 4.4rem; right: 1.2rem; width: 7.6rem; aspect-ratio: 120 / 144; rotate: 7deg; pointer-events: none; filter: drop-shadow(0 6px 8px #3b2a2455); animation: stamp-land .65s cubic-bezier(.3, 1.5, .5, 1) both, stamp-leave .5s 3.15s ease-in both; }
-.stamp-words { position: absolute; inset: 34% 14% 16%; display: grid; place-content: center; justify-items: center; gap: .1rem; text-align: center; }
-.stamp-kicker { color: #3f6653; font-family: var(--font-hand); font-size: var(--fs-small); letter-spacing: .14em; }
-.stamp-done { color: #b5443c; font-family: var(--font-display); font-size: var(--fs-body); }
-.stamp-stars { display: flex; gap: .12rem; color: #dccaa9; font-size: var(--fs-small); }
+.volunteer-stamp { position: absolute; z-index: 9; left: 50%; top: 46%; width: 11rem; aspect-ratio: 120 / 144; translate: -50% -50%; rotate: -4deg; pointer-events: none; filter: drop-shadow(0 10px 14px #3b2a2455); }
+.volunteer-stamp > .art-layer { position: absolute; inset: 0; width: 100%; height: 100%; }
+.stamp-words { position: absolute; inset: 22% 14% 15%; display: grid; align-content: center; justify-items: center; gap: .15rem; text-align: center; }
+.stamp-kicker { color: #3f6653; font-family: var(--font-hand); font-size: var(--fs-small); letter-spacing: .2em; white-space: nowrap; }
+.stamp-job { color: var(--ink); font-family: var(--font-hand); font-size: var(--fs-body); font-weight: 700; white-space: nowrap; }
+.stamp-done { margin: .1rem 0; color: #b5443c; font-family: var(--font-display); font-size: var(--fs-title); line-height: 1.1; white-space: nowrap; rotate: -3deg; }
+.stamp-stars { display: flex; gap: .15rem; color: #dccaa9; font-size: var(--fs-body); }
 .stamp-stars .is-on { color: #e0b04f; text-shadow: 0 0 5px #ffd36e; }
-@keyframes stamp-land { from { opacity: 0; scale: 1.8; rotate: -12deg; } 60% { opacity: 1; scale: .94; } to { scale: 1; rotate: 7deg; } }
-@keyframes stamp-leave { to { opacity: 0; translate: 0 -14px; } }
+.volunteer-stamp.is-going { opacity: 0; transition: opacity .3s; }
+@media (prefers-reduced-motion: no-preference) {
+  .volunteer-stamp { animation: stamp-land .6s cubic-bezier(.3, 1.5, .5, 1) both; }
+  .volunteer-stamp.is-going { opacity: 1; transition: none; animation: stamp-fly .65s cubic-bezier(.5, 0, .7, .4) both; }
+}
+@keyframes stamp-land { from { opacity: 0; scale: 1.8; rotate: -14deg; } 60% { opacity: 1; scale: .95; } to { scale: 1; rotate: -4deg; } }
+@keyframes stamp-fly { 20% { scale: 1.06; } to { opacity: .2; scale: .12; rotate: 16deg; translate: calc(-50% + var(--fly-x, 40vw)) calc(-50% + var(--fly-y, -40vh)); } }
 /* 郵票落下後，今天的郵戳蓋上去，這件工作的金星跳出來。 */
-.stamp-postmark { position: absolute; right: -10%; top: 3%; width: 76%; aspect-ratio: 120 / 80; rotate: -12deg; opacity: .85; }
+.stamp-postmark { position: absolute; right: -24%; top: -9%; width: 62%; aspect-ratio: 120 / 80; rotate: -14deg; opacity: .85; }
 .stamp-postmark .art-layer { position: absolute; inset: 0; width: 100%; height: 100%; }
 @media (prefers-reduced-motion: no-preference) {
   .stamp-postmark { animation: postmark-press .3s .5s cubic-bezier(.2, 1.4, .5, 1) both; }
@@ -489,7 +506,7 @@
 @keyframes postmark-press { from { opacity: 0; scale: 1.7; } 70% { opacity: .95; scale: .96; } to { opacity: .85; scale: 1; } }
 @keyframes star-pop { from { opacity: 0; scale: 0; rotate: -90deg; } 70% { opacity: 1; scale: 1.5; } to { scale: 1; rotate: 0deg; } }
 @keyframes job-stamp { from { opacity: 0; scale: 1.9; rotate: -14deg; } }
-@media (max-width: 700px) { .volunteer-stamp { width: 6.2rem; right: .6rem; } }
+@media (max-width: 700px) { .volunteer-stamp { width: 9.4rem; } }
 /* 故事的結尾：登記簿的紅繩舊頁（泛黃的紙、紅色 WISH FULFILLED 墨章、荷莉的鉛筆字）、許願、看過的結局；
    願望被實現的小場景與替身的字條；結局卡（紙雕證書，D 附荷莉的信）。 */
 .register-cord { margin: .2rem 0 .8rem; }
@@ -578,7 +595,7 @@
 @keyframes peg-ready { 50% { scale: 1.25; } }
 @keyframes peg-missing { 30%, 70% { box-shadow: 0 0 0 6px #e0605088; border-color: #e06050; } }
 .gearbox-piece { z-index: 1; padding: 0; background: none; border: 0; border-radius: 50%; cursor: grab; transition: left .28s ease, top .28s ease, scale .2s ease; }
-.gearbox-piece::before { content: ''; position: absolute; inset: -12%; border-radius: 50%; }
+.gearbox-piece::before { content: ''; position: absolute; left: 50%; top: 50%; width: max(124%, 48px); height: max(124%, 48px); translate: -50% -50%; border-radius: 50%; }
 .gearbox-snow { position: absolute; z-index: 0; padding: 0; border: 0; border-radius: 50%; background: radial-gradient(#fff6cc 0 18%, #ffe8a455 40%, transparent 70%); cursor: pointer; animation: play-glow 1.4s ease-in-out infinite alternate; }
 .gearbox-snow:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .gearbox-snow { animation: none; } }
@@ -728,7 +745,7 @@ html.theatre-open { overflow: hidden; }
 .theatre-title .title-art { margin-inline: auto; }
 .theatre-title .title-letter { animation: theatre-drop .9s cubic-bezier(.3,1.3,.5,1) var(--drop) both, letter-wobble 3.4s ease-in-out var(--wobble) infinite alternate; }
 @keyframes theatre-drop { from { transform: translateY(-120%) rotate(-16deg); opacity: 0; } 50% { opacity: 1; } }
-.theatre-kicker { margin: 0 0 .5rem; color: #b5443c; font-size: var(--fs-small); font-weight: 700; letter-spacing: .14em; text-align: center; animation: theatre-appear .8s ease-out 2.2s both; }
+.theatre-kicker { margin: 0 0 .5rem; color: #b5443c; font-size: var(--fs-small); font-weight: 700; letter-spacing: .14em; text-align: center; animation: theatre-appear .8s ease-out var(--at, 2.2s) both; }
 .theatre-line { margin: 0; font-family: var(--font-hand); font-size: var(--fs-body); line-height: 1.85; }
 .theatre-line { white-space: pre-line; }
 .theatre-sign { text-align: right; }
@@ -736,9 +753,39 @@ html.theatre-open { overflow: hidden; }
 .theatre-log { color: var(--red); font-weight: 700; letter-spacing: .12em; }
 .theatre-letter { color: #3f6653; }
 .theatre-last { margin-top: .5rem; color: #b5443c; font-weight: 700; text-align: center; }
+/* 結局紙上的小紙（docs/SANTA-POLISH-1212.md 13）：B 的留言是一張釘著的便條，C 的夜班是一張牛皮紙名牌，真相版荷莉的信是
+   自己的一張格線信紙（上面一個拆開、寫著你縮寫的信封），最後一句寫在一條緞帶上。每張紙在它第一個字寫出來時出現。 */
+/* 結局的兩頁（docs/SANTA-POLISH-1212.md 15）：真相版第二幕開始時，第一頁收起、真相那頁接上（不用捲過框外）；單獨重看真相只有這一頁。
+   第二頁先疊在第一頁上、看不見（動畫照常計時），翻頁時才接進版面。 */
+.theatre-page { display: grid; align-content: start; gap: .5rem; }
+.theatre-page.is-truth:not(.is-only) { position: absolute; left: 2rem; right: 2rem; top: 2.2rem; bottom: 1.7rem; overflow: hidden; visibility: hidden; pointer-events: none; }
+.theatre-words.is-turned .theatre-page.is-truth { overflow: visible; }
+.theatre-page.is-truth .theatre-kicker { margin-bottom: .2rem; }
+.theatre-page.is-truth .theatre-holly .theatre-line { line-height: 1.8; }
+.theatre-page.is-truth .theatre-holly { margin-top: 1.5rem; padding-top: 2.2rem; }
+.theatre-words.is-turned .theatre-page.is-first { display: none; }
+.theatre-words.is-turned .theatre-page.is-truth { position: static; visibility: visible; pointer-events: auto; }
+@media (prefers-reduced-motion: no-preference) { .theatre-words.is-turned .theatre-page.is-truth:not(.is-only) { animation: page-turn-in .6s ease-out both; } }
+@keyframes page-turn-in { from { opacity: 0; translate: 12px 0; } }
+.theatre-holly-corner { position: absolute; left: .3rem; top: .2rem; width: 4.2rem; aspect-ratio: 80 / 70; pointer-events: none; }
+.theatre-holly-corner .art-layer { position: absolute; inset: 0; }
+.theatre-piece-paper { position: relative; margin: .5rem 0 .2rem; animation: piece-in .6s cubic-bezier(.3, 1.3, .5, 1) var(--at, 0s) both; }
+@keyframes piece-in { from { opacity: 0; translate: 0 10px; rotate: -2deg; } }
+.theatre-pinned { padding: 1.1rem 1.2rem .8rem; rotate: -1deg; }
+.theatre-tagline { justify-self: start; display: grid; align-items: center; min-height: 2.6rem; padding: .55rem 1.3rem .75rem 2.6rem; rotate: 1.5deg; }
+.theatre-tagline .theatre-log { font-size: var(--fs-small); line-height: 1.5; }
+.theatre-holly { padding: 2.6rem 1.3rem 1.1rem 1.6rem; rotate: -.6deg; margin-top: 1.8rem; }
+.theatre-holly .theatre-line { line-height: 2; }
+.holly-envelope { position: absolute; z-index: 2; top: -2.3rem; right: .8rem; width: 6.6rem; aspect-ratio: 140 / 100; rotate: 6deg; filter: drop-shadow(0 4px 5px #3b2a2433); }
+.holly-envelope .art-layer { position: absolute; inset: 0; }
+.holly-envelope-mark { position: absolute; z-index: 1; left: 0; right: 0; bottom: 14%; color: #3f5a7a; font-family: var(--font-hand); font-size: var(--fs-body); font-weight: 700; text-align: center; }
+.theatre-ribbon { display: grid; margin: 1rem -.6rem .2rem; padding: .7rem 2.4rem; }
+.theatre-ribbon-paper { position: absolute; inset: 0; z-index: 0; filter: drop-shadow(0 4px 5px #3b2a2433); }
+.theatre-ribbon-paper .art-layer { position: absolute; inset: 0; }
+.theatre-ribbon .theatre-last { position: relative; z-index: 1; margin: 0; }
 .theatre-char { animation: theatre-appear .45s ease-out var(--at) both; }
-.theatre-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .6rem; margin-top: .9rem; animation: theatre-show .6s ease-out var(--end) both; }
-@keyframes theatre-show { from { opacity: 0; visibility: hidden; } }
+.theatre-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .6rem; margin-top: .9rem; animation: theatre-show .9s ease-out var(--end) both; }
+@keyframes theatre-show { from { opacity: 0; visibility: hidden; translate: 0 6px; } }
 .theatre-actions button, .theatre-skip { padding: .5rem 1.15rem; border: 0; border-radius: 0; font-weight: 700; font-size: var(--fs-small); background: transparent no-repeat 0 0 / 100% 100%; cursor: pointer; }
 .theatre-close { color: #fffaf0; }
 .theatre-again, .theatre-skip { color: var(--ink); }
@@ -746,8 +793,9 @@ html.theatre-open { overflow: hidden; }
 .theatre-actions button:focus-visible, .theatre-skip:focus-visible { outline: 3px solid #f4d581; outline-offset: 3px; }
 .theatre-skip { position: fixed; z-index: 2; top: 1rem; right: 1rem; }
 .ending-theatre.is-done .theatre-skip { display: none; }
-.ending-theatre.is-done .theatre-actions { animation: none; }
-.ending-theatre.is-skipped :is(.theatre-act, .theatre-depth, .theatre-piece, .theatre-move, .theatre-tag, .theatre-char, .theatre-kicker, .theatre-title .title-letter) { animation-delay: -60s !important; }
+/* 按鈕在字寫完後慢慢浮現（到點時「播完了」不再把淡入切掉）；按跳過時立刻開始淡入 */
+.ending-theatre.is-skipped .theatre-actions { animation-delay: 0s !important; }
+.ending-theatre.is-skipped :is(.theatre-act, .theatre-depth, .theatre-piece, .theatre-move, .theatre-tag, .theatre-char, .theatre-kicker, .theatre-title .title-letter, .theatre-piece-paper) { animation-delay: -60s !important; }
 @media (max-width: 760px), (max-aspect-ratio: 5/4) {
   .ending-theatre[open] { flex-direction: column; justify-content: flex-start; gap: .9rem; padding: 3.6rem 16px 2rem; }
   .theatre-scene { height: auto; width: min(100%, 50svh); border-radius: 16px; }
@@ -1506,10 +1554,20 @@ html.theatre-open { overflow: hidden; }
 .rack-reply { margin-top: .6rem; }
 .rack-replies { display: grid; gap: .5rem; margin: 0 0 .6rem; }
 @media (min-width: 700px) { .rack-replies { grid-template-columns: 1fr 1fr; } }
-.rack-reply-letter { display: grid; gap: .2rem; padding: .7rem .9rem; border: 0; border-radius: 0; background: transparent no-repeat 0 0 / 100% 100%; color: var(--ink); font-family: var(--font-hand); font-size: var(--fs-small); line-height: 1.6; text-align: left; cursor: pointer; }
-.rack-reply-letter[aria-pressed="true"] { translate: 0 -3px; filter: drop-shadow(0 4px 4px #3b2a2433); }
-.rack-reply-letter.is-sent strong::after { content: ' ✓'; color: #3f6653; }
-.rack-reply-letter:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+.rack-reply-letter { position: relative; display: grid; align-content: start; gap: .25rem; min-height: 8.5rem; padding: .9rem 3.6rem 1rem 1rem; border: 0; background: none; color: var(--ink); font-family: var(--font-hand); font-size: var(--fs-small); line-height: 1.75; text-align: left; cursor: pointer; rotate: -.8deg; transition: translate .18s ease, rotate .18s ease; }
+.rack-reply-letter:nth-child(2) { rotate: .9deg; }
+.rack-reply-letter > * { position: relative; z-index: 1; }
+.rack-reply-letter > .reply-paper { position: absolute; inset: 0; z-index: 0; filter: drop-shadow(0 5px 7px #3b2a2433); }
+.rack-reply-letter strong { color: #3f5a7a; font-size: var(--fs-body); }
+.reply-doodle { position: absolute; top: .9rem; right: .5rem; width: 3.4rem; aspect-ratio: 100 / 80; rotate: 6deg; }
+.reply-doodle .art-layer, .reply-sent .art-layer { position: absolute; inset: 0; }
+.reply-sent { position: absolute; right: -.4rem; bottom: -.5rem; z-index: 2; display: none; place-items: center; width: 5.6rem; aspect-ratio: 120 / 80; rotate: -14deg; }
+.rack-reply-letter.is-sent .reply-sent { display: grid; }
+.reply-sent-word { position: relative; color: #b5443c; font-family: var(--font-hand); font-size: var(--fs-small); font-weight: 700; letter-spacing: .1em; }
+.rack-reply-letter:hover, .rack-reply-letter[aria-pressed="true"] { translate: 0 -4px; rotate: 0deg; }
+.rack-reply-letter[aria-pressed="true"] > .reply-paper { filter: drop-shadow(0 0 0 #e0b04f) drop-shadow(0 0 3px #e0b04f) drop-shadow(0 8px 10px #3b2a2440); }
+.rack-reply-letter:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
+@media (prefers-reduced-motion: no-preference) { .rack-reply-letter.is-sent .reply-sent { animation: postmark-press .35s cubic-bezier(.2, 1.4, .5, 1) both; } }
 /* 雪橇：卡片上夾著平安夜路線（第一站到最後一站），疊錯的袋子當場滑回雪地。 */
 .sleigh-route { display: flex; flex-wrap: wrap; gap: .3rem .9rem; margin: 0 0 .7rem; padding: .55rem .9rem; list-style: none; background: transparent no-repeat 0 0 / 100% 100%; font-family: var(--font-hand); font-size: var(--fs-small); counter-reset: stop; }
 .sleigh-route li { display: grid; counter-increment: stop; }
@@ -1553,8 +1611,6 @@ html.theatre-open { overflow: hidden; }
 .sleigh-base .art-layer { position: absolute; inset: 0; width: 100%; height: 100%; }
 @media (max-width: 700px) { .sleigh-base { width: 7rem; } }
 /* 收尾工作的郵票：有卡片開著時蓋在卡片左下角（壓住卡片邊，不蓋標題和字）。 */
-.volunteer-stamp.is-on-card { right: auto; z-index: 9; width: 5rem; rotate: -8deg; }
-@media (max-width: 700px) { .volunteer-stamp.is-on-card { width: 4.4rem; } }
 /* 每次進到這頁、載入完、鏡頭落下後：小屋下方兩個箭頭的紙卡左右輕擺，告訴玩家可以左右滑動（滑鼠是拖曳）環顧，碰一下或幾秒後收起，再接著歡迎卡或提示。手機直拿時鏡頭推近，連同木牌 Santa's Cabin 一起框進來當標題。 */
 .cabin-look { position: absolute; z-index: 3; left: 50%; bottom: 9%; display: grid; justify-items: center; gap: .2rem; translate: -50% 0; pointer-events: none; transition: opacity .5s ease; }
 .cabin-look.is-gone { opacity: 0; }
@@ -1585,3 +1641,104 @@ html.theatre-open { overflow: hidden; }
 }
 @keyframes guide-in { from { opacity: 0; translate: 0 .4rem; } }
 @keyframes guide-dash { to { stroke-dashoffset: -12; } }
+
+/* 還沒找到真相版：明信片下面一行小字說還有一個秘密（docs/SANTA-POLISH-1212.md 7-2） */
+.postcard-hidden { margin: .2rem 0 .4rem; color: var(--muted); font-family: var(--font-hand); font-size: var(--fs-small); text-align: center; }
+/* 最後的選擇：還沒讀懂荷莉的故事時，聖誕老人先提到她 */
+.choice-holly { color: #3f6653; font-family: var(--font-hand); }
+
+/* 故事卡（docs/SANTA-POLISH-1212.md 10-2）：決定故事的時刻用自己的一張厚信紙——手撕邊、裡面一圈細金線、左上冬青、右下
+   聖誕老人的火漆印；他的話用手寫字；每個選擇是一張自己的紙卡（紙雕小圖＋一句話），並排，手機上下排；次要的出口是下面的紙條。 */
+.cabin-letter.story-card { width: min(38rem, calc(100% - 2rem)); max-height: calc(100% - 2rem); overflow-y: auto; padding: 2.2rem 2.4rem 2.3rem; background: none; box-shadow: none; border-radius: 0; rotate: -.6deg; scrollbar-width: thin; }
+.story-paper, .story-option-paper { position: absolute; inset: 0; z-index: 0; filter: drop-shadow(0 14px 22px #3b2a2440); }
+.story-corner { position: absolute; z-index: 1; left: .2rem; top: .1rem; width: 4.8rem; aspect-ratio: 80 / 70; pointer-events: none; }
+.story-seal { position: absolute; z-index: 1; right: .9rem; bottom: .7rem; width: 3.6rem; aspect-ratio: 1; rotate: 12deg; pointer-events: none; }
+.story-card .card-banner { position: relative; z-index: 1; margin: -.4rem auto .9rem; }
+.story-body { position: relative; z-index: 1; display: grid; gap: 1.1rem; justify-items: center; }
+.story-line { margin: 0; max-width: 30rem; color: var(--ink); font-family: var(--font-hand); font-size: var(--fs-body); line-height: 1.9; text-align: center; }
+.story-aside { display: flex; align-items: center; gap: 1rem; max-width: 30rem; }
+.story-photo { flex: 0 0 5.6rem; aspect-ratio: 120 / 140; background: no-repeat center / contain; filter: drop-shadow(0 6px 8px #3b2a2433); }
+.story-aside-words { margin: 0; color: #3f6653; font-family: var(--font-hand); font-size: var(--fs-body); line-height: 1.8; }
+.story-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem; width: 100%; }
+.story-option { position: relative; display: grid; justify-items: center; align-content: center; gap: .35rem; min-height: 9.6rem; padding: 1.1rem .9rem 1.3rem; color: var(--ink); background: none; border: 0; cursor: pointer; rotate: var(--tilt, 0deg); transition: translate .18s ease, rotate .18s ease; }
+.story-option > :not(.story-option-paper) { position: relative; z-index: 1; }
+.story-option:hover { translate: 0 -3px; rotate: 0deg; }
+.story-option:active { translate: 0 1px; }
+.cabin[data-paper] .cabin-letter.story-card:focus-visible, .cabin-letter.story-card:focus { outline: none; }
+.story-option:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; border-radius: 12px; }
+.story-option-icon { width: 4.4rem; aspect-ratio: 1; background: no-repeat center / contain; }
+.story-option-text { font-family: var(--font-hand); font-size: var(--fs-body); font-weight: 700; line-height: 1.5; text-align: center; }
+.story-option-sub { color: var(--muted); font-size: var(--fs-small); line-height: 1.5; text-align: center; }
+.story-options.is-many { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.story-options.is-many .story-option { min-height: 7.4rem; }
+.story-options.is-many .story-option-icon { width: 3.4rem; }
+.story-more { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; }
+.story-more .register-sign { margin: 0; }
+.cabin[data-paper] .register-sign.is-holly { color: #2f5a46; }
+@media (max-width: 700px) {
+  .cabin-letter.story-card { padding: 1.9rem 1.4rem 2rem; }
+  .story-options { grid-template-columns: minmax(0, 1fr); gap: .8rem; }
+  .story-option { grid-template-columns: auto 1fr; justify-items: start; min-height: 0; padding: .9rem 1rem 1.1rem; column-gap: .8rem; }
+  .story-option-icon { grid-row: span 2; width: 3.4rem; }
+  .story-option-text, .story-option-sub { text-align: left; }
+  .story-aside { flex-direction: row; }
+  .story-photo { flex-basis: 4.4rem; }
+  /* 四個願望在手機上維持兩欄小卡、圖在上：橫排的話字會擠成一欄一個字 */
+  .story-options.is-many { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .story-options.is-many .story-option { grid-template-columns: none; justify-items: center; padding: .9rem .6rem 1.1rem; }
+  .story-options.is-many .story-option-icon { grid-row: auto; width: 2.8rem; }
+  .story-options.is-many .story-option-text { text-align: center; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .story-card { animation: story-in .45s cubic-bezier(.25, 1.2, .4, 1) both; }
+  .story-option { animation: story-option-in .4s .18s cubic-bezier(.25, 1.3, .4, 1) both; }
+  .story-option:nth-child(2) { animation-delay: .26s; } .story-option:nth-child(3) { animation-delay: .34s; } .story-option:nth-child(4) { animation-delay: .42s; }
+  .story-photo { animation: story-photo-in .5s .3s cubic-bezier(.25, 1.3, .4, 1) both; }
+}
+@keyframes story-in { from { opacity: 0; translate: -50% calc(-50% + 18px); } }
+@keyframes story-option-in { from { opacity: 0; translate: 0 10px; } }
+@keyframes story-photo-in { from { opacity: 0; rotate: -14deg; translate: -10px 0; } }
+
+/* 字幕、提示便條、卡片的進場與收起（docs/SANTA-POLISH-1212.md 11）：字幕往下落進來、往上飄走；便條縮回右上角的線索本；
+   卡片收起時稍微縮小、淡出（cabin-play.js 留一張不能點的影子卡播完才拿掉）。減少動態時只淡出，不位移。 */
+.cabin-caption.is-leaving, .notebook-next.is-leaving { pointer-events: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .cabin-caption.is-in { animation: caption-in .3s cubic-bezier(.3, 1.3, .5, 1) both; }
+  .cabin-caption.is-leaving { animation: caption-out .26s ease-in both; }
+  .notebook-next.is-leaving { transform-origin: 100% 0; animation: next-out .32s cubic-bezier(.5, 0, .75, .4) both; }
+  .cabin .is-leaving:is(article, .gearbox) { pointer-events: none; animation: card-out .24s ease-in both !important; }
+  .cabin .is-leaving:is(article, .gearbox) * { animation: none !important; transition: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cabin-caption.is-leaving, .notebook-next.is-leaving { opacity: 0; transition: opacity .2s; }
+}
+@keyframes caption-in { from { opacity: 0; transform: translateY(-8px); } }
+@keyframes caption-out { to { opacity: 0; transform: translateY(-8px); } }
+@keyframes next-out { to { opacity: 0; translate: .6rem -1.8rem; scale: .35; rotate: 8deg; } }
+@keyframes card-out { to { opacity: 0; scale: .96; } }
+/* 場景上的小提示（往下壓、拉繩子）在卡片打開時先淡出，卡片收起再回來 */
+.cabin:has(.cabin-letter:not(.is-leaving)) :is(.hearth-hint, .hoist-hint) { opacity: 0; transition: opacity .2s; }
+/* 摩天輪的見面禮：說明那一行和上面的齒輪框隔開 */
+.gearbox-gift-words { margin-top: 1.2rem; }
+/* 回信的句子（紙片）：滑過浮起來、轉正；選到的那句沿著紙邊畫一圈紅線 */
+.compose-choice { transition: translate .18s ease, rotate .18s ease, filter .18s ease; cursor: pointer; }
+.compose-choice:hover { translate: 0 -3px; rotate: 0deg; filter: drop-shadow(0 6px 6px #3b2a2430); }
+.cabin[data-paper] .compose-choice[aria-pressed="true"] { translate: 0 -3px; rotate: 0deg; filter: drop-shadow(1.5px 0 0 #b5443c) drop-shadow(-1.5px 0 0 #b5443c) drop-shadow(0 1.5px 0 #b5443c) drop-shadow(0 -1.5px 0 #b5443c) drop-shadow(0 6px 6px #3b2a2430); }
+@media (prefers-reduced-motion: reduce) { .compose-choice { transition: none; } .compose-choice:hover { translate: none; } }
+/* 線索本換頁（docs/SANTA-POLISH-1212.md 12）：一段寫到下一頁時，頁腳右下手寫「接下頁 ↷」、下一頁頁首「（接上頁）」；
+   新東西在還沒翻到的那一頁，「下一頁／上一頁」貼一張紅色「新」字小圓紙，輕輕跳；剛要的提示亮一下。 */
+.page-more, .page-cont { position: absolute; margin: 0; color: #9a6b2f; font-family: var(--font-hand); font-size: var(--fs-small); pointer-events: none; }
+.page-more { right: 1.2rem; bottom: .15rem; rotate: -2deg; }
+.page-cont { left: 1.5rem; top: .1rem; opacity: .8; }
+.book-turn { position: relative; }
+.turn-new { position: absolute; top: -.8rem; right: -.65rem; display: none; place-items: center; width: 1.7rem; aspect-ratio: 1; color: #fffaf0; background: transparent no-repeat 0 0 / 100% 100%; font-family: var(--font-hand); font-size: var(--fs-small); line-height: 1; rotate: 8deg; filter: drop-shadow(0 2px 3px #3b2a2440); }
+.book-turn.has-new .turn-new { display: grid; }
+.notebook-hint-line.is-asked { border-radius: 4px; }
+@media (prefers-reduced-motion: no-preference) {
+  .book-turn.has-new .turn-new { animation: new-hop 1.8s ease-in-out infinite; }
+  .notebook-card[data-state="open"] .notebook-hint-line.is-asked { animation: hint-mark 1.8s ease-out .2s both; }
+}
+@keyframes new-hop { 0%, 70%, 100% { translate: 0 0; } 80% { translate: 0 -4px; } 90% { translate: 0 0; } }
+@keyframes hint-mark { from { background-color: #f6e3a8; } to { background-color: transparent; } }
+.book-spare { position: absolute; left: 0; right: 0; bottom: 18%; margin: 0; color: #b9a27e; font-family: var(--font-hand); font-size: var(--fs-small); text-align: center; }

@@ -4,10 +4,10 @@
 // and the register's newest page has a blank row they may sign to volunteer (`join`, `quit`: cabin-play.js).
 import { ITEM_ART } from './cabin-items.js';
 import { SUBSTITUTES, workMark } from './cabin-art.js';
-import { inked } from './cabin-paper.js';
+import { inked, reveal } from './cabin-paper.js';
 import { paperLayer, shape } from './paper-art.js';
 import { NOTEBOOK } from '../data/cabin-clues.js';
-import { CLUES, LOG_ANSWER, LOG_GIVEN, MAIL, NIGHTS, SUBSTITUTES as WHO, TASKS, canSign, canStay, canWish, cellOf, half, knowsSantas, logSolved, mailFor, opens, points, signedUp, sortsTo } from '../services/cabin-story.js';
+import { CLUES, LOG_ANSWER, LOG_GIVEN, MAIL, NIGHTS, SUBSTITUTES as WHO, TASKS, canSign, cellOf, half, knowsSantas, logSolved, mailFor, opens, points, signedUp, sortsTo } from '../services/cabin-story.js';
 import { COLOUR_NAMES, DUTY, INK, JOBS, LOG, LOG_FILES, LOG_NOTES, MARKS, NAMES, NEXT_SEASON, NOTES, RACK, REGISTER, RULES } from '../data/cabin-secret.js';
 import { VOLUNTEER_LETTERS } from '../data/cabin-letters.js';
 import { polaroid } from './cabin-photo.js';
@@ -15,6 +15,7 @@ import { showOrnament } from './cabin-ornaments.js';
 import { endingStamps } from './cabin-ending-stamps.js';
 import { CORD, PENCIL, RECORD, STAY, WISH, WISHES } from '../data/cabin-finale.js';
 import { banner } from './cabin-banner.js';
+import { CRAYON, DOODLES } from './cabin-desk.js';
 import { TITLES } from '../data/cabin-titles.js';
 
 const element = (tag, className, parent, text) => { const node = document.createElement(tag); node.className = className; if (text) node.textContent = text; parent?.append(node); return node; };
@@ -55,6 +56,18 @@ const envelope = ([fill, edge], fresh) => paper => {
   shape('path', { d: 'M5 6L60 44L115 6', fill: 'none', stroke: edge, 'stroke-width': 2 }, paper);
   shape('rect', { x: 92, y: 10, width: 18, height: 22, rx: 1, fill: fresh ? '#b5443c' : '#3f6653' }, paper); shape('rect', { x: 95, y: 13, width: 12, height: 16, fill: '#fbf3df', opacity: .5 }, paper);
 };
+// A child's letter for the reply (`replies`), 240 × 160: a leaf of ruled paper, its top right corner folded down.
+const PAPER_SOFT = { paper: { scale: .3, grain: .4, shadow: .25 }, eager: true };
+function kidLeaf(parent) {
+  shape('path', { d: 'M0 0H212L240 28V160H0Z', fill: '#fffdf6' }, parent);
+  shape('path', { d: 'M212 0V28H240Z', fill: '#efe3c6' }, parent);
+  for (let y = 44; y < 156; y += 20) shape('path', { d: `M10 ${y}H232`, stroke: '#bcd0e2', 'stroke-width': 1.3 }, parent);
+}
+// The 「已回信」 postmark (the word goes over it as text): a double ring and wavy lines, red ink.
+function answered(ink) {
+  for (const [r, width] of [[34, 3], [27, 1.4]]) shape('circle', { cx: 60, cy: 40, r, fill: 'none', stroke: '#b5443c', 'stroke-width': width }, ink);
+  for (const y of [30, 50]) shape('path', { d: `M-4 ${y}q5 -4 10 0t10 0`, fill: 'none', stroke: '#b5443c', 'stroke-width': 2, 'stroke-linecap': 'round' }, ink);
+}
 const postmark = ink => { shape('circle', { cx: 34, cy: 42, r: 24, fill: 'none', stroke: '#3f4f5f', 'stroke-width': 1.8 }, ink); shape('circle', { cx: 34, cy: 42, r: 19, fill: 'none', stroke: '#3f4f5f', 'stroke-width': .9 }, ink); };
 function stain(ink, seed) {
   shape('ellipse', { cx: 40 + noise(seed) * 4, cy: 22, rx: 30, ry: 13, fill: '#9fb3c4', opacity: .16 }, ink);
@@ -109,14 +122,6 @@ export function secretGame({ layer, stage, cabin, say, later, sound, progress, s
   let card = null;
   const closeCard = () => { card?.remove(); card = null; };
   // A choice that ends the story is asked once more: what it means, then yes or not yet (back as it was).
-  function confirm(button, { sure, yes, no }, onYes, onNo = () => {}) {
-    button.hidden = true; sound.play('pick');
-    const note = element('p', 'secret-note signpost-sure', null, sure), row = element('div', 'signpost-actions'), ok = element('button', 'register-sign', row, yes), back = element('button', 'register-sign is-quiet', row, no);
-    ok.type = back.type = 'button'; button.after(note, row);
-    on(ok, 'click', onYes);
-    on(back, 'click', () => { note.remove(); row.remove(); button.hidden = false; sound.play('remove'); onNo(); button.focus({ preventScroll: true }); });
-    ok.focus({ preventScroll: true });
-  }
   // Out of the little room and the bookcase pushed shut behind you (only once you are clear of its swing).
   const leave = element('button', 'books-enter', layer, '離開，關上書櫃 ↺'); leave.type = 'button';
   on(leave, 'click', () => { cabin.setView('inside'); setTimeout(onShut, 1300); });
@@ -164,12 +169,7 @@ export function secretGame({ layer, stage, cabin, say, later, sound, progress, s
       // Under the four nights, next season's night shift, for whoever stays on.
       const list = element('ul', 'secret-log', main);
       const season = element('li', finale.stayed ? 'is-next is-you' : 'is-next', list); season.textContent = `${NEXT_SEASON.date}　${NEXT_SEASON.shift}　${finale.stayed ? `${volunteer.mark || ''}${volunteer.mark ? '.' : ''}（你）` : progress.combos.includes('santa') ? NEXT_SEASON.snowman : NEXT_SEASON.empty}`;
-      // Every job done: next season can be signed, and the visitor stays on.
-      if (canStay(volunteer, finale)) {
-        element('p', 'secret-note', page, STAY.invite);
-        const sign = element('button', 'register-sign', page, STAY.sign); sign.type = 'button';
-        on(sign, 'click', () => confirm(sign, STAY, () => { sound.play('thud'); onStay(); open('log', from); }));
-      }
+      // (next season is signed only in Santa's last choice: docs/SANTA-POLISH-1212.md 7-1; signed, the row above says so)
     } else if (id === 'rules') {
       // The duty rules on the first page; the pages after, stuck with snowmelt until Santa has opened them for you.
       banner(page, TITLES.duty);
@@ -403,9 +403,9 @@ export function secretGame({ layer, stage, cabin, say, later, sound, progress, s
       desk.sorted = true; keep(); sound.play('cheer'); note.textContent = RACK.done; say(RACK.done); light(null);
       // Ola's ornament comes first, out of the oldest envelope; once it has settled, the reply opens below it (nothing is
       // put in above what is being read).
-      const reply = () => { replies(answer); answer.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
+      const reply = () => { replies(answer); reveal(answer); };
       if (progress.ornaments.includes('O')) { reply(); return; }
-      later(900, () => { gift('O'); sound.play('open'); const words = element('p', 'secret-note', null, RACK.gift); answer.before(words); showOrnament(page, 'O', answer).scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); later(1700, reply); });
+      later(900, () => { gift('O'); sound.play('open'); const words = element('p', 'secret-note', null, RACK.gift); answer.before(words); reveal(showOrnament(page, 'O', answer)); later(1700, reply); });
     }
   }
   // The two letters for the new substitute, answered at the rack: pick one, pick what to say, and it goes. One sent does
@@ -418,8 +418,13 @@ export function secretGame({ layer, stage, cabin, say, later, sound, progress, s
     const send = element('button', 'register-sign', section, RACK.send); send.type = 'button'; send.hidden = true;
     let entry = null, choice = -1;
     for (const each of VOLUNTEER_LETTERS) {
+      // Each letter as the child wrote it: a ruled leaf with a dog-eared corner, their crayon drawing at the top, and once
+      // answered, a red 「已回信」 postmark inked across the corner.
       const card = element('button', sent(each) ? 'rack-reply-letter is-sent' : 'rack-reply-letter', letters); card.type = 'button'; card.setAttribute('aria-pressed', 'false');
-      element('strong', '', card, each.from); element('span', '', card, each.body.split('\n').slice(1).join(''));
+      paperLayer(element('span', 'reply-paper', card), '0 0 240 160', '', kidLeaf, { ...PAPER_SOFT, preserveAspectRatio: 'none' });
+      if (each.doodle) paperLayer(element('span', 'reply-doodle', card), '0 0 100 80', '', DOODLES[each.doodle], CRAYON);
+      element('strong', '', card, each.from); element('span', 'reply-body', card, each.body.split('\n').slice(1).join(''));
+      const mark = element('span', 'reply-sent', card); inked(mark, '0 0 120 80', answered); element('span', 'reply-sent-word', mark, '已回信');
       on(card, 'click', () => {
         entry = each; choice = -1; sound.play('open');
         for (const other of letters.children) other.setAttribute('aria-pressed', String(other === card));
@@ -486,32 +491,14 @@ export function secretGame({ layer, stage, cabin, say, later, sound, progress, s
     if (!story.told) { element('li', 'register-blank', list, REGISTER.blank); return; }
     if (signedUp(volunteer)) {
       row(volunteer.mark, points(volunteer), 2026, true);
-      // Tucked in the visitor's own row: the blank slip, taken once; in the pocket until it has been held to the fire
-      // (cabin-hearth.js); then what it said.
-      const slip = element('div', 'register-cord', card);
-      if (finale.slip === 'none') {
-        element('p', 'secret-note', slip, CORD.slip);
-        const take = element('button', 'register-sign', slip, CORD.take); take.type = 'button';
-        on(take, 'click', () => { const box = stage.getBoundingClientRect(), rect = take.getBoundingClientRect(); finale.slip = 'taken'; save(); clue('blank-slip'); bag.give('slip', { left: rect.left - box.left, top: rect.top - box.top, width: rect.width, height: rect.height }); open('register', from); say(CORD.took); });
-      } else element('p', 'secret-note', slip, finale.slip === 'read' ? CORD.read : CORD.pocket);
+      // The blank slip that dropped from the red cord at the second job (cabin-play.js `dropSlip`): in the pocket until it
+      // has been held to the fire (cabin-hearth.js); then what it said. Before it drops, nothing to see.
+      if (finale.slip !== 'none') element('p', 'secret-note', element('div', 'register-cord', card), finale.slip === 'read' ? CORD.read : CORD.pocket);
       element('h4', 'register-heading', card, REGISTER.jobs);
       const jobs = element('ul', 'register-jobs', card);
       for (const task of TASKS) { const done = volunteer.tasks.includes(task), item = element('li', done ? 'is-done' : '', jobs); element('span', 'job-box', item, done ? '✓' : '').setAttribute('aria-hidden', 'true'); element('strong', '', item, JOBS[task][0]); element('span', '', item, JOBS[task][1]); }
-      // A wish for three stamps; the endings seen so far.
-      if (canWish(volunteer, finale)) {
-        element('h4', 'register-heading', card, WISH.title); element('p', 'secret-note', card, WISH.invite);
-        const choices = element('div', 'compose-choices register-wishes', card), make = element('button', 'register-sign', card, WISH.sign); make.type = 'button'; make.disabled = true;
-        let chosen = null;
-        for (const wish of WISHES) {
-          const choice = element('button', 'compose-choice', choices, wish.name); choice.type = 'button'; choice.setAttribute('aria-pressed', 'false');
-          on(choice, 'click', () => { chosen = wish.id; sound.play('pick'); for (const other of choices.children) other.setAttribute('aria-pressed', String(other === choice)); make.disabled = false; });
-        }
-        // Chosen, then confirmed; while it is being confirmed, the wish stays as chosen.
-        on(make, 'click', () => {
-          if (!chosen) return; for (const choice of choices.children) choice.disabled = true;
-          confirm(make, { ...WISH, sure: WISH.sure(WISHES.find(wish => wish.id === chosen).name) }, () => { sound.play('thud'); closeCard(); onWish(chosen); }, () => { for (const choice of choices.children) choice.disabled = false; });
-        });
-      } else if (finale.wish) element('p', 'secret-note', card, WISH.made(WISHES.find(wish => wish.id === finale.wish).name));
+      // The wish made, if one was (wishing is asked only by Santa, at the last choice); the endings seen so far.
+      if (finale.wish) element('p', 'secret-note', card, WISH.made(WISHES.find(wish => wish.id === finale.wish).name));
       // A stamp for each ending (cabin-ending-stamps.js): press one to watch it.
       endingStamps(card, finale, watch);
       // Leaving takes a second press, and keeps the stamps.
@@ -538,11 +525,10 @@ export function secretGame({ layer, stage, cabin, say, later, sound, progress, s
         sign.disabled = false; sign.textContent = `${REGISTER.sign}：${char}.`;
       });
     }
-    // Signed: the blank slip tucked in the new row goes straight into the pocket.
+    // Signed: the register opens on your row (the blank slip comes later, with the second job: cabin-play.js `dropSlip`).
     on(sign, 'click', () => {
       if (!chosen) return; const box = stage.getBoundingClientRect(), rect = sign.getBoundingClientRect();
       join(chosen); sound.play('thud');
-      if (finale.slip === 'none') { finale.slip = 'taken'; save(); clue('blank-slip'); bag.give('slip', { left: rect.left - box.left, top: rect.top - box.top, width: rect.width, height: rect.height }); }
       open('register', from); say(REGISTER.welcome(chosen));
     });
   }

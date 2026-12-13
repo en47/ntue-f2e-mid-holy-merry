@@ -61,7 +61,7 @@ export const RACK = {
 // Under the four nights, next season's night shift: this season's presents are all delivered, so whoever stays on signs
 // for next Christmas (nobody yet, unless the snowman has been dressed as Santa).
 export const NEXT_SEASON = { date: '2027 年聖誕季', shift: '夜班', empty: '（還沒有人簽名）', snowman: '雪人？（實習）' };
-export const RULES = { title: '聖誕老人替身守則', lines: ['一、自願加入，隨時都可以離開。', '二、每替別人傳遞一個願望，就在登記簿上蓋一個章。', '三、集到三個章，就能許一個願望，帶著它回家。'], margin: '（最下面有人用鉛筆加了一行小字，太淡了，看不清楚。）' };
+export const RULES = { title: '聖誕老人替身守則', lines: ['一、自願加入，隨時都可以離開。', '二、每替別人傳遞一個願望，就在登記簿上蓋一個章。', '三、集到四個章，就能許一個願望，帶著它回家。'], margin: '（最下面有人用鉛筆加了一行小字，太淡了，看不清楚。）' };
 export const NOTES = {
   tags: '名牌板上掛著五個名牌，每個人的字是自己的顏色，旁邊畫著一個小記號。最右邊還有一個空掛勾。',
   stamps: '桌上排著四顆郵戳章，印面各刻著一個字母：N、K、H、E。歐拉的那顆，好像被誰帶出門了。',

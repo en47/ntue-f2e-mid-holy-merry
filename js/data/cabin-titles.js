@@ -21,6 +21,7 @@ export const TITLES = {
   rack: ['Sorting Rack', '分揀架'],
   register: ['The Register', '登記簿　最新的一頁'],
   record: ['Christmas Record', '舊紀錄簿'],
+  help: ['Lend a Hand', '要不要幫忙'],
   choice: ['Final Choice', '最後的選擇'],
   wish: ['Make a Wish', '許一個願望'],
   stay: ['Stay On', '留下來'],

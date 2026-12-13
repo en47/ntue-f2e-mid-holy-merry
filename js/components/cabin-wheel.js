@@ -5,6 +5,7 @@
 // or press one and then a peg) and turn the crank (drag round it, or press the arrow keys or Enter): the gears that mesh
 // turn, each the other way from the last, until the chain breaks off or jams; when it reaches the wheel, the wheel's
 // lamps come on and it turns again. The rules (which gears mesh, how far the turning reaches) are in cabin-gears.js.
+import { reveal } from './cabin-paper.js';
 import { paperLayer, shape } from './paper-art.js';
 import { BOARDS, PIECES, WHEEL, drive, link, radius } from '../services/cabin-gears.js';
 import { ever, holds, spend, take } from '../services/cabin-bag.js';
@@ -295,12 +296,13 @@ export function wheelGame({ layer, stage, cabin, say, later, sound, bag, again =
   function mend() {
     mended = true; crank.disabled = true; box.classList.add('is-running'); sound.play('jingle'); onMended();
     guide.textContent = again ? '齒輪又排好了！輪軸上的燈一盞盞亮起來。' : '喀啦——輪軸咬住了！摩天輪的燈一盞盞亮起來，又慢慢轉起來了。'; say(again ? '齒輪排好了，燈又亮了一次。' : '摩天輪修好了，又慢慢地轉了起來。');
+    pegs.forEach(peg => { peg.disabled = true; }); // (mended: nothing to put on them any more)
     hintButton.hidden = true; quit.textContent = '好了 ✓'; quit.focus({ preventScroll: true });
     // The first time: behind the gearbox door, Kris's welcome ornament.
     if (progress && !progress.ornaments.includes('K')) later(2400, () => {
       gift('K'); sound.play('open');
-      const actions = quit.parentNode, words = element('p', 'gearbox-guide', null, '動力箱的門內側，夾著一個藍色的紙雪花吊飾，綁著一張小卡片——是克莉絲留給新替身的見面禮。');
-      actions.parentNode.insertBefore(words, actions); showOrnament(actions.parentNode, 'K', actions).scrollIntoView({ block: 'nearest', behavior: still() ? 'auto' : 'smooth' });
+      const actions = quit.parentNode, words = element('p', 'gearbox-guide gearbox-gift-words', null, '動力箱的門內側，夾著一個藍色的紙雪花吊飾，綁著一張小卡片——是克莉絲留給新替身的見面禮。');
+      actions.parentNode.insertBefore(words, actions); reveal(showOrnament(actions.parentNode, 'K', actions), !still());
     });
     if (still()) return;
     let last = performance.now();

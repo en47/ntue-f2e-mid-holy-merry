@@ -17,7 +17,9 @@ export function endingStamps(parent, finale, watch) {
     if (open) { mark.type = 'button'; mark.addEventListener('click', () => watch(kind)); }
     if (kind === 'truth') {
       inked(element('span', 'truth-star', mark), '0 0 30 30', ink => shape('path', { d: STAR, ...(reached ? { fill: '#d9a93c' } : { fill: 'none', stroke: '#d6c6a4', 'stroke-width': 1.6, 'stroke-linejoin': 'round' }) }, ink));
-      element('span', 'ending-letter', mark, TRUTH.star); continue;
+      // (not yet reached: a grey star with a question mark, so it is plain there is one more to find, docs/SANTA-POLISH-1212.md 7-2)
+      if (!reached) mark.setAttribute('aria-label', '還有一個隱藏結局，還沒解開');
+      element('span', 'ending-letter', mark, reached ? TRUTH.star : '？'); continue;
     }
     inked(mark, '0 0 30 30', ink => shape('circle', reached ? { cx: 15, cy: 15, r: 13, fill: '#b5443c' } : open ? { cx: 15, cy: 15, r: 12, fill: 'none', stroke: '#b5443c', 'stroke-width': 2 } : { cx: 15, cy: 15, r: 12, fill: 'none', stroke: '#d6c6a4', 'stroke-width': 1.8 }, ink));
     element('span', 'ending-letter', mark, kind);

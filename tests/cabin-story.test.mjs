@@ -67,22 +67,25 @@ test('volunteering: an initial of your own, four jobs, a point each the first ti
   volunteer.mark = ''; assert.equal(signedUp(volunteer), false); assert.equal(points(volunteer), 2, 'leaving keeps the points');
   assert.equal(record(volunteer, 'lichen'), false, 'nothing counts after leaving');
 });
-test('the end: three stamps buy a wish, all four let you stay; told true once the old record is understood; home only by the signpost', async () => {
-  const { canWish, canStay, trueMiracle, canGoHome, allEndings, opens } = await import('../js/services/cabin-story.js');
+test('the end: two decisions, both Santa\'s (docs/SANTA-POLISH-1212.md 7-1): home any time before the last choice; all four jobs, a wish or staying, one or the other', async () => {
+  const { canWish, canStay, canChoose, decided, otherEnding, trueMiracle, canGoHome, allEndings, opens, WISH_COST, TASKS } = await import('../js/services/cabin-story.js');
   const finale = { invited: true, twist: false, wish: null, stayed: false, endings: [] };
-  const volunteer = tasks => ({ mark: 'J', tasks });
+  const volunteer = tasks => ({ mark: 'J', tasks }), all = ['hay', 'wheel', 'lichen', 'letters'];
+  assert.equal(WISH_COST, TASKS.length, 'a wish costs all four stamps: no early wish at three');
   assert.equal(opens(['2', '0', '0', '3']), true, 'the old record book opens to its year, jobs or no jobs');
-  assert.equal(canWish(volunteer(['hay', 'wheel']), finale), false); assert.equal(canWish(volunteer(['hay', 'wheel', 'lichen']), finale), true);
-  assert.equal(canWish(volunteer(['hay', 'wheel', 'lichen']), { ...finale, wish: 'snow' }), false, 'one wish');
-  assert.equal(canStay(volunteer(['hay', 'wheel', 'lichen']), finale), false); assert.equal(canStay(volunteer(['hay', 'wheel', 'lichen', 'letters']), finale), true);
-  assert.equal(canStay(volunteer(['hay', 'wheel', 'lichen', 'letters']), { ...finale, stayed: true }), false, 'signed once');
+  assert.equal(canWish(volunteer(['hay', 'wheel', 'lichen']), finale), false, 'three stamps: not yet');
+  assert.equal(canChoose(volunteer(all), finale), true); assert.equal(canWish(volunteer(all), finale), true); assert.equal(canStay(volunteer(all), finale), true);
+  assert.equal(canStay(volunteer(all), { ...finale, wish: 'snow' }), false, 'wished: staying is no longer offered');
+  assert.equal(canWish(volunteer(all), { ...finale, stayed: true }), false, 'stayed on: no wish after it');
+  assert.equal(decided({ ...finale, stayed: true }), true); assert.equal(decided(finale), false);
+  assert.equal(otherEnding({ ...finale, wish: 'snow' }), 'C'); assert.equal(otherEnding({ ...finale, stayed: true }), 'B'); assert.equal(otherEnding(finale), null, 'nothing chosen: no "what if"');
   assert.equal(trueMiracle({ ...finale, wish: 'snow' }), false, 'not without the old page');
-  assert.equal(trueMiracle({ ...finale, twist: true }), false, 'not without a wish or staying');
+  assert.equal(trueMiracle({ ...finale, twist: true }), false, 'not without a choice made');
   assert.equal(trueMiracle({ ...finale, twist: true, stayed: true }), true);
-  assert.equal(canGoHome({ volunteer: { mark: '', tasks: [] }, finale }), true, 'offered the blank row, not signed: the signpost shows the way home');
-  assert.equal(canGoHome({ volunteer: { mark: '', tasks: [] }, finale: { ...finale, invited: false } }), false, 'not before the row was offered');
-  assert.equal(canGoHome({ volunteer: volunteer([]), finale }), false, 'not when signed up');
-  assert.equal(canGoHome({ volunteer: { mark: '', tasks: [] }, finale: { ...finale, endings: ['A'] } }), true, 'chosen again, it is told again: nothing else ever tells it');
+  assert.equal(canGoHome({ volunteer: { mark: '', tasks: [] }, finale }), true, 'told the secret, not signed up: home');
+  assert.equal(canGoHome({ volunteer: volunteer(['hay']), finale }), true, 'signed up and half way through the jobs: home too, without crossing out');
+  assert.equal(canGoHome({ volunteer: { mark: '', tasks: [] }, finale: { ...finale, invited: false } }), false, 'not before the secret');
+  assert.equal(canGoHome({ volunteer: volunteer(all), finale: { ...finale, stayed: true } }), false, 'not once the last choice is made');
   assert.equal(allEndings({ ...finale, endings: ['A', 'B', 'C'] }), false, 'the three, and the truth too'); assert.equal(allEndings({ ...finale, endings: ['C', 'A', 'B'], truth: true }), true);
 });
 test('one ending reached opens the other two to watch; the true telling only once reached', async () => {
@@ -107,14 +110,13 @@ test('the clue book hints at the first thing the story is still waiting on', () 
   assert.equal(at({ story: { opened: true, left: true, seen: ['tags', 'rules'] } }), 'log', 'the wet shift log first');
   assert.equal(at({ story: known }), 'join'); assert.equal(at({ story: known, finale: { endings: ['A'] } }), 'endings', 'went home: other endings');
   assert.equal(at({ story: known, volunteer: signed(['hay']) }), 'jobs'); assert.equal(at({ story: known, volunteer: signed(['hay', 'lichen']) }), 'jobs', 'the old record book never stands in the way');
-  assert.equal(at({ story: known, volunteer: signed(['hay', 'lichen', 'wheel']) }), 'wish', 'three stamps: a wish, whether or not the old record was read');
+  assert.equal(at({ story: known, volunteer: signed(['hay', 'lichen', 'wheel']) }), 'jobs', 'three stamps: still the jobs (no early wish)');
   assert.equal(at({ story: known, volunteer: signed(['hay', 'lichen', 'wheel', 'letters']) }), 'choose', 'all four: the last choice');
-  assert.equal(at({ story: known, volunteer: signed(['hay', 'lichen', 'wheel']), finale: { twist: true } }), 'wish');
-  assert.equal(at({ story: known, volunteer: signed(['hay', 'lichen', 'wheel']), finale: { twist: true, wish: 'snow', endings: ['B'], truth: true } }), 'endings');
+  assert.equal(at({ story: known, volunteer: signed(['hay', 'lichen', 'wheel', 'letters']), finale: { twist: true, wish: 'snow', endings: ['B'], truth: true } }), 'endings', 'chosen: the other endings');
   assert.equal(at({ story: known, volunteer: signed(['hay', 'lichen', 'wheel', 'letters']), finale: { twist: true, wish: 'snow', stayed: true, endings: ['A', 'B', 'C'], truth: true } }), 'done');
   assert.equal(at({ story: known, volunteer: signed(['hay', 'lichen', 'wheel', 'letters']), finale: { twist: true, wish: 'snow', stayed: true, endings: ['A', 'B', 'C'] } }), 'endings', 'the truth still to see');
   assert.equal(at({ story: known, finale: { twist: true, wish: 'snow', stayed: true, endings: ['A', 'B', 'C'], truth: true } }), 'done', 'all seen, then signed off: still done');
-  for (const id of ['yard', 'room', 'bookcase', 'log', 'secret', 'join', 'jobs', 'wish', 'choose', 'endings', 'done']) assert.ok(GOALS[id]?.hints.length, `${id} has hints`);
+  for (const id of ['yard', 'room', 'bookcase', 'log', 'secret', 'join', 'jobs', 'choose', 'endings', 'done']) assert.ok(GOALS[id]?.hints.length, `${id} has hints`);
 });
 test('the old record book is a side line beside the jobs, until it is understood', async () => {
   const { sideGoal } = await import('../js/services/cabin-story.js'), { SIDE } = await import('../js/data/cabin-clues.js');

@@ -111,7 +111,7 @@ export function mountNotebook(stage, { progress, save, sound, watch = () => {}, 
   paperLayer(button, '0 0 48 56', 'notebook-icon', cover, PAPER);
   const dot = element('span', 'notebook-new', button); dot.hidden = true;
   paperLayer(dot, '0 0 20 20', '', paper => shape('circle', { cx: 10, cy: 10, r: 7, fill: '#b5443c' }, paper), { paper: { scale: .15, grain: .3, shadow: .3 }, eager: true });
-  let card = null, book = null, fresh = new Set(), ticked = new Set();
+  let card = null, book = null, fresh = new Set(), ticked = new Set(), hintJustAsked = '';
   const show = () => { button.hidden = !(progress.clues.length || progress.story.left); };
   // When the goal moves on, the book only hops and shows its red dot: nothing is said (what to do now is written inside).
   let goalNow = goal(progress);
@@ -119,7 +119,7 @@ export function mountNotebook(stage, { progress, save, sound, watch = () => {}, 
   let goalRead = goalNow, goalFresh = false;
   function check() {
     // The note of what comes next stays until something more has been done (a few seconds on, so not the step it is about).
-    if (!jotting.hidden && Date.now() - jotted > 4000) jotting.hidden = true;
+    if (!jotting.hidden && Date.now() - jotted > 4000) putAway();
     const now = goal(progress); if (now === goalNow) return;
     goalNow = now; show(); dot.hidden = false;
     button.classList.remove('is-new'); void button.offsetWidth; button.classList.add('is-new');
@@ -127,7 +127,7 @@ export function mountNotebook(stage, { progress, save, sound, watch = () => {}, 
   // Something new in the book: written down, and the book hops. Returns whether it was new.
   function add(id) {
     if (!NOTEBOOK[id] || progress.clues.includes(id)) return false;
-    progress.clues.push(id); save(); fresh.add(id); show(); dot.hidden = false;
+    progress.clues.push(id); if (book) book.visited = new Set(); save(); fresh.add(id); show(); dot.hidden = false;
     button.classList.remove('is-new'); void button.offsetWidth; button.classList.add('is-new');
     sound.play('pick'); if (card) render();
     return true;
@@ -146,15 +146,30 @@ export function mountNotebook(stage, { progress, save, sound, watch = () => {}, 
     jotting.replaceChildren();
     const picture = element('span', 'goal-picture', jotting); picture.style.backgroundImage = goalPicture(now); picture.setAttribute('aria-hidden', 'true');
     element('span', 'notebook-next-text', jotting, text); jotting.setAttribute('aria-label', `接下來：${text}（打開線索本）`);
-    // Below the book, and below whatever else is up there at the moment (the caption, Santa's portrait in the room).
-    const box = stage.getBoundingClientRect(), above = [button, stage.querySelector('.cabin-caption'), stage.querySelector('.chat-fold')].filter(node => node && !node.hidden && node.getClientRects().length);
-    jotting.style.top = `${Math.max(...above.map(node => node.getBoundingClientRect().bottom - box.top)) + 10}px`;
-    jotting.hidden = false; jotting.classList.remove('is-in'); void jotting.offsetWidth; jotting.classList.add('is-in'); sound.play('pick');
-    jotted = Date.now(); clearTimeout(nextTimer); nextTimer = setTimeout(() => { jotting.hidden = true; }, 30000);
+    hang();
+    clearTimeout(goneTimer); jotting.hidden = false; jotting.classList.remove('is-in', 'is-leaving'); void jotting.offsetWidth; jotting.classList.add('is-in'); sound.play('pick');
+    jotted = Date.now(); holdNote(NOTE_UP);
   }
-  jotting.addEventListener('click', () => { clearTimeout(nextTimer); jotting.hidden = true; open(); });
-  // A card opening over the corner (Santa's talk, a game's card): the note goes back in for now; true if it was out.
-  const tuck = () => { if (jotting.hidden) return false; clearTimeout(nextTimer); jotting.hidden = true; return true; };
+  // Below the book, and below whatever else is up there at the moment (the caption, Santa's portrait in the room); laid
+  // again while it is out (his portrait may come after it).
+  function hang() {
+    const box = stage.getBoundingClientRect(), above = [button, stage.querySelector('.cabin-caption'), stage.querySelector('.chat-fold'), stage.querySelector('.cabin-chat.is-calling .chat-call')].filter(node => node && !node.hidden && node.getClientRects().length);
+    jotting.style.top = `${Math.max(...above.map(node => node.getBoundingClientRect().bottom - box.top)) + 10}px`;
+  }
+  const relay = () => { if (!jotting.hidden && !jotting.classList.contains('is-leaving')) hang(); };
+  // Out for 7 seconds (a pointer resting on it, or the keyboard on it, holds it there), then it slips back into the book.
+  const NOTE_UP = 7000, holdNote = ms => { clearTimeout(nextTimer); nextTimer = setTimeout(() => putAway(), ms); };
+  let goneTimer = 0;
+  function putAway(at = 320) {
+    clearTimeout(nextTimer); if (jotting.hidden || jotting.classList.contains('is-leaving')) return;
+    jotting.classList.add('is-leaving'); goneTimer = setTimeout(() => { jotting.hidden = true; jotting.classList.remove('is-leaving'); }, at);
+  }
+  jotting.addEventListener('pointerenter', () => clearTimeout(nextTimer)); jotting.addEventListener('focus', () => clearTimeout(nextTimer));
+  jotting.addEventListener('pointerleave', () => { if (!jotting.hidden) holdNote(2500); }); jotting.addEventListener('blur', () => { if (!jotting.hidden) holdNote(2500); });
+  jotting.addEventListener('click', () => { clearTimeout(nextTimer); clearTimeout(goneTimer); jotting.hidden = true; jotting.classList.remove('is-leaving'); open(); });
+  // A card opening over the corner (Santa's talk, a game's card), or a caption coming: the note goes back in for now; true
+  // if it had only just come out (it comes again later then).
+  const tuck = () => { if (jotting.hidden || jotting.classList.contains('is-leaving')) return false; putAway(); return Date.now() - jotted < 3000; };
   // A job done: its box is ticked in the book (stamped in as the book next opens), and the book hops.
   function tick(task) {
     ticked.add(task); dot.hidden = false;
@@ -204,10 +219,10 @@ export function mountNotebook(stage, { progress, save, sound, watch = () => {}, 
     if (page.children.length) divider(page);
     const help = element('section', 'notebook-hints', page); help.setAttribute('aria-live', 'polite');
     element('h4', 'book-label', help, title);
-    lines.slice(0, shown).forEach((hint, i) => element('p', 'notebook-hint-line', help, `${i + 1}. ${hint}`));
+    lines.slice(0, shown).forEach((hint, i) => element('p', i === shown - 1 && hintJustAsked === now ? 'notebook-hint-line is-fresh is-asked' : 'notebook-hint-line', help, `${i + 1}. ${hint}`));
     if (shown < lines.length) {
       const ask = element('button', 'notebook-hint', help, shown ? '再給一點提示' : '卡住了？給我一點提示'); ask.type = 'button';
-      ask.addEventListener('click', () => { progress.hints[now] = shown + 1; save(); sound.play('pick'); render(); card?.querySelector('.book-page .notebook-hint, .notebook-close')?.focus({ preventScroll: true }); });
+      ask.addEventListener('click', () => { progress.hints[now] = shown + 1; hintJustAsked = now; if (book) { book.follow = true; book.visited = new Set(); } save(); sound.play('pick'); render(); card?.querySelector('.book-page .notebook-hint, .notebook-close')?.focus({ preventScroll: true }); });
     }
     return help;
   }
@@ -224,10 +239,10 @@ export function mountNotebook(stage, { progress, save, sound, watch = () => {}, 
       paperLayer(slot, '-6 -4 112 140', '', g => (have.includes(mark) ? ornament(mark, g) : unfound(g)), GIFT_PAPER);
     }
     const missing = GIFT_ORDER.filter(mark => !have.includes(mark)), asked = Math.min(progress.hints.gifts ?? 0, missing.length);
-    missing.slice(0, asked).forEach(mark => element('p', 'notebook-hint-line', box, `・${GIFT_HINTS[mark]}`));
+    missing.slice(0, asked).forEach((mark, i) => element('p', i === asked - 1 && hintJustAsked === 'gifts' ? 'notebook-hint-line is-fresh is-asked' : 'notebook-hint-line', box, `・${GIFT_HINTS[mark]}`));
     if (asked < missing.length) {
       const ask = element('button', 'notebook-hint', box, asked ? '還有哪裡？' : '去哪裡找？'); ask.type = 'button';
-      ask.addEventListener('click', () => { progress.hints.gifts = asked + 1; save(); sound.play('pick'); render(); });
+      ask.addEventListener('click', () => { progress.hints.gifts = asked + 1; hintJustAsked = 'gifts'; if (book) { book.follow = true; book.visited = new Set(); } save(); sound.play('pick'); render(); });
     }
     return box;
   }
@@ -279,19 +294,26 @@ export function mountNotebook(stage, { progress, save, sound, watch = () => {}, 
     probe.style.width = `${page.clientWidth}px`;
     for (const [section, blocks] of parts()) {
       probe.replaceChildren();
-      const top = parseFloat(getComputedStyle(probe).paddingTop), ends = blocks.map(draw => { const node = draw(probe); return node.offsetTop + node.offsetHeight - top; });
-      for (const [start, end] of share(ends, room, blocks.map(draw => Boolean(draw.join)))) list.push({ section, blocks: blocks.slice(start, end) });
+      // (which blocks hold something new: a clue just found, a job just ticked, a hint just asked for)
+      const top = parseFloat(getComputedStyle(probe).paddingTop), hot = [], asked = [];
+      const ends = blocks.map(draw => { const before = [probe.querySelectorAll('.is-fresh').length, probe.querySelectorAll('.is-asked').length], node = draw(probe); hot.push(probe.querySelectorAll('.is-fresh').length > before[0]); asked.push(probe.querySelectorAll('.is-asked').length > before[1]); return node.offsetTop + node.offsetHeight - top; });
+      for (const [start, end] of share(ends, room, blocks.map(draw => Boolean(draw.join)))) list.push({ section, blocks: blocks.slice(start, end), fresh: hot.slice(start, end).some(Boolean), asked: asked.slice(start, end).some(Boolean) });
     }
+    // A part running on over the page: the page says so at its foot, and the next one at its head (docs/SANTA-POLISH-1212.md 12).
+    // (only where the turn is needed: at the foot of a right (lower) page, at the head of the next left (upper) one)
+    list.forEach((entry, i) => { const next = list[i + 1], prev = list[i - 1]; entry.more = Boolean(i % 2 && entry.blocks.length && next?.section === entry.section && next.blocks.length); entry.cont = Boolean(!(i % 2) && entry.blocks.length && prev?.section === entry.section && prev.blocks.length); });
     probe.replaceChildren();
     book.size = `${page.clientWidth}x${Math.round(room)}`;
     return list;
   }
 
   // A page drawn: its blocks, or with none, the faint picture of its part.
-  function fill(page, { section, blocks }) {
+  function fill(page, { section, blocks, more, cont }) {
     page.replaceChildren(); page.scrollTop = 0; page.dataset.section = section;
     for (const draw of blocks) draw(page);
-    if (!blocks.length) { const [box, draw] = EMBLEMS[section]; paperLayer(element('div', 'book-doodle', page), box, '', draw, PAPER); }
+    if (cont) element('p', 'page-cont', page, '（接上頁）').setAttribute('aria-hidden', 'true');
+    if (more) element('p', 'page-more', page, '接下頁 ↷').setAttribute('aria-hidden', 'true');
+    if (!blocks.length) { const [box, draw] = EMBLEMS[section]; paperLayer(element('div', 'book-doodle', page), box, '', draw, PAPER); element('p', 'book-spare', page, '（這一頁留給下一條線索）'); }
   }
   // The first and last spread of a part.
   const firstOf = section => Math.floor(book.pages.findIndex(page => page.section === section) / 2);
@@ -332,6 +354,8 @@ export function mountNotebook(stage, { progress, save, sound, watch = () => {}, 
     const was = b.pages[2 * b.spread]?.section, into = was ? b.spread - firstOf(was) : 0;
     b.pages = lay();
     b.spread = was && firstOf(was) >= 0 ? Math.min(firstOf(was) + into, lastOf(was)) : 0;
+    // Opened: at the first page with something new on it (else at the start).
+    if (!was) { const first = b.pages.findIndex(page => page.fresh); if (first >= 0) b.spread = Math.floor(first / 2); }
     b.slots.forEach((page, i) => fill(page, b.pages[2 * b.spread + i]));
     fill(b.sheet, b.pages[2 * b.spread]);
     // A tab for each part there is, each in its own place along the edge (where it stays as the book fills).
@@ -345,11 +369,20 @@ export function mountNotebook(stage, { progress, save, sound, watch = () => {}, 
     });
     lie(); nav();
     if (focused) b.tabs.querySelector(`[data-section="${focused}"]`)?.focus({ preventScroll: true });
+    // A hint just asked for that went over onto the next page: the book turns there by itself.
+    if (b.follow) { b.follow = false; const at = b.pages.findIndex(page => page.asked); if (at >= 0 && Math.floor(at / 2) !== b.spread) setTimeout(() => turnTo(Math.floor(at / 2)), 300); }
   }
   function nav() {
     const b = book; if (!b) return;
     const spreads = b.pages.length / 2, section = b.pages[2 * b.spread].section;
     b.back.disabled = b.busy || b.spread === 0; b.ahead.disabled = b.busy || b.spread === spreads - 1;
+    // Something new on a spread not looked at yet: a red 「新」 on the way there, until it has been turned to.
+    (b.visited ??= new Set()).add(b.spread);
+    const unseen = b.pages.flatMap((page, i) => (page.fresh && !b.visited.has(Math.floor(i / 2)) ? [Math.floor(i / 2)] : []));
+    for (const [turn, there] of [[b.ahead, unseen.some(at => at > b.spread)], [b.back, unseen.some(at => at < b.spread)]]) {
+      let tag = turn.querySelector('.turn-new'); if (!tag) { tag = element('span', 'turn-new', turn, '新'); tag.setAttribute('aria-hidden', 'true'); }
+      turn.classList.toggle('has-new', there); turn.title = there ? '那一頁有新的線索' : '';
+    }
     b.count.textContent = `${SECTIONS[section][1]}　${b.spread + 1}／${spreads}`;
     for (const tab of b.tabs.children) tab.setAttribute('aria-pressed', String(tab.dataset.section === section));
   }
@@ -382,7 +415,9 @@ export function mountNotebook(stage, { progress, save, sound, watch = () => {}, 
   // Turning to another spread: every leaf in between turns over at once, with the tabs stuck to them; the page under them
   // is the new one already.
   async function turnTo(target) {
-    const b = book; if (!b || b.busy || target === b.spread || target < 0 || target >= b.pages.length / 2) return;
+    const b = book; if (!b || target === b.spread || target < 0 || target >= b.pages.length / 2) return;
+    // (a tab or a turn asked for while a leaf is still turning is not lost: it goes once this one has landed)
+    if (b.busy) { if (!b.closing) b.queued = target; return; }
     b.busy = b.turning = true; nav(); sound.play('pick'); card.dataset.state = 'turning';
     const from = b.spread, forward = target > from, spreads = b.pages.length / 2, [left, right] = b.slots, [front, rear] = b.leaf.querySelectorAll(':scope > .leaf-face'), focused = document.activeElement;
     fill(front, b.pages[2 * (forward ? from : target) + 1]); fill(rear, b.pages[2 * (forward ? target : from)]);
@@ -396,6 +431,7 @@ export function mountNotebook(stage, { progress, save, sound, watch = () => {}, 
     landed(b.leaf); b.spread = target; b.busy = b.turning = false; card.dataset.state = 'open';
     if (b.dirty) { b.dirty = false; render(); } else { fill(b.sheet, b.pages[2 * target]); lie(); nav(); }
     if (focused?.isConnected && focused.matches('.book-tab')) focused.focus({ preventScroll: true });
+    if (b.queued != null && book === b) { const next = b.queued; b.queued = null; turnTo(next); }
   }
   function open() {
     clearTimeout(nextTimer); jotting.hidden = true;
@@ -501,6 +537,7 @@ export function mountNotebook(stage, { progress, save, sound, watch = () => {}, 
       landed(lid); card.dataset.state = 'open'; mine.shut = false; mine.busy = mine.turning = false;
       if (mine.dirty) { mine.dirty = false; render(); } else { lie(); nav(); }
       goalFresh = false;
+      if (mine.queued != null) { const next = mine.queued; mine.queued = null; turnTo(next); }
     }));
     done.focus({ preventScroll: true });
   }
@@ -524,11 +561,11 @@ export function mountNotebook(stage, { progress, save, sound, watch = () => {}, 
   }
   function shut() {
     if (!card) return;
-    book?.events.abort(); card.remove(); card = null; book = null; fresh = new Set(); ticked = new Set(); sound.play('remove');
+    book?.events.abort(); card.remove(); card = null; book = null; fresh = new Set(); ticked = new Set(); hintJustAsked = ''; sound.play('remove');
     button.setAttribute('aria-expanded', 'false'); button.focus({ preventScroll: true });
   }
   button.setAttribute('aria-expanded', 'false');
   button.addEventListener('click', () => (card ? close() : open()));
   show();
-  return { add, tick, check, remind, tuck, refresh: show, close, destroy() { clearTimeout(nextTimer); book?.events.abort(); card?.remove(); button.remove(); jotting.remove(); } };
+  return { add, tick, check, remind, tuck, relay, refresh: show, close, destroy() { clearTimeout(nextTimer); clearTimeout(goneTimer); book?.events.abort(); card?.remove(); button.remove(); jotting.remove(); } };
 }

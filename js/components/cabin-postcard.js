@@ -3,7 +3,7 @@
 // so what is shown is exactly what is saved: a PNG, downloaded as a file. A true telling of B or C gets the deeper words
 // ("Dear Christmas Traveler…"). From the card: save it, go back to the Home page, or stay in the village.
 import { holly, rasterize, shape, paperFilter } from './paper-art.js';
-import { POSTCARD } from '../data/cabin-finale.js';
+import { POSTCARD, TRUTH } from '../data/cabin-finale.js';
 import { banner } from './cabin-banner.js';
 import { TITLES } from '../data/cabin-titles.js';
 
@@ -76,10 +76,12 @@ async function render({ kind, truth, mark }) {
   return canvas.toDataURL('image/png');
 }
 
-export function postcard({ host, kind, truth = false, mark = '', sound, onClose = () => {} }) {
+export function postcard({ host, kind, truth = false, mark = '', hidden = false, sound, onClose = () => {} }) {
   const sheet = element('article', 'cabin-letter postcard-card', host); sheet.setAttribute('aria-label', POSTCARD.title);
   banner(sheet, TITLES.postcard);
   const picture = element('img', 'postcard-image', sheet); picture.alt = [...(truth ? POSTCARD.truth : POSTCARD.lines[kind]), truth ? POSTCARD.sign.truth : POSTCARD.sign[kind]].join(' ');
+  // (the truer telling not found yet: one line under the card says there is a secret left, docs/SANTA-POLISH-1212.md 7-2)
+  if (hidden) element('p', 'postcard-hidden', sheet, TRUTH.hidden);
   const actions = element('div', 'postcard-actions', sheet);
   const save = element('button', 'register-sign', actions, POSTCARD.save); save.type = 'button'; save.disabled = true;
   const home = element('a', 'register-sign postcard-home', actions, POSTCARD.home); home.href = '/';

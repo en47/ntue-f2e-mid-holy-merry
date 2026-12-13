@@ -625,6 +625,67 @@ export function gondola({ paper }, { width, height }) {
   shape('rect', { x: 18, y: top + 12, width: width - 36, height: (height - top) * .4, rx: 6, fill: '#fbe7b0' }, paper);
 }
 
+// ——— The vending machine on the shore (the Market page's own machine has a little sister here). ———
+// A red machine cut from card, as the village's other boards are: snow on its top and a string of lights, a cream sign
+// with a gold star, four warm little windows each holding a small gift (a parcel, a gingerbread man, a snow globe, a
+// star), a column of buttons and a lever on its right, the tray at its foot; its right side a darker strip, folded back.
+// Beside it a little crate of spare parcels.
+export function vendingMachine({ paper }, { width, height }) {
+  const body = { x: 20, y: 54, w: width * .5, h: height - 74 }, side = 22, foot = height - 20;
+  shape('rect', { x: body.x + body.w - 4, y: body.y + 10, width: side, height: body.h - 10, rx: 8, fill: DEEP_RED }, paper);
+  shape('rect', { x: body.x, y: body.y, width: body.w, height: body.h, rx: 16, fill: RED }, paper);
+  for (const x of [body.x + 18, body.x + body.w - 40]) shape('rect', { x, y: foot - 4, width: 22, height: 14, rx: 4, fill: IRON }, paper);
+  // The sign, the windows and the tray.
+  shape('rect', { x: body.x + 16, y: body.y + 16, width: body.w - 32, height: 46, rx: 10, fill: CREAM }, paper);
+  star(paper, body.x + body.w / 2, body.y + 39, 15, GOLD);
+  for (const dx of [-46, 46]) star(paper, body.x + body.w / 2 + dx, body.y + 39, 7, DEEP_RED);
+  const pane = { x: body.x + 16, y: body.y + 76, w: body.w - 92, h: body.h * .46 }, cw = (pane.w - 30) / 2, ch = (pane.h - 30) / 2;
+  shape('rect', { x: pane.x, y: pane.y, width: pane.w, height: pane.h, rx: 10, fill: CREAM }, paper);
+  const things = [
+    (x, y) => parcel(paper, x + cw * .24, y + ch * .4, cw * .52, ch * .44, GREEN, GOLD),
+    (x, y) => { const size = Math.min(cw, ch) * .78, g = shape('g', { transform: `translate(${x + (cw - size) / 2} ${y + (ch - size) / 2 + 4}) scale(${size / 100})` }, paper); shape('path', { d: 'M50 12C62 12 66 22 62 30 74 30 86 34 86 42 86 48 74 48 66 46L72 80C72 88 62 90 58 84L50 70 42 84C38 90 28 88 28 80L34 46C26 48 14 48 14 42 14 34 26 30 38 30 34 22 38 12 50 12Z', fill: '#b97a4a' }, g); for (const [cx, cy] of [[44, 22], [56, 22], [50, 44], [50, 56]]) shape('circle', { cx, cy, r: 3.4, fill: CREAM }, g); },
+    (x, y) => { const cx = x + cw / 2, cy = y + ch * .5; shape('circle', { cx, cy, r: ch * .26, fill: '#cfe3ee' }, paper); shape('rect', { x: cx - ch * .24, y: cy + ch * .2, width: ch * .48, height: ch * .14, rx: 4, fill: WOOD }, paper); shape('path', { d: `M${cx - 10} ${cy + 6}l10-12 10 12Z`, fill: DEEP_GREEN }, paper); },
+    (x, y) => star(paper, x + cw / 2, y + ch * .55, ch * .28, GOLD),
+  ];
+  things.forEach((draw, i) => {
+    const x = pane.x + 10 + (i % 2) * (cw + 10), y = pane.y + 10 + Math.floor(i / 2) * (ch + 10);
+    shape('rect', { x, y, width: cw, height: ch, rx: 6, fill: '#f6cd78' }, paper);
+    shape('rect', { x: x + 4, y: y + 4, width: cw - 8, height: ch * .3, rx: 4, fill: '#fbe2a6', opacity: .8 }, paper);
+    draw(x, y);
+  });
+  // The buttons and the lever, beside the windows.
+  const bx = pane.x + pane.w + 18, bw = body.x + body.w - 16 - bx;
+  for (let i = 0; i < 4; i++) shape('rect', { x: bx, y: pane.y + 4 + i * (pane.h / 4), width: bw, height: pane.h / 4 - 10, rx: 8, fill: i === 0 ? GOLD : CREAM }, paper);
+  const lx = body.x + body.w + side - 6, ly = body.y + body.h * .55;
+  shape('path', { d: `M${lx} ${ly}L${lx + 26} ${ly - 70}`, stroke: IRON, 'stroke-width': 9, 'stroke-linecap': 'round' }, paper);
+  shape('circle', { cx: lx + 28, cy: ly - 76, r: 15, fill: DEEP_RED }, paper);
+  shape('rect', { x: lx - 8, y: ly - 10, width: 18, height: 26, rx: 5, fill: IRON }, paper);
+  const tray = { x: body.x + 28, y: pane.y + pane.h + 26, w: body.w - 56, h: 44 };
+  shape('rect', { x: tray.x, y: tray.y, width: tray.w, height: tray.h, rx: 10, fill: INK }, paper);
+  shape('rect', { x: tray.x + 6, y: tray.y + tray.h - 14, width: tray.w - 12, height: 10, rx: 4, fill: CREAM }, paper);
+  shape('rect', { x: body.x + 28, y: tray.y + tray.h + 20, width: body.w - 56, height: 12, rx: 6, fill: DEEP_RED }, paper);
+  // Snow on top, its lights, a sprig of holly.
+  lights(paper, [body.x + 8, body.y + 8], [body.x + body.w + side - 8, body.y + 8], 10, 7, 7);
+  snowCap(paper, body.x, body.y, body.w + side, 22);
+  holly(paper, body.x + 30, body.y + body.h - 30, .5);
+  // The crate of spare parcels beside it, low and wide, the parcels peeping out over its rim.
+  const crate = { x: body.x + body.w + side + 56, h: 78 }; crate.w = Math.min(150, width - crate.x - 6);
+  parcel(paper, crate.x + 8, foot - crate.h - 34, crate.w * .46, 52, RED, GOLD);
+  parcel(paper, crate.x + crate.w * .5, foot - crate.h - 22, crate.w * .42, 40, GREEN, CREAM);
+  shape('rect', { x: crate.x, y: foot - crate.h, width: crate.w, height: crate.h, rx: 8, fill: WOOD_LIT }, paper);
+  for (const y of [foot - crate.h + 22, foot - crate.h + 50]) shape('rect', { x: crate.x + 6, y, width: crate.w - 12, height: 9, rx: 4, fill: WOOD }, paper);
+  snowCap(paper, crate.x, foot - crate.h, crate.w, 10);
+}
+// A small parcel with a ribbon both ways and a little bow, its size whatever it is given (the fair's `gift` has a bow
+// cut for big boxes).
+function parcel(parent, x, y, w, h, fill, ribbon) {
+  shape('rect', { x, y, width: w, height: h, rx: 4, fill }, parent);
+  shape('rect', { x: x + w / 2 - w * .08, y, width: w * .16, height: h, fill: ribbon }, parent);
+  shape('rect', { x, y: y + h * .4, width: w, height: h * .16, fill: ribbon }, parent);
+  const r = Math.min(w, h) * .2;
+  shape('path', { d: `M${x + w / 2} ${y}c-${r * 1.6} -${r * 1.6} -${r * 2.6} ${r * .2} 0 ${r * .1}m0 -${r * .1}c${r * 1.6} -${r * 1.6} ${r * 2.6} ${r * .2} 0 ${r * .1}`, stroke: ribbon, 'stroke-width': Math.max(3, r * .5), fill: 'none', 'stroke-linecap': 'round' }, parent);
+}
+
 // ——— Signs that tie the village together. ———
 // Toward the mountain, a big painted board: a flying sleigh with a gift and two matching cards, the Game page's two games.
 export function gameSign({ paper }, { width, height }) {
@@ -707,6 +768,7 @@ export const WORLD = [
   { id: 'gull', w: .5, h: .26, px: 200, at: [LIGHT.x - 3, 4.3, LIGHT.z + 1], center: true, billboard: true, clones: 3, draw: gull },
   { id: 'island', w: 14, h: 2.4, px: 22, at: at(30, -12), turn: face(30, -12), draw: hills(1), kind: 'scenery', fog: false },
   { id: 'world-sign', w: 1.2, h: 2.1, px: 240, at: at(10.2, 9.4), turn: face(10.2, 9.4), draw: worldSign },
+  { id: 'vending', w: 1.7, h: 1.75, px: 220, at: at(9.4, 6.6), turn: face(9.4, 6.6), draw: vendingMachine },
   { id: 'postcards', w: 1.4, h: 1.5, px: 220, at: at(9.2, 11.8), turn: face(9.2, 11.8), draw: postcards },
   { id: 'dinghy', w: 1.3, h: .5, px: 220, at: at(11.2, 5.6), turn: face(11.2, 5.6), draw: dinghy },
   { id: 'grass-near', w: 1.2, h: .6, px: 200, at: at(8.2, 7.6), turn: face(8.2, 7.6), draw: beachGrass },
@@ -750,6 +812,7 @@ export const PROPS = [
   { id: 'carousel', name: '旋轉木馬', box: [[CAROUSEL.x, 1.5, CAROUSEL.z], [4.2, 3.8, 4.2]], note: '旋轉木馬叮叮咚咚地轉，小馬們跑了一圈又一圈。' },
   { id: 'stall-cocoa', name: '熱可可攤', box: [[-12.2, 1, 11], [2.2, 2.3, 2.2]], note: '熱可可攤冒著白煙，隔壁的小攤賣薑餅人。' },
   { id: 'lighthouse', name: '燈塔', box: [[LIGHT.x, 2.6, LIGHT.z], [2, 5.4, 2]], note: '燈塔的光慢慢掃過海面，替夜裡的雪橇指路。' },
+  { id: 'vending', name: '販賣機', box: [[9.4, .85, 6.6], [1.6, 1.8, 1]], note: '海邊的販賣機：按一個按鈕、拉下拉桿，就會轉出一份小禮物。' },
   { id: 'world-sign', name: '世界路標', box: [[10.2, .9, 9.4], [1.3, 2.1, 1.3]], note: '路標指向冰島、台灣、日本、紐西蘭、加拿大和巴西：那些地方也正在過聖誕。' },
   { id: 'postcards', name: '明信片看板', box: [[9.2, .6, 11.8], [1.5, 1.5, 1.5]], note: '世界各地寄來的明信片，每張郵戳都蓋著不一樣的聖誕節。' },
   { id: 'game-sign', name: '遊戲看板', box: [[5.4, .95, -16], [2.6, 2.2, 1.4]], note: '看板上畫著飛行雪橇和配對卡片：Game 頁的兩個遊戲，就是在這座村子裡玩的。' },

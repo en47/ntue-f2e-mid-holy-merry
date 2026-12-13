@@ -52,12 +52,13 @@ const KINDS = [
   ['.desk-envelope', 'kidmail'],
   ['.envelope-stamp', 'stamp'],
   ['.envelope-wax', 'wax'],
+  ['.turn-new', 'wax'],
   ['.compose-choice[aria-pressed="true"], .register-letter[aria-pressed="true"]', 'chosen'],
-  ['.compose-choice, .lemon-card, .rack-reply-letter', 'slip'],
+  ['.compose-choice, .lemon-card', 'slip'],
   ['.register-jobs .is-done .job-box, .notebook-jobs .is-done .job-box', 'tag'],
   ['.job-box', 'kraft'],
   ['.register-letter, .sack-count, .register-sign.is-quiet', 'pale'],
-  ['.cabin-letter:not(.secret-card)', 'card'],
+  ['.cabin-letter:not(.secret-card, .story-card, .barn-slip)', 'card'],
   ['.chat-card', 'chatcard'],
   ['.chat-head', 'chathead'],
   ['.from-santa .chat-bubble', 'saysSanta'],
@@ -68,6 +69,12 @@ const KINDS = [
   ['.advent-link, .advent-fold', 'tag'],
   ['.advent-shut', 'kraft'],
   ['.welcome-card', 'storycard'],
+  // The ending's page of words: thick cream paper with a deckled edge, a thin gold rule and holly, as the story cards are;
+  // the notes in it as the paper they were written on: the pinned note (B), next season's name tag (C), Holly's letter.
+  ['.theatre-words', 'theatre'],
+  ['.theatre-pinned', 'pinned'],
+  ['.theatre-tagline', 'nametag'],
+  ['.theatre-holly', 'lined'],
   // The Christmas Vending page's paper (vending.js mounts this there too): the coloring desk's buttons and crayon tin, the
   // advent calendar's doors and card, and the plain picker shown when the 3D machine cannot come.
   ['.color-tool.is-main:not(.is-thing), .cal-close, .cal-face[data-tone="red"]', 'tag'],
@@ -115,7 +122,7 @@ const KINDS = [
   ['.is-fresh > .clue-sticker', 'picked'],
   ['.clue-sticker', 'slip'],
   ['.book-turn, .book-count', 'pale'],
-  ['.cabin-noscript, .theatre-words, .reindeer-bubble, .feed-meter, .wardrobe, .cabin-explore, .play-pile, .hoist-hint, .hearth-hint, .bag-empty, .parcel-note, .shift-read', 'note'],
+  ['.cabin-noscript, .reindeer-bubble, .feed-meter, .wardrobe, .cabin-explore, .play-pile, .hoist-hint, .hearth-hint, .bag-empty, .parcel-note, .shift-read', 'note'],
 ];
 const ALL = KINDS.map(([selector]) => selector).join(', ');
 const kindOf = node => KINDS.find(([selector]) => node.matches(selector))?.[1];
@@ -417,12 +424,25 @@ const OBJECTS = {
   },
   // The first visit's story card (santa.js): a cream page laid on a kraft one a little larger, so the paper's thickness
   // shows at its edge, and a sprig of holly in a lower corner (the ribbon round its top is a paper of its own).
+  theatre(paper, width, height, seed) {
+    cut(paper, rounded(2, 5, width - 2, height - SHADOW - 1, seed, 14), '#ecdcb9', '#c9ae80');
+    cut(paper, rounded(6, 2, width - 6, height - SHADOW - 5, seed + 3, 12), '#fbf3df', '#e8dcc6');
+    shape('rect', { x: 18, y: 16, width: Math.max(0, width - 36), height: Math.max(0, height - SHADOW - 36), rx: 3, fill: 'none', stroke: '#d9a93c', 'stroke-width': 1.4, opacity: .6 }, paper);
+  },
   storycard(paper, width, height, seed) {
     cut(paper, rounded(2, 5, width - 2, height - SHADOW - 1, seed, 12), '#e6d3ad', '#bfa274');
     cut(paper, rounded(7, 2, width - 7, height - SHADOW - 6, seed + 5, 10), '#fffaf0', '#e8dcc6');
     holly(paper, width - 32, height - SHADOW - 19);
   },
   // A name tag hung under a food in the basket: a little card with its top corners cut, an eyelet, and its red thread.
+  // Next season's name tag (the ending's page, C): a kraft tag lying on its side, its left end cut to a point with the
+  // eyelet and the red thread there, clear of the words.
+  nametag(paper, width, height) {
+    const bottom = height - SHADOW - 2, mid = bottom / 2, c = Math.min(18, bottom * .42);
+    cut(paper, `M${2 + c} 2H${width - 4}V${bottom}H${2 + c}L2 ${mid}Z`, '#ecd3a5', '#c9ae80');
+    shape('circle', { cx: 2 + c + 7, cy: mid, r: 3.6, fill: '#7a5236' }, paper);
+    ink(`M${2 + c + 7} ${mid}C${c - 4} ${mid - 12} 10 ${mid - 18} 0 ${mid - 24}`, '#b5443c', paper, 1.4);
+  },
   hangtag(paper, width, height, seed) {
     const top = 8, c = 5, bottom = height - SHADOW - 2, j = i => (noise(seed + i) - .5) * 1.2;
     cut(paper, `M${2 + c} ${top + j(1)}H${width - 2 - c}L${width - 2} ${top + c}V${bottom + j(2)}H2V${top + c}Z`, '#f3e3c3', '#c9ae80');
@@ -486,3 +506,16 @@ export function mountCabinPaper(root) {
   root.style.setProperty('--paper-tail', tail());
   root.dataset.paper = '';
 }
+
+// Bring something into view inside the card it is in, scrolling only that card (never the page: scrollIntoView would move
+// the whole page too, and the scene with it, docs/SANTA-POLISH-1212.md 4).
+export function reveal(node, smooth = true) {
+  let box = node?.parentElement;
+  while (box && !(/(auto|scroll)/.test(getComputedStyle(box).overflowY) && box.scrollHeight > box.clientHeight)) box = box.parentElement;
+  if (!box || box === document.body || box === document.documentElement) return node;
+  const here = node.getBoundingClientRect(), frame = box.getBoundingClientRect(), behavior = smooth && matchMedia('(prefers-reduced-motion: no-preference)').matches ? 'smooth' : 'auto';
+  if (here.bottom > frame.bottom) box.scrollBy({ top: Math.min(here.bottom - frame.bottom + 12, here.top - frame.top - 12), behavior });
+  else if (here.top < frame.top) box.scrollBy({ top: here.top - frame.top - 12, behavior });
+  return node;
+}
+
