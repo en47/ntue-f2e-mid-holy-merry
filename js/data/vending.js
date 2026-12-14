@@ -55,15 +55,15 @@ export const VENDING = {
   // Walking up to the machine from the street, and back.
   near: '走近販賣機，選一樣來拉', away: '回到市集',
   // A phone held upright: the arrows that turn the view along the square.
-  turnLeft: '轉回販賣機', turnRight: '轉到降臨曆小屋',
+  turnLeft: '轉回販賣機', turnRight: '轉到降臨曆小屋', turnLeftName: '販賣機', turnRightName: '降臨曆',
   // The paper tag at the machine saying what to do next (shown, not read out: the status says it in full).
   next: { idle: '先選一樣', chosen: '往下拉到底', ready: '點這裡去上色' },
 };
-// The Advent House: any drawer may be pulled out (this page keeps no story date), each with a little thing in it that
-// brings up a card with its paper scene (components/cabin-advent-scenes.js) and one line; `play` is what a tap on the
+// The Advent House: a drawer may be pulled out once its day has come (by this computer's calendar), each with a little
+// thing in it that brings up a card with its paper scene (components/cabin-advent-scenes.js) and one line; `play` is what a tap on the
 // scene does, read out.
 export const ADVENT = {
-  title: 'Advent Calendar', door: day => `第 ${day} 個抽屜`, lift: '走近降臨曆小屋，看 24 個小抽屜', back: '回到市集', gift: day => `打開 12 月 ${day} 日的小卡`,
+  title: 'Advent Calendar', door: day => `第 ${day} 個抽屜`, notYet: day => `12 月 ${day} 日才能打開喔`, lift: '走近降臨曆小屋，看 24 個小抽屜', back: '回到市集', gift: day => `打開 12 月 ${day} 日的小卡`,
   // Each door's little picture inside (components/cabin-clue-art.js adventPicture).
   art: ['room', 'sleigh', 'fell', 'reindeer', 'musicbox', 'boot', 'cake', 'gear', 'poinsettia', 'rack', 'gift-K', 'photo', 'candles', 'letter', 'card', 'hearth', 'gift-E', 'gift-N', 'gingerhouse', 'gift-H', 'moon', 'feed', 'sleigh', 'flight'], opened: day => `第 ${day} 個抽屜，打開過了，再拉出來看一次`, date: day => `12 月 ${day} 日`, close: '收好 ✓',
   days: [

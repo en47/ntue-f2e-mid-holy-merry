@@ -51,7 +51,9 @@ export const LAMP = { ...standing([158, 338, 258, 768], { foot: [208, 768] }), l
 export const GIFTS = [{ name: 'left', ...standing([142, 650, 304, 802]) }, { name: 'house-left', ...standing([936, 586, 1018, 648]) }, { name: 'house-right', ...standing([1210, 610, 1300, 694]) }];
 export const FIR = standing([14, 382, 170, 722]);
 export const CRATE = standing([14, 668, 160, 834]);
-export const EASEL = { ...standing([526, 570, 699, 754], { turn: MACHINE.turn }), left: .4, right: .4, back: .25, front: .05 };
+// (15% smaller than at first and a little out toward the lane, 12/14: it stood tight against the machine, the two
+// darkest, strongest blocks of the picture side by side; docs/VENDING-DESIGN.md §11)
+export const EASEL = { ...standing([559, 598, 706, 754], { turn: MACHINE.turn }), left: .34, right: .34, back: .22, front: .05 };
 // The stalls, wooden booths `deep` metres deep standing slanted to the lane: one under the sign behind the lamp, two
 // down the left of the lane, one at the right edge, and one past it.
 export const STALLS = [
@@ -74,17 +76,23 @@ export const LEFT_TOWN = backdrop([378, 128, 650, 532], 17);
 export const FOREST = backdrop([-500, 300, 2000, 480], 42);
 export const MOUNTAINS = backdrop([560, 226, 1010, 448], 90);
 export const SKY = backdrop([-700, -260, 2100, 470], 140);
-// The title's sign hangs at the top left, and the string of stars runs from under its right edge across the sky: both
-// at the same depth, so that they meet on any screen (vending.js sets the sign where this rectangle shows). It hangs low
+// The title's letters at the top left of the sky// at the same depth, so that they meet on any screen (vending.js sets the sign where this rectangle shows). It hangs low
 // enough for the snow on it to clear the top of the view, and ends short of the star on the machine's crest.
-export const SIGN = backdrop([10, 150, 342, 294], 7.5);
-export const STARS = backdrop([332, 128, 1970, 218], 7.5);
+// (letters only since 12/14, no board: a little larger, still clear of the machine's crest)
+export const SIGN = backdrop([8, 118, 330, 258], 7.5);
+// Paper clouds high in the sky, right of the title, far behind the town (in front of the sky only).
+// Santa's sleigh flying now and then far behind the town (deeper than the old town's houses, nearer than the forest):
+// up from behind the old houses just past the title, high over the square, and away off past the right edge.
+export const FLIGHT = [backdrop([480, 236, 600, 315], 38), backdrop([800, 96, 920, 175], 38), backdrop([1580, 112, 1700, 191], 38)];
+export const CLOUDS = [backdrop([560, 128, 756, 212], 80), backdrop([930, 112, 1114, 192], 80), backdrop([1214, 150, 1354, 210], 80), backdrop([1520, 120, 1700, 198], 80)];
 // The string of bulbs and pennants across the lane, tied to the front post of the ornament stall's far end (and, at the
 // other end, by vending-advent.js, to the bracket of the Advent House's left lantern).
 export const PENNANT_FROM = (([x, z]) => [x, STALLS[1].height * .8, z])(along(STALLS[1], STALLS[1].width / 2 - .06, .02));
 // Snow on the cobbles (where it lies in the picture) and banked here and there.
 export const PATCHES = [[560, 772, .7], [760, 690, .5], [690, 548, .6], [1060, 770, .7], [980, 606, .6], [880, 562, .6], [1180, 838, .8], [620, 650, .45], [420, 840, .6]].map(([u, v, size]) => ({ ...ground(u, v), size }));
-export const BANKS = [{ ...standing([0, 760, 360, 862]) }, { ...standing([1150, 590, 1372, 644]) }, { ...standing([880, 524, 990, 552]) }, { ...standing([494, 760, 600, 784]) }, { ...standing([1480, 740, 1980, 880]) }, { ...standing([-520, 750, 20, 890]) }];
+// (the bank at the bottom left a third smaller, and one as low at the bottom right, so that snow frames the front of the
+// picture on both sides: docs/VENDING-DESIGN.md §11)
+export const BANKS = [{ ...standing([0, 790, 262, 862]) }, { ...standing([990, 806, 1236, 866]) }, { ...standing([1150, 590, 1372, 644]) }, { ...standing([880, 524, 990, 552]) }, { ...standing([494, 760, 600, 784]) }, { ...standing([1480, 740, 1980, 880]) }, { ...standing([-520, 750, 20, 890]) }];
 // The square running on past the picture's edges (seen on a wide screen, or when the view turns to the house or the
 // machine): a snowy fir and presents at either side.
 export const WINGS = { firs: [standing([1730, 330, 1930, 760]), standing([-330, 380, -150, 760])], gifts: [standing([1620, 650, 1760, 780]), standing([-160, 660, -10, 800])] };

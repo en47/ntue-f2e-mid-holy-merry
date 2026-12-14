@@ -95,12 +95,12 @@ export function edge(P) {
   P.poly([...top, [600, 40], [0, 40]], { fill: C.snow });
 }
 
-// The cabinet's face: two thick posts, rails across, the dark hollow the drawers sit in and each drawer's empty slot
+// The cabinet's face: two thick posts, rails across, the warm dark wood the drawers sit in and each drawer's empty slot
 // (the drawers are laid over them, each a button of its own).
 function cabinet(P) {
   P.poly([[60, 440], [940, 440], [940, 1300], [60, 1300]], { fill: C.wood });
-  P.poly([[134, 590], [866, 590], [866, 1272], [134, 1272]], { fill: C.hollow });
-  for (const cell of CELLS) P.poly([[cell.u0 - 3, cell.v0 - 3], [cell.u1 + 3, cell.v0 - 3], [cell.u1 + 3, cell.v1 + 3], [cell.u0 - 3, cell.v1 + 3]], { fill: '#2c1d16' });
+  P.poly([[134, 590], [866, 590], [866, 1272], [134, 1272]], { fill: C.woodDark });
+  for (const cell of CELLS) P.poly([[cell.u0, cell.v0], [cell.u1, cell.v0], [cell.u1, cell.v1], [cell.u0, cell.v1]], { fill: '#2c1d16' });
   box(P, [60, 540, 0], [940, 592, 18], { front: C.woodLight });
   box(P, [60, 1268, 0], [940, 1300, 18], { front: C.woodLight });
   for (const [u0, u1] of [[54, 136], [864, 946]]) {
@@ -116,10 +116,12 @@ const DIGITS = Object.fromEntries(Object.entries(adventGlyphs.digits).map(([char
   const ys = flatten(glyph.d, 4).flat().map(([, y]) => y);
   return [char, { ...glyph, top: Math.min(...ys), bottom: Math.max(...ys) }];
 }));
-// The drawers' red and green a little softer than the house's own (24 of them side by side read busy at full strength;
-// docs/VENDING-DESIGN.md #3); which drawer is which colour is advent-layout.js's, unchanged.
-const DOOR_RED = '#a8564c', DOOR_GREEN = '#557562';
-const INK = { red: [DOOR_RED, C.gold, '#fbecc4'], green: [DOOR_GREEN, C.gold, '#fbecc4'], cream: [C.cream, '#c9a46a', C.red], kraft: [C.kraft, C.goldDark, C.green], crown: [C.redDark, C.gold, C.gold] };
+// The drawers in the square's own warm paper, as its booths are: cream and kraft faces, their numbers and the little
+// things printed round them in red or pine, a fine soft-gold rule inside each; the seven 'red' ones in the machine's own
+// red (softened with it), so that the red across the lane is answered here and the street is not all weight on its left;
+// the 24th red and gold (docs/VENDING-DESIGN.md §10.5).
+// Which drawer is which tone is advent-layout.js's, unchanged: no two that touch alike.
+const INK = { red: ['#ab4c43', C.gold, '#fbecc4'], green: ['#e8d1a6', '#c3a06a', C.green], cream: ['#f1e2c6', '#d6bb8e', C.green], kraft: ['#dec293', '#b99560', C.redDark], crown: [C.redDark, C.gold, C.gold] };
 export function number(P, text, cu, cv, height, fill, w = 4) {
   const glyphs = [...text].map(char => DIGITS[char]), top = Math.min(...glyphs.map(g => g.top)), bottom = Math.max(...glyphs.map(g => g.bottom));
   const size = height / (bottom - top), width = glyphs.reduce((sum, g) => sum + g.advance, 0) * size;
@@ -144,16 +146,16 @@ export function drawerFace(P, cell) {
   if (tone === 'crown') return crownFace(P, cell);
   P.poly([[u0, v0, w], [u1, v0, w], [u1, v1, w], [u0, v1, w]], { fill: paper });
   P.poly([[u0 + inset, v0 + inset, w], [u1 - inset, v0 + inset, w], [u1 - inset, v1 - inset, w], [u0 + inset, v1 - inset, w]], { fill: 'none', stroke: line, 'stroke-width': P.stroke(3.2, cu, cv, w) });
-  P.path(`M${f(cu - 17)} ${f(v0 + 2)}Q${f(cu)} ${f(v0 + 30)} ${f(cu + 17)} ${f(v0 + 2)}Z`, { fill: '#2c1d16', opacity: .7 }, w);
+  P.path(`M${f(cu - 17)} ${f(v0 + 2)}Q${f(cu)} ${f(v0 + 30)} ${f(cu + 17)} ${f(v0 + 2)}Z`, { fill: C.woodDeep, opacity: .55 }, w);
   const tall = v1 - v0 > 160, wide = u1 - u0 > 160, under = !wide && ['laurel', 'tree', 'star', 'bell', 'holly'].includes(motif), size = Math.min(52, (v1 - v0) * (under && !tall ? .36 : .44)), at = tall ? cv - 34 : under ? cv - 10 : cv + 4;
   number(P, String(day), cu, at, size, ink, w + 1);
-  const deco = tone === 'cream' || tone === 'kraft' ? C.green : C.gold;
+  const deco = tone === 'red' ? C.gold : ink === C.green ? C.redDark : C.green;
   if (motif === 'flakes' && wide) for (const side of [-1, 1]) flake(P, cu + side * 70, at, 15, deco, w);
   if (motif === 'stars' && wide) for (const side of [-1, 1]) starAt(P, cu + side * 70, at, 13, deco, w, 4);
   if (motif === 'laurel') { if (wide) for (const side of [-1, 1]) sprig(P, cu + side * 64, at, 22, side, deco, w); else for (const side of [-1, 1]) sprig(P, cu + side * 18, at + (tall ? 70 : 36), tall ? 18 : 12, side, deco, w); }
   if (motif === 'tree') { const top = tall ? cv + 12 : v1 - 36, h = tall ? 64 : 26; P.poly([[cu, top, w], [cu + h * .42, top + h, w], [cu - h * .42, top + h, w]], { fill: deco === C.gold ? C.cream : C.green }); P.poly([[cu - 4, top + h, w], [cu + 4, top + h, w], [cu + 4, top + h + 8, w], [cu - 4, top + h + 8, w]], { fill: C.woodDark }); }
-  if (motif === 'star') starAt(P, cu, tall ? cv + 50 : v1 - 24, tall ? 24 : 10, C.gold, w);
-  if (motif === 'bell') { const top = cv + 16; P.path(`M${f(cu - 22)} ${f(top + 46)}Q${f(cu - 20)} ${f(top + 6)} ${f(cu)} ${f(top)}Q${f(cu + 20)} ${f(top + 6)} ${f(cu + 22)} ${f(top + 46)}Z`, { fill: C.gold }, w); P.circle(cu, top + 50, 6, { fill: C.goldDark }, w); }
+  if (motif === 'star') starAt(P, cu, tall ? cv + 50 : v1 - 24, tall ? 24 : 10, C.goldDark, w);
+  if (motif === 'bell') { const top = cv + 16; P.path(`M${f(cu - 22)} ${f(top + 46)}Q${f(cu - 20)} ${f(top + 6)} ${f(cu)} ${f(top)}Q${f(cu + 20)} ${f(top + 6)} ${f(cu + 22)} ${f(top + 46)}Z`, { fill: C.goldDark }, w); P.circle(cu, top + 50, 6, { fill: C.goldDark }, w); }
   if (motif === 'holly') P.decal(cu, v1 - 26, w, g => holly(g, 0, 0, .5));
 }
 // The 24th: a gold frame arched at its top on deep red, a wreath round the number with a red bow on it, gold sprigs either

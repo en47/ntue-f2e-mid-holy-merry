@@ -28,7 +28,7 @@ export const MACHINE = {
   stage: { floor: .08, back: -.045, slide: .04, stand: [0, .08, .1] },
 };
 const C = {
-  red: '#b5443c', redEdge: '#7a2f2a', side: '#9a3d35', wine: '#7f2f2a', wineEdge: '#5a201d', gold: '#e0b04f', goldEdge: '#a8803a', goldDeep: '#c99a3c',
+  red: '#ab4c43', redEdge: '#7a2f2a', side: '#93433b', wine: '#7f2f2a', wineEdge: '#5a201d', gold: '#e0b04f', goldEdge: '#a8803a', goldDeep: '#c99a3c',
   cream: '#fbf3df', creamEdge: '#d8c8a8', pale: '#f1ddb0', pine: '#3f6653', pineEdge: '#2c4a3d', liner: '#243b34', cell: '#36564c',
   snow: '#fbf8f1', snowEdge: '#d7e0e6', hollyLight: '#5f8a70', berry: '#b5443c', berryEdge: '#7f312c', curtain: '#8f3530',
   stage: '#251c21', woodEdge: '#8f6342', glass: '#6b5646', door: '#efe1c2',
@@ -219,7 +219,8 @@ export function buildMachine({ redraw = () => {} } = {}) {
   for (const [x, y] of [[-.2225, 1.06], [-.2325, 1.052], [-.2125, 1.052]]) disc(.0075, .006, C.berry, C.berryEdge, group, x, y, F + .017);
 
   // The display: a gold frame, and in it dark green card with four arched windows; behind each a cell lined in green card,
-  // with a cream stand, a warm light on its back wall, and a door that comes down from above (clipped at the window's top).
+  // with a cream stand, a warm light on its back wall, and a door that comes down from above (behind the face: only the
+  // window shows it).
   const cells = {};
   layer(cut(rounded(-.2065, .5135, .413, .393, .025, 5), [display]), .008, [C.gold, C.goldEdge], F);
   const windows = Object.values(MACHINE.cells).map(([x, y]) => arched(x - cw / 2, y, cw, ch, .025));
@@ -230,8 +231,10 @@ export function buildMachine({ redraw = () => {} } = {}) {
     const glow = own(new THREE.MeshBasicMaterial({ color: '#ffd98a', map: above, transparent: true, opacity: .35, depthWrite: false, toneMapped: false }));
     flat(mesh(new THREE.PlaneGeometry(cw - .004, ch - .002), glow, group, x, y + ch / 2, F - .0985));
     mesh(new THREE.CylinderGeometry(.0525, .0525, .011, 40), [paper(C.creamEdge), paper(C.cream), paper(C.creamEdge)], group, x, y + MACHINE.stand - .0055, F - .05);
-    const clip = [new THREE.Plane(new THREE.Vector3(0, -1, 0), y + ch)], door = new THREE.Group(), edge = own(new THREE.MeshLambertMaterial({ color: C.creamEdge, map: grain, toneMapped: false, clippingPlanes: clip }));
-    mesh(new THREE.BoxGeometry(cw, ch + .004, .003), [edge, edge, edge, edge, own(new THREE.MeshLambertMaterial({ map: doorFace, toneMapped: false, clippingPlanes: clip })), edge], door);
+    // (no clipping plane: one given in the machine's own units cut the whole door away once the machine stood in the square,
+    // so the thing seemed simply to vanish. The door slides inside the face's own thickness, so only the window shows it.)
+    const door = new THREE.Group(), edge = own(new THREE.MeshLambertMaterial({ color: C.creamEdge, map: grain, toneMapped: false }));
+    mesh(new THREE.BoxGeometry(cw, ch + .004, .003), [edge, edge, edge, edge, own(new THREE.MeshLambertMaterial({ map: doorFace, toneMapped: false })), edge], door);
     door.userData = { shut: y + ch / 2, open: y + ch * 1.5 + .006 }; door.position.set(x, door.userData.open, F - .0055); door.visible = false; group.add(door);
     cells[id] = { stand: new THREE.Vector3(x, y + MACHINE.stand, F - .05), door, glow };
   }
@@ -264,6 +267,9 @@ export function buildMachine({ redraw = () => {} } = {}) {
   mesh(new THREE.BoxGeometry(.31, .224, F + .036 - back), paper(C.stage, { side: THREE.BackSide }), group, 0, floor + .112, (back + F + .036) / 2);
   const board = paper('#ffffff', { map: wood });
   mesh(new THREE.BoxGeometry(.31, .01, .105), [paper(C.woodEdge), paper(C.woodEdge), board, paper(C.woodEdge), paper(C.woodEdge), paper(C.woodEdge)], group, 0, floor - .005, back + .0525);
+  // (and the floor runs on under where the tray sits, a hair below it, so that the tray sliding out leaves wooden floor
+  // behind it, not a dark gap)
+  mesh(new THREE.BoxGeometry(.31, .01, .062), [paper(C.woodEdge), paper(C.woodEdge), board, paper(C.woodEdge), paper(C.woodEdge), paper(C.woodEdge)], group, 0, floor - .0056, back + .105 + .031);
   const tray = new THREE.Group(); group.add(tray);
   mesh(new THREE.BoxGeometry(.31, .02, .087), [paper(C.woodEdge), paper(C.woodEdge), board, paper(C.woodEdge), paper(C.gold), paper(C.woodEdge)], tray, 0, floor - .01, .1035);
   mesh(new THREE.BoxGeometry(.33, .024, .004), faces(C.goldEdge, C.gold, C.goldEdge, C.gold), tray, 0, floor - .012, .149);
@@ -275,6 +281,10 @@ export function buildMachine({ redraw = () => {} } = {}) {
   const confetti = Array.from({ length: 6 }, (_, i) => { const node = mesh(sheet(star(0, 0, .011, .0048), .0015), card(i % 2 ? C.cream : C.gold, C.goldEdge), group); node.visible = false; node.castShadow = false; return node; });
   const backlight = own(new THREE.MeshBasicMaterial({ color: '#2a2023', toneMapped: false }));
   flat(mesh(new THREE.PlaneGeometry(.31, .224), backlight, group, 0, floor + .112, back + .002));
+  // (a paper screen just behind the curtains, lit with the back paper while they glow: the shadow is let down just in front
+  // of it, so through the see-through curtains one sees a lit screen and a crisp shadow, never the box's walls and floor)
+  const screen = own(new THREE.MeshBasicMaterial({ color: '#2a2023', transparent: true, opacity: 0, depthWrite: false, toneMapped: false }));
+  const screenSheet = flat(mesh(new THREE.PlaneGeometry(.31, .224), screen, group, 0, floor + .112, .108)); screenSheet.visible = false;
   const cloth = own(new THREE.MeshLambertMaterial({ color: C.curtain, map: grain, transparent: true, toneMapped: false }));
   const curtains = [-1, 1].map(side => {
     const geometry = new THREE.PlaneGeometry(.17, .198, 60, 1), at = geometry.attributes.position;
@@ -333,7 +343,7 @@ export function buildMachine({ redraw = () => {} } = {}) {
 
   return {
     group, buttons, cells, marquee,
-    stage: { tray, curtains, cloth, backlight, pool, beam, confetti },
+    stage: { tray, curtains, cloth, backlight, screen, screenSheet, pool, beam, confetti },
     lever: { arm, hub, pawl, bulbs },
     dispose() { geometries.forEach(each => each.dispose()); materials.forEach(each => each.dispose()); textures.forEach(each => each.dispose()); },
   };

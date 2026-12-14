@@ -441,6 +441,8 @@ export default function Studio({ ref, sound = null, onBack = () => {}, photoHost
         <div className="studio-panel" data-panel="stickers">
           <div className="studio-stickers" role="group" aria-label={VENDING.stickers}>
             <PaperArt className="studio-sticker-sheet" box="0 0 196 102" draw={stickerSheet} paper={TRAY} />
+            {/* (its name on a slip pinned to the sheet's corner, where the tabs are put away on a wide desk) */}
+            <span className="studio-sticker-name" aria-hidden="true">{VENDING.stickerTab}</span>
             {STICKERS.map(kind => (
               <button key={kind} className="studio-sticker" type="button" aria-pressed={holding === kind} aria-label={VENDING.stick(VENDING.sticker[kind])} onClick={() => hold(kind)}>
                 <PaperArt className="sticker-art" box="-24 -24 48 48" draw={STICKER_ART[kind]} paper={STICKER} />

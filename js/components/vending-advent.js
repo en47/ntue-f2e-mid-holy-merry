@@ -3,8 +3,8 @@
 // snow along it, the two slopes of its roof under snow, two lanterns that sway, the little lights of its garland
 // breathing; each of its twenty-four drawers a little box that slides out, the 24th behind two doors. Standing on the
 // right of the square, turned toward the machine, it shows its right side and its roof. A touch on it (or Enter) walks the view up to it the way Santa's page
-// does, nearer first and then turning to face it; there any drawer may be pulled out (this page keeps no story date),
-// one at a time: it slides out, the inside of the box shows and the little thing in it comes up; touched, the little
+// does, nearer first and then turning to face it; there a drawer may be pulled out once its day has come (December's
+// days so far, by this computer's calendar: services/cabin-advent.js; one already opened stays openable), one at a time: it slides out, the inside of the box shows and the little thing in it comes up; touched, the little
 // thing brings up that day's card with its paper scene (cabin-advent-scenes.js; a tap plays it on a step) and one line.
 // Esc, ✕ or a touch beside the house goes back one step at a time: the card, the drawer, then back into the square.
 // Days opened are marked with a gold star in this browser. The buttons lie over what they open, wherever the view
@@ -18,6 +18,7 @@ import { BOX, CELLS, EAVE, EDGE_BOX, FEET, FLOOR, HOOK, PLINTH, PLINTH_TOP, RIDG
 import { HOUSE as PLACE, PENNANT_FROM } from '../services/market-layout.js';
 import { ADVENT } from '../data/vending.js';
 import { backSign } from './vending-workshop-art.js';
+import { daysOpen, today } from '../services/cabin-advent.js';
 
 const KEY = 'holy-merry:vending:advent', DAYS = 24, DEG = Math.PI / 180;
 // Where the house stands (on the right of the square, services/market-layout.js) and how it is turned, its front
@@ -197,9 +198,9 @@ export function mountAdvent(layer, { world, sound = null, onLift = () => {} } = 
   for (const [day, parts] of drawers) {
     const door = element('button', 'cal-door', grid), button = element('button', 'cal-gift', grid);
     door.type = button.type = 'button'; door.dataset.day = button.dataset.day = day; door.setAttribute('aria-expanded', 'false'); button.setAttribute('aria-label', ADVENT.gift(day)); button.hidden = true;
-    const label = () => { door.setAttribute('aria-label', opened.has(day) ? ADVENT.opened(day) : ADVENT.door(day)); door.toggleAttribute('data-read', opened.has(day)); }; label();
+    const label = () => { const shut = !opened.has(day) && day > daysOpen(today()); door.setAttribute('aria-label', opened.has(day) ? ADVENT.opened(day) : shut ? ADVENT.notYet(day) : ADVENT.door(day)); door.toggleAttribute('data-read', opened.has(day)); door.toggleAttribute('data-ahead', shut); }; label();
     Object.assign(parts, { door, button, label });
-    on(door, 'click', () => (out === day ? push(day) : pull(day)));
+    on(door, 'click', () => (out === day ? push(day) : !opened.has(day) && day > daysOpen(today()) ? rattle(day) : pull(day)));
     on(door, 'pointerenter', () => { parts.peek = true; nudge(); }); on(door, 'pointerleave', () => { parts.peek = false; nudge(); });
     on(button, 'click', () => { sound?.play('pick'); show(day, button); });
   }
@@ -247,17 +248,37 @@ export function mountAdvent(layer, { world, sound = null, onLift = () => {} } = 
     if (!day) return;
     const parts = drawers.get(day); parts.goal = 0; parts.button.hidden = true; parts.door.setAttribute('aria-expanded', 'false'); if (out === day) out = 0; sound?.play('remove'); nudge();
   }
+  // A day still to come: the drawer only rattles in its slot (out a little and back, twice), and a slip over it says
+  // when it opens; the slip goes again by itself.
+  const ahead = element('p', 'cal-ahead', layer); ahead.hidden = true; ahead.setAttribute('role', 'status');
+  let aheadFor = 0;
+  function rattle(day) {
+    const parts = drawers.get(day); if (!parts) return;
+    if (out) push(out);
+    sound?.play('clack');
+    if (!still.matches) [[0, .13], [120, 0], [240, .09], [360, 0]].forEach(([ms, goal]) => later(ms, () => { if (out !== day) { parts.goal = goal; nudge(); } }));
+    const box = parts.door.getBoundingClientRect(), host = layer.getBoundingClientRect();
+    ahead.textContent = ADVENT.notYet(day); ahead.hidden = false; ahead.classList.remove('is-going');
+    // (kept on the screen: near an edge it slides in, its little point still over the drawer)
+    const middle = box.left + box.width / 2 - host.left, half = ahead.offsetWidth / 2 + 8, x = Math.min(Math.max(middle, half), host.width - half);
+    Object.assign(ahead.style, { left: `${x.toFixed(1)}px`, top: `${(box.top - host.top).toFixed(1)}px` }); ahead.style.setProperty('--tip', `${(middle - x).toFixed(1)}px`);
+    ahead.classList.toggle('is-low', box.top - host.top < 80);
+    const mine = ++aheadFor;
+    later(2200, () => { if (mine === aheadFor) ahead.classList.add('is-going'); });
+    later(still.matches ? 2200 : 2600, () => { if (mine === aheadFor) { ahead.hidden = true; ahead.classList.remove('is-going'); } });
+  }
   // Closer to the house (the view turns to it and draws in); back into the square.
   function liftDown() {
     if (near || leaving || world.mode !== 'street') return; near = true; lift.hidden = true; shut.hidden = false; onLift(true); sound?.play('whoosh'); warm.material.opacity = 0; world.host.classList.remove('is-pointing');
     const middle = house.localToWorld(local(500, (NEAR.top + NEAR.bottom) / 2));
     world.walk({ look: middle.toArray(), size: (NEAR.bottom - NEAR.top) * UNIT / .94, wide: NEAR.across * UNIT / .94 }).then(() => {
       if (!near) return; grid.inert = false; world.wake();
-      settle(grid.querySelector('.cal-door:not([data-read])') ?? grid.querySelector('.cal-door'));
+      for (const parts of drawers.values()) parts.label();
+      settle(grid.querySelector('.cal-door:not([data-read], [data-ahead])') ?? grid.querySelector('.cal-door'));
     });
   }
   function hangBack() {
-    if (!near) return; push(); near = false; leaving = true; grid.inert = true; shut.hidden = true; world.host.classList.remove('is-over'); onLift(false); sound?.play('whoosh');
+    if (!near) return; push(); aheadFor++; ahead.hidden = true; near = false; leaving = true; grid.inert = true; shut.hidden = true; world.host.classList.remove('is-over'); onLift(false); sound?.play('whoosh');
     world.walk(null).then(() => { leaving = false; if (near) return; lift.hidden = false; world.wake(); settle(lift); });
   }
   const step = () => { if (out) { const { door } = drawers.get(out); push(); settle(door); } else hangBack(); };

@@ -334,22 +334,27 @@ export function mountMachine(stage, { world, place, onState = () => {}, sound = 
     later(d.door[0], () => { cell.door.visible = true; cue('creak'); });
     const sunk = home(id).y; tween(span(d.door), t => { cell.door.position.y = cell.door.userData.open + (cell.door.userData.shut - cell.door.userData.open) * t; thing.position.y = sunk - .02 * t; }, { delay: d.door[0], curve: ease });
     glowTo(id, 0, { delay: d.door[0], length: 300 });
-    // (Its shadow is flat against the lit paper at the back of the stage, as a shadow puppet's is on its screen: well
-    // behind the front, so that coming down from above the stage it is hidden by the machine's face, and clear of where the
-    // two curtains meet.)
-    const screen = MACHINE.stage.back + .014;
-    later(d.door[1], () => { silhouette(thing, true); theatre.tray.add(thing); thing.position.set(stand.x, stand.y + .2, screen); thing.rotation.set(0, 0, 0); thing.scale.set(1, 1, .06); });
+    // (Its shadow is flat against the lit screen just behind the curtains, as a shadow puppet's is: inside the face's own
+    // thickness, so that coming down from above the stage it is hidden by the machine's face.)
+    // (it starts only as high as the arch's top still hides: from there the valance covers it until it comes down)
+    const screen = .112, DROP = .1;
+    later(d.door[1], () => { silhouette(thing, true); theatre.tray.add(thing); thing.position.set(stand.x, stand.y + DROP, screen); thing.rotation.set(0, 0, 0); thing.scale.set(1, 1, .06); });
     // The curtains light up from behind and the shadow comes down onto the stage, landing with a little bob.
     later(d.glow[0], () => cue('hum'));
-    tween(span(d.glow), t => { theatre.backlight.color.copy(DARK).lerp(LIT, t); theatre.cloth.color.copy(CLOTH).lerp(GLOWING, t); theatre.cloth.opacity = 1 - .42 * t; }, { delay: d.glow[0] });
-    tween(span(d.lower), t => { thing.position.y = stand.y + .2 * (1 - t); }, { delay: d.lower[0], curve: ease });
+    later(d.glow[0], () => { theatre.screenSheet.visible = true; });
+    tween(span(d.glow), t => { theatre.backlight.color.copy(DARK).lerp(LIT, t); theatre.screen.color.copy(theatre.backlight.color); theatre.screen.opacity = t; theatre.cloth.color.copy(CLOTH).lerp(GLOWING, t); theatre.cloth.opacity = 1 - .42 * t; }, { delay: d.glow[0] });
+    tween(span(d.lower), t => { thing.position.y = stand.y + DROP * (1 - t); }, { delay: d.lower[0], curve: ease });
     later(d.land[0], () => cue('thud'));
     tween(span(d.land), t => { thing.position.y = stand.y + Math.sin(t * Math.PI) * .008; }, { delay: d.land[0], curve: linear });
     // The light goes out slowly, the curtains dark again; as they part, the thing is itself, on the tray.
     later(d.dim[0], () => cue('ding'));
-    tween(span(d.dim), t => { theatre.backlight.color.copy(LIT).lerp(DIM, t); theatre.cloth.color.copy(GLOWING).lerp(CLOTH, t); theatre.cloth.opacity = .58 + .42 * t; }, { delay: d.dim[0], curve: ease });
-    // (once the curtains have parted enough to show it whole: a narrow slit would show only a speck of it)
-    later(d.curtains[0] + 90, () => { silhouette(thing, false); thing.scale.setScalar(1); thing.position.copy(stand); });
+    tween(span(d.dim), t => { theatre.backlight.color.copy(LIT).lerp(DIM, t); theatre.screen.color.copy(theatre.backlight.color); theatre.screen.opacity = 1 - t; theatre.cloth.color.copy(GLOWING).lerp(CLOTH, t); theatre.cloth.opacity = .58 + .42 * t; }, { delay: d.dim[0], curve: ease });
+    // (the thing is itself again while the curtains are still shut and dark, a moment before they part: swapped as they
+    // parted, its dark shadow showed in the slit for a frame or two)
+    later(d.curtains[0] - 30, () => { thing.visible = false; silhouette(thing, false); thing.scale.setScalar(1); thing.position.copy(stand); theatre.screenSheet.visible = false; });
+    // (out of sight only for that moment of the swap, and in sight again the moment the curtains begin to part, so that
+    // they draw back on it)
+    later(d.curtains[0], () => { thing.visible = true; });
     later(d.curtains[0], () => cue('whoosh'));
     // (they are drawn apart briskly and come to rest slowly)
     tween(span(d.curtains), t => { curtains(1 - .78 * t); spot.intensity = glare * t; theatre.pool.opacity = .8 * t; theatre.beam.opacity = .5 * t; }, { delay: d.curtains[0], curve: t => 1 - (1 - t) ** 3 });
@@ -404,10 +409,10 @@ export function mountMachine(stage, { world, place, onState = () => {}, sound = 
     moves.clear();
     for (const { id: each } of ITEMS) {
       const thing = things.get(each), cell = cells[each], holder = buttons.get(each);
-      silhouette(thing, false); machine.group.add(thing); thing.position.copy(home(each)); thing.rotation.set(0, 0, 0); thing.scale.setScalar(1);
+      silhouette(thing, false); thing.visible = true; machine.group.add(thing); thing.position.copy(home(each)); thing.rotation.set(0, 0, 0); thing.scale.setScalar(1);
       cell.door.visible = false; cell.door.position.y = cell.door.userData.open; cell.glow.opacity = IDLE; holder.position.z = holder.userData.home; holder.userData.ring.color.copy(GOLD); hits.get(each).setAttribute('aria-pressed', 'false');
     }
-    curtains(1); theatre.cloth.color.copy(CLOTH); theatre.cloth.opacity = 1; theatre.backlight.color.copy(DARK); theatre.pool.opacity = 0; theatre.beam.opacity = 0; theatre.tray.position.z = 0; spot.intensity = 0;
+    curtains(1); theatre.cloth.color.copy(CLOTH); theatre.cloth.opacity = 1; theatre.backlight.color.copy(DARK); theatre.screen.opacity = 0; theatre.screenSheet.visible = false; theatre.pool.opacity = 0; theatre.beam.opacity = 0; theatre.tray.position.z = 0; spot.intensity = 0;
     for (const star of theatre.confetti) star.visible = false;
     machine.group.rotation.z = 0; lever.hub.rotation.z = 0; lever.pawl.rotation.z = 0; target = 0; pullTo(0, { audible: false }); spill.material.opacity = 0; delete stage.dataset.show;
     pending = null; chosen = null; set(next('ready', 'take'));

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { halfWidth, lens } from '../js/services/market-view.js';
-import { BANKS, CORNER, EASEL, ELVES, FOREST, FRAME, FRAME_TALL, HOUSE, LAMP, MACHINE, MACHINE_DEPTH, PENNANT_FROM, RIGHT_HOUSE, SIGN, SKY, STALLS, STARS, VIEW, WINGS, along, bearing, clearance, footprint, ground, overlaps, picture } from '../js/services/market-layout.js';
+import { BANKS, CORNER, EASEL, ELVES, FOREST, FRAME, FRAME_TALL, HOUSE, LAMP, MACHINE, MACHINE_DEPTH, PENNANT_FROM, RIGHT_HOUSE, SIGN, SKY, STALLS, CLOUDS, TOWN, VIEW, WINGS, along, bearing, clearance, footprint, ground, overlaps, picture } from '../js/services/market-layout.js';
 
 const DEG = Math.PI / 180;
 const near = (a, b, by, message) => assert.ok(Math.abs(a - b) <= by, `${message}: ${a.toFixed(2)} against ${b.toFixed(2)}`);
@@ -60,10 +60,8 @@ test('the booths down the lane stand slanted to it, like the picture\'s, and the
   assert.ok(clearance([px, pz], footprint({ ...ornaments, left: ornaments.width / 2 - .2, right: ornaments.width / 2 - .2, front: 0 })) > 0, 'outside the booth');
 });
 
-test('the title\'s sign hangs where the string of stars begins, at the same depth, so they meet on any screen', () => {
-  assert.equal(SIGN.depth, STARS.depth);
-  const signRight = SIGN.box[2], cordStart = STARS.box[0];
-  assert.ok(cordStart < signRight && signRight - cordStart < 20, 'the cord starts just under the sign\'s right edge');
+test('the title has the top left of the sky to itself, the clouds right of it; clear of the machine', () => {
+  for (const cloud of CLOUDS) assert.ok(cloud.box[0] > SIGN.box[2] + 100 && cloud.depth > TOWN.depth, 'every cloud right of the title and behind the town');
   const [star] = picture([MACHINE.at[0], MACHINE.height, MACHINE.at[1]]);
   assert.ok(SIGN.box[3] < MACHINE.box[1] || SIGN.box[2] < star - 30, 'the sign clear of the star on the machine\'s crest');
   for (const bank of BANKS) assert.ok(bank.depth > 3, 'every bank of snow out on the cobbles');
@@ -72,7 +70,7 @@ test('the title\'s sign hangs where the string of stars begins, at the same dept
 test('on any screen the whole picture shows top to bottom, and the square runs on past what a wide screen or the turn to the house shows', () => {
   const LENS = { span: FRAME.fov, low: FRAME_TALL, high: 64 * DEG }, F = FRAME.width / 2 / Math.tan(FRAME.fov / 2), edge = bearing => FRAME.width / 2 + Math.tan(bearing) * F;
   // (the right edge the house's few things are drawn to, and the left the corner building is: in the picture's pixels)
-  const right = Math.min(RIGHT_HOUSE.box[2], STARS.box[2], SKY.box[2], FOREST.box[2]) - 40, left = Math.max(CORNER.box[0], SKY.box[0], FOREST.box[0]) + 40;
+  const right = Math.min(RIGHT_HOUSE.box[2], SKY.box[2], FOREST.box[2]) - 40, left = Math.max(CORNER.box[0], SKY.box[0], FOREST.box[0]) + 40;
   for (const aspect of [1.25, 16 / 10, 16 / 9, 2.1, 21 / 9]) {
     const fov = lens(aspect, LENS), half = halfWidth(fov, aspect);
     assert.ok(fov >= FRAME_TALL - 1e-9, `a screen ${aspect.toFixed(2)} wide sees all the picture's height`);

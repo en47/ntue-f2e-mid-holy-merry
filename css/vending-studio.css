@@ -96,6 +96,8 @@
    y 58, r 22 in its 196 × 102) */
 .studio-stickers { position: relative; display: block; width: 13rem; aspect-ratio: 196 / 102; }
 .studio-sticker-sheet { position: absolute; inset: 0; }
+/* 貼紙那張紙的左上角別一張小紙條寫「貼紙」（寬桌面上沒有分頁籤時才出現，手機上分頁籤已經寫了）。 */
+.studio-sticker-name { display: none; position: absolute; z-index: 1; left: .5rem; top: -.95rem; padding: .15rem .7rem .3rem; color: #5b3d2e; font-family: var(--font-hand); font-size: var(--fs-small); letter-spacing: .08em; rotate: -4deg; pointer-events: none; filter: drop-shadow(0 2px 2px #3a261b33); }
 .studio-sticker { position: absolute; top: 35.29%; width: 22.45%; aspect-ratio: 1; padding: 0; border-radius: 50%; }
 .studio-sticker:nth-of-type(1) { left: 9.18%; } .studio-sticker:nth-of-type(2) { left: 38.78%; } .studio-sticker:nth-of-type(3) { left: 68.37%; }
 .studio-sticker .sticker-art { position: absolute; inset: 0; }
@@ -180,6 +182,7 @@
   .studio-thing .tool-art { width: 4.4rem; } .studio-thing.is-main .tool-art { width: 4.8rem; }
   .studio-dock { display: contents; }
   .studio-tabs { display: none; }
+  .studio-sticker-name { display: block; }
   .studio-panel { display: grid !important; justify-items: center; height: auto !important; }
   /* (each side's two things kept together: the upper one sits on the line between the rows, the lower one hangs from it) */
   .studio .studio-panel[data-panel="crayons"] { grid-area: crayons; align-self: end; }

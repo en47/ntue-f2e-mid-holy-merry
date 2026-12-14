@@ -918,7 +918,7 @@ html.theatre-open { overflow: hidden; }
 .notebook-next .goal-picture { width: 2.8rem; margin: 0; }
 .cabin[data-paper] .notebook-next { background-color: transparent; background-repeat: no-repeat; background-size: 100% 100%; border-radius: 0; box-shadow: none; }
 @media (prefers-reduced-motion: no-preference) { .notebook-next.is-in { animation: next-in .55s cubic-bezier(.3, 1.4, .5, 1) both; } }
-@keyframes next-in { from { opacity: 0; translate: 1.6rem -.3rem; rotate: 5deg; scale: .8; } }
+@keyframes next-in { from { opacity: 0; translate: 1.6rem 0; scale: .9; } }
 .notebook-empty { margin: 0; color: var(--muted); font-size: var(--fs-small); }
 .notebook-clues { display: grid; gap: .5rem; margin: 0; padding: 0; list-style: none; }
 .clue-sticker { display: flex; justify-content: space-between; align-items: center; gap: .6rem; width: 100%; padding: .5rem .85rem .6rem; color: var(--ink); background: #fff3d9; border: 0; font-size: var(--fs-small); text-align: left; cursor: pointer; }
@@ -1765,7 +1765,7 @@ html.theatre-open { overflow: hidden; }
 @keyframes next-out { to { opacity: 0; translate: .6rem -1.8rem; scale: .35; rotate: 8deg; } }
 @keyframes card-out { to { opacity: 0; scale: .96; } }
 /* 場景上的小提示（往下壓、拉繩子）在卡片打開時先淡出，卡片收起再回來 */
-.cabin:has(.cabin-letter:not(.is-leaving)) :is(.hearth-hint, .hoist-hint) { opacity: 0; transition: opacity .2s; }
+.cabin:has(.cabin-letter:not(.is-leaving)) :is(.hearth-hint, .hoist-hint) { visibility: hidden; }
 /* 摩天輪的見面禮：說明那一行和上面的齒輪框隔開 */
 .gearbox-gift-words { margin-top: 1.2rem; }
 /* 回信的句子（紙片）：滑過浮起來、轉正；選到的那句沿著紙邊畫一圈紅線 */

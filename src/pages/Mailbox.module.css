@@ -242,6 +242,8 @@
 }
 /* (a narrow phone: his longer hint takes three lines, so a little more wall above him) */
 @media (max-width: 380px) { .room { --elf-room: 13.8rem; } }
+/* 手機：右下角固定著音樂按鈕，服務鈴和小精靈一起往左讓出那一格，鈴才不會在一進來時被按鈕壓住半邊。 */
+@media (max-width: 700px) { .bell { right: 4rem; } .elf { left: calc(100% - 14rem); } .bubble { right: 8.2rem; } }
 /* 直拿的平板、橫放的手機（使用者 12/12）：佈告板拿掉，換成第二扇窗，吊牌放大掛在兩扇窗中間，左右對稱。畫面多出來的高度
    分給最上面、吊牌和抽屜櫃之間、小精靈那段牆（.35 : .5 : 1），上方不再空一大片；抽屜（約 155px 寬）、小精靈、郵筒、
    服務鈴都大一點，櫃檯跟著畫面變高。 */

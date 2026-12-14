@@ -11,9 +11,10 @@
 import * as THREE from 'three';
 import { paperFilter, rasterize, shape } from './paper-art.js';
 import * as ART from './vending-plaza-art.js';
+import { SLEIGH_BOX, drawSleigh } from './game-sleigh.js';
 import { HIP, LEG, PUFF, SHOULDER, SKIN_TONE, SNOW_CAP, arm, elf, elfFace } from './vending-square-art.js';
 import { lens, lookOf, walkAt } from '../services/market-view.js';
-import { BANKS, BUSHES as BUSHES_AT, FRAME, FRAME_TALL, CORNER as CORNER_AT, CRATE as CRATE_AT, EASEL as EASEL_AT, ELVES, FIR as FIR_AT, FOREST as FOREST_AT, GIFTS as GIFTS_AT, HOUSE as HOUSE_AT, LAMP as LAMP_AT, LEFT_TOWN as LEFT_TOWN_AT, MACHINE as MACHINE_AT, MOUNTAINS as MOUNTAINS_AT, PATCHES, RIGHT_HOUSE as RIGHT_HOUSE_AT, SKY as SKY_AT, SMALL_TREE as SMALL_TREE_AT, STALLS, STARS as STARS_AT, TOWN as TOWN_AT, VIEW, WINGS, along } from '../services/market-layout.js';
+import { BANKS, BUSHES as BUSHES_AT, FRAME, FRAME_TALL, CORNER as CORNER_AT, EASEL as EASEL_AT, ELVES, FIR as FIR_AT, FOREST as FOREST_AT, GIFTS as GIFTS_AT, HOUSE as HOUSE_AT, LAMP as LAMP_AT, LEFT_TOWN as LEFT_TOWN_AT, MACHINE as MACHINE_AT, MOUNTAINS as MOUNTAINS_AT, PATCHES, RIGHT_HOUSE as RIGHT_HOUSE_AT, SKY as SKY_AT, SMALL_TREE as SMALL_TREE_AT, STALLS, CLOUDS as CLOUDS_AT, FLIGHT, TOWN as TOWN_AT, VIEW, WINGS, along } from '../services/market-layout.js';
 
 const DEG = Math.PI / 180;
 // How wide the lens is: as wide as the picture the square was laid out from, and never less tall than it (a wide screen
@@ -149,12 +150,12 @@ export function mountScene(host, front) {
   const pool = (at, radius) => lay(lightMaterial, at, radius * 2, radius * 2);
   const shadow = (at, width, depth, turn = 0) => lay(shadowMaterial, at, width, depth, turn);
   // A string of lights hung from one point to another (each [x, y, z]), sagging `sag` metres in its middle: a dark cord,
-  // a little bulb every `every` metres (each with its glow), and pennants hung at `pennants` (shares of the way along),
+  // (a light twine, not a dark one: it crosses the lane in front of the stalls) a little bulb every `every` metres (each with its glow), and pennants hung at `pennants` (shares of the way along),
   // all square to the eye.
   function hang(from, to, { sag = .45, every = .34, pennants = [] } = {}) {
     const a = new THREE.Vector3(...from), b = new THREE.Vector3(...to), at = t => a.clone().lerp(b, t).setY(a.y + (b.y - a.y) * t - sag * 4 * t * (1 - t));
     const curve = new THREE.CatmullRomCurve3(Array.from({ length: 25 }, (_, i) => at(i / 24)));
-    strings.add(new THREE.Mesh(keep(geometries, new THREE.TubeGeometry(curve, 64, .011, 5)), keep(materials, new THREE.MeshBasicMaterial({ color: 0x4a4048 }))));
+    strings.add(new THREE.Mesh(keep(geometries, new THREE.TubeGeometry(curve, 64, .008, 5)), keep(materials, new THREE.MeshBasicMaterial({ color: 0xa98a6a }))));
     const n = Math.max(2, Math.round(a.distanceTo(b) / every));
     for (let i = 1; i < n; i++) { const p = at(i / n); board(ART.BULB, { at: [p.x, p.y - .085, p.z], width: .065, px: 48, paper: null, glow: ART.BULB.glow, parent: strings }); }
     for (const t of pennants) { const p = at(t); board(ART.PENNANT, { at: [p.x, p.y - .5, p.z + .01], width: .3, px: 192, parent: strings }); }
@@ -168,8 +169,8 @@ export function mountScene(host, front) {
   const sharp = art => Math.min(4096, Math.max(256, Math.round(art.box[2] * 2)));
   // A board of the picture: standing where the layout put it (`foot` its height off the ground, if any), as wide and tall
   // as the picture shows it.
-  function put(art, spot, { paper = PAPER, far = false, glow = art.glow ?? null, write, parent } = {}) {
-    return board(art, { at: [spot.at[0], spot.foot ?? 0, spot.at[1]], width: spot.width, height: spot.height, turn: spot.turn ?? 0, paper, px: sharp(art), glow, far, write, parent });
+  function put(art, spot, { paper = PAPER, far = false, glow = art.glow ?? null, write, parent, px = sharp(art) } = {}) {
+    return board(art, { at: [spot.at[0], spot.foot ?? 0, spot.at[1]], width: spot.width, height: spot.height, turn: spot.turn ?? 0, paper, px, glow, far, write, parent });
   }
   scene.add(strings);
   put(ART.SKY, SKY_AT, { paper: { scale: 2.4, grain: .3, shadow: .03, rim: '#e8e2ea' }, far: true });
@@ -184,23 +185,36 @@ export function mountScene(host, front) {
   // hinged under the name board and tipped out over the counter; the one at the picture's right edge is a front alone. The little lit tree and the bushes at the end of the lane; the string of stars.
   // (snow lies along each booth's foot, where it is out of the way of feet: `drifts`, laid with the snow below)
   const STALL_ART = { gifts: ART.STALL_GIFTS }, drifts = [];
+  // Each booth's end wall, shown only while the eye sees it as a wall: seen almost edge on (from the square, the sign
+  // booth's) it is no more than a stray line; walking up to the machine the view turns and it is a wall again.
+  const endWalls = [];
   for (const stall of STALLS) {
     if (!stall.deep) { put(STALL_ART[stall.look], stall); shadow([stall.at[0], stall.at[1] + .2], stall.width + .3, .8, stall.turn); continue; }
     const { width: w, height: h, deep: d, look } = stall, front = ART.boothFront(look, w * 100, h * 100);
-    put(front, stall, { glow: front.glow });
+    // (drawn in centimetres, its wares a hand's width: cut at four pixels to the centimetre, with the paper's hand-cut
+    // wobble and grain at half the size, so the little presents and baubles stay crisp instead of smudged; the end wall
+    // only where it shows as a wall, not seen almost edge on as a stray line)
+    const cm = art => Math.min(4096, Math.round(art.box[2] * 4)), fine = { ...PAPER, scale: .5, grain: .35 };
+    put(front, stall, { glow: front.glow, px: cm(front), paper: fine });
     const end = stall.turn > 0 ? -1 : 1;
-    put(ART.boothSide(look, d * 100, h * .8 * 100), { at: along(stall, end * (w / 2 - .02), -d / 2), width: d, height: h * .8, turn: stall.turn + end * Math.PI / 2 });
-    const reach = .62, awning = put(ART.boothAwning(look, (w + .1) * 100, reach * 100), { at: along(stall, 0, .015), foot: h * ART.HINGE, width: w + .1, height: reach, turn: stall.turn });
+    { const at = along(stall, end * (w / 2 - .02), -d / 2), turn = stall.turn + end * Math.PI / 2, art = ART.boothSide(look, d * 100, h * .8 * 100);
+      endWalls.push({ mesh: put(art, { at, width: d, height: h * .8, turn }, { px: cm(art), paper: { ...fine, rim: '#6b4a36' } }), at, turn }); }
+    const reach = .62, awningArt = ART.boothAwning(look, (w + .1) * 100, reach * 100), awning = put(awningArt, { at: along(stall, 0, .015), foot: h * ART.HINGE, width: w + .1, height: reach, turn: stall.turn }, { px: cm(awningArt), paper: fine });
     awning.rotation.order = 'YXZ'; awning.rotation.x = 118 * DEG; awning.material.side = THREE.DoubleSide;
     shadow(along(stall, 0, -d / 2 + .3), w + .6, d + .9, stall.turn);
     drifts.push([along(stall, 0, .3), w * 1.05, .6, stall.turn], [along(stall, end * (w / 2 + .1), -d / 2), .7, d * 1.1, stall.turn]);
   }
   put(ART.SMALL_TREE, SMALL_TREE_AT, { paper: FAR }); put(ART.BUSHES, BUSHES_AT, { paper: FAR });
-  put(ART.STARS, STARS_AT, { parent: strings });
+  // Clouds high in the sky, right of the title (the Home page's paper clouds).
+  for (const spot of CLOUDS_AT) put(ART.CLOUD, spot, { paper: { scale: .8, grain: .3, shadow: .12, rim: '#ffffff' }, far: true });
+  // Santa in his sleigh (the Games page's paper sleigh, in one piece) flying over now and then, far behind the town: up from
+  // behind the old houses past the title, over the square and away past the right edge; a while later, again (steps, below).
+  const flyer = put({ box: SLEIGH_BOX, draw: drawSleigh }, FLIGHT[0], { paper: { scale: .6, grain: .4, shadow: .2, rim: '#fbf3e3' }, px: 512, far: true });
+  const flightPath = new THREE.QuadraticBezierCurve3(...FLIGHT.map(spot => new THREE.Vector3(spot.at[0], spot.foot, spot.at[1])));
   // Snow lying on the cobbles, and banked here and there: a drift lies at each bank's foot, so that it meets the cobbles
   // as snow does, with no straight edge.
   const patchMaterial = keep(materials, new THREE.MeshBasicMaterial({ transparent: true, alphaTest: .2, toneMapped: false }));
-  cut(ART.PATCH, { paper: { scale: .5, grain: .4, shadow: .06, rim: '#ffffff' }, px: 384 }).then(canvas => { if (disposed) return; patchMaterial.map = texture(canvas); patchMaterial.needsUpdate = true; wake(); });
+  cut(ART.PATCH, { paper: { scale: .5, grain: .4, shadow: .16, rim: '#ffffff' }, px: 384 }).then(canvas => { if (disposed) return; patchMaterial.map = texture(canvas); patchMaterial.needsUpdate = true; wake(); });
   for (const patch of PATCHES) lay(patchMaterial, patch.at, patch.size, patch.size * .6, patch.size);
   for (const [at, width, depth, turn] of drifts) lay(patchMaterial, at, width, depth, turn);
   // and along the foot of the Advent House's base
@@ -210,13 +224,15 @@ export function mountScene(host, front) {
     // (as deep on the ground as it takes to show a little below the bank's foot from where the visitor stands)
     const deep = Math.max(.4, spot.depth ** 2 / 170); lay(patchMaterial, [spot.at[0], spot.at[1] + deep * .4], spot.width, deep);
   }
-  // Beside the machine: the lamp, the presents, the crate and the fir; the chalkboard; the presents at the house's foot.
+  // Beside the machine: the lamp, the presents and the fir (no crate: the corner was crowded); the chalkboard; the presents
+  // at the house's foot.
   put(ART.LAMP, LAMP_AT); shadow([LAMP_AT.at[0] + .1, LAMP_AT.at[1]], .5, .35);
-  put(ART.GIFTS_LEFT, GIFTS_AT[0]); put(ART.GIFTS_HOUSE_LEFT, GIFTS_AT[1]); put(ART.GIFTS_HOUSE_RIGHT, GIFTS_AT[2]);
-  put(ART.CRATE, CRATE_AT); put(ART.FIR, FIR_AT);
+  // (none at the house's left foot: presents, a bush and the elf going round behind the house crowded that corner)
+  put(ART.GIFTS_LEFT, GIFTS_AT[0]); put(ART.GIFTS_HOUSE_RIGHT, GIFTS_AT[2]);
+  put(ART.FIR, FIR_AT);
   // (each with its shadow on the cobbles, so that it stands rather than floats)
-  shadow([FIR_AT.at[0] + .15, FIR_AT.at[1]], FIR_AT.width * .8, .5); shadow([CRATE_AT.at[0] + .1, CRATE_AT.at[1]], CRATE_AT.width, .4);
-  for (const spot of GIFTS_AT) shadow([spot.at[0] + .08, spot.at[1]], spot.width * 1.1, spot.width * .35);
+  shadow([FIR_AT.at[0] + .15, FIR_AT.at[1]], FIR_AT.width * .8, .5);
+  for (const spot of [GIFTS_AT[0], GIFTS_AT[2]]) shadow([spot.at[0] + .08, spot.at[1]], spot.width * 1.1, spot.width * .35);
   // Past the picture's edges: a fir and presents at either side.
   for (const fir of WINGS.firs) { put(ART.FIR, fir); shadow([fir.at[0], fir.at[1] + .1], fir.width * .7, .5); }
   put(ART.GIFTS_LEFT, WINGS.gifts[0]); put(ART.GIFTS_HOUSE_RIGHT, WINGS.gifts[1]);
@@ -278,16 +294,20 @@ export function mountScene(host, front) {
     group.rotation.y = .35; shadow([ELVES.bauble[0], ELVES.bauble[1] + .05], .6, .25); tease('bauble', group, body);
     steps.push(t => { const reach = (Math.sin(t * .7) + 1) / 2; hand.rotation.z = Math.PI * .9 * reach; body.position.y = .04 * reach; shoulder(hand); hand.position.y += .04 * reach; group.rotation.z = -.04 * reach; }); }
   { const { z, from, to } = ELVES.walk, group = stand([from, z]), body = piece(elf({ load: 'gifts', tunic: '#4f6b7d', legs: false, face: false }), W, [50, 162], group);
-    const legs = [-1, 1].map(side => { const mesh = piece(LEG, 30 * unit, [5, 0], group, 128); mesh.position.set((side * 11) * unit, H - HIP * unit, -.004 * side); return mesh; });
+    // (both legs behind the tunic, a little apart, so that crossing in the stride one never hides the other: with one in
+    // front of the body and one behind, the elf seemed to walk on a single leg)
+    const legs = [-1, 1].map(side => { const mesh = piece(LEG, 30 * unit, [5, 0], group, 128); mesh.position.set((side * 13) * unit, H - HIP * unit, side < 0 ? -.003 : -.005); return mesh; });
     // (hit by a snowball, it stops where it is for a moment: its own time stands still while `until` is ahead)
     let lost = 0, before = null, until = -1;
     tease('gifts', group, body, { hold: seconds => { until = clock + seconds; wake(); } });
     steps.push(time => {
       if (before !== null && time < until) lost += time - before; before = time;
       const t = time - lost, u = (t * .07) % 1, stride = t * 5.2; group.position.x = from + (to - from) * u;
-      legs.forEach((mesh, i) => { mesh.rotation.z = Math.sin(stride + i * Math.PI) * .38; });
+      legs.forEach((mesh, i) => { mesh.rotation.z = Math.sin(stride + i * Math.PI) * .28; });
       group.position.y = Math.abs(Math.cos(stride)) * .025; body.rotation.z = Math.sin(stride) * .03;
     }); }
+  // (a lap every 30 seconds: 19 of them flying, then out of sight past the right edge until the next)
+  steps.push(t => { const u = Math.min(1, (t % 30) / 19); flyer.position.copy(flightPath.getPoint(u)); flyer.rotation.z = .14 * (1 - u); });
   steps.forEach(step => step(6.4));
   // The chalkboard's words in the title's own letters (Mountains of Christmas), in chalk.
   async function letter(context, scale, box) {
@@ -308,20 +328,33 @@ export function mountScene(host, front) {
   // from one to the other (`turn`, vending.js), sweeping past the lane, its stalls and elves on the way (a stop of its own
   // there had nothing to look at). Never the whole square shrunk to a phone's width. The house fills more of it (its
   // slant makes its width read wider than it looks). A wider screen sees it all from the one view.
-  const STOPS = [[LAMP_AT, MACHINE_AT, EASEL_AT], [HOUSE_AT]], FILLS = [.84, 1.05], UPRIGHT = .95, TURN = 1400;
-  const upright = () => camera.aspect < UPRIGHT;
+  // The machine's stop is turned a little left of the middle of what it holds: so the machine stands in the middle of the
+// screen, and the elf reaching for a bauble just past the chalkboard is out of sight, not cut in half by the edge.
+const STOPS = [[LAMP_AT, MACHINE_AT, EASEL_AT], [HOUSE_AT]], FILLS = [.84, 1.05], TALL = [.6, .56], ASIDE = [0, 0], UPRIGHT = .95, TURN = 1400;
+  // How far below the middle of the screen each stop's things sit (a share of half its height): the machine's star just
+// under the title, the cobbles a short strip under its foot (docs/VENDING-DESIGN.md §12.4); a little lower on a tablet,
+// whose title, as wide as more of the screen, runs taller.
+const LIFT = [.18, .24];
+const upright = () => camera.aspect < UPRIGHT;
   // `at`: where between the two stops a phone's view is (0 the machine, 1 the house; a little past either end while a
   // finger pulls it there). The angle, tilt and lens run smoothly between the two stops' own.
   let at = 0, slide = null, drag = null;
   function restOf(index) {
     const base = lens(camera.aspect, LENS), group = STOPS[index];
-    const [ex, ey, ez] = VIEW.eye; let low = Infinity, high = -Infinity, top = 0, far = 0;
-    for (const { at: [x, z], width, height } of group) {
-      const dx = x - ex, dz = z - ez, flat = Math.hypot(dx, dz), middle = Math.atan2(dx, -dz), half = Math.atan(width / 2 / flat);
+    const [ex, ey, ez] = VIEW.eye; let low = Infinity, high = -Infinity, top = 0, far = 0, left = Infinity;
+    for (const spot of group) {
+      const { at: [x, z], width, height } = spot, dx = x - ex, dz = z - ez, flat = Math.hypot(dx, dz), middle = Math.atan2(dx, -dz), half = Math.atan(width / 2 / flat);
       low = Math.min(low, middle - half); high = Math.max(high, middle + half); top = Math.max(top, height); far = Math.max(far, flat);
+      if (spot !== LAMP_AT) left = Math.min(left, middle - half);
     }
-    const fov = Math.min(base, Math.max(8 * DEG, 2 * Math.atan(Math.tan((high - low) / FILLS[index] / 2) / camera.aspect)));
-    return { eye: [ex, ey, ez], heading: (low + high) / 2, pitch: Math.atan2(ey - top / 2, far) - Math.atan(.18 * Math.tan(fov / 2)), fov: fov / DEG };
+    // (the machine's stop is drawn in until the machine stands TALL of the screen's height, whatever its width: the lamp
+    // and the chalkboard may run off the sides; the house's fills the width, but never stands taller than its TALL)
+    const wide = 2 * Math.atan(Math.tan((high - low) / FILLS[index] / 2) / camera.aspect), tall = 2 * Math.atan(top / 2 / far / TALL[index]);
+    const fov = Math.min(base, Math.max(8 * DEG, index ? Math.max(wide, tall) : tall));
+    const across = 2 * Math.atan(Math.tan(fov / 2) * camera.aspect);
+    // (centred on the machine and the chalkboard: drawn in this close, the lamp may run off the left, the chalkboard's
+    // words never off the right)
+    return { eye: [ex, ey, ez], heading: (index ? (low + high) / 2 : (left + high) / 2) + ASIDE[index] * across, pitch: Math.atan2(ey - top / 2, far) - Math.atan((LIFT[index] + (index ? 0 : .12 * Math.min(1, Math.max(0, (camera.aspect - .55) / .34)))) * Math.tan(fov / 2)), fov: fov / DEG };
   }
   function rest() {
     if (!upright()) return { eye: [...VIEW.eye], heading: VIEW.heading, pitch: VIEW.pitch, fov: lens(camera.aspect, LENS) / DEG };
@@ -344,6 +377,7 @@ export function mountScene(host, front) {
   }
   function place() {
     camera.position.copy(eye);
+    for (const { mesh, at: [x, z], turn } of endWalls) { const dx = eye.x - x, dz = eye.z - z; mesh.visible = Boolean(mesh.material.map) && Math.abs(Math.sin(turn) * dx + Math.cos(turn) * dz) / Math.hypot(dx, dz) > .3; }
     camera.lookAt(look.set(...lookOf(heading, pitch)).add(camera.position));
     camera.updateMatrixWorld();
   }

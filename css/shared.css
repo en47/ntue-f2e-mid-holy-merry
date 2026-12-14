@@ -189,6 +189,14 @@ dialog::backdrop { background: #263d4870; backdrop-filter: blur(3px); }
   .foreground-left { left: -16%; }
   .foreground-right { right: -12%; }
 }
+/* 平板（直拿、或觸控的橫拿）：結尾場景放大、拉高，中間的小玩具跟著放大，右邊那組往內讓出右下角的音樂按鈕
+   （原本只有 170px 高、東西很小、中間空一大片，右邊被音樂按鈕蓋住；2026-12-14）。 */
+@media (min-width: 701px) and (max-width: 1100px) and (orientation: portrait), (min-width: 701px) and (max-width: 1366px) and (hover: none) and (pointer: coarse) {
+  .page-foreground, html :is(.home-page, .wish-page, .vending-page) .page-foreground { height: clamp(220px, 30vw, 320px); }
+  .foreground-left { left: 8px; width: 36vw; }
+  .foreground-right { right: 76px; width: 29vw; }
+  .toy-home { --toy: 24vw; } .toy-intro { --toy: 15vw; } .toy-game { --toy: 18vw; } .toy-santa { --toy: 12.5vw; } .toy-vending { --toy: 21vw; } .toy-wish { --toy: 42vw; }
+}
 .foreground-sway { animation: foreground-sway 5.2s ease-in-out infinite alternate; }
 .foreground-bob { animation: foreground-bob 4.6s ease-in-out infinite alternate; }
 .foreground-flake { position: absolute; top: 0; width: 8px; height: 8px; border: 1px solid #c9dbe2; border-radius: 50%; background: #fffdf6; animation: foreground-flake 10s linear infinite; }

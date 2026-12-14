@@ -154,7 +154,7 @@ export function mountNotebook(stage, { progress, save, sound, watch = () => {}, 
   // again while it is out (his portrait may come after it).
   function hang() {
     const box = stage.getBoundingClientRect(), above = [button, stage.querySelector('.cabin-caption'), stage.querySelector('.chat-fold'), stage.querySelector('.cabin-chat.is-calling .chat-call')].filter(node => node && !node.hidden && node.getClientRects().length);
-    jotting.style.top = `${Math.max(...above.map(node => node.getBoundingClientRect().bottom - box.top)) + 10}px`;
+    jotting.style.top = `${Math.max(...above.map(node => node.getBoundingClientRect().bottom - box.top)) + 12}px`;
   }
   const relay = () => { if (!jotting.hidden && !jotting.classList.contains('is-leaving')) hang(); };
   // Out for 7 seconds (a pointer resting on it, or the keyboard on it, holds it there), then it slips back into the book.

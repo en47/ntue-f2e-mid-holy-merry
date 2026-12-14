@@ -31,12 +31,15 @@ function deerBody(parent) {
   shape('circle', { cx: 434, cy: 198, r: 7, fill: GOLD }, parent);
 }
 
+const LEGS = [
+  ['M346 214C342 238 334 254 322 272L338 276C352 258 364 240 368 218Z', FUR_DARK, [356, 216], 'b'],
+  ['M412 208C424 228 436 242 452 252L460 238C446 228 436 212 430 198Z', FUR_DARK, [420, 204], 'a'],
+  ['M322 214C312 228 298 244 280 250L288 264C308 258 326 242 340 226Z', FUR, [332, 220], 'a'],
+  ['M398 214C400 238 396 258 388 278L404 282C414 262 420 238 420 214Z', FUR, [408, 214], 'b'],
+];
 function reindeer(root) {
   const deer = group(root, 'sleigh-deer');
-  leg(deer, 'M346 214C342 238 334 254 322 272L338 276C352 258 364 240 368 218Z', FUR_DARK, [356, 216], 'b');
-  leg(deer, 'M412 208C424 228 436 242 452 252L460 238C446 228 436 212 430 198Z', FUR_DARK, [420, 204], 'a');
-  leg(deer, 'M322 214C312 228 298 244 280 250L288 264C308 258 326 242 340 226Z', FUR, [332, 220], 'a');
-  leg(deer, 'M398 214C400 238 396 258 388 278L404 282C414 262 420 238 420 214Z', FUR, [408, 214], 'b');
+  for (const [d, fill, origin, phase] of LEGS) leg(deer, d, fill, origin, phase);
   paperLayer(deer, BOX, '', deerBody, { paper: PAPER });
 }
 
@@ -69,6 +72,15 @@ function hull(parent) {
   shape('path', { d: 'M28 246C22 262 40 268 64 268H262C292 268 312 256 322 236', stroke: GOLD, 'stroke-width': 9, 'stroke-linecap': 'round', fill: 'none' }, parent);
   shape('path', { d: 'M196 136C218 136 244 146 262 158L254 176C234 170 212 164 192 158Z', fill: RED_DARK }, parent);
   shape('circle', { cx: 262, cy: 166, r: 11, fill: '#8b5e41' }, parent);
+}
+
+// The whole sleigh in one drawing (no moving parts), for a picture cut in one piece: the Christmas Market's sky
+// (vending-scene.js), where it flies far off behind the town.
+export const SLEIGH_BOX = [0, 0, 500, 330];
+export function drawSleigh(parent) {
+  for (const [d, fill] of LEGS) shape('path', { d, fill }, parent);
+  deerBody(parent); sack(parent); santaFigure(parent); hull(parent);
+  shape('path', { d: 'M266 164C310 196 376 212 432 192', stroke: '#8f5f3d', 'stroke-width': 4, 'stroke-linecap': 'round', fill: 'none' }, parent);
 }
 
 export function mountSleigh(slot) {

@@ -10,7 +10,7 @@
 // is worked. Under reduced motion all of it simply comes and goes.
 import { mountTitleArt } from './components/title-art.js';
 import { paperLayer } from './components/paper-art.js';
-import { SIGN_VIEW, TURN_ARROW_BOX, signBoard, turnArrow } from './components/vending-plaza-art.js';
+import { TURN_ARROW_BOX, starGarland, turnArrow } from './components/vending-plaza-art.js';
 import { mountCabinPaper } from './components/cabin-paper.js';
 import { createSound } from './components/cabin-sound.js';
 import { mountScene } from './components/vending-scene.js';
@@ -19,7 +19,7 @@ import { mountAdvent } from './components/vending-advent.js';
 import { mountSnowballs } from './components/vending-snowball.js';
 import { drawingSvg, prepareSheet } from './components/vending-coloring.js';
 import { backSign } from './components/vending-workshop-art.js';
-import { MACHINE, SIGN } from './services/market-layout.js';
+import { MACHINE } from './services/market-layout.js';
 import { ITEMS, VENDING } from './data/vending.js';
 
 // Mounted by the React page (src/pages) when its route opens, unmounted when it closes (docs/REACT-SHELL.md): what the
@@ -36,23 +36,27 @@ export function mount({ studio } = {}) {
   const nameOf = id => ITEMS.find(item => item.id === id)?.name ?? '';
   mountTitleArt(page.querySelector('#vending-title'), 'christmas-market');
   mountCabinPaper(page);
-  // The title's sign: its board under the letters (drawn a little past it, SIGN_VIEW, for its snow and holly), set each
-  // frame where the square shows SIGN, the end of the string of stars.
+  // The title: its paper letters straight on the sky, as the other pages' titles are (no board under them since 12/14:
+  // every board tried hung from or stood on nothing in particular; docs/VENDING-DESIGN.md §12): in the top left corner on
+  // a wider screen, at the top under a string of stars on a phone or a tablet held upright (hangSign, css/vending.css).
   const heading = page.querySelector('.vending-heading');
-  { const sign = document.createElement('div'), [x, y, width, height] = SIGN_VIEW; sign.className = 'market-sign'; sign.setAttribute('aria-hidden', 'true'); heading.prepend(sign);
-    Object.assign(sign.style, { left: `${x / 5}%`, top: `${y / 2.2}%`, width: `${width / 5}%`, height: `${height / 2.2}%` });
-    paperLayer(sign, SIGN_VIEW.join(' '), 'market-sign-board', signBoard, { paper: { scale: .8, grain: .4, shadow: .25, rim: '#f7efe2' }, eager: true }); }
+  // On a phone or a tablet held upright, a string of stars across the top of the screen over the letters (shown with the
+  // pinned title, css/vending.css); cut again only when the width changes.
+  const garland = document.createElement('div'); garland.className = 'market-garland'; garland.setAttribute('aria-hidden', 'true'); heading.before(garland);
+  let garlandWidth = 0;
+  const hangGarland = () => {
+    const w = Math.round(garland.clientWidth), h = Math.round(garland.clientHeight);
+    if (!w || !h || w === garlandWidth) return; garlandWidth = w; garland.replaceChildren();
+    paperLayer(garland, `0 0 ${w} ${h}`, 'market-garland-art', g => starGarland(g, w, h), { paper: { scale: .6, grain: .35, shadow: .18, rim: '#f7efe2' }, eager: true });
+  };
+  const garlandWatch = new ResizeObserver(hangGarland); garlandWatch.observe(garland);
   let signAt = '';
   function hangSign() {
     // (a phone held upright sees the square a part at a time: there the title stays at the top, as on the other pages)
     if (world.stops > 1) { if (signAt !== 'pinned') { signAt = 'pinned'; heading.classList.add('is-pinned'); heading.style.cssText = ''; } return; }
-    heading.classList.remove('is-pinned');
-    const [x, z] = SIGN.at, left = world.project([x - SIGN.width / 2, SIGN.foot + SIGN.height, z]), right = world.project([x + SIGN.width / 2, SIGN.foot, z]);
-    const at = [left.x, left.y, right.x - left.x, right.y - left.y].map(value => value.toFixed(1)).join(' ');
-    if (at === signAt) return; signAt = at;
-    // (never nearer the edge of the view than a margin: pushed in, it still covers the start of the string of stars)
-    const [l, t, w, h] = at.split(' ').map(Number), margin = Math.max(18, world.host.clientWidth * .02);
-    Object.assign(heading.style, { left: `${Math.max(l, margin).toFixed(1)}px`, top: `${Math.max(t, margin * .7).toFixed(1)}px`, width: `${w}px`, height: `${h}px` });
+    // (a wider screen: the letters keep to the top left corner by the page's own layout, css/vending.css, no longer where
+    // the square's picture puts them: on a short screen that pushed them in toward the machine)
+    if (signAt !== 'corner') { signAt = 'corner'; heading.classList.remove('is-pinned'); heading.style.cssText = ''; }
   }
 
   // Should the street or the machine not come (no WebGL, a model missing), the four things are offered plainly instead.
@@ -98,12 +102,13 @@ export function mount({ studio } = {}) {
   // that way (降臨曆 ›, ‹ 販賣機) and turns the view there; a finger may drag it there too. Not while at the machine or
   // the house.
   const turns = document.createElement('div'); turns.className = 'market-turns'; turns.hidden = true; market.append(turns);
-  // Each a small wooden arrow (vending-plaza-art.js turnArrow, the Games page's signpost made small), pointing the way
-  // it turns; no words on it (its label says where it goes).
-  const turnButtons = [[-1, 'left', VENDING.turnLeft], [1, 'right', VENDING.turnRight]].map(([by, side, label]) => {
+  // Each a wooden arrow (vending-plaza-art.js turnArrow, the Games page's signpost made small), pointing the way it turns,
+  // over a slip of paper naming where it goes (a small brown arrow alone was lost against the brown stalls, 12/14).
+  const turnButtons = [[-1, 'left', VENDING.turnLeft, VENDING.turnLeftName], [1, 'right', VENDING.turnRight, VENDING.turnRightName]].map(([by, side, label, place]) => {
     const button = document.createElement('button'); button.type = 'button'; button.className = `market-turn is-${side}`; button.setAttribute('aria-label', label);
     const art = document.createElement('span'); art.className = 'market-turn-art'; art.setAttribute('aria-hidden', 'true'); button.append(art);
     paperLayer(art, TURN_ARROW_BOX, '', turnArrow, { paper: { scale: .5, grain: .45, shadow: .26, rim: '#f7efe2' }, eager: true });
+    const name = document.createElement('span'); name.className = 'market-turn-name'; name.setAttribute('aria-hidden', 'true'); name.textContent = place; button.append(name);
     button.addEventListener('click', () => { if (!world) return; world.turn(by); sound?.play('whoosh'); showTurns(); });
     turns.append(button); return button;
   });
@@ -243,5 +248,5 @@ export function mount({ studio } = {}) {
 
   start();
 
-  return () => { for (const teardown of teardowns.splice(0)) teardown({ persisted: false }); unmounting.abort(); };
+  return () => { for (const teardown of teardowns.splice(0)) teardown({ persisted: false }); unmounting.abort(); garlandWatch.disconnect(); garland.remove(); };
 }

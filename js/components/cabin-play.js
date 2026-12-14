@@ -151,6 +151,8 @@ export function mountPlay(stage, cabin, { onFound = () => {}, announce = () => {
   // (a card or button still sliding in is measured where its animation will leave it: its animations are run to their end
   // for the moment of measuring and put back, all before anything is drawn)
   const settledRect = node => { const runs = node.getAnimations?.() ?? [], was = runs.map(run => run.currentTime); runs.forEach(run => { const end = run.effect?.getComputedTiming().endTime; if (Number.isFinite(end)) run.currentTime = end; }); const rect = node.getBoundingClientRect(); runs.forEach((run, i) => { run.currentTime = was[i]; }); return rect; };
+  // (a corner button is kept clear outright: touching, or nearer than 4 px, moves the caption below it)
+  const near = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > -4;
   const meets = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 6 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 6;
   const room = stage.closest('.cabin') ?? stage;
   const spot = box => { const { left, right } = caption.getBoundingClientRect(), top = box.top + caption.offsetTop; return { left, right, top, bottom: top + caption.offsetHeight, height: caption.offsetHeight }; };
@@ -158,7 +160,7 @@ export function mountPlay(stage, cabin, { onFound = () => {}, announce = () => {
     if (caption.hidden) return true;
     caption.style.top = '';
     const box = stage.getBoundingClientRect(); let own = spot(box);
-    const corners = [...room.querySelectorAll('.cabin-back, .notebook-button, .chat-fold')].filter(node => !node.hidden && node.getClientRects().length).map(settledRect).filter(rect => meets(rect, own));
+    const corners = [...room.querySelectorAll('.cabin-back, .notebook-button, .chat-fold')].filter(node => !node.hidden && node.getClientRects().length).map(settledRect).filter(rect => near(rect, own));
     if (corners.length) { caption.style.top = `${Math.max(...corners.map(rect => rect.bottom)) - box.top + 8}px`; own = spot(box); }
     const hit = cards().map(settledRect).find(rect => meets(rect, own));
     if (!hit) return true;

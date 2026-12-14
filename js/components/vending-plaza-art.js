@@ -4,6 +4,7 @@
 // are drawn square on, in centimetres, and the scene stands them up in three dimensions. A piece may be drawn a little
 // past its box (a drift of snow, a leaf): the scene grows the board to take all of it in.
 import { holly, shape } from './paper-art.js';
+import { cloud } from './paper-props.js';
 import { glowFill } from './vending-world-art.js';
 
 const f = n => (Math.round(n * 10) / 10).toString();
@@ -15,7 +16,7 @@ const P = (g, d, fill, extra = {}) => shape('path', { d, fill, ...extra }, g);
 const C = { snow: '#fbf7f2', snowShade: '#e4e0e8', red: '#c95a4c', redDark: '#a8473c', cream: '#f4e6cf', wood: '#a7754f', woodLight: '#c08a5f', woodDark: '#7b5440', glow: '#eec488', glowDeep: '#e2a866', pine: '#5f7a64', pineDark: '#4f6a56', green: '#3f6b55', gold: '#e2b354', slate: '#7d7f92', ink: '#3c3238', lit: '#f7d58e' };
 // The red of the striped awnings: a softer brick than the signs' red, so the wide stripes do not shout over the machine
 // and the house (docs/VENDING-DESIGN.md #3).
-const AWNING = '#b7695e';
+const AWNING = '#b67a6e';
 // A cap of snow along a line from (x0, y0) to (x1, y1), `deep` thick, as snow lies on an eave: its top smooth, swelling
 // a little in the middle and only gently uneven; both ends rounding over the edge; its underside a little shaded (it
 // has a thickness), and here and there a short icicle hanging from it.
@@ -108,14 +109,16 @@ export const LEFT_TOWN = { box: [378, 128, 272, 404], draw: g => {
 }, glow: g => { const fill = glowFill(g, '#ffd98a', .45); for (const [x, y] of [[540, 330], [450, 285]]) shape('ellipse', { cx: x, cy: y, rx: 90, ry: 80, fill }, g); } };
 // The corner building at the top left: deep snow on its eaves, dark timbers, a lit window, a post going down.
 export const CORNER = { box: [-480, 100, 810, 500], draw: g => {
-  // (it runs on to the left past what the widest screen shows)
-  rect(g, -480, 150, 810, 450, '#b98d6b');
-  for (let x = -480; x < 330; x += 110) rect(g, x, 150, 16, 450, '#5f4134');
-  rect(g, -480, 250, 810, 14, '#5f4134');
-  for (let x = -450; x < 300; x += 110) { if (x > -40 && x < 0) continue; rect(g, x + 20, 170, 60, 64, C.lit); rect(g, x + 48, 170, 4, 64, '#5f4134'); rect(g, x + 20, 200, 60, 4, '#5f4134'); }
-  P(g, 'M-480 150L-300 112L-120 128L120 104L280 128L330 150Z', '#6a4c40');
-  snowLine(g, -482, 148, -300, 114, 22, 11); snowLine(g, -300, 114, -120, 130, 22, 12); snowLine(g, -120, 130, 120, 108, 22, 9); snowLine(g, 120, 108, 332, 152, 22, 10);
-}, glow: g => { const fill = glowFill(g, '#ffd98a', .3); for (let x = -450; x < 300; x += 110) shape('ellipse', { cx: x + 50, cy: 202, rx: 50, ry: 45, fill }, g); } };
+  // (it runs on to the left past what the widest screen shows. Low, 12/14: its roof comes down below the title's sign, so
+  // the cream sign hangs against the sky as the other pages' titles do, not against a wall of its own colour;
+  // docs/VENDING-DESIGN.md §11.6)
+  const dy = 150;
+  rect(g, -480, 150 + dy, 810, 450 - dy, '#d9c3a3');
+  for (const x of [-480, 314]) rect(g, x, 150 + dy, 16, 450 - dy, '#6b4a36');
+  for (const x of [-430, -100]) { rect(g, x - 5, 167 + dy, 80, 82, '#7a5638'); rect(g, x, 172 + dy, 70, 72, C.lit); rect(g, x + 33, 172 + dy, 4, 72, '#6b4a36'); rect(g, x, 206 + dy, 70, 4, '#6b4a36'); }
+  P(g, `M-480 ${150 + dy}L-300 ${112 + dy}L-120 ${128 + dy}L120 ${104 + dy}L280 ${128 + dy}L330 ${150 + dy}Z`, '#6a4c40');
+  snowLine(g, -482, 148 + dy, -300, 114 + dy, 22, 11); snowLine(g, -300, 114 + dy, -120, 130 + dy, 22, 12); snowLine(g, -120, 130 + dy, 120, 108 + dy, 22, 9); snowLine(g, 120, 108 + dy, 332, 152 + dy, 22, 10);
+}, glow: g => { const fill = glowFill(g, '#ffd98a', .3); for (const x of [-430, -100]) shape('ellipse', { cx: x + 35, cy: 358, rx: 55, ry: 48, fill }, g); } };
 // The house at the top right edge: a snowy roof sloping down, a lit window.
 // The houses on the right, behind the stalls there, running on past what the widest screen or the turn to the house
 // shows: gables under snow, timbers, lit windows, a garland along the eaves.
@@ -179,12 +182,33 @@ function cap(g, [ax, ay], [bx, by], deep, seed = 1) {
   const dx = Math.sign(bx - ax) || 1;
   P(g, `${smooth([...top, [bx + dx * deep * .55, by - deep * .3], [bx + dx * deep * .45, by + deep * .35], ...low.reverse()])}Z`, C.snow);
 }
+// What each booth sells, painted along its name board (a long low panel) in cream, no words: a string of baubles across
+// it, or a row of teddy bears, mugs with steam, wrapped presents.
+function wareMarks(g, kind, sx, sy, sw, sh, ink) {
+  if (kind === 'ornaments') {
+    const sag = sy + sh * .16, n = Math.max(3, Math.round(sw / (sh * .9))), r = sh * .24, at = t => sag + Math.sin(t * Math.PI) * sh * .1;
+    P(g, `M${f(sx + 8)} ${f(sag)}Q${f(sx + sw / 2)} ${f(sag + sh * .2)} ${f(sx + sw - 8)} ${f(sag)}`, 'none', { stroke: ink, 'stroke-width': 3, 'stroke-linecap': 'round' });
+    for (let k = 0; k < n; k++) { const t = (k + .5) / n, x = sx + 8 + (sw - 16) * t, top = at(t), drop = sh * (k % 2 ? .06 : .14);
+      P(g, `M${f(x)} ${f(top)}V${f(top + drop)}`, 'none', { stroke: ink, 'stroke-width': 2.5 }); shape('circle', { cx: f(x), cy: f(top + drop + r), r: f(r), fill: k % 2 ? C.gold : ink }, g); }
+    return;
+  }
+  const s = sh * .36, n = Math.max(1, Math.round((sw - 20) / (sh * 1.1))), cy = sy + sh / 2;
+  for (let k = 0; k < n; k++) {
+    const cx = sx + 10 + (sw - 20) * (k + .5) / n;
+    if (kind === 'toys') {
+      for (const dx of [-1, 1]) shape('circle', { cx: f(cx + dx * s * .55), cy: f(cy - s * .55), r: f(s * .28), fill: ink }, g);
+      shape('circle', { cx: f(cx), cy: f(cy), r: f(s * .72), fill: ink }, g); shape('ellipse', { cx: f(cx), cy: f(cy + s * .22), rx: f(s * .3), ry: f(s * .22), fill: C.gold }, g);
+    } else if (kind === 'cocoa') {
+      rect(g, cx - s * .62, cy - s * .4, s * 1.05, s * 1.05, ink, { rx: s * .16 }); P(g, `M${f(cx + s * .43)} ${f(cy - s * .15)}q${f(s * .5)} ${f(s * .05)} 0 ${f(s * .55)}`, 'none', { stroke: ink, 'stroke-width': f(s * .16) });
+    } else ribbonBox(g, cx - s * .75, cy - s * .7, s * 1.5, s * 1.4, k % 2 ? C.green : ink, C.cream, { snow: false });
+  }
+}
 const BOOTH = {
   ornaments: { roof: 'gable', paint: '#e9d2ac', sign: C.green, awning: [AWNING, C.cream], wares: 'ornaments', seed: 1 },
   toys: { roof: 'flat', paint: '#cfe0d6', sign: C.red, awning: ['#4f7d68', C.cream], wares: 'toys', seed: 3 },
   sign: { roof: 'flat', paint: '#ead6b8', sign: C.gold, awning: [AWNING, C.cream], wares: 'sign', seed: 2 },
   cocoa: { roof: 'gable', paint: '#f0dcc0', sign: C.red, awning: ['#8a5a3c', C.cream], wares: 'cocoa', seed: 5 },
-  gifts: { roof: 'flat', paint: '#e4cfb2', sign: C.green, awning: [C.green, C.cream], wares: 'sign', seed: 4 },
+  gifts: { roof: 'flat', paint: '#e4cfb2', sign: C.green, awning: ['#7d9a86', C.cream], wares: 'sign', seed: 4 },
 };
 export const HINGE = .64; // how high the awning hangs, as a share of the front's height
 export function boothFront(kind, w, h) {
@@ -201,7 +225,7 @@ export function boothFront(kind, w, h) {
     rect(g, 0, top, w, hinge - top, b.paint); for (let x = 18; x < w; x += 30) rect(g, x, top, 2, hinge - top, C.woodDark, { opacity: .18 });
     // its name board: a painted panel with a garland and little bulbs under it
     const sw = Math.min(w * .5, 150), sx = (w - sw) / 2, sy = top + (hinge - top) * .18, sh = (hinge - top) * .5;
-    rect(g, sx, sy, sw, sh, b.sign, { rx: 6 }); rect(g, sx + 6, sy + 6, sw - 12, sh - 12, 'none', { stroke: C.gold, 'stroke-width': 3, rx: 4 }); star(g, w / 2, sy + sh / 2, sh * .26, C.gold);
+    rect(g, sx, sy, sw, sh, b.sign, { rx: 6 }); wareMarks(g, b.wares === 'sign' ? 'gifts' : b.wares, sx + 4, sy + 3, sw - 8, sh - 6, b.sign === C.gold ? C.red : C.cream);
     P(g, `M4 ${f(hinge - 10)}Q${f(w / 4)} ${f(hinge + 4)} ${f(w / 2)} ${f(hinge - 8)}Q${f(w * .75)} ${f(hinge + 4)} ${f(w - 4)} ${f(hinge - 10)}`, 'none', { stroke: C.green, 'stroke-width': 9, 'stroke-linecap': 'round' });
     for (let k = 0; k < 9; k++) shape('circle', { cx: f(12 + k * (w - 24) / 8), cy: f(hinge - 4 + Math.sin(k * 1.3) * 3), r: 3.6, fill: '#fff1c4' }, g);
     if (b.roof === 'gable') {
@@ -224,7 +248,9 @@ export function boothSide(kind, d, h) {
     rect(g, 0, 12, d, h - 12, C.wood); for (let x = 16; x < d; x += 24) rect(g, x, 12, 3, h - 12, C.woodDark, { opacity: .45 });
     rect(g, 0, 12, d, 10, C.woodDark); rect(g, 0, h * .55, d, 6, C.woodDark, { opacity: .6 });
     for (const x of [0, d - 12]) rect(g, x, 12, 12, h - 12, C.woodDark);
-    snowLine(g, -6, 16, d + 6, 14, 20, b.seed + 8);
+    // (no snow heaped on its top: seen past the front's eave it stood up as a lump the roof did not meet; a dark beam
+    // under the eave instead)
+    rect(g, -2, 8, d + 4, 14, C.woodDark);
     P(g, `M0 ${h}Q${f(d * .3)} ${f(h - 26)} ${f(d * .6)} ${h - 10}Q${f(d * .85)} ${f(h - 18)} ${d} ${h}Z`, C.snow);
   } };
 }
@@ -246,7 +272,7 @@ export const LAMP = { box: [158, 338, 100, 430], draw: g => {
   bow(g, 208, 506, 1.25); snowLine(g, 174, 492, 242, 492, 6, 3);
 }, glow: g => shape('circle', { cx: 208, cy: 430, r: 80, fill: glowFill(g, '#ffd98a', .65) }, g) };
 // The presents at the machine's foot: a red one with a gold ribbon behind, a cream one with a red ribbon in front.
-export const GIFTS_LEFT = { box: [142, 650, 162, 152], draw: g => { ribbonBox(g, 196, 670, 104, 110, C.green, C.gold); ribbonBox(g, 146, 712, 100, 86, '#f2e3c6', C.red); } };
+export const GIFTS_LEFT = { box: [142, 650, 162, 152], draw: g => { ribbonBox(g, 196, 670, 104, 110, '#557d68', C.gold); ribbonBox(g, 146, 712, 100, 86, '#f2e3c6', C.red); } };
 export const GIFTS_HOUSE_LEFT = { box: [936, 586, 82, 62], draw: g => { ribbonBox(g, 940, 604, 46, 42, '#f2e3c6', C.red); ribbonBox(g, 980, 614, 34, 32, C.green, C.gold); } };
 export const GIFTS_HOUSE_RIGHT = { box: [1210, 610, 90, 84], draw: g => { ribbonBox(g, 1214, 630, 58, 62, C.gold, C.cream); ribbonBox(g, 1264, 650, 32, 42, C.green, C.red); } };
 // A wooden crate at the corner, deep snow heaped on it.
@@ -254,10 +280,11 @@ export const CRATE = { box: [14, 668, 146, 166], draw: g => {
   rect(g, 18, 690, 138, 144, '#9a6b4c'); for (let y = 712; y < 834; y += 30) rect(g, 18, y, 138, 4, '#7b5440'); rect(g, 18, 690, 10, 144, '#7b5440'); rect(g, 146, 690, 10, 144, '#7b5440');
   snowLine(g, 14, 696, 160, 692, 26, 5);
 } };
-// The fir at the left, heavy with snow: tiers of dark olive branches under deep round pads of snow.
+// The fir at the left, heavy with snow: tiers of soft olive branches under deep round pads of snow (lighter since 12/14: the
+// darkest thing on the left edge, docs/VENDING-DESIGN.md §11).
 export const FIR = { box: [14, 382, 156, 340], draw: g => {
   const tiers = [[392, 470, 52], [440, 540, 66], [500, 620, 76], [580, 710, 80]];
-  for (const [k, [top, bottom, half]] of tiers.entries()) { P(g, `M92 ${top}L${92 + half} ${bottom}Q92 ${bottom + 14} ${92 - half} ${bottom}Z`, k % 2 ? '#6c7656' : '#5e6a4d');
+  for (const [k, [top, bottom, half]] of tiers.entries()) { P(g, `M92 ${top}L${92 + half} ${bottom}Q92 ${bottom + 14} ${92 - half} ${bottom}Z`, k % 2 ? '#7f8d6c' : '#73805f');
     for (const dx of [-half * .7, -half * .2, half * .3, half * .75]) shape('ellipse', { cx: f(92 + dx), cy: f(bottom - 8 - Math.abs(dx) * .12), rx: f(half * .32), ry: f(half * .16), fill: C.snow }, g);
     shape('ellipse', { cx: 92, cy: f(top + 24), rx: f(half * .4), ry: f(half * .2), fill: C.snow }, g); }
 } };
@@ -265,7 +292,7 @@ export const FIR = { box: [14, 382, 156, 340], draw: g => {
 // its words are written on by the page.
 export const EASEL = { box: [526, 570, 173, 184], words: [552, 616, 674, 712], draw: g => {
   P(g, 'M548 752L572 600H584L562 752ZM676 752L652 600H640L664 752Z', '#946b58'); rect(g, 550, 722, 126, 12, '#946b58');
-  rect(g, 538, 586, 150, 140, '#946b58', { rx: 6 }); rect(g, 547, 595, 132, 122, '#38423e', { rx: 3 });
+  rect(g, 538, 586, 150, 140, '#946b58', { rx: 6 }); rect(g, 547, 595, 132, 122, '#465650', { rx: 3 });
   snowLine(g, 536, 590, 690, 590, 8, 6); bow(g, 612, 584, 1.05);
   for (const [x, y] of [[558, 607], [668, 610], [664, 706], [560, 704]]) star(g, x, y, 5);
   snowLine(g, 546, 726, 680, 726, 6, 7);
@@ -273,19 +300,9 @@ export const EASEL = { box: [526, 570, 173, 184], words: [552, 616, 674, 712], d
 // The little lit tree at the end of the lane; snowy bushes beside it.
 export const SMALL_TREE = { box: [846, 383, 54, 141], draw: g => { pine(g, 873, 520, 134, '#4f6f5a'); star(g, 873, 388, 6); for (let k = 0; k < 14; k++) shape('circle', { cx: f(873 + (noise(k * 3) - .5) * (10 + k * 3.2)), cy: f(400 + k * 8.5), r: 2.4, fill: '#ffe4a3' }, g); }, glow: g => { const fill = glowFill(g, '#ffd98a', .5); for (let k = 0; k < 14; k++) shape('circle', { cx: f(873 + (noise(k * 3) - .5) * (10 + k * 3.2)), cy: f(400 + k * 8.5), r: 12, fill }, g); } };
 export const BUSHES = { box: [900, 462, 92, 80], draw: g => { for (const [x, y, r] of [[922, 520, 22], [952, 506, 28], [978, 522, 20]]) { shape('circle', { cx: x, cy: y, r, fill: '#5d7a62' }, g); shape('ellipse', { cx: x, cy: y - r * .45, rx: r * .9, ry: r * .45, fill: C.snow }, g); } } };
-// The string of star lights from behind the sign across the sky: a cord with snow along it, paper stars hung from it
-// (small and pale gold, their glow soft: the brightest things in the picture should be the machine and the house,
-// docs/VENDING-DESIGN.md #3).
-// (running on past the picture's right edge, beyond what the widest screen shows)
-const STAR_POINTS = [[535, 195], [628, 185], [720, 165], [800, 148], [903, 172], [988, 185], [1072, 188], [1163, 188], [1248, 178], [1343, 160], [1440, 178], [1535, 190], [1630, 176], [1725, 186], [1820, 170], [1915, 182]];
-const cordAt = x => { let best = STAR_POINTS[0]; for (const p of STAR_POINTS) if (Math.abs(p[0] - x) < Math.abs(best[0] - x)) best = p; const i = STAR_POINTS.indexOf(best), next = STAR_POINTS[Math.min(STAR_POINTS.length - 1, i + (x > best[0] ? 1 : 0))], prev = STAR_POINTS[Math.max(0, i - (x > best[0] ? 0 : 1))]; const t = next[0] === prev[0] ? 0 : (x - prev[0]) / (next[0] - prev[0]); return prev[1] + (next[1] - prev[1]) * t - 30; };
-export const STARS = { box: [332, 128, 1638, 90], draw: g => {
-  // (from under the title's sign, whose right edge is at x 342, SIGN in market-layout.js)
-  const cord = []; for (let x = 334; x <= 1965; x += 12) cord.push([x, cordAt(Math.max(535, x)) + (x < 535 ? (535 - x) * .1 : 0)]);
-  P(g, smooth(cord), 'none', { stroke: '#4a4048', 'stroke-width': 3 });
-  for (let k = 1; k < cord.length; k += 3) shape('ellipse', { cx: f(cord[k][0]), cy: f(cord[k][1] - 3), rx: 9, ry: 4, fill: C.snow }, g);
-  for (const [x, y] of STAR_POINTS) { P(g, `M${x} ${cordAt(x)}V${y - 14}`, 'none', { stroke: '#4a4048', 'stroke-width': 2 }); star(g, x, y, 12, '#f1dca6', { stroke: '#d6b46a', 'stroke-width': 2 }); }
-}, glow: g => { const fill = glowFill(g, '#ffe39a', .3); for (const [x, y] of STAR_POINTS) shape('circle', { cx: x, cy: y, r: 26, fill }, g); } };
+// A paper cloud in the sky, the Home page's own (paper-props.js), for the sky over the square (no string of stars across
+// it since 12/14: docs/VENDING-DESIGN.md §12.6).
+export const CLOUD = { box: [-20, 0, 270, 116], draw: g => cloud(g, 120, 62, 1.15) };
 // The string of bulbs across the lane (hung in three dimensions by the scene): a bulb, and a pine-green pennant with a
 // little cream tree on it, both in centimetres, hung from their top.
 export const BULB = { box: [-5, 0, 10, 14], draw: g => { rect(g, -2, 0, 4, 3, '#6b5a50'); shape('ellipse', { cx: 0, cy: 8, rx: 4.2, ry: 5.6, fill: '#ffe4a3' }, g); }, glow: g => shape('circle', { cx: 0, cy: 8, r: 5, fill: glowFill(g, '#ffd98a', .7) }, g) };
@@ -305,18 +322,27 @@ export const COBBLES = { box: [0, 0, 400, 400], under: g => rect(g, 0, 0, 400, 4
 export const PATCH = { box: [0, 0, 300, 180], draw: g => {
   for (const [cx, cy, rx, ry, k] of [[120, 90, 100, 48, 1], [230, 120, 50, 28, 2], [52, 136, 32, 18, 3]]) {
     const edge = []; for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2, wob = .8 + noise(k * 7 + i * 1.3) * .28; edge.push([cx + Math.cos(a) * rx * wob, cy + Math.sin(a) * ry * wob]); }
+    // (a blue-grey underside showing below it, so that it lies on the cobbles as a lump of snow, not a flat white shape)
+    P(g, `${path(edge.map(([x, y]) => [x + rx * .04, y + ry * .2]))}Z`, C.snowShade);
     P(g, `${path(edge)}Z`, C.snow);
+    shape('ellipse', { cx: f(cx - rx * .25), cy: f(cy - ry * .3), rx: f(rx * .4), ry: f(ry * .28), fill: '#ffffff', opacity: .7 }, g);
   }
 } };
 // The title's wooden sign (in the page, under the title's letters): planks in a darker frame, snow along its top,
 // holly and berries at its lower left.
-// The title's sign: a cream board in a wooden frame (its letters, coloured, go on it), snow along its top, holly at its
-// foot; 500 by 220, drawn a little past that (SIGN_VIEW takes all of it in).
-export const SIGN_VIEW = [-40, -24, 580, 290];
-export function signBoard(g) {
-  P(g, 'M14 6H486Q500 6 500 20V200Q500 214 486 214H14Q0 214 0 200V20Q0 6 14 6Z', '#6f4e3a');
-  P(g, 'M14 20H486V200H14Z', '#f6ead2'); P(g, 'M26 32H474V188H26Z', 'none', { stroke: '#d9b36a', 'stroke-width': 3 });
-  snowLine(g, -4, 10, 504, 8, 20, 4); holly(g, 30, 202, 1.5); holly(g, 68, 212, 1.1);
+// On a phone or a tablet held upright: a string of paper stars right across the top of the screen, the title's letters
+// under it (vending.js); `w`, `h` the strip's size in pixels, the stars spread evenly along it.
+export function starGarland(g, w, h) {
+  const y0 = h * .12, sag = h * .22, at = x => y0 + sag * (1 - (2 * x / w - 1) ** 2);
+  const cord = []; for (let x = -10; x <= w + 10; x += 8) cord.push([x, at(x)]);
+  P(g, smooth(cord), 'none', { stroke: '#9c7f62', 'stroke-width': 2 });
+  const r = Math.min(14, h * .17), n = Math.max(4, Math.round(w / (r * 6)));
+  for (let k = 0; k < n; k++) {
+    const x = w * (k + .5) / n, top = at(x), drop = r * (k % 2 ? 1.3 : 2.3);
+    P(g, `M${f(x)} ${f(top)}V${f(top + drop)}`, 'none', { stroke: '#9c7f62', 'stroke-width': 1.4 });
+    star(g, x, top + drop + r * .8, r, '#f1dca6', { stroke: '#d6b46a', 'stroke-width': 1.6 });
+    if (k % 2) shape('ellipse', { cx: f(x + w / n / 2), cy: f(at(x + w / n / 2) - 2), rx: f(r * .6), ry: f(r * .26), fill: C.snow }, g);
+  }
 }
 // The arrow that turns a phone's view along the square (vending.js), 120 × 70, pointing right: the Games page's wooden
 // signpost (game-hero-signs.js) made small and without its name plate, in the wood of this page's door sign (doorSign,

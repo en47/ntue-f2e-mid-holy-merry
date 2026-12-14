@@ -6,13 +6,16 @@ import { SONGS } from '../data/cabin-songs.js';
 const NOTE = { C5: 523.25, E5: 659.25, G5: 783.99, A5: 880, C6: 1046.5, E6: 1318.5, G6: 1568, C7: 2093 };
 
 export function createSound(widget = document.querySelector('.music-widget'), audio = document.querySelector('#site-audio')) {
-  let context = null, noise = null;
+  let context = null, noise = null, master = null;
   const on = () => widget?.dataset.music === 'playing';
   function start() {
     if (context) return context;
     const Context = window.AudioContext || window.webkitAudioContext;
     if (!Context) return null;
     context = new Context();
+    // Every sound goes through one gentle compressor, so that louder sounds played over each other never crackle.
+    const squeeze = context.createDynamicsCompressor(); squeeze.threshold.value = -12; squeeze.knee.value = 8; squeeze.ratio.value = 4; squeeze.attack.value = .004; squeeze.release.value = .2;
+    master = context.createGain(); master.connect(squeeze).connect(context.destination);
     // Half a second of soft noise, shared by the rustles and the shaker.
     noise = context.createBuffer(1, context.sampleRate / 2, context.sampleRate);
     const data = noise.getChannelData(0);
@@ -20,15 +23,17 @@ export function createSound(widget = document.querySelector('.music-widget'), au
     return context;
   }
   // (while an ending's song plays, the site's own music is faded down: the yard's sounds keep to the volume it had)
+  // Louder than the music's own share since 12/14 (a full-scale song drowned them out even turned up): a floor of their
+  // own, rising with the slider to about four times what they were at full volume.
   let ducked = null;
-  const level = () => Math.min(1, Math.max(0, Number(ducked ?? audio?.volume ?? .3))) * .55;
+  const level = () => (.3 + .7 * Math.min(1, Math.max(0, Number(ducked ?? audio?.volume ?? .3)))) * 2.2;
   // A short tone that rings and fades, like a tiny bell or a plucked string.
   function tone(frequency, at, length, { type = 'triangle', gain = .22, slide } = {}) {
     const oscillator = context.createOscillator(), volume = context.createGain(), time = context.currentTime + at;
     oscillator.type = type; oscillator.frequency.setValueAtTime(frequency, time);
     if (slide) oscillator.frequency.exponentialRampToValueAtTime(slide, time + length);
     volume.gain.setValueAtTime(0, time); volume.gain.linearRampToValueAtTime(gain * level(), time + .012); volume.gain.exponentialRampToValueAtTime(.0001, time + length);
-    oscillator.connect(volume).connect(context.destination); oscillator.start(time); oscillator.stop(time + length + .05);
+    oscillator.connect(volume).connect(master); oscillator.start(time); oscillator.stop(time + length + .05);
   }
   // A brush of paper: noise through a band filter that sweeps.
   function rustle(at, length, from, to, gain = .18) {
@@ -36,7 +41,7 @@ export function createSound(widget = document.querySelector('.music-widget'), au
     source.buffer = noise; filter.type = 'bandpass'; filter.Q.value = 1.2;
     filter.frequency.setValueAtTime(from, time); filter.frequency.exponentialRampToValueAtTime(to, time + length);
     volume.gain.setValueAtTime(gain * level(), time); volume.gain.exponentialRampToValueAtTime(.0001, time + length);
-    source.connect(filter).connect(volume).connect(context.destination); source.start(time); source.stop(time + length + .05);
+    source.connect(filter).connect(volume).connect(master); source.start(time); source.stop(time + length + .05);
   }
   const SOUNDS = {
     pick: () => rustle(0, .09, 2400, 4200, .12),
