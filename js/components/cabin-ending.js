@@ -75,7 +75,8 @@ export function endingTheatre({ host, ending, truth = false, only = false, leavi
     };
     // (each note as the paper it was written on, come in as its first word is: `piece`)
     const piece = (parent, className, from) => { const node = element('div', `theatre-piece-paper ${className}`, parent); node.style.setProperty('--at', `${from.toFixed(3)}s`); return node; };
-    let at = play.text, over = play.length;
+    // (the words start as soon as the title and its line are in, not a beat later)
+    let at = Math.min(play.text, 2.6), over = play.length;
     if (!only) {
       const first = page('is-first', `ending-${ending.toLowerCase()}`, en, truth ? `${title}${TRUTH.kicker}` : title, 1.2);
       for (const line of lines) at = write(first, 'theatre-line', line, at);

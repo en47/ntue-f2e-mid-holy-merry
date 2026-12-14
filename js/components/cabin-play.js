@@ -181,6 +181,12 @@ export function mountPlay(stage, cabin, { onFound = () => {}, announce = () => {
   const scrolled = new WeakMap(), motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
   layer.addEventListener('scroll', event => { scrolled.set(event.target, event.target.scrollTop); }, true);
   const folding = node => node.nodeType === 1 && node.matches('article:not(.notebook-card), .gearbox') && !node.classList.contains('is-leaving');
+  // Wherever a card's words scroll (a page of the little room, the gearbox, the wardrobe's shelf, Santa's talk): the edge
+  // with more beyond it fades, top and bottom, so a line there reads as going on rather than cut off (`has-less`, `has-more`).
+  const SCROLLERS = '.secret-body, .gearbox-body, .wardrobe-items, .chat-log';
+  const edges = node => { node.classList.toggle('has-less', node.scrollTop > 6); node.classList.toggle('has-more', node.scrollHeight - node.clientHeight - node.scrollTop > 6); };
+  stage.addEventListener('scroll', event => { if (event.target.matches?.(SCROLLERS)) edges(event.target); }, true);
+  const allEdges = () => stage.querySelectorAll(SCROLLERS).forEach(edges);
   const watchCards = new MutationObserver(records => {
     for (const { target, removedNodes, addedNodes, nextSibling } of records) {
       for (const node of removedNodes) {
@@ -192,7 +198,7 @@ export function mountPlay(stage, cabin, { onFound = () => {}, announce = () => {
       }
     }
     if (carded() && notebook?.tuck()) owed = true;
-    measure(); requestAnimationFrame(() => { replace(); notebook?.relay(); });
+    measure(); requestAnimationFrame(() => { replace(); notebook?.relay(); allEdges(); });
   });
   watchCards.observe(layer, { childList: true }); watchCards.observe(stage, { childList: true, attributes: true, attributeFilter: ['data-view'] });
   // A card growing or shrinking (its game going on inside it, or shown again): the caption checked again.
@@ -626,7 +632,7 @@ export function mountPlay(stage, cabin, { onFound = () => {}, announce = () => {
   const calls = setInterval(() => {
     const now = Date.now();
     // A card or Santa's talk open: the note of what comes next waits until it is put away (it comes out again then).
-    measure(); if (waiting || !caption.hidden) replace(); notebook.relay();
+    measure(); if (waiting || !caption.hidden) replace(); notebook.relay(); allEdges();
     const covered = carded();
     if (covered) { busy = now; if (notebook.tuck()) owed = true; }
     // On a phone, a card just opened folds the pocket's row away (it would lie over the card's last lines).

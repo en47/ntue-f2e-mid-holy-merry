@@ -177,7 +177,9 @@ export function wheelGame({ layer, stage, cabin, say, later, sound, bag, again =
   crank.setAttribute('aria-label', '曲柄：繞著它順時針拖曳，或按方向鍵右、Enter 轉半圈');
   const handle = element('span', 'gearbox-arm', board); place(handle, CRANK.at, 24); paperLayer(handle, '0 0 100 100', '', arm, PAPER);
   const knob = element('span', 'gearbox-knob', handle);
-  const actions = element('div', 'gearbox-actions', inside), hintButton = element('button', 'gearbox-hint', actions, '需要提示嗎？'), quit = element('button', 'gearbox-quit', actions, '先不修了');
+  // (its title above and its buttons below stay put; only what lies between scrolls)
+  box.insertBefore(banner, inside);
+  const actions = element('div', 'gearbox-actions', box), hintButton = element('button', 'gearbox-hint', actions, '需要提示嗎？'), quit = element('button', 'gearbox-quit', actions, '先不修了');
   hintButton.type = quit.type = 'button'; hintButton.hidden = true;
   on(quit, 'click', () => onClose());
   // The gearbox's door swings open first.
@@ -301,8 +303,8 @@ export function wheelGame({ layer, stage, cabin, say, later, sound, bag, again =
     // The first time: behind the gearbox door, Kris's welcome ornament.
     if (progress && !progress.ornaments.includes('K')) later(2400, () => {
       gift('K'); sound.play('open');
-      const actions = quit.parentNode, words = element('p', 'gearbox-guide gearbox-gift-words', null, '動力箱的門內側，夾著一個藍色的紙雪花吊飾，綁著一張小卡片——是克莉絲留給新替身的見面禮。');
-      actions.parentNode.insertBefore(words, actions); reveal(showOrnament(actions.parentNode, 'K', actions), !still());
+      const words = element('p', 'gearbox-guide gearbox-gift-words', null, '動力箱的門內側，夾著一個藍色的紙雪花吊飾，綁著一張小卡片——是克莉絲留給新替身的見面禮。');
+      inside.append(words); reveal(showOrnament(inside, 'K'), !still());
     });
     if (still()) return;
     let last = performance.now();

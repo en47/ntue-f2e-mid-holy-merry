@@ -197,6 +197,8 @@ export function secretGame({ layer, stage, cabin, say, later, sound, progress, s
       paperLayer(pin, '0 0 100 100', '', ITEM_ART.pin, { paper: { scale: .4, grain: .45, shadow: .25 }, eager: true });
       on(pin, 'click', () => { const box = stage.getBoundingClientRect(), rect = pin.getBoundingClientRect(); pin.remove(); bag.give('pin', { left: rect.left - box.left, top: rect.top - box.top, width: rect.width, height: rect.height }); });
     }
+    // (its title stays at the top while the page scrolls under it: taken out of the page, above it)
+    const head = page.querySelector(':scope > .card-banner:first-child'); if (head) card.insertBefore(head, page);
     const done = element('button', 'cabin-letter-close', card, id === 'record' ? CORD.close : '放回去 ✓'); done.type = 'button';
     on(done, 'click', () => close(id, from)); done.focus({ preventScroll: true });
   }

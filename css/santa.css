@@ -242,7 +242,8 @@
 @keyframes chat-in { from { opacity: 0; translate: 0 6px; } }
 @media (max-width: 700px) {
   .cabin-chat { right: .6rem; bottom: 4.6rem; left: .6rem; }
-  .chat-card { top: calc(48px + .5rem); right: 0; left: 0; width: auto; max-height: calc(100% - 48px - .5rem); }
+  /* 手機：對話卡從下面升起、最高到畫面一半多一點，聖誕老人的臉留在卡片上方看得到（原本貼在上方，剛好蓋住他） */
+  .chat-card { top: auto; bottom: 0; right: 0; left: 0; width: auto; max-height: 56%; }
 }
 @media (max-width: 700px) {
   .wardrobe { top: auto; right: .6rem; bottom: .6rem; left: .6rem; width: auto; height: 38%; padding: .6rem; }
@@ -431,7 +432,17 @@
 .cabin .secret-card { display: flex; flex-direction: column; overflow: hidden; }
 .secret-body { min-height: 0; overflow: auto; overscroll-behavior: contain; margin: -.4rem -.45rem 0; padding: .4rem .45rem .8rem; }
 /* 還能往下捲時，底部淡出（看得出下面還有，不像被切掉）；浮起來的卡片和外框在四周留了空間，不會被捲動區裁到。 */
-.secret-body.has-more { -webkit-mask-image: linear-gradient(#000 calc(100% - 2.2rem), transparent); mask-image: linear-gradient(#000 calc(100% - 2.2rem), transparent); }
+/* 卡片裡會捲的地方：標題和按鈕固定在捲動區外，捲動區上下有更多內容時那一邊淡出，捲軸是細的紙色 */
+:is(.secret-body, .gearbox-body, .wardrobe-items, .chat-log).has-more { -webkit-mask-image: linear-gradient(#000 calc(100% - 2.2rem), transparent); mask-image: linear-gradient(#000 calc(100% - 2.2rem), transparent); }
+:is(.secret-body, .gearbox-body, .wardrobe-items, .chat-log).has-less { -webkit-mask-image: linear-gradient(transparent, #000 1.8rem); mask-image: linear-gradient(transparent, #000 1.8rem); }
+:is(.secret-body, .gearbox-body, .wardrobe-items, .chat-log).has-less.has-more { -webkit-mask-image: linear-gradient(transparent, #000 1.8rem, #000 calc(100% - 2.2rem), transparent); mask-image: linear-gradient(transparent, #000 1.8rem, #000 calc(100% - 2.2rem), transparent); }
+:is(.secret-body, .gearbox-body, .wardrobe-items, .chat-log, .cabin-letter.story-card, .book-page) { scrollbar-width: thin; scrollbar-color: #cdb48a transparent; }
+:is(.secret-body, .gearbox-body, .wardrobe-items, .chat-log, .cabin-letter.story-card, .book-page)::-webkit-scrollbar { width: 6px; }
+:is(.secret-body, .gearbox-body, .wardrobe-items, .chat-log, .cabin-letter.story-card, .book-page)::-webkit-scrollbar-thumb { background: #cdb48a; border-radius: 6px; }
+:is(.secret-body, .gearbox-body, .wardrobe-items, .chat-log, .cabin-letter.story-card, .book-page)::-webkit-scrollbar-track { background: transparent; }
+.secret-card > .card-banner { flex: none; margin: -.3rem auto .4rem; }
+.gearbox > .gearbox-banner { flex: none; }
+.gearbox > .gearbox-actions { flex: none; margin-top: .5rem; }
 .secret-body > .card-banner:not(:first-child) { margin-top: 1rem; }
 .secret-card > .cabin-letter-close { flex: none; align-self: flex-end; margin-top: .7rem; }
 .secret-title { margin: 0 0 .6rem; font-family: var(--font-hand); font-size: var(--fs-body); }
@@ -796,7 +807,10 @@ html.theatre-open { overflow: hidden; }
 .ending-theatre.is-done .theatre-skip { display: none; }
 /* 按鈕在字寫完後慢慢浮現（到點時「播完了」不再把淡入切掉）；按跳過時立刻開始淡入 */
 .ending-theatre.is-skipped .theatre-actions { animation-delay: 0s !important; }
-.ending-theatre.is-skipped :is(.theatre-act, .theatre-depth, .theatre-piece, .theatre-move, .theatre-tag, .theatre-char, .theatre-kicker, .theatre-title .title-letter, .theatre-piece-paper) { animation-delay: -60s !important; }
+.ending-theatre.is-skipped :is(.theatre-act, .theatre-depth, .theatre-piece, .theatre-move, .theatre-tag, .theatre-char, .theatre-kicker, .theatre-title .title-letter, .theatre-piece-paper, .theatre-words) { animation-delay: -60s !important; }
+/* 結局的文字紙在標題落下前一刻才滑進來，不先擺一張空白的紙 */
+@media (prefers-reduced-motion: no-preference) { .theatre-words { animation: words-in .6s ease-out .9s both; } }
+@keyframes words-in { from { opacity: 0; translate: 14px 0; } }
 @media (max-width: 760px), (max-aspect-ratio: 5/4) {
   .ending-theatre[open] { flex-direction: column; justify-content: flex-start; gap: .9rem; padding: 3.6rem 16px 2rem; }
   .theatre-scene { height: auto; width: min(100%, 50svh); border-radius: 16px; }
