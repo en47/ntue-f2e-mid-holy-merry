@@ -44,6 +44,22 @@ service cloud.firestore {
         && request.resource.data.avatar in ['snowman', 'reindeer', 'gingerbread', 'elf', 'penguin', 'santa'];
       allow delete: if false;
     }
+    // The coloring workshop's works, kept with a signed-in visitor's account so they are on every device
+    // (js/services/works-cloud-core.js): the visitor's own only, in the shape the page saves (no picture: which thing,
+    // each part's colour, the stickers, whether finished, when), at most 24 read at once.
+    function validWork(d) {
+      return d.keys().hasAll(['item', 'fills', 'stickers', 'finished', 'at'])
+        && d.keys().hasOnly(['item', 'fills', 'stickers', 'finished', 'at'])
+        && d.item in ['gingerbread', 'snowman', 'tree', 'stocking']
+        && d.fills is list && d.fills.size() >= 1 && d.fills.size() <= 60
+        && d.stickers is list && d.stickers.size() <= 12
+        && d.finished is bool && d.at is number;
+    }
+    match /users/{uid}/works/{key} {
+      allow get, delete: if owner(uid) && visitorProvider();
+      allow list: if owner(uid) && visitorProvider() && bounded(24);
+      allow create, update: if owner(uid) && visitorProvider() && key.matches('[a-z0-9-]{1,40}') && validWork(request.resource.data);
+    }
     match /users/{uid}/wishes/{id} {
       allow get: if owner(uid) || admin();
       allow list: if (owner(uid) && bounded(60)) || (admin() && bounded(50));

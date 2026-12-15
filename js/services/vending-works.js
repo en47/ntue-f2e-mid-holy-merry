@@ -13,7 +13,7 @@ export function clean(work, pages) {
   if (!work || typeof work !== 'object' || !named(work.key) || !Object.hasOwn(pages, work.item)) return null;
   if (!Array.isArray(work.fills) || work.fills.length !== pages[work.item] || !work.fills.every(colour)) return null;
   const stickers = Array.isArray(work.stickers) ? work.stickers.filter(sticker).slice(0, MOST) : [];
-  return { key: work.key, item: work.item, fills: work.fills.map(fill => fill.toLowerCase()), stickers, finished: work.finished === true, at: Number.isFinite(work.at) ? work.at : 0 };
+  return { key: work.key, item: work.item, fills: work.fills.map(fill => fill.toLowerCase()), stickers, finished: work.finished === true, at: Number.isFinite(work.at) ? work.at : 0, ...(work.synced === true ? { synced: true } : {}) };
 }
 // Every work that is still good, newest first, each key once, at most MOST_WORKS.
 export function readWorks(storage, pages) {
@@ -43,3 +43,24 @@ export const PRESETS = {
   candy: { '#3f6653': '#9db59a', '#b03f37': '#e2aaa3', '#7a5238': '#b97c4a', '#4a5f80': '#9fbdd2', '#4a4245': '#b03f37' },
 };
 export const presetFills = (colours, preset) => colours.map(fill => PRESETS[preset]?.[fill] ?? fill);
+
+// Kept with a signed-in visitor's account too (services/works-cloud-core.js; users/{uid}/works/{key}), so their works are
+// on every device they sign in on. A work there: the same as here but its stickers as little maps (Firestore keeps no
+// list in a list), and no key (the document's own name). `synced`: here, that this browser has seen it in the account.
+export const toCloud = work => ({ item: work.item, fills: work.fills, stickers: work.stickers.map(([kind, x, y, turn]) => ({ kind, x, y, turn })), finished: work.finished === true, at: work.at });
+export const fromCloud = (key, data, pages) => clean({ key, item: data?.item, fills: data?.fills, finished: data?.finished, at: data?.at, synced: true,
+  stickers: Array.isArray(data?.stickers) ? data.stickers.map(each => [each?.kind, each?.x, each?.y, each?.turn]) : [] }, pages);
+// This browser's works and the account's, together: a work in both, the newer of the two (sent up if it is this
+// browser's); one only here, sent up, unless this browser had seen it in the account before (then it was let go on
+// another device, and goes here too); one only in the account, kept here. `send`: the works to put in the account.
+export function mergeWorks(local, cloud, most = MOST_WORKS) {
+  const there = new Map(cloud.map(work => [work.key, work])), send = [], list = [];
+  for (const work of local) {
+    const theirs = there.get(work.key);
+    if (theirs) { there.delete(work.key); if (work.at > theirs.at) { send.push(work); list.push({ ...work, synced: true }); } else list.push(theirs); }
+    // (marked as seen there only once it has gone up: if sending fails, it is sent again next time, never taken for let go)
+    else if (!work.synced) { send.push(work); list.push(work); }
+  }
+  list.push(...there.values());
+  return { list: list.sort((a, b) => b.at - a.at).slice(0, most), send };
+}

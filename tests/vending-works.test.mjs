@@ -48,3 +48,17 @@ test('a sheet counts as touched once anything is on it; the swatch cards trade c
   assert.deepEqual(presetFills(colours, 'snowy'), ['#9fbdd2', '#4a5f80', '#fbfaf5', BLANK]);
   assert.deepEqual(presetFills(colours, 'nothing'), colours, 'an unknown card changes nothing');
 });
+
+test('works with the account: the newer of two copies, unsent ones sent, ones let go on another device let go here too', async () => {
+  const { mergeWorks, toCloud, fromCloud } = await import('../js/services/vending-works.js');
+  const fills = Array(24).fill('#fbf3e1'), w = (key, at, extra = {}) => ({ key, item: 'tree', fills, stickers: [], finished: false, at, ...extra });
+  const local = [w('a', 5), w('b', 9, { synced: true }), w('c', 4, { synced: true }), w('d', 2)], cloud = [w('a', 7, { synced: true }), w('b', 3, { synced: true }), w('e', 6, { synced: true })];
+  const { list, send } = mergeWorks(local, cloud);
+  assert.deepEqual(send.map(each => each.key), ['b', 'd'], 'the newer here and the never sent go up');
+  assert.deepEqual(list.map(each => [each.key, each.at]), [['b', 9], ['a', 7], ['e', 6], ['d', 2]], 'c was let go elsewhere; a is the account\'s newer copy');
+  assert.equal(list.find(each => each.key === 'd').synced, undefined, 'marked as seen there only once it has gone up');
+  const there = toCloud(w('s', 1, { stickers: [['holly', 12, 30, -8]] }));
+  assert.deepEqual(there.stickers, [{ kind: 'holly', x: 12, y: 30, turn: -8 }]); assert.ok(!('key' in there) && !('synced' in there));
+  assert.deepEqual(fromCloud('s', there, { tree: 24 }).stickers, [['holly', 12, 30, -8]]);
+  assert.equal(fromCloud('s', { ...there, item: 'pony' }, { tree: 24 }), null, 'a work that does not fit is left out');
+});

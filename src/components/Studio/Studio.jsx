@@ -21,7 +21,8 @@ import { titleGlyphs } from '../../../js/data/title-glyphs.js';
 import { PAGES } from '../../../js/data/coloring-pages.js';
 import { CRAYONS, ITEMS, VENDING } from '../../../js/data/vending.js';
 import { savePicture } from '../../../js/services/save-picture.js';
-import { BLANK, MOST, STICKERS, dropWork, keepWork, newKey, presetFills, readWorks, touched, writeWorks } from '../../../js/services/vending-works.js';
+import { BLANK, MOST, STICKERS, dropWork, keepWork, mergeWorks, newKey, presetFills, readWorks, touched, writeWorks } from '../../../js/services/vending-works.js';
+import { worksCloud } from '../../../js/services/works-cloud.js';
 
 // The sheet is 340 × 440: the drawing's own 300 × 360 box 20 in from the top and the sides, the stamp in the margin below.
 const SHEET = [340, 440], AT = 20, INK = '#5b3d2e', SWATCH = ['#b03f37', '#3f6653', '#e2b65a', '#f4ead3'];
@@ -148,11 +149,34 @@ export default function Studio({ ref, sound = null, onBack = () => {}, photoHost
     return () => { document.removeEventListener('keydown', keys); document.removeEventListener('pointerdown', points); pending.forEach(clearTimeout); pending.clear(); };
   }, []);
 
+  // With a signed-in visitor's account too (services/works-cloud.js): on opening, this browser's works and the account's
+  // put together; each change sent up once the hand has rested a moment (at once when finished), and before the room
+  // closes. A guest's, or a failed send, stays in this browser as before.
+  const sends = useRef(new Map());
+  const seenThere = key => setWorks(list => { const next = list.map(work => (work.key === key ? { ...work, synced: true } : work)); writeWorks(storage, next); return next; });
+  const sendNow = work => { worksCloud.push(work).then(sent => { if (sent) seenThere(work.key); }).catch(() => {}); };
+  function sendUp(work, now = false) {
+    clearTimeout(sends.current.get(work.key)?.timer);
+    if (now) { sends.current.delete(work.key); sendNow(work); return; }
+    sends.current.set(work.key, { work, timer: setTimeout(() => { sends.current.delete(work.key); sendNow(work); }, 1500) });
+  }
+  // (again each time the room is entered: the visitor may have signed in since the market was opened)
+  const alive = useRef(true);
+  const syncAccount = () => worksCloud.pull(PARTS).then(cloud => {
+    if (!alive.current || !cloud) return;
+    setWorks(local => { const { list, send } = mergeWorks(local, cloud); writeWorks(storage, list); send.forEach(sendNow); return list; });
+  }).catch(() => {});
+  useEffect(() => {
+    alive.current = true; syncAccount();
+    const waiting = sends.current;
+    return () => { alive.current = false; for (const { work, timer } of waiting.values()) { clearTimeout(timer); worksCloud.push(work).catch(() => {}); } waiting.clear(); };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Kept in this browser after every change (a new sheet only once anything is on it).
   function keep(next, done = false, base = current) {
     if (!item || (!base.key && !touched(next))) return;
     const work = { ...copy(next), key: base.key ?? newKey(), item, finished: done, at: Date.now() };
-    const list = keepWork(works, work); writeWorks(storage, list); setWorks(list); setCurrent(work);
+    const list = keepWork(works, work); writeWorks(storage, list); setWorks(list); setCurrent(work); sendUp(work, done);
   }
   function commit(next) { setSteps(({ done }) => ({ done: [...done, sheet], undone: [] })); setSheet(next); setFinished(false); keep(next); }
   const flash = i => { const part = partNodes.current[i]; if (!part) return; part.classList.remove('is-filling'); void part.getBBox(); part.classList.add('is-filling'); };
@@ -279,6 +303,7 @@ export default function Studio({ ref, sound = null, onBack = () => {}, photoHost
   function drop(work) {
     if (asked !== work.key) { setAsked(work.key); return; }
     const list = dropWork(works, work.key); writeWorks(storage, list); setWorks(list); setAsked(null);
+    clearTimeout(sends.current.get(work.key)?.timer); sends.current.delete(work.key); worksCloud.remove(work.key).catch(() => {});
     if (current.key === work.key) setCurrent({ key: null });
     sound?.play('remove');
   }
@@ -286,6 +311,7 @@ export default function Studio({ ref, sound = null, onBack = () => {}, photoHost
   // Opens a sheet: a new one of `next` (as everything from the machine is), or the work called `key` as it was left. The
   // way in from the market plays the table's little show (`quick` skips it, as from the album).
   function open(next = null, { quick = false, key = null } = {}) {
+    if (!quick) syncAccount();
     const work = key ? works.find(each => each.key === key) : null;
     const thing = ITEMS.find(each => each.id === (work?.item ?? next)) ?? ITEMS[0];
     setItem(thing.id); setCurrent(work ? { ...work } : { key: null }); setSheet(work ? copy(work) : blankOf(thing.id)); setFinished(work?.finished ?? false);

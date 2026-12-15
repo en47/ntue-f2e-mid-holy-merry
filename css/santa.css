@@ -1,5 +1,8 @@
 /* Santa's Cabin：聖誕節早晨的紙雕聖誕村，小屋在中間；屋前的雪地一路接到頁尾。 */
 .santa-main { padding: 0; }
+/* 整個小屋是遊戲區：按住搖晃、拖曳時不選取文字、不跳出長按選單（iPhone 長按雪花球會選到底座刻字，留下一條粉紅色的選取游標）；輸入框照樣能打字。 */
+.cabin, .cabin * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.cabin :is(input, textarea) { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
 .cabin { position: relative; height: max(580px, calc(100svh - var(--tabbar, 0px) - 108px)); overflow: hidden; background: linear-gradient(#c9dfeb, #dfeaf0 42%, #f6e4d8 70%, #fbefe4); }
 .cabin-backdrop { position: absolute; inset: 0; pointer-events: none; }
 /* 天上的雪是一顆顆紙片圓點（cabin-backdrop.js 剪一次、複製）。 */
@@ -243,7 +246,12 @@
 @media (max-width: 700px) {
   .cabin-chat { right: .6rem; bottom: 4.6rem; left: .6rem; }
   /* 手機：對話卡從下面升起、最高到畫面一半多一點，聖誕老人的臉留在卡片上方看得到（原本貼在上方，剛好蓋住他） */
-  .chat-card { top: auto; bottom: 0; right: 0; left: 0; width: auto; max-height: 56%; }
+  .chat-card { top: auto; bottom: 0; right: 0; left: 0; width: auto; max-height: 64%; }
+  /* （手機上上方燈串的留白、頭像與標題列縮小，對話區至少留三行，聖誕老人的話不會只露一行就被切掉） */
+  .cabin[data-paper] .chat-card { padding-top: 2.5rem; gap: .5rem; }
+  .cabin[data-paper] .chat-head { padding-bottom: 1.05rem; }
+  .chat-head .chat-avatar { width: 2.4rem; }
+  .chat-log { flex: 1 1 auto; min-height: 7.5rem; }
 }
 @media (max-width: 700px) {
   .wardrobe { top: auto; right: .6rem; bottom: .6rem; left: .6rem; width: auto; height: 38%; padding: .6rem; }

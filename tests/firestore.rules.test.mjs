@@ -143,3 +143,29 @@ test('a Google account with the admin claim moderates; without the claim, or ano
   const fake=env.authenticatedContext('fake',{admin:true,firebase:{sign_in_provider:'anonymous'}}).firestore();
   await assertFails(getDocs(q(fake)));
 });
+
+// The coloring workshop's works kept with the account (js/services/works-cloud-core.js).
+const work=(extra={})=>({item:'tree',fills:Array(24).fill('#fbf3e1'),stickers:[{kind:'star',x:10,y:20,turn:5}],finished:true,at:1765700000000,...extra});
+test('a visitor keeps, reads, lists (bounded) and lets go of their own works',async()=>{
+  const db=google('alice'),it=doc(db,'users','alice','works','mj3k2-abc');
+  await assertSucceeds(setDoc(it,work()));await assertSucceeds(getDoc(it));
+  await assertSucceeds(getDocs(query(collection(db,'users','alice','works'),limit(24))));
+  await assertFails(getDocs(query(collection(db,'users','alice','works'),limit(25))));
+  await assertFails(getDocs(collection(db,'users','alice','works')));
+  await assertSucceeds(setDoc(it,work({finished:false,at:1765700001000})));
+  await assertSucceeds(deleteDoc(it));
+});
+test('nobody else reads or writes a visitor\'s works, nor an admin session as a visitor',async()=>{
+  await setDoc(doc(google('alice'),'users','alice','works','mine'),work());
+  for(const db of [google('bob'),env.unauthenticatedContext().firestore()]){
+    await assertFails(getDoc(doc(db,'users','alice','works','mine')));await assertFails(setDoc(doc(db,'users','alice','works','theirs'),work()));
+    await assertFails(deleteDoc(doc(db,'users','alice','works','mine')));
+  }
+  await assertFails(setDoc(doc(moderator(),'users','moderator','works','w'),work()));
+});
+test('a work must be in the shape the page saves',async()=>{
+  const db=google('alice'),at=id=>doc(db,'users','alice','works',id);
+  for(const bad of [{item:'pony'},{fills:[]},{fills:Array(61).fill('#ffffff')},{stickers:Array(13).fill({kind:'star',x:1,y:1,turn:0})},{finished:'yes'},{at:'today'},{picture:'data:image/png;base64,'}])await assertFails(setDoc(at('w1'),work(bad)));
+  await assertFails(setDoc(at('NOT_A_KEY!'),work()));
+  await assertSucceeds(setDoc(at('w1'),work()));
+});

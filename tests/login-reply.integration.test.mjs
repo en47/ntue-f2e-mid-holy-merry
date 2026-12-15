@@ -66,3 +66,33 @@ test('Google login keeps the anonymous letters, Santa replies, the mailbox shows
     assert.deepEqual(await createAccount(sdk,laptop.getVisitor,{agent:'Mozilla/5.0 (iPhone) Safari Line/14.20.0'}).signIn(),{blocked:true});
   }finally{await Promise.all(appSdk.getApps().map(app=>appSdk.deleteApp(app)));await deleteAdmin(admin);await env.cleanup();}
 });
+
+// The coloring workshop's works follow a Google account to another device; a guest's stay in the browser (docs/VENDING-DESIGN.md §12.12).
+test('works kept with a Google account show on another device signed in to it; a guest sends none',async()=>{
+  const { createWorksCloud } = await import('../js/services/works-cloud-core.js');
+  const { mergeWorks } = await import('../js/services/vending-works.js');
+  const env=await initializeTestEnvironment({projectId,firestore:{rules:await readFile(new URL('../firestore.rules',import.meta.url),'utf8')}});
+  await env.clearFirestore();dbSdk.setLogLevel('silent');
+  try{
+    const pages={tree:24,snowman:28},fills=Array(24).fill('#fbf3e1'),work={key:'mj3k2-tree',item:'tree',fills,stickers:[['star',10,20,5]],finished:true,at:1765700000000};
+    // A guest: nothing sent, nothing pulled.
+    const guest=newDevice(),guestCloud=createWorksCloud(sdk,guest.getVisitor);
+    assert.equal(await guestCloud.push(work),false);assert.equal(await guestCloud.pull(pages),null);
+    // The iPad signs in and keeps a work.
+    const ipad=newDevice(),ipadCloud=createWorksCloud(sdk,ipad.getVisitor);
+    await createAccount(sdk,ipad.getVisitor,{agent:'node'}).signIn({credential:googleCredential('artist-1')});
+    assert.equal(await ipadCloud.push(work),true);
+    // The phone signs in to the same account (over from its own anonymous session) and finds it.
+    const phone=newDevice(),phoneAccount=createAccount(sdk,phone.getVisitor,{agent:'node'});
+    const tried=await phoneAccount.signIn({credential:googleCredential('artist-1')});
+    assert.equal(tried.conflict,true);await phoneAccount.switchTo(tried.credential);
+    const pulled=await createWorksCloud(sdk,phone.getVisitor).pull(pages);
+    assert.deepEqual(pulled.map(w=>[w.key,w.item,w.finished,w.synced,w.stickers]),[['mj3k2-tree','tree',true,true,[['star',10,20,5]]]]);
+    // The phone's own unsent work goes up; the iPad's, let go on the phone, goes from the account too.
+    const mine={key:'mj3k3-snow',item:'snowman',fills:Array(28).fill('#fbf3e1'),stickers:[],finished:false,at:1765700005000};
+    const { list, send } = mergeWorks([mine],pulled);assert.deepEqual(send.map(w=>w.key),['mj3k3-snow']);assert.deepEqual(list.map(w=>w.key),['mj3k3-snow','mj3k2-tree']);
+    const phoneCloud=createWorksCloud(sdk,phone.getVisitor);
+    for(const each of send)await phoneCloud.push(each);await phoneCloud.remove('mj3k2-tree');
+    assert.deepEqual((await ipadCloud.pull(pages)).map(w=>w.key),['mj3k3-snow']);
+  }finally{await env.cleanup();}
+});
