@@ -593,6 +593,8 @@
 /* 摩天輪動力箱：木框裡一塊深色金屬面板，黃銅銘牌；三根軸釘、工具盒裡的齒輪、雪堆裡半埋的特大齒輪，右下角的曲柄。 */
 .gearbox { position: absolute; left: 50%; top: 50%; width: min(34rem, calc(100% - 1.5rem)); max-height: calc(100% - 1.5rem); overflow: hidden; display: flex; flex-direction: column; padding: .3rem .9rem .9rem; translate: -50% -50%; color: #f4ead4; background: linear-gradient(#7a5236, #5d3d28); border-radius: 14px; box-shadow: inset 0 0 0 3px #8f6646, inset 0 0 0 6px #4a3020, 0 18px 40px #1d140e88; pointer-events: auto; }
 .gearbox-body { min-height: 0; overflow: auto; overscroll-behavior: contain; }
+/* 整張板子放得下（12/17）：寬度也看舞台的高度（`--room`，cabin-wheel.js），扣掉標題、說明、按鈕與上下留白約 15rem，平板瀏覽器扣掉網址列也不用捲、托盤的齒輪不被切到。 */
+.gearbox { width: min(34rem, calc(100% - 1.5rem), calc((var(--room, 100vh) - 15rem) * 200 / 170 + 1.8rem)); }
 /* 頂端一串松枝與小燈泡，前面一條紅緞帶橫幅寫著名字（上緣積雪、冬青、金星）。 */
 .gearbox-garland { position: absolute; left: .5rem; right: .5rem; top: .2rem; height: 2.3rem; pointer-events: none; }
 .gearbox-banner { position: relative; display: grid; place-items: center; width: min(19rem, 88%); aspect-ratio: 300 / 72; margin: .3rem auto .1rem; filter: drop-shadow(0 3px 2px #1d140e66); }
@@ -650,6 +652,7 @@
 .cabin[data-paper] .envelope-wax { color: #f6d2c6; }
 /* 手機：紙卡往下讓出左上角的返回鈕。 */
 @media (max-width: 700px) { .secret-card, .gearbox { top: calc(50% + 1.6rem); max-height: calc(100% - 5.2rem); } }
+@media (max-width: 700px) { .gearbox { width: min(34rem, calc(100% - 1.5rem), calc((var(--room, 100vh) - 18.7rem) * 200 / 170 + 1.8rem)); } }
 @media (prefers-reduced-motion: reduce) { .volunteer-stamp, .gearbox-peg.is-ready, .gearbox-peg.is-missing, .gearbox-piece.is-jammed, .gearbox-gear.is-missing, .gearbox-crank.is-resisting, .gearbox-arm.is-resisting, .gearbox.is-running .gearbox-lamp { animation: none; } .gearbox-piece { transition: none; } }
 /* 觸控螢幕：每個按鈕至少 44px 見方，手指點得準。 */
 @media (pointer: coarse) {
@@ -1574,6 +1577,22 @@ html.theatre-open { overflow: hidden; }
 /* 分揀架：郵戳旁寫著哪一晚的前／後半夜；右邊（手機在下面）是補好的交接表，挑起一封信，那一格就亮起來。 */
 .rack-work { display: grid; gap: .6rem 1rem; }
 @media (min-width: 700px) { .cabin .secret-card[data-thing="rack"] { width: min(46rem, calc(100% - 1.5rem)); } .rack-work { grid-template-columns: minmax(0, 1fr) 11rem; align-items: start; } }
+/* 矮的橫向畫面（平板橫拿、1440×700）：登記簿與分揀架改成左右兩欄，不用捲動就看得到要點的字母、信與格子（12/17，使用者回報平板
+   齒輪箱被切到後一起查到：原本登記簿只看得到第一排字母，分揀架下面的信被切掉）。登記簿左邊是名單，右邊是說明、字母或工作；
+   分揀架三欄：格子、一疊信、交接表。 */
+@media (min-width: 900px) and (max-height: 940px) {
+  .cabin .secret-card[data-thing="register"] { width: min(50rem, calc(100% - 1.5rem)); }
+  .secret-card[data-thing="register"] .secret-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 2rem; align-content: start; }
+  .secret-card[data-thing="register"] .secret-body > :is(.card-banner, .register-season) { grid-column: 1 / -1; }
+  .secret-card[data-thing="register"] .secret-body > .register-rows { grid-column: 1; grid-row: span 8; align-self: start; }
+  .secret-card[data-thing="register"] .secret-body > :not(.card-banner, .register-season, .register-rows) { grid-column: 2; }
+  .secret-card[data-thing="register"] .register-letters { grid-template-columns: repeat(auto-fill, minmax(2.4rem, 1fr)); }
+  .cabin .secret-card[data-thing="rack"] { width: min(64rem, calc(100% - 1.5rem)); }
+  .rack-work { grid-template-columns: minmax(0, 1fr) 14rem 11rem; }
+  .rack-main { display: contents; }
+  .rack-pile { align-content: start; margin: 0; }
+  .rack-pile .rack-letter { width: 6.4rem; }
+}
 .rack-half { position: absolute; left: 4%; right: 4%; bottom: -1.3rem; color: #3f4f5f; font-family: var(--font-hand); font-size: var(--fs-small); text-align: center; white-space: nowrap; pointer-events: none; }
 .rack-half.is-late { color: #3f5a7a; font-weight: 700; }
 .rack-pile { row-gap: 1.6rem; padding-bottom: 1.4rem; }

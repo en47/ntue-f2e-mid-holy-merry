@@ -132,6 +132,10 @@ export function wheelGame({ layer, stage, cabin, say, later, sound, bag, again =
   const setup = BOARDS[round % BOARDS.length], { pegs: PEGS, crank: CRANK } = setup, hintLines = hintsFor(setup);
   say('');
   const box = element('article', 'gearbox', layer); box.setAttribute('aria-label', '摩天輪的動力箱');
+  // The case is as wide as the room above and below lets the whole board show (css/santa.css `--room`): on a tablet with the
+  // browser's own bars the board used to scroll, its tray of gears cut off at the bottom (the user, 12/17).
+  const sizing = new ResizeObserver(() => box.style.setProperty('--room', `${layer.clientHeight}px`)); sizing.observe(layer);
+  events.signal.addEventListener('abort', () => sizing.disconnect());
   paperLayer(element('span', 'gearbox-garland', box), '0 0 400 44', '', garland, { ...PAPER, preserveAspectRatio: 'none' });
   // Everything else scrolls within the case (when the screen is short), never over its frame.
   const inside = element('div', 'gearbox-body', box);

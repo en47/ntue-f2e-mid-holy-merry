@@ -46,7 +46,8 @@ function inspect({ mobile }) {
   // What is left of a box once every clipping or scrolling ancestor, and the window, have cut it.
   function seen(node) {
     let { left, top, right, bottom } = node.getBoundingClientRect();
-    for (let up = node.parentElement; up && up !== document.body; up = up.parentElement) {
+    // (a fixed button, the theatre's 跳過, is cut only by the window)
+    if (getComputedStyle(node).position !== 'fixed') for (let up = node.parentElement; up && up !== document.body; up = up.parentElement) {
       const style = getComputedStyle(up);
       if (style.overflowX === 'visible' && style.overflowY === 'visible' && style.clipPath === 'none') continue;
       const box = up.getBoundingClientRect();
@@ -79,6 +80,13 @@ function inspect({ mobile }) {
       if (width < 43.5 || height < 43.5) issues.push({ kind: 'small', what: describe(node), size: `${Math.round(width)}×${Math.round(height)}` });
     }
     if (rect.left < -1 || rect.right > innerWidth + 1) issues.push({ kind: 'outside', what: describe(node), box: [rect.left, rect.right].map(Math.round).join('–') });
+    // - cut：卡片裡的按鈕或遊戲零件被卡片邊緣、捲動區或畫面切掉一部分（2026-12-17 使用者回報平板齒輪箱的齒輪被切到）；
+    //   捲動區下緣淡出的那一段也算切到。
+    if (node.closest(FRONT) && rect.width * rect.height > 0) {
+      let shownArea = view ? (view.right - view.left) * (view.bottom - view.top) : 0;
+      const fading = node.closest('.has-more'); if (view && fading) { const edge = fading.getBoundingClientRect().bottom - 35; shownArea = (view.right - view.left) * Math.max(0, Math.min(view.bottom, edge) - view.top); }
+      if (shownArea / (rect.width * rect.height) < .85) issues.push({ kind: 'cut', what: describe(node), part: `${Math.round(shownArea / (rect.width * rect.height) * 100)}%` });
+    }
     if (!view) continue;
     const covers = points(view).map(point => coverAt(node, point)).filter(by => by && wrong(node, by));
     if (covers.length) issues.push({ kind: 'covered', what: describe(node), by: describe(covers[0].closest('button, a, .cabin-bag, .notebook-button, .cabin-back, .cabin-caption, .cabin-chat, .music-toggle, ' + FRONT) ?? covers[0]), part: `${covers.length}/5` });
@@ -102,6 +110,8 @@ function inspect({ mobile }) {
     node.style.pointerEvents = before;
     if (under.length >= 2) issues.push({ kind: 'talk-hidden', what: describe(node), by: describe(under[0].closest(FRONT)), part: `${under.length}/5` });
   }
+  // - scrolls：遊戲卡（齒輪箱、換裝）要捲動才看得完整，玩的東西不該要捲。
+  for (const body of document.querySelectorAll('.gearbox-body, .wardrobe-items')) if (inGame(body) && shown(body) && body.scrollHeight > body.clientHeight + 4) issues.push({ kind: 'scrolls', what: describe(body.closest(FRONT) ?? body), part: `${body.scrollHeight}/${body.clientHeight}` });
   return issues;
 }
 
