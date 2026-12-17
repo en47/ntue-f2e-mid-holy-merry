@@ -659,8 +659,12 @@ export function mountPlay(stage, cabin, { onFound = () => {}, announce = () => {
   // The clue book's "take me there": where the goal (or the side line) is waited on, and the way there. Indoors and out
   // are walked between as ever (cabin-scene.js); a card to open on arrival goes with it (`first`, `then`).
   const YARD_SPOTS = { lichen: 'mailbox', key: 'reindeer', handle: 'snowman', matches: 'stable' };
+  const HERE = { jobs: '麋鹿就在這裡：照餵食表的時間先後餵牠。', wish: '麋鹿就在這裡：照餵食表的時間先後餵牠。', yard: '就在這裡了，看看四周有什麼。' };
   function route(id) {
-    const volunteer = progress.volunteer, next = TASKS.find(each => !volunteer.tasks.includes(each));
+    // (the jobs go in any order: already by the reindeer with his feeding still to do, the book goes on to the next job
+    // left; it used to send the visitor to the reindeer again and again, where it did nothing, 12/17)
+    const volunteer = progress.volunteer, left = TASKS.filter(each => !volunteer.tasks.includes(each));
+    const next = (cabin.view === 'reindeer' && left[0] === 'lichen' && left[1]) || left[0];
     if (id === 'yard') { const left = YARD.find(each => !ever(progress.bag, each)); return left ? { view: YARD_SPOTS[left] } : null; }
     if (id === 'jobs' || id === 'wish') return next === 'letters' ? { view: 'secret', first: 'rack' } : next === 'wheel' ? { view: 'outside', then: () => start('wheel') } : next === 'hay' ? { view: 'reindeer', then: () => { loadNext = true; } } : next ? { view: 'reindeer' } : null;
     return { room: { view: 'inside' }, bookcase: { view: 'shelf' }, log: { view: 'secret', first: 'log' }, secret: { view: 'inside' }, join: { view: 'secret', first: 'register' }, choose: { view: 'inside', then: () => choose() }, cord: { view: 'secret', first: 'record' }, reread: { view: 'secret', first: 'record' } }[id] ?? null;
@@ -670,11 +674,18 @@ export function mountPlay(stage, cabin, { onFound = () => {}, announce = () => {
     const way = route(id); if (!way) return;
     if (way.view === 'secret' && progress.story.shut) swing(true);
     first = way.first ?? null; arrive = way.then ?? null;
-    if (way.view === 'reindeer' && arrive) { arrive(); arrive = null; }
-    if (cabin.view === way.view) { const then = arrive; arrive = null; if (first) { start(way.view); } then?.(); return; }
+    if (way.view === 'reindeer' && arrive) { arrive(); arrive = null; if (cabin.view === 'reindeer') { start('reindeer'); return; } }
+    if (cabin.view === way.view) {
+      const then = arrive; arrive = null; if (first) { start(way.view); } then?.();
+      // (already there, with nothing to open: a line saying so, not a button that seems to do nothing)
+      if (!first && !then) hereAlready(id);
+      return;
+    }
     cabin.setView(way.view);
   }
   function start(id) { leave(); if (!games[id]) return; layer.dataset.game = id; cleanup = games[id]() || (() => {}); }
+  // (the book's "take me there" pressed where the visitor already is: a line saying so, for a while)
+  function hereAlready(id) { say(HERE[id] ?? HERE.yard); later(4200, () => { if (!layer.dataset.game) say(''); }); }
   function leave() { timers.forEach(clearTimeout); timers.clear(); theatre?.close(); theatre = null; card = null; cleanup(); cleanup = () => {}; bag.clear(); layer.replaceChildren(caption); say(''); delete layer.dataset.game; }
   return {
     enter: start,

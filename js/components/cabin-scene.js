@@ -44,6 +44,7 @@ const indoorView = name => name === 'inside' || VIEWS[name]?.room === true;
 const BACK_WALL = -HOUSE.depth / 2;
 // Where the arrival starts: high over the village, off to the left, looking down at the house.
 const ARRIVAL = { eye: [-9, 20, 26], heading: -.33, pitch: .63, fov: 44 };
+const SKATE_NOTE = '滑冰的人輕輕一跳，在空中轉了一圈，又穩穩地落回冰上。';
 const ease = u => u * u * (3 - 2 * u), between = (u, from, to) => ease(THREE.MathUtils.clamp((u - from) / (to - from), 0, 1));
 const wrap = angle => Math.atan2(Math.sin(angle), Math.cos(angle)), lerp = THREE.MathUtils.lerp;
 // Whether the first view from in front of the house takes in something standing at (x, z), `width` across. `sweep` is how
@@ -879,17 +880,23 @@ export async function mountCabin(stage, { onProgress = () => {}, onView = () => 
   // The village keeps slowly going: the wheel and the carousel turn, waves rock, a boat bobs, gulls circle the lighthouse,
   // skiers come down the runs and lift cabins climb. Under reduced motion each stands still where it is. The big wheel
   // keeps its own turning, so it can slow to a stop while it stands broken (a volunteer's job) and pick up again once mended.
-  const fair = { broken: false, speed: 1, angle: 0, last: null };
+  const fair = { broken: false, speed: 1, angle: 0, last: null, pushed: 0 };
+  // Tapped (12/17, the user: something should happen): the big wheel speeds up through half a turn more, the carousel
+  // whirls round once more, a skater jumps and turns round once in the air (`kicks`: what was tapped, when). The wheel's
+  // push is added to its own turning, so it carries on from where it got to.
+  const kicks = new Map(), SKATERS = ['skater-red', 'skater-green'];
+  const kick = (id, t, length) => { const at = kicks.get(id); if (at === undefined) return null; const u = Math.min(1, (t - at) / length); if (u >= 1) kicks.delete(id); return u; };
   function village(t, still) {
     const turn = still ? 0 : t, wheel = sheets.get('wheel'), red = clones.get('car-red') ?? [], green = clones.get('car-green') ?? [];
     const step = fair.last === null ? 0 : Math.min(.1, Math.max(0, t - fair.last)); fair.last = t;
     fair.speed += ((fair.broken ? 0 : 1) - fair.speed) * Math.min(1, step * .8); fair.angle += step * .1 * fair.speed;
+    const pushed = kick('wheel', t, 3.2); if (pushed !== null) { const e = ease(pushed); fair.angle += Math.PI * (e - fair.pushed); fair.pushed = pushed >= 1 ? 0 : e; }
     // Calling while it stands broken, the big wheel lurches as if to start, and stops.
     const lurch = moving('wheel'), spin = (still ? 0 : fair.angle) + (lurch === null ? 0 : shiver(lurch, 2, .06));
     if (wheel) wheel.holder.rotation.z = spin;
     const cars = red.flatMap((car, i) => [car, green[i]]).filter(Boolean);
     cars.forEach((car, i) => { const angle = spin + i / 8 * Math.PI * 2; car.position.set(Math.cos(angle) * WHEEL.radius, Math.sin(angle) * WHEEL.radius, .08); });
-    carousel.rotation.y = turn * .32;
+    const whirl = kick('carousel', t, 2.6); carousel.rotation.y = turn * .32 + (whirl === null ? 0 : Math.PI * 2 * ease(whirl));
     (clones.get('horse') ?? []).forEach((horse, i, all) => {
       const angle = i / all.length * Math.PI * 2;
       horse.position.set(Math.sin(angle) * CAROUSEL.ring, .95 + (still ? 0 : Math.sin(t * 2.2 + i * 1.7) * .1), Math.cos(angle) * CAROUSEL.ring); horse.rotation.y = angle;
@@ -932,13 +939,15 @@ export async function mountCabin(stage, { onProgress = () => {}, onView = () => 
     });
     // Two skaters glide round the pond, each on her own beat; seen from the visitor, she faces the way she is going.
     const across = [Math.cos(POND.turn), -Math.sin(POND.turn)], along = [Math.sin(POND.turn), Math.cos(POND.turn)], right = [Math.cos(heading), -Math.sin(heading)];
-    ['skater-red', 'skater-green'].forEach((id, i) => {
+    SKATERS.forEach((id, i) => {
       const skater = sheets.get(id)?.holder; if (!skater) return;
+      const jump = kick(id, t, 1.1), turnRound = jump === null ? 1 : Math.cos(ease(jump) * Math.PI * 2);
       const angle = (still ? 1 : t * (.45 + i * .12)) + i * Math.PI, [a, b] = POND.radius;
       const dx = across[0] * Math.cos(angle) * a + along[0] * Math.sin(angle) * b, dz = across[1] * Math.cos(angle) * a + along[1] * Math.sin(angle) * b;
-      skater.position.set(POND.x + dx, GROUND + .01, POND.z + dz);
+      skater.position.set(POND.x + dx, GROUND + .01 + (jump === null ? 0 : Math.sin(jump * Math.PI) * .42), POND.z + dz);
       const vx = -across[0] * Math.sin(angle) * a + along[0] * Math.cos(angle) * b, vz = -across[1] * Math.sin(angle) * a + along[1] * Math.cos(angle) * b;
-      skater.scale.x = vx * right[0] + vz * right[1] < 0 ? -1 : 1;
+      // (turning round in the air: a flat board seen narrowing to its edge, the other way out, and back)
+      skater.scale.x = (vx * right[0] + vz * right[1] < 0 ? -1 : 1) * (Math.abs(turnRound) < .06 ? Math.sign(turnRound || 1) * .06 : turnRound);
     });
     // Buoys and the seal's floe ride the swell.
     (clones.get('buoy') ?? []).forEach((float, i) => { const [x, z] = FLOATS[i]; float.position.set(x, GROUND - .14 + (still ? 0 : Math.sin(t * 1.1 + i * 2) * .05), z); float.rotation.z = still ? 0 : Math.sin(t * .9 + i) * .08; });
@@ -973,7 +982,7 @@ export async function mountCabin(stage, { onProgress = () => {}, onView = () => 
   }
   function tick(now) {
     frame = requestAnimationFrame(tick);
-    const active = dragging || settling || trip;
+    const active = dragging || settling || trip || kicks.size;
     if (!active && now - lastDraw < 33) return;
     const delta = Math.min((now - (lastTick || now)) / 1000, .1); lastTick = lastDraw = now; clock += delta;
     hearth.heat = Math.max(hearth.lit ? 1 : 0, hearth.heat - delta / 40); hearth.flare = Math.max(0, hearth.flare - delta * 1.4);
@@ -1133,6 +1142,8 @@ export async function mountCabin(stage, { onProgress = () => {}, onView = () => 
     // Once the bookcase stands open, its doorway leads into the little room and the case itself is no longer a place.
     // The bookcase itself (its own target turns with it) is where to step up to it; its doorway, once open, leads in.
     const open = story.open > .5, usable = data => data.spot === 'secret' ? open : data.spot !== 'shelf';
+    // A skater on the pond is hit by her own paper (she glides about, so she has no box of her own).
+    if (view === 'outside') for (const id of SKATERS) { const holder = sheets.get(id)?.holder; if (holder?.visible && raycaster.intersectObject(holder, true).length) return { prop: { id, name: '滑冰的人', note: SKATE_NOTE } }; }
     const hits = raycaster.intersectObjects(targets, false).map(hit => hit.object.userData).filter(usable);
     // The sleigh stands just behind the reindeer's corner: where it shows, left of him and above his trough, the tap (and
     // the pointer) is for the sleigh, not for the corner in front of it.
@@ -1158,6 +1169,8 @@ export async function mountCabin(stage, { onProgress = () => {}, onView = () => 
   }
   // A tap on a thing in the village or the room: a little wiggle, and its line for the caption.
   function touch(prop) {
+    if (!motion.matches && (prop.id === 'carousel' || SKATERS.includes(prop.id) || prop.id === 'wheel' && !fair.broken) && !kicks.has(prop.id)) { kicks.set(prop.id, clock); wake(); }
+    if (SKATERS.includes(prop.id)) { onTouch(prop.id, prop.note); return; }
     const sheet = sheets.get(prop.id);
     if (sheet && !sheet.board.rig && !motion.matches) { wiggles.set(prop.id, clock); wake(); }
     onTouch(prop.id, prop.note);
