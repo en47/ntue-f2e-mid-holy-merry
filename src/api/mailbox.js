@@ -52,7 +52,8 @@ export function useReadReply(uid) {
 // is asked once.
 export const NOTICES = {
   blocked: 'LINE、Instagram、Facebook 裡面沒辦法用 Google 登入。請點右上角的「⋯」，選「用瀏覽器開啟」（Safari 或 Chrome），再登入一次。',
-  conflict: unsaved => `這個 Google 帳號已經有自己的信了。這支裝置上還有 ${unsaved ?? 0} 封信沒有保存，切換之後就看不到了；已經公開的信，還是會掛在聖誕樹上。`,
+  // (said even of an account with no letters yet: it has been signed in to elsewhere; the device's own unsaved letters only when there are some, 12/18)
+  conflict: unsaved => `這個 Google 帳號已經在別的裝置登入過，信、畫室作品和聖誕村的進度都存在帳號裡。${unsaved > 0 ? `這支裝置上還有 ${unsaved} 封信沒有保存，切換之後就看不到了；已經公開的信，還是會掛在聖誕樹上。` : ''}`,
   signOut: '登出後，這支裝置會變成新的訪客。你的信都還在帳號裡，再登入就會回來。',
   failed: '登入沒有成功，請稍後再試一次。',
   popupBlocked: '登入視窗被瀏覽器擋住了，請再按一次「用 Google 登入」。',
