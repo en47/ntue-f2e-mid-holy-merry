@@ -54,7 +54,7 @@ export function waver(d, { scale = 3, frequency = .045, step = 2.5 } = {}) {
 // A coloring page with every part and ink line wavered, worked out once per page.
 const pages = new WeakMap();
 export function waveredPage(page) {
-  if (!pages.has(page)) pages.set(page, { parts: page.parts.map(d => waver(d)), ink: page.ink.map(d => waver(d)) });
+  if (!pages.has(page)) pages.set(page, { parts: page.parts.map(d => waver(d)), ink: page.ink.map(d => waver(d)), under: (page.under ?? []).map(([after, d]) => [after, waver(d)]) });
   return pages.get(page);
 }
 // The crayon's grain: specks the colour of the paper where the wax did not catch, drawn once into a small picture and

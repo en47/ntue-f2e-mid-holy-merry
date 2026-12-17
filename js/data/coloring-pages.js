@@ -1,7 +1,11 @@
 // The coloring workshop's four pages (components/vending-coloring.js), one for each thing the vending machine sells: each a
 // little scene, upright, drawn in the drawing's own 300 × 360 box. `parts` are the regions to colour, bottom to top (a
-// later one lies over an earlier one, so a tap fills what shows); `ink` the lines that are not coloured (eyes, twigs,
-// bricks, snowflakes); `colours` the page coloured in, one crayon for each part, in order (the 經典 swatch card).
+// later one lies over an earlier one, so a tap fills what shows); `ink` the lines that are not coloured (eyes, snowflakes,
+// window bars), over everything; `under` lines of a thing further back, each drawn right after part `after` so the parts
+// in front of it cover them (bricks behind the stockings, a candy cane's stripes behind the hand holding it, a garland
+// behind its baubles; 12/17, the user found the bricks drawn over the stockings); `colours` the page coloured in, one
+// crayon for each part, in order (the 經典 swatch card). Parts are only ever added at the end (a work keeps its colours by
+// a part's place in the list).
 // Every colour is one of the crayons in data/vending.js.
 const R = '#b03f37', PINE = '#3f6653', CREAM = '#f4ead3', GOLD = '#e2b65a', SNOW = '#fbfaf5', COCOA = '#7a5238', PINK = '#e2aaa3', BLUE = '#9fbdd2', SAGE = '#9db59a', CARAMEL = '#b97c4a', NIGHT = '#4a5f80', CHAR = '#4a4245';
 const f = n => +n.toFixed(1);
@@ -36,7 +40,8 @@ export const PAGES = {
       'M80 166Q64 158 62 172Q60 186 74 188Q86 188 86 176Z', 'M220 166Q236 158 238 172Q240 186 226 188Q214 188 214 176Z',
       'M204 302H254V342H204Z', 'M224 302H234V342H224Z', 'M200 292H258V304H200Z',
     ],
-    ink: [circle(138, 104, 4), circle(162, 104, 4), 'M136 132Q150 140 164 132', 'M106 186L84 176M96 182L88 170', 'M194 186L216 176M204 182L212 170', flake(82, 92, 9), flake(226, 118, 7), flake(28, 150, 6), flake(276, 170, 6), 'M212 330H246'],
+    ink: [circle(138, 104, 4), circle(162, 104, 4), 'M136 132Q150 140 164 132', flake(82, 92, 9), flake(226, 118, 7), flake(20, 112, 6), flake(282, 132, 6), 'M212 330H246'],
+    under: [[13, 'M110 186L84 176M96 182L88 170'], [13, 'M190 186L216 176M204 182L212 170']],
     colours: [BLUE, SNOW, CREAM, GOLD, GOLD, GOLD, GOLD, PINE, COCOA, SAGE, COCOA, CHAR, R, SNOW, SNOW, SNOW, CHAR, R, R, CARAMEL, CHAR, CHAR, CHAR, PINE, PINE, R, GOLD, R],
   },
   gingerbread: {
@@ -52,7 +57,8 @@ export const PAGES = {
       star(40, 40, 10, 4.5), star(112, 22, 7, 3), star(150, 56, 6, 2.6),
     ],
     ink: [circle(...manAt(134, 72), 3), circle(...manAt(166, 72), 3), man('M134 96Q150 110 166 96'), man('M58 150L65 142L72 150L79 142'), man('M222 150L229 142L236 150L243 142'), man('M84 306L91 298L98 306'), man('M202 306L209 298L216 306'),
-      'M30 196L42 184M30 228L42 216M30 260L42 248M30 292L42 280M34 156L46 150M60 148L66 160', 'M154 204H180M246 173H272M259 160V186M178 159V185M165 172H191', flake(266, 30, 8), flake(84, 70, 6), flake(18, 104, 6)],
+      'M246 173H272M259 160V186M178 159V185M165 172H191', flake(266, 30, 8), flake(84, 70, 6), flake(18, 104, 6)],
+    under: [[12, 'M31 195L41 185M31 227L41 217M31 259L41 249M31 291L41 281M35 155L45 150M60 149L65 159']],
     colours: [BLUE, SNOW, COCOA, CARAMEL, COCOA, SNOW, R, PINE, GOLD, R, GOLD, GOLD, SNOW, CARAMEL, PINK, PINK, R, R, R, SNOW, SNOW, SNOW, GOLD, GOLD, GOLD],
   },
   tree: {
@@ -64,7 +70,8 @@ export const PAGES = {
       'M198 314H246V350H198Z', 'M218 314H226V350H218Z',
       'M112 324H150V352H112Z', 'M127 324H135V352H127Z',
     ],
-    ink: ['M90 150Q150 174 210 150', 'M70 222Q150 252 230 222', 'M44 92L44 30M18 61H70', 'M257 40V90M232 65H282', 'M0 296H300', 'M106 66l6-6 6 6M188 66l6-6 6 6'],
+    ink: ['M44 92L44 30M18 61H70', 'M257 40V90M232 65H282', 'M112 52V64M106 58H118M194 60V70M189 65H199'],
+    under: [[5, 'M106 173Q150 206 198 177'], [4, 'M96 245Q150 280 208 249']],
     colours: [CREAM, CARAMEL, NIGHT, NIGHT, PINE, SAGE, PINE, COCOA, GOLD, R, GOLD, BLUE, R, GOLD, R, BLUE, GOLD, R, GOLD, R, PINE, R, BLUE, SNOW],
   },
   stocking: {
@@ -81,7 +88,8 @@ export const PAGES = {
       ]),
       circle(118, 136, 5), circle(150, 134, 5), circle(182, 136, 5),
     ],
-    ink: ['M30 186H92M208 186H270M30 222H92M208 222H270M30 258H92M208 258H270M30 294H92M208 294H270', 'M60 154V186M246 154V186M76 186V222M230 186V222M60 222V258M246 222V258M76 258V294M230 258V294M60 294V342M246 294V342', 'M100 141Q114 128 128 141M172 141Q186 128 200 141', 'M54 184L60 178L66 184M138 184L144 178L150 184M222 184L228 178L234 184'],
+    ink: [flake(66, 196, 7), flake(150, 196, 7), flake(234, 196, 7)],
+    under: [[4, 'M30 186H92M208 186H270M30 222H92M208 222H270M30 258H92M208 258H270M30 294H92M208 294H270'], [4, 'M60 154V186M246 154V186M76 186V222M230 186V222M60 222V258M246 222V258M76 258V294M230 258V294M60 294V342M246 294V342'], [9, 'M100 139Q109 148 118 139Q134 152 150 137Q166 152 182 139Q191 148 200 139']],
     colours: [CREAM, PINE, R, R, CARAMEL, CHAR, COCOA, GOLD, R, COCOA, COCOA, SNOW, GOLD, SNOW, GOLD, R, SNOW, SNOW, PINE, SNOW, SNOW, R, R, SNOW, R, R, R],
   },
 };

@@ -2132,4 +2132,17 @@ await test('Santa 分頁模型與頭部追蹤：兩份模型頭頸骨都存在�
   deerTracker.destroy();
 });
 
+await test('畫室畫紙（12/17）：背後東西的線畫在前面東西下面（磚縫在襪子後、拐杖斜紋在手後、彩帶在小球後），沒有多出來的線；手機點在小塊旁邊也算點到', async () => {
+  const { PAGES } = await import(pathToFileURL(path.join(project, 'js/data/coloring-pages.js')).href);
+  const studio = await fs.readFile(path.join(project, 'src/components/Studio/Studio.jsx'), 'utf8'), lines = await fs.readFile(path.join(project, 'js/components/hand-line.js'), 'utf8');
+  for (const [id, page] of Object.entries(PAGES)) {
+    assert.equal(page.parts.length, page.colours.length, `${id}: one colour for each part`);
+    assert.ok((page.under ?? []).every(([after, d]) => Number.isInteger(after) && after >= 0 && after < page.parts.length && /^M/.test(d)), `${id}: each under-line follows a part`);
+  }
+  assert.ok(!PAGES.stocking.ink.join().includes('M30 186H92') && PAGES.stocking.under.some(([after, d]) => after === 4 && d.includes('M30 186H92')), 'The bricks lie behind the stockings');
+  assert.ok(!PAGES.tree.ink.includes('M0 296H300') && !PAGES.gingerbread.ink.join().includes('M154 204H180'), 'No line across the tree\'s foot, no stray line on the gingerbread house');
+  assert.ok(lines.includes("under: (page.under ?? []).map(([after, d]) => [after, waver(d)])") && studio.includes('shapes.under.filter(([after]) => after === i)') && studio.includes('(page.under ?? []).filter(([after]) => after === i)'), 'The sheet and the little copies both draw the under-lines in their place');
+  assert.ok(studio.includes("kind = event.nativeEvent?.pointerType") && studio.includes('if (box.width * box.height >= 400) return;'), 'A finger beside a small part takes it; a mouse takes what it is over');
+});
+
 console.log(`\n${results.length} test groups passed.`);

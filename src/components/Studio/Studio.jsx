@@ -73,7 +73,8 @@ function Mini({ item, work, className }) {
   const page = PAGES[item];
   return (
     <svg viewBox="0 0 300 360" className={className} aria-hidden="true">
-      {page.parts.map((d, i) => [<path key={`f${i}`} d={d} fill={work?.fills[i] ?? BLANK} />, <path key={`e${i}`} d={d} fill="none" stroke={INK} strokeWidth={7} strokeLinecap="round" strokeLinejoin="round" />])}
+      {page.parts.map((d, i) => [<path key={`f${i}`} d={d} fill={work?.fills[i] ?? BLANK} />, <path key={`e${i}`} d={d} fill="none" stroke={INK} strokeWidth={7} strokeLinecap="round" strokeLinejoin="round" />,
+        ...(page.under ?? []).filter(([after]) => after === i).map(([, line], n) => <path key={`u${i}-${n}`} d={line} fill="none" stroke={INK} strokeWidth={7} strokeLinecap="round" strokeLinejoin="round" />)])}
       <g fill="none" stroke={INK} strokeWidth={7} strokeLinecap="round" strokeLinejoin="round">{page.ink.map((d, i) => <path key={i} d={d} fill={d.endsWith('Z') ? INK : undefined} />)}</g>
       {(work?.stickers ?? []).map(([kind, x, y, turn], i) => <StickerArt key={i} kind={kind} transform={`translate(${x} ${y}) rotate(${turn}) scale(1.3)`} />)}
       {work?.finished && <StickerArt kind="star" transform="translate(262 324) scale(1.9)" />}
@@ -223,7 +224,24 @@ export default function Studio({ ref, sound = null, onBack = () => {}, photoHost
     if (holding) { place(pointIn(event)); return; }
     const stuck = event.target.closest('.color-sticker');
     if (stuck) { const at = +stuck.dataset.index; commit({ fills: sheet.fills, stickers: sheet.stickers.filter((_, i) => i !== at) }); sound?.play('remove'); setNote(VENDING.unstuck); return; }
-    const part = event.target.closest('.studio-part'); if (part) select(+part.dataset.index, pointIn(event));
+    const part = event.target.closest('.studio-part'); if (!part) return;
+    // (React's click carries no pointer kind of its own: the browser's event does)
+    const point = pointIn(event), kind = event.nativeEvent?.pointerType;
+    select(kind && kind !== 'mouse' ? reach(point, +part.dataset.index) : +part.dataset.index, point);
+  }
+  // A finger is wider than a candle's flame, a star or a button: a tap just beside a small part (on what lies under it)
+  // takes the small part, the nearest within a fingertip (12/17). A mouse points exactly, so it takes what it is over.
+  function reach([x, y], hit) {
+    const scale = drawn.current?.getScreenCTM()?.a || 1, within = 14 / scale;
+    let best = hit, gap = Infinity;
+    partNodes.current.forEach((node, i) => {
+      if (!node || i <= hit) return;
+      // (only the little ones: a ribbon or a lid is big enough to tap, and the gift round it must stay the gift's)
+      const box = node.getBBox(); if (box.width * box.height >= 400) return;
+      const d = Math.hypot(Math.max(box.x - x, 0, x - box.x - box.width), Math.max(box.y - y, 0, y - box.y - box.height));
+      if (d <= within && d < gap) { gap = d; best = i; }
+    });
+    return best;
   }
   // A tap on nothing in particular (the table, the wall, the paper's margin) lets the ring go.
   function tapRoom(event) {
@@ -399,6 +417,8 @@ export default function Studio({ ref, sound = null, onBack = () => {}, photoHost
                       onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); select(i); } }}
                       onPointerEnter={event => { if (event.pointerType === 'mouse') setHover(i); }} onPointerLeave={event => { if (event.pointerType === 'mouse') setHover(null); }} />
                     {[[3, 1, 0], [1.3, .5, .9]].map(([width, opacity, shift]) => <path key={width} d={d} fill="none" stroke={INK} strokeWidth={width} opacity={opacity} transform={`translate(${shift} ${shift * .6})`} strokeLinecap="round" strokeLinejoin="round" pointerEvents="none" />)}
+                    {/* (lines of something further back, covered by the parts in front of it: coloring-pages.js `under`) */}
+                    {shapes.under.filter(([after]) => after === i).map(([, line], n) => [[3, 1, 0], [1.3, .5, .9]].map(([width, opacity, shift]) => <path key={`u${n}-${width}`} d={line} fill="none" stroke={INK} strokeWidth={width} opacity={opacity} transform={`translate(${shift} ${shift * .6})`} strokeLinecap="round" strokeLinejoin="round" pointerEvents="none" />))}
                   </g>
                 ))}
                 <rect width={300} height={360} fill={`url(#${id.current}-specks)`} pointerEvents="none" />
