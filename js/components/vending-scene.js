@@ -185,8 +185,9 @@ export function mountScene(host, front) {
   // hinged under the name board and tipped out over the counter; the one at the picture's right edge is a front alone. The little lit tree and the bushes at the end of the lane; the string of stars.
   // (snow lies along each booth's foot, where it is out of the way of feet: `drifts`, laid with the snow below)
   const STALL_ART = { gifts: ART.STALL_GIFTS }, drifts = [];
-  // Each booth's end wall, shown only while the eye sees it as a wall: seen almost edge on (from the square, the sign
-  // booth's) it is no more than a stray line; walking up to the machine the view turns and it is a wall again.
+  // Each booth's end wall, shown only while the eye sees it as a wall, not seen edge on as a stray line. (The sign booth's
+  // is seen at about 17 degrees: a narrow plank wall from the square, a plain side when the view closes in on the machine;
+  // hidden, the booth was a front alone against the corner building's wall. 12/17)
   const endWalls = [];
   for (const stall of STALLS) {
     if (!stall.deep) { put(STALL_ART[stall.look], stall); shadow([stall.at[0], stall.at[1] + .2], stall.width + .3, .8, stall.turn); continue; }
@@ -377,7 +378,7 @@ const upright = () => camera.aspect < UPRIGHT;
   }
   function place() {
     camera.position.copy(eye);
-    for (const { mesh, at: [x, z], turn } of endWalls) { const dx = eye.x - x, dz = eye.z - z; mesh.visible = Boolean(mesh.material.map) && Math.abs(Math.sin(turn) * dx + Math.cos(turn) * dz) / Math.hypot(dx, dz) > .3; }
+    for (const { mesh, at: [x, z], turn } of endWalls) { const dx = eye.x - x, dz = eye.z - z; mesh.visible = Boolean(mesh.material.map) && Math.abs(Math.sin(turn) * dx + Math.cos(turn) * dz) / Math.hypot(dx, dz) > .2; }
     camera.lookAt(look.set(...lookOf(heading, pitch)).add(camera.position));
     camera.updateMatrixWorld();
   }
