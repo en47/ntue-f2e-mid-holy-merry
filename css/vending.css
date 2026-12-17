@@ -171,12 +171,8 @@ html:has(body.vending-page), body.vending-page { overscroll-behavior-y: none; }
   .cal-note[open] { animation: cal-note-in .45s cubic-bezier(.2, .8, .3, 1.1); }
   .cal-ahead:not([hidden]) { animation: cal-ahead-in .35s cubic-bezier(.2, .8, .3, 1.2) both; }
   .cal-ahead.is-going { animation: cal-ahead-out .4s ease-in both; }
-  /* 進出工坊：分兩段，兩個畫面不同時半透明疊在一起。進去時廣場先往取物口拉近、淡出，工坊輕輕浮上來（拿起的東西變成小紙卡飛到畫紙上）；
-     回來時工坊像紙板一樣往下收起，收完廣場才從取物口退回來。 */
+  /* 進出工坊（12/17 起經過紙幕，見下方 .shop-walk）：進去時廣場往取物口拉近、淡出，紙幕同時蓋上；在畫室裡廣場就停在淡出的樣子。 */
   .vending[data-mode="workshop"] .market { animation: market-lean .45s cubic-bezier(.4, 0, .6, 1) both; }
-  .vending.is-returning .market { animation: market-back .55s .42s cubic-bezier(.2, .8, .3, 1) both; }
-  .vending[data-mode="workshop"] .workshop:not(.is-leaving) { animation: shop-in .65s .32s cubic-bezier(.2, .8, .3, 1) both; }
-  .workshop.is-leaving { transform-origin: 50% 100%; animation: shop-out .45s cubic-bezier(.5, 0, .75, 0) both; }
   .shop-album:not([hidden]) { animation: card-up .45s cubic-bezier(.2, .8, .3, 1.1); }
   .shop-card:not([hidden]) { animation: card-up .5s cubic-bezier(.2, .8, .3, 1.1); }
 }
@@ -189,8 +185,6 @@ html:has(body.vending-page), body.vending-page { overscroll-behavior-y: none; }
 @keyframes cal-note-in { from { opacity: 0; transform: translateY(1rem) scale(.96); } }
 @keyframes market-lean { to { transform: scale(1.3); opacity: 0; } }
 @keyframes market-back { from { transform: scale(1.3); opacity: 0; } }
-@keyframes shop-in { from { opacity: 0; transform: translateY(18px); } }
-@keyframes shop-out { 85% { opacity: 1; } to { opacity: 0; transform: perspective(1200px) rotateX(-88deg); } }
 @keyframes sheet-drop { from { transform: translateY(-1.6rem) rotate(-3deg); } }
 @keyframes line-draw { from { stroke-dashoffset: 1; } }
 @keyframes crayon-up { from { opacity: 0; transform: translateY(2.4rem); } }
@@ -213,10 +207,9 @@ html:has(body.vending-page), body.vending-page { overscroll-behavior-y: none; }
   @media (orientation: portrait) { .vending { --street: max(500px, calc(100svh - var(--tabbar, 0px) - 90px)); } }
   /* (under the market's cream edge, the page is the same cream: whatever the header's height, nothing blue shows above the tab bar) */
   @media (orientation: portrait) { body.vending-page { background: #fff9eb; } }
-  .vending.is-returning { height: auto; min-height: 1240px; }
   /* 在畫室裡：畫室排進頁面裡，頁面高度跟著畫室走。 */
-  .vending[data-mode="workshop"]:not(.is-returning) { height: auto; min-height: 0; }
-  .vending[data-mode="workshop"]:not(.is-returning) .workshop { position: relative; inset: auto; overflow: visible; }
+  .vending[data-mode="workshop"] { height: auto; min-height: 0; }
+  .vending[data-mode="workshop"] .workshop { position: relative; inset: auto; overflow: visible; }
   .vending-page:has(.vending[data-mode="workshop"]) .page-foreground { display: none; }
   /* 手機：市集下方的結尾場景不放（市集已經填滿螢幕）。 */
   .vending-page .page-foreground { display: none; }
@@ -229,9 +222,51 @@ html:has(body.vending-page), body.vending-page { overscroll-behavior-y: none; }
   .shop-album-grid, .shop-album-empty { grid-row: auto; grid-column: 1; margin-top: 1.4rem; overflow: visible; }
 }
 
-/* 從舞台拿起的東西變成一張小紙卡，飛到工坊畫紙的位置、放大成畫紙的大小，再淡出交給畫紙（js/vending.js fly）。 */
-.shop-flight { position: fixed; z-index: 950; box-sizing: border-box; padding: 5.9% 5.9% 23.6%; border-radius: 3px; background: #fbf3e1; box-shadow: 0 10px 22px #3a261b40, 0 0 0 1px #e4d6bf; transform-origin: 0 0; pointer-events: none; }
-.shop-flight img { display: block; width: 100%; height: 100%; object-fit: contain; }
+/* 進出畫室的過場（12/17，js/components/vending-walk.js）：一張米色紙幕蓋住整頁，中間一個紙雕薑餅人在雪地上走（字和全站 loading 一樣用內文字體），
+   下面一行字。腳、身體、雪地都是整張圖片在移動或轉動，手機忙著準備畫室或街景時他也不會卡住；準備好紙幕才淡出。 */
+.shop-walk { position: absolute; inset: 0; z-index: 30; display: grid; place-content: center; justify-items: center; gap: 1.1rem; background: #f6ead3 radial-gradient(#e6d3b1 1px, transparent 1.4px) 0 0 / 14px 14px; opacity: 0; transition: opacity .3s ease; pointer-events: auto; }
+.shop-walk[hidden] { display: none; }
+.shop-walk.is-on { opacity: 1; }
+.shop-walk.is-lifting { opacity: 0; transition-duration: .38s; }
+.shop-walk-stage { position: relative; width: min(24rem, 72vw); height: clamp(9rem, 15vw, 13rem); clip-path: inset(-80% 0 0 0); }
+.shop-walk-ground { position: absolute; left: 0; bottom: 0; width: 200%; height: 26%; }
+.shop-walk-ground .art-layer { position: absolute; inset: 0; }
+.shop-walk-ground img, .shop-walk-man img { display: block; width: 100%; height: 100%; }
+.shop-walk-man { position: absolute; left: 50%; bottom: 14%; height: 84%; aspect-ratio: 80 / 100; translate: -50% 0; }
+.shop-walk[data-way="out"] .shop-walk-man { scale: -1 1; }
+.shop-walk-body { position: absolute; left: 0; top: 0; width: 100%; height: 80%; }
+.shop-walk-leg { position: absolute; top: 64%; width: 22.5%; height: 38%; transform-origin: 50% 14%; }
+.shop-walk-leg.is-back { left: 30%; } .shop-walk-leg.is-front { left: 47.5%; }
+.shop-walk-body .art-layer, .shop-walk-leg .art-layer { position: absolute; inset: 0; }
+/* 拿到雪人、聖誕樹、聖誕襪時換成它們自己在跳（整張圖一起跳）；地上一團影子，跳起來變小。 */
+.shop-walk-hopper { position: absolute; left: 50%; bottom: 13%; display: none; height: 86%; aspect-ratio: 88 / 108; translate: -50% 0; transform-origin: 50% 100%; }
+.shop-walk-hopper .art-layer { position: absolute; inset: 0; } .shop-walk-hopper img { display: block; width: 100%; height: 100%; }
+.shop-walk[data-figure="snowman"] .shop-walk-hopper[data-figure="snowman"], .shop-walk[data-figure="tree"] .shop-walk-hopper[data-figure="tree"], .shop-walk[data-figure="stocking"] .shop-walk-hopper[data-figure="stocking"] { display: block; }
+.shop-walk:not([data-figure="gingerbread"]) .shop-walk-man { display: none; }
+.shop-walk[data-way="out"] .shop-walk-hopper { scale: -1 1; }
+.shop-walk-shadow { position: absolute; left: 50%; bottom: 11%; width: 30%; height: 7%; translate: -50% 0; border-radius: 50%; background: #a8916f40; }
+.shop-walk-words { margin: 0; color: #54463c; font-family: var(--font-body); font-size: var(--fs-body); font-weight: 600; letter-spacing: .08em; }
+@media (prefers-reduced-motion: no-preference) {
+  .shop-walk.is-on .shop-walk-body { animation: walk-bob .3s ease-in-out infinite alternate; }
+  .shop-walk.is-on .shop-walk-leg { animation: walk-stride .6s ease-in-out infinite alternate; }
+  .shop-walk.is-on .shop-walk-leg.is-front { animation-delay: -.6s; }
+  .shop-walk.is-on .shop-walk-ground { animation: walk-ground 2.4s linear infinite; }
+  .shop-walk[data-way="out"].is-on .shop-walk-ground { animation-direction: reverse; }
+  .shop-walk.is-on .shop-walk-hopper[data-figure="snowman"] { animation: hop-snowman .62s cubic-bezier(.3, 0, .4, 1) infinite; }
+  .shop-walk.is-on .shop-walk-hopper[data-figure="tree"] { animation: hop-tree .7s cubic-bezier(.3, 0, .4, 1) infinite; }
+  .shop-walk.is-on .shop-walk-hopper[data-figure="stocking"] { animation: hop-stocking .56s cubic-bezier(.3, 0, .4, 1) infinite; }
+  .shop-walk.is-on:not([data-figure="gingerbread"]) .shop-walk-shadow { animation: hop-shadow .62s cubic-bezier(.3, 0, .4, 1) infinite; }
+  .shop-walk.is-on[data-figure="tree"] .shop-walk-shadow { animation-duration: .7s; } .shop-walk.is-on[data-figure="stocking"] .shop-walk-shadow { animation-duration: .56s; }
+  .vending.is-leaning .market { animation: market-lean .45s cubic-bezier(.4, 0, .6, 1) both; }
+  .vending.is-backing .market { animation: market-back .55s cubic-bezier(.2, .8, .3, 1) both; }
+}
+@keyframes walk-bob { from { translate: 0 0; rotate: -3deg; } to { translate: 0 -5%; rotate: 3deg; } }
+@keyframes walk-stride { from { rotate: -24deg; } to { rotate: 24deg; } }
+@keyframes walk-ground { to { translate: -50% 0; } }
+@keyframes hop-snowman { 0%, 100% { transform: scale(1.08, .9); } 18% { transform: scale(.96, 1.05); } 50% { transform: translateY(-24%) scale(1); } 82% { transform: scale(1); } }
+@keyframes hop-tree { 0%, 100% { transform: scale(1.06, .92) rotate(0deg); } 25% { transform: translateY(-14%) rotate(-7deg); } 50% { transform: translateY(-22%) rotate(0deg); } 75% { transform: translateY(-10%) rotate(7deg); } }
+@keyframes hop-stocking { 0%, 100% { transform: rotate(4deg) scale(1.04, .94); } 45% { transform: translateY(-26%) rotate(-12deg); } 80% { transform: rotate(2deg); } }
+@keyframes hop-shadow { 0%, 100% { transform: scale(1.1); opacity: 1; } 50% { transform: scale(.6); opacity: .5; } }
 /* Where a download cannot reach the photos (LINE's own browser, an iPhone that cannot share): the picture, large, to press and hold. */
 .shop-photo { position: fixed; inset: 0; z-index: 900; display: grid; place-items: center; padding: 1rem; background: #2b1d14a6; }
 .shop-photo[hidden] { display: none; }

@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>過場預覽</title>
+<link rel="stylesheet" href="/css/tokens.css"><link rel="stylesheet" href="/css/shared.css"><link rel="stylesheet" href="/css/vending.css">
+<style>body { margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); } .box { position: relative; height: 420px; overflow: hidden; }</style></head>
+<body><div class="box"></div><div class="box"></div><div class="box"></div><div class="box"></div>
+<script type="module">
+import { mountWalk } from '/js/components/vending-walk.js';
+const ids = ['gingerbread', 'snowman', 'tree', 'stocking'];
+document.querySelectorAll('.box').forEach((box, i) => { const w = mountWalk(box); w.show(new URLSearchParams(location.search).get('out') ? '回到市集……' : '帶你去畫室……', new URLSearchParams(location.search).get('out') ? 'out' : 'in', ids[i]); });
+</script></body></html>

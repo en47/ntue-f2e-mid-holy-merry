@@ -37,6 +37,8 @@ export const VENDING = {
   // The shelf on the wall (two works the elves made, the newest of one's own) and the album it opens.
   albumOpen: n => `打開作品集（${n} 件作品）`,
   album: 'My Gallery', albumClose: '關上作品集', albumNew: '畫一張新的', albumBlank: name => `畫一張新的${name}`,
+  walkIn: '帶你去畫室……', walkOut: '回到市集……',
+  setTitle: done => done >= 4 ? '四張都畫好了！' : `收集四張畫：${done} / 4`, setDone: name => `再畫一張${name}`,
   albumEmpty: '還沒有作品。從販賣機拿一樣，或在上面挑一張新的來畫吧。', albumDone: '完成', albumHalf: '畫到一半',
   albumGo: '繼續畫', albumHere: '正在畫', albumDrop: '刪除', albumSure: '確定刪除？',
   presets: '配色卡', cards: [['classic', '經典'], ['snowy', '雪夜'], ['candy', '糖果']], preset: name => `套用「${name}」配色`,

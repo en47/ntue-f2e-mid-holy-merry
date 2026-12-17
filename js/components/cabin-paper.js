@@ -82,7 +82,7 @@ const KINDS = [
   // The craft booth's workshop: its name on a board, the shelf of works, the crayon's name slip, the swatch cards, the
   // sticker tray, the pencilled note, the card once a work is done.
   ['.shop-title, .shop-shelf', 'wood'],
-  ['.color-name, .shop-note, .studio-sticker-name', 'slip'],
+  ['.color-name, .shop-note, .studio-sticker-name, .studio-set-title', 'slip'],
   ['.shop-card, .shop-photo-card, .machine-tag, .cal-ahead, .market-turn-name', 'letter'],
   ['.shop-preset', 'pale'],
   ['.cal-face[data-tone="gold"]', 'gold'],

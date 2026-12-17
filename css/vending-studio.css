@@ -7,7 +7,7 @@
 .studio { position: relative; isolation: isolate; height: 100%; min-height: 540px; overflow: hidden; display: grid; grid-template: "top" auto "paper" minmax(0, 1fr) "dock" auto / minmax(0, 1fr); color: #5b3d2e; font-family: var(--font-hand); }
 .studio .art-layer { position: absolute; inset: 0; pointer-events: none; }
 .studio .art-layer svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.vending[data-paper] .studio :is(.color-tool, .color-name, .shop-preset, .shop-note, .shop-title, .shop-card) { background: transparent no-repeat 0 0 / 100% 100%; }
+.vending[data-paper] .studio :is(.color-tool, .color-name, .shop-preset, .shop-note, .shop-title, .shop-card, .studio-set-title) { background: transparent no-repeat 0 0 / 100% 100%; }
 .studio button { font: inherit; color: inherit; border: 0; background-color: transparent; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .studio button:focus-visible, .studio-part:focus-visible { outline: 3px solid #f4c668; outline-offset: 3px; }
 .studio [hidden] { display: none !important; }
@@ -246,4 +246,23 @@
   .studio-tin { width: min(17rem, 100%); }
   .studio .shop-card { left: auto; right: 1rem; bottom: 1rem; translate: none; width: min(19rem, 46%); }
   .studio.is-card .studio-sheet { transform: none; }
+}
+/* 完成時左邊桌上的四張畫紙（12/17）：和右邊的完成卡左右對稱，兩張兩張排、微微歪著用紙膠帶貼在桌上，上面一張小紙條寫
+   收集了幾張；畫過的是最近一張完成的樣子，沒畫過的是線稿，點一張就開始畫。只在桌機（手機的完成卡在畫紙下方，旁邊沒有位置）。 */
+.studio-set { display: none !important; }
+@media (min-width: 900px) {
+  .studio.is-card .studio-set:not([hidden]) { display: grid !important; grid-area: crayons / crayons / presets / presets; justify-self: center; align-self: center; translate: 4.8vw 0; justify-items: center; gap: clamp(.8rem, 2svh, 1.3rem); width: min(17rem, 100%); }
+  .studio-set-title { margin: 0; padding: .3rem 1.1rem .45rem; font-size: var(--fs-body); color: #5b3d2e; rotate: -2deg; white-space: nowrap; }
+  .studio-set-sheets { --sheet: clamp(4.4rem, 11.5svh, 6.6rem); display: grid; grid-template-columns: repeat(2, var(--sheet)); gap: calc(var(--sheet) * .19) calc(var(--sheet) * .22); }
+  .studio-set-sheet { position: relative; width: var(--sheet); aspect-ratio: 100 / 124; rotate: var(--turn); filter: drop-shadow(0 4px 4px #3a261b40); transition: rotate .25s ease, translate .25s ease; }
+  .studio-set-sheet:nth-child(1) { --turn: -4deg; } .studio-set-sheet:nth-child(2) { --turn: 3deg; } .studio-set-sheet:nth-child(3) { --turn: 2deg; } .studio-set-sheet:nth-child(4) { --turn: -3deg; }
+  .studio-set-frame { position: absolute; inset: 0; }
+  .studio-set-mini { position: absolute; left: 15%; top: 12%; width: 70%; height: 76%; }
+  .studio-set-sheet:not(.is-drawn) .studio-set-mini { opacity: .75; }
+  .studio-set-tape { position: absolute; z-index: 1; left: 50%; top: -.5rem; width: 2.8rem; height: .85rem; translate: -50% 0; rotate: calc(var(--turn) * -1.5); }
+  @media (hover: hover) { .studio-set-sheet:hover { rotate: 0deg; translate: 0 -4px; } }
+}
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+  .studio.is-card .studio-set:not([hidden]) { animation: card-rise .55s .1s cubic-bezier(.2, .8, .3, 1) backwards; }
+  .studio.is-card .studio-set-sheet { animation: tag-in .45s calc(.35s + var(--i) * 90ms) cubic-bezier(.2, .8, .3, 1.2) backwards; }
 }

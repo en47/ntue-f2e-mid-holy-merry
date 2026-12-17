@@ -5,8 +5,8 @@
 // src/components/Studio, handed in by the page as `studio`)
 // where a thing from the machine is coloured in. Its title, in the coloured paper letters of the daytime pages, is on a
 // cream sign that hangs where the string of stars across the sky begins, on any screen. Taken off the machine's stage,
-// the street leans in toward it and fades as the workshop comes up out of that same spot; back to the market, it all runs
-// the other way. Touched, the machine or the Advent House is looked at closer: the view turns to it and draws in; there it
+// the street leans in toward it as a paper curtain comes over the page, the thing itself going along it (walking or
+// hopping), and lifts on the workshop; back to the market the same way, the other way round. Touched, the machine or the Advent House is looked at closer: the view turns to it and draws in; there it
 // is worked. Under reduced motion all of it simply comes and goes.
 import { mountTitleArt } from './components/title-art.js';
 import { paperLayer } from './components/paper-art.js';
@@ -17,7 +17,8 @@ import { mountScene } from './components/vending-scene.js';
 import { mountMachine, fetchModels } from './components/vending-machine.js';
 import { mountAdvent } from './components/vending-advent.js';
 import { mountSnowballs } from './components/vending-snowball.js';
-import { drawingSvg, prepareSheet } from './components/vending-coloring.js';
+import { prepareSheet } from './components/vending-coloring.js';
+import { mountWalk } from './components/vending-walk.js';
 import { backSign } from './components/vending-workshop-art.js';
 import { MACHINE } from './services/market-layout.js';
 import { ITEMS, VENDING } from './data/vending.js';
@@ -196,37 +197,39 @@ export function mount({ studio } = {}) {
     world.draggable = () => !atMachine && shop.hidden && page.dataset.view !== 'advent';
   }
 
-  // Into the workshop from a point on the page (the stage's tray): the street leans in toward it and fades, the
-  // workshop comes up out of it; once it covers the square the machine stops drawing (and puts itself back in order).
+  // Into the workshop and back (12/17): a paper curtain comes over the page with a little gingerbread man walking on it
+  // (components/vending-walk.js); behind it the street stops drawing and the workshop is put up (or the other way round),
+  // which is the heavy part on a phone; then the curtain lifts, and the sheet drops onto the table at its own size, the
+  // only sheet there is (no card flying over the square any more). Under reduced motion it simply changes.
+  const walk = mountWalk(page); teardowns.push(() => walk.destroy());
+  let trip = 0;
   function enterShop(id, at) {
-    clearTimeout(timer);
+    clearTimeout(timer); const mine = ++trip;
     const box = page.getBoundingClientRect();
     page.style.setProperty('--zoom-x', `${at.x - box.left}px`); page.style.setProperty('--zoom-y', `${at.y - box.top}px`);
-    workshop.open(id); shop.hidden = false; shop.classList.remove('is-leaving'); page.classList.remove('is-returning'); page.dataset.mode = 'workshop'; sound?.play('whoosh');
-    if (page.getBoundingClientRect().top < 0) page.scrollIntoView({ block: 'start', behavior: motion.matches ? 'auto' : 'smooth' });
-    requestAnimationFrame(() => fly(id, at));
-    timer = setTimeout(() => { market.inert = true; machine?.hold(true); world?.hold(true); workshop.focus(); }, motion.matches ? 0 : 760);
-  }
-  // The thing taken off the stage flies up as a little paper card from where it was to where the sheet lies on the
-  // workshop's table, growing to the sheet's size as the workshop comes up behind it; there it gives way to the sheet.
-  function fly(id, from) {
-    const sheet = shop.querySelector('.studio-sheet'); if (motion.matches || !sheet) return;
-    const box = sheet.getBoundingClientRect(), rising = new DOMMatrixReadOnly(getComputedStyle(shop).transform).m42 || 0;
-    const to = { left: box.left, top: box.top - rising, width: box.width, height: box.height }, k = Math.min(1, 70 / to.width);
-    const card = document.createElement('div'), picture = new Image();
-    card.className = 'shop-flight'; card.setAttribute('aria-hidden', 'true'); picture.alt = ''; picture.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(drawingSvg(id))}`;
-    card.append(picture); Object.assign(card.style, { left: `${to.left}px`, top: `${to.top}px`, width: `${to.width}px`, height: `${to.height}px` }); document.body.append(card);
-    const start = `translate(${from.x - to.left - to.width * k / 2}px, ${from.y - to.top - to.height * k / 2}px) rotate(-8deg) scale(${k})`;
-    const flight = card.animate([{ transform: start, opacity: 0 }, { opacity: 1, offset: .12 }, { transform: 'none', opacity: 1 }], { duration: 760, easing: 'cubic-bezier(.3, .1, .2, 1)' });
-    flight.finished.then(() => card.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-out' }).finished).catch(() => {}).finally(() => card.remove());
-    teardowns.push(() => card.remove());
+    const putUp = arrive => {
+      machine?.hold(true); world?.hold(true); market.inert = true;
+      workshop.open(id, { arrive }); shop.hidden = false; page.classList.remove('is-leaning', 'is-backing'); page.dataset.mode = 'workshop';
+      if (page.getBoundingClientRect().top < 0) page.scrollIntoView({ block: 'start', behavior: 'auto' });
+    };
+    if (motion.matches) { putUp(true); workshop.focus(); return; }
+    sound?.play('whoosh'); page.classList.add('is-leaning');
+    walk.show(VENDING.walkIn, 'in', id)
+      .then(() => { if (mine !== trip) return; putUp(false); return walk.lift({ onLift: () => workshop.arrive() }); })
+      .then(() => { if (mine === trip) workshop.focus(); });
   }
   function leaveShop() {
-    clearTimeout(timer); market.inert = false; world?.hold(false); machine?.hold(false); workshop.close(); sound?.play('whoosh'); page.dataset.mode = 'market';
-    const done = () => { shop.hidden = true; shop.classList.remove('is-leaving'); page.classList.remove('is-returning'); settle(stage.querySelector('.machine-button:not(:disabled)') ?? stage.querySelector('.machine-hit')); };
-    if (motion.matches) { done(); return; }
-    // (the workshop folds down first, then the square comes back: both together are just under a second)
-    shop.classList.add('is-leaving'); page.classList.add('is-returning'); timer = setTimeout(done, 1000);
+    clearTimeout(timer); const mine = ++trip;
+    const putBack = () => {
+      workshop.close(); shop.hidden = true; page.classList.remove('is-leaning'); page.dataset.mode = 'market';
+      market.inert = false; world?.hold(false); machine?.hold(false);
+    };
+    const done = () => settle(stage.querySelector('.machine-button:not(:disabled)') ?? stage.querySelector('.machine-hit'));
+    if (motion.matches) { putBack(); done(); return; }
+    sound?.play('whoosh');
+    walk.show(VENDING.walkOut, 'out', workshop.item)
+      .then(() => { if (mine !== trip) return; putBack(); return walk.lift({ onLift: () => page.classList.add('is-backing') }); })
+      .then(() => { if (mine !== trip) return; done(); timer = setTimeout(() => page.classList.remove('is-backing'), 700); });
   }
   const centreOf = node => { const box = node.getBoundingClientRect(); return { x: box.left + box.width / 2, y: box.top + box.height * .55 }; };
   // Taken off the stage: it pops up a little, then off to the workshop with it.
@@ -241,7 +244,7 @@ export function mount({ studio } = {}) {
   // is built again.
   function stop() {
     run++; clearTimeout(timer); offs.forEach(off => off()); offs = []; machine?.destroy(); advent?.destroy(); snow?.destroy(); workshop?.destroy(); sound?.destroy(); world?.destroy();
-    machine = advent = snow = workshop = sound = world = null; signAt = ''; atMachine = leaving = false; lift.hidden = false; shut.hidden = true; stage.inert = false;
+    machine = advent = snow = workshop = sound = world = null; trip++; walk.reset(); page.classList.remove('is-leaning', 'is-backing'); signAt = ''; atMachine = leaving = false; lift.hidden = false; shut.hidden = true; stage.inert = false;
     shop.hidden = true; market.inert = false; page.dataset.mode = 'market'; delete page.dataset.view;
   }
   teardowns.push(stop);

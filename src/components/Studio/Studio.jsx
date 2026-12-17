@@ -310,19 +310,22 @@ export default function Studio({ ref, sound = null, onBack = () => {}, photoHost
 
   // Opens a sheet: a new one of `next` (as everything from the machine is), or the work called `key` as it was left. The
   // way in from the market plays the table's little show (`quick` skips it, as from the album).
-  function open(next = null, { quick = false, key = null } = {}) {
+  function open(next = null, { quick = false, key = null, arrive = !quick } = {}) {
     if (!quick) syncAccount();
     const work = key ? works.find(each => each.key === key) : null;
     const thing = ITEMS.find(each => each.id === (work?.item ?? next)) ?? ITEMS[0];
     setItem(thing.id); setCurrent(work ? { ...work } : { key: null }); setSheet(work ? copy(work) : blankOf(thing.id)); setFinished(work?.finished ?? false);
     setSteps({ done: [], undone: [] }); setPicked(null); setHolding(null); setPhase(''); setAlbum(false); setPhoto(null); made.current = null;
     setNote(VENDING.howTo); if (!wide()) setDock('crayons');
-    if (!quick) { setArriving(true); later(1700, () => setArriving(false)); }
+    if (arrive) arriveNow();
     return thing.id;
   }
+  // The table's little show (the sheet dropping on, the crayons and the rest coming up): from the market it waits for
+  // the curtain to lift (js/vending.js).
+  function arriveNow() { setArriving(false); requestAnimationFrame(() => { setArriving(true); later(1700, () => setArriving(false)); }); }
   // The market's handle on it (vending.js, through mountStudio.jsx).
   useImperativeHandle(ref, () => ({
-    open, get item() { return item; },
+    open, arrive: arriveNow, get item() { return item; },
     // Closed: left as it is while the studio folds away, and put back to rights once it is out of sight.
     close() { setHolding(null); setAlbum(false); later(700, () => { setPhase(''); setPhoto(null); setArriving(false); }); },
     focus: () => quiet(partNodes.current[0]),
@@ -342,6 +345,8 @@ export default function Studio({ ref, sound = null, onBack = () => {}, photoHost
   const newest = works.find(work => work.finished) ?? works[0] ?? null;
   // The latest three finished works, hung on the twine across the wall (a wide screen only; a tap opens the album).
   const hung = works.filter(work => work.finished).slice(0, 3);
+  // How many of the four have been finished at least once (the set on the table when one is done).
+  const collected = ITEMS.filter(({ id: each }) => works.some(one => one.item === each && one.finished)).length;
   const classes = ['studio', phase && 'is-done', phase === 'card' && 'is-card', arriving && 'is-arriving', album && 'is-browsing', holding && 'is-placing'].filter(Boolean).join(' ');
   return (
     <div className={classes} data-dock={dock} ref={root} onClick={tapRoom} onKeyDown={keys}>
@@ -475,6 +480,23 @@ export default function Studio({ ref, sound = null, onBack = () => {}, photoHost
               </button>
             ))}
           </div>
+        </div>
+      </div>
+
+      {/* 完成時左邊桌上：四張畫紙（畫過的是最近一張完成的樣子，沒畫過的是線稿），點一張就直接開始畫那一張（12/17） */}
+      <div className="studio-set" role="group" aria-label={VENDING.setTitle(collected)} hidden={phase !== 'card'}>
+        <p className="studio-set-title" aria-hidden="true">{VENDING.setTitle(collected)}</p>
+        <div className="studio-set-sheets">
+          {ITEMS.map(({ id: each, name: itemName }, i) => {
+            const work = works.find(one => one.item === each && one.finished) ?? null;
+            return (
+              <button key={each} className={`studio-set-sheet${work ? ' is-drawn' : ''}`} type="button" style={{ '--i': i }} aria-label={work ? VENDING.setDone(itemName) : VENDING.albumBlank(itemName)} onClick={() => open(each, { quick: true })}>
+                <PaperArt className="studio-set-frame" box="0 0 100 124" draw={frame} paper={SMALL} />
+                <Mini className="studio-set-mini" item={each} work={work} />
+                <PaperArt className="studio-set-tape" box="0 0 60 18" draw={WASHI[TAPES[i]]} paper={SMALL} />
+              </button>
+            );
+          })}
         </div>
       </div>
 
