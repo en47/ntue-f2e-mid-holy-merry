@@ -144,6 +144,9 @@ dialog::backdrop { background: #263d4870; backdrop-filter: blur(3px); }
 .art-layer img { display: block; width: 100%; height: 100%; }
 .is-paused, .is-paused * { animation-play-state: paused !important; }
 /* The closing scene sits in normal flow directly above the footer on all four pages. */
+/* iPhone、iPad：按住或拖曳的東西不選取文字、不跳長按選單（長按會選到附近的字，留下一條粉紅色的選取游標）。
+   :where 讓這條規則沒有權重：要長按的地方（畫室存成圖片的照片）自己的設定照樣算數；看信、輸入框不受影響。 */
+:where(button, [role="button"], canvas, svg, img, .art-layer, .toy-button) { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .page-foreground { position: relative; height: clamp(170px, 19vw, 280px); margin-top: clamp(2rem, 4vw, 3.5rem); overflow: hidden; overflow: clip; pointer-events: none; }
 /* 手機（直拿、橫拿）：跟頁尾一起拿掉每頁最下面的結尾場景（雪人、雪橇⋯），頁面到內容就結束，接著是底部分頁列。 */
 @media (max-width: 700px), (max-height: 500px) and (orientation: landscape) { .page-foreground { display: none !important; } }

@@ -1,6 +1,8 @@
 /* Layout fixes for the existing original five-level matching game only. */
 html, body { margin: 0; padding: 0; min-height: 0; background: #f7f6f2; }
 .hm-matching { border-radius: 0; }
+/* Tapping cards fast on a phone or tablet: no text selection, no long-press menu (it left a selection caret behind). */
+.hm-matching, .hm-matching * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .hm-matching .game-wrapper { padding: 16px; }
 .hm-matching .game-header { margin-bottom: 12px; }
 .hm-matching .card-area { min-height: 280px; margin-bottom: 12px; }

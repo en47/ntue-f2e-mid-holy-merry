@@ -141,6 +141,9 @@
 .wish-mesh-controls .tree-envelope-hit { pointer-events: none; }
 /* Temporary lock only after a confirmed model drag. No editable exception during that gesture. */
 html.wish-drag-active, html.wish-drag-active body * { -webkit-user-select: none !important; user-select: none !important; }
+/* 院子裡按住拖曳樹、在雪地上畫畫：一開始按住就不選取文字、不跳長按選單（不只拖曳中）；寫信的欄位照樣能打字、選字。 */
+.wish-room, .wish-room * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.wish-room :is(input, textarea) { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
 .scene-loading { position: absolute; top: 40%; left: 46%; right: 15%; text-align: center; font-size: var(--fs-small); color: #fbecc4; z-index: 4; pointer-events: none; }
 .scene-loading button { display: block; margin: .8rem auto; pointer-events: auto; border: 1px solid #a77e65; padding: .4rem .9rem; background: var(--cream); }
 .envelope { border: 0; width: 100%; padding: 0; background: none; }

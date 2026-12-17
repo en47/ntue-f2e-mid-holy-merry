@@ -4,6 +4,9 @@
    會動的只有 transform 和 opacity，而且只在沒有減少動態時。 */
 .vending-page main { padding: 0; }
 .vending-page .page-foreground { height: clamp(170px, 17vw, 250px); margin-top: 0; background: #fff9eb; }
+/* 市集整頁都是按住、拖曳的玩法（轉市集、拉桿、塗色、貼紙）：不選取文字、不跳長按選單；畫室存成圖片的照片仍可長按儲存（後面 .shop-photo-picture 的設定照樣算數）。 */
+.vending, .vending * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.vending :is(input, textarea) { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
 .vending { position: relative; isolation: isolate; overflow: hidden; overflow: clip; height: clamp(600px, calc(100svh - var(--tabbar, 0px) - 96px), max(940px, 52vw)); background: #9aa3c0; }
 .vending-edge { position: absolute; z-index: 12; left: 0; bottom: -1px; width: 100%; height: clamp(18px, 2.6vw, 34px); fill: #fff9eb; pointer-events: none; }
 /* 標題掛在米白木框招牌上（vending.js 每一幀把它放到星星燈串起點的位置，任何螢幕比例都連在一起）；招牌紙板比框大一點，容得下積雪和冬青。 */

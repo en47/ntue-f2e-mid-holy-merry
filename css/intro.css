@@ -154,6 +154,8 @@ html.intro-document { scrollbar-gutter:stable; }
 .intro-scroll-stage[data-state='open'] .intro-letter { opacity:0;transform:scale(.96);pointer-events:none; }
 .intro-map-actions { position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:.2rem;margin-top:.8rem; }
 .intro-body .page-foreground { margin-top:0; }
+/* 故事書要用手指滑動翻頁：整本不選取文字、不跳長按選單（iPhone、iPad 上會留下粉紅色的選取游標）。 */
+.intro-book-shell, .intro-book-shell * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .intro-map-actions [hidden] { display:none; }
 /* 定位點是一顆掛在地圖上的聖誕球，名字用小紙牌標在旁邊。 */
 .intro-map-pin { position:absolute;transform:translate(-50%,-50%);width:44px;height:44px;background:transparent;border:0;padding:0;z-index:2; }
