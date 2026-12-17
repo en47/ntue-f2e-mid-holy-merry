@@ -60,6 +60,18 @@ service cloud.firestore {
       allow list: if owner(uid) && visitorProvider() && bounded(24);
       allow create, update: if owner(uid) && visitorProvider() && key.matches('[a-z0-9-]{1,40}') && validWork(request.resource.data);
     }
+    // Santa's village story, kept with a signed-in visitor's account so it goes on on every device
+    // (js/services/cabin-cloud-core.js): one document, the visitor's own only; the record and corners as the page keeps them
+    // (JSON text), how far it has got and when it was sent.
+    function validCabin(d) {
+      return d.keys().hasAll(['record', 'found', 'score', 'at']) && d.keys().hasOnly(['record', 'found', 'score', 'at'])
+        && d.record is string && d.record.size() >= 2 && d.record.size() <= 30000
+        && d.found is string && d.found.size() <= 400 && d.score is number && d.at is number;
+    }
+    match /users/{uid}/cabin/{doc} {
+      allow get, delete: if owner(uid) && visitorProvider() && doc == 'progress';
+      allow create, update: if owner(uid) && visitorProvider() && doc == 'progress' && validCabin(request.resource.data);
+    }
     match /users/{uid}/wishes/{id} {
       allow get: if owner(uid) || admin();
       allow list: if (owner(uid) && bounded(60)) || (admin() && bounded(50));

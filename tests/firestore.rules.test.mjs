@@ -169,3 +169,22 @@ test('a work must be in the shape the page saves',async()=>{
   await assertFails(setDoc(at('NOT_A_KEY!'),work()));
   await assertSucceeds(setDoc(at('w1'),work()));
 });
+
+// Santa's village story kept with the account (js/services/cabin-cloud-core.js, 12/17).
+const story=(extra={})=>({record:'{"story":{"opened":true}}',found:'["mailbox"]',score:1040,at:1765900000000,...extra});
+test('a visitor keeps, reads and lets go of their own village story, in one document',async()=>{
+  const db=google('alice'),it=doc(db,'users','alice','cabin','progress');
+  await assertSucceeds(setDoc(it,story()));await assertSucceeds(getDoc(it));await assertSucceeds(setDoc(it,story({score:2080,at:1765900001000})));
+  await assertFails(setDoc(doc(db,'users','alice','cabin','another'),story()));
+  await assertSucceeds(deleteDoc(it));
+});
+test('nobody else reads or writes a visitor\'s village story, nor an admin session as a visitor; it keeps its shape',async()=>{
+  await setDoc(doc(google('alice'),'users','alice','cabin','progress'),story());
+  for(const db of [google('bob'),env.unauthenticatedContext().firestore()]){
+    await assertFails(getDoc(doc(db,'users','alice','cabin','progress')));await assertFails(setDoc(doc(db,'users','alice','cabin','progress'),story()));await assertFails(deleteDoc(doc(db,'users','alice','cabin','progress')));
+  }
+  await assertFails(setDoc(doc(moderator(),'users','moderator','cabin','progress'),story()));
+  const it=doc(google('alice'),'users','alice','cabin','progress');
+  for(const bad of [{record:''},{record:'x'.repeat(30001)},{found:'x'.repeat(401)},{score:'far'},{at:'now'},{email:'a@b.c'}])await assertFails(setDoc(it,story(bad)));
+});
+

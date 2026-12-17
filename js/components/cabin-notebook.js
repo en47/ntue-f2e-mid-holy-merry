@@ -106,7 +106,7 @@ export function share(ends, room, joins = []) {
 }
 
 // `watch(kind)`: an ending pressed in the book's row of stamps (on "now", once one has been reached), the book shut first.
-export function mountNotebook(stage, { progress, save, sound, watch = () => {}, go = () => {}, canGo = () => false }) {
+export function mountNotebook(stage, { progress, save, sound, watch = () => {}, go = () => {}, canGo = () => false, forget = async () => {} }) {
   const button = element('button', 'notebook-button', stage); button.type = 'button'; button.setAttribute('aria-label', '線索本');
   paperLayer(button, '0 0 48 56', 'notebook-icon', cover, PAPER);
   const dot = element('span', 'notebook-new', button); dot.hidden = true;
@@ -477,7 +477,9 @@ export function mountNotebook(stage, { progress, save, sound, watch = () => {}, 
       const sure = element('p', 'notebook-hint-line notebook-sure', null, RESTART.sure), row = element('div', 'signpost-actions notebook-sure-row');
       const yes = element('button', 'register-sign', row, RESTART.yes), no = element('button', 'register-sign is-quiet', row, RESTART.no);
       yes.type = no.type = 'button'; again.after(sure, row);
-      yes.addEventListener('click', () => { resetProgress(); location.reload(); });
+      // (and the account's copy, if signed in: waited for a moment at most; if it cannot go, the time this browser started
+      // over keeps the older copy from coming back, cabin-progress.js `pickRecord`)
+      yes.addEventListener('click', () => { yes.disabled = true; resetProgress(); Promise.race([forget(), new Promise(done => setTimeout(done, 2500))]).catch(() => {}).finally(() => location.reload()); });
       no.addEventListener('click', () => { sure.remove(); row.remove(); again.hidden = false; sound.play('remove'); again.focus({ preventScroll: true }); });
       no.focus({ preventScroll: true });
     });

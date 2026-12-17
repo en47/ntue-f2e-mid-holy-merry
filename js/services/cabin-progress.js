@@ -1,12 +1,15 @@
-// What a visitor has done in Santa's yard, kept in this browser only and never sent anywhere. One versioned record, so a
+// What a visitor has done in Santa's yard, kept in this browser (and, signed in with Google, a copy with the account, so it
+// is there on every device: cabin-cloud-core.js, 12/17). One versioned record, so a
 // Christmas passport or the cabin's story can later read the same place. Every function takes the storage, so tests pass a stand-in.
-import { CHAPTERS, CLUES, ENDING_KINDS, GIFTS, LOG_ANSWER, SLIP, SUBSTITUTES, TASKS, canSign, homeShelf, knowsSantas, readLog, readShelf } from './cabin-story.js';
+import { CHAPTERS, CLUES, ENDING_KINDS, GIFTS, LOG_ANSWER, SLIP, SUBSTITUTES, TASKS, canSign, chaptersDone, homeShelf, knowsSantas, points, readLog, readShelf } from './cabin-story.js';
 import { emptyBag, ever, readBag } from './cabin-bag.js';
 import { readOpened } from './cabin-advent.js';
 import { WISHES } from '../data/cabin-finale.js';
 import { GOALS, NOTEBOOK, SIDE } from '../data/cabin-clues.js';
 
-const KEY = 'holy-merry:cabin:v1';
+export const KEY = 'holy-merry:cabin:v1';
+// When this browser last started over (the notebook's 從頭開始): an account copy older than that is not brought back.
+export const RESET_AT = 'holy-merry:cabin:reset-at';
 // The yard's corners already found (the stars on the name sign, santa.js): the other thing this browser keeps of the village.
 export const FOUND = 'holy-merry:cabin:found';
 // The first visit's welcome (santa.js) shows once a tab; starting over clears this, so it is shown again.
@@ -101,8 +104,28 @@ export function readProgress(storage = globalThis.localStorage, known = () => tr
 }
 // Returns false when the browser will not keep it (private mode, full storage); the yard still plays for this visit.
 // Starting over: the village's record and its found corners are forgotten (nothing else this browser keeps is touched).
-export function resetProgress(storage = globalThis.localStorage, session = globalThis.sessionStorage) {
-  try { for (const key of [KEY, FOUND]) storage?.removeItem(key); session?.removeItem(TIP); return true; } catch { return false; }
+export function resetProgress(storage = globalThis.localStorage, session = globalThis.sessionStorage, now = Date.now()) {
+  try { for (const key of [KEY, FOUND]) storage?.removeItem(key); session?.removeItem(TIP); storage?.setItem(RESET_AT, String(now)); return true; } catch { return false; }
+}
+// How far a saved record has got (`record` and `found` as this browser keeps them, JSON text), to keep the further one
+// when this browser's and the account's differ: chapters first, then endings, jobs, gifts, what the yard gave up, the
+// clues and pages seen, the corners found.
+export function progressScore(record, found = null) {
+  if (!record) return 0;
+  const progress = readProgress({ getItem: key => (key === KEY ? record : null) });
+  let corners = 0; try { const list = JSON.parse(found); corners = Array.isArray(list) ? list.length : 0; } catch { /* none */ }
+  return chaptersDone(progress).length * 1000 + progress.finale.endings.length * 200 + points(progress.volunteer) * 60 + progress.ornaments.length * 40
+    + (progress.bag.held.length + progress.bag.used.length) * 8 + progress.clues.length * 5 + progress.story.seen.length * 4 + corners * 3;
+}
+// This browser's record or the account's (`cloud`: { record, found, at }, or null): 'cloud' to bring the account's in,
+// 'local' to send this browser's up, 'clear' to empty the account's (started over here, nothing done since), or null when
+// they are as far as each other. An account copy from before this browser started over (`resetAt`) is not brought back.
+export function pickRecord(local, cloud, resetAt = 0) {
+  const here = progressScore(local.record, local.found);
+  if (!cloud) return here ? 'local' : null;
+  if (!(cloud.at > resetAt)) return here ? 'local' : 'clear';
+  const there = progressScore(cloud.record, cloud.found);
+  return there > here ? 'cloud' : here > there ? 'local' : null;
 }
 export function writeProgress(progress, storage = globalThis.localStorage) {
   try { storage?.setItem(KEY, JSON.stringify(progress)); return true; } catch { return false; }

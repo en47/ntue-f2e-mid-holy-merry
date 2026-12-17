@@ -96,3 +96,29 @@ test('works kept with a Google account show on another device signed in to it; a
     assert.deepEqual((await ipadCloud.pull(pages)).map(w=>w.key),['mj3k3-snow']);
   }finally{await env.cleanup();}
 });
+
+// Santa's village story follows a Google account to another device; a guest's stays in the browser (12/17).
+test('the village story kept with a Google account comes to another device signed in to it; starting over there clears it',async()=>{
+  const { createCabinCloud } = await import('../js/services/cabin-cloud-core.js');
+  const { pickRecord } = await import('../js/services/cabin-progress.js');
+  const env=await initializeTestEnvironment({projectId,firestore:{rules:await readFile(new URL('../firestore.rules',import.meta.url),'utf8')}});
+  await env.clearFirestore();dbSdk.setLogLevel('silent');
+  try{
+    const record=JSON.stringify({story:{left:true,opened:true,seen:['tags','log'],told:true},volunteer:{mark:'J',tasks:['lichen']},clues:['care-note']}),found='["mailbox","reindeer"]';
+    const guest=newDevice(),guestCloud=createCabinCloud(sdk,guest.getVisitor);
+    assert.equal(await guestCloud.push({record,found}),false);assert.equal(await guestCloud.pull(),null);
+    const ipad=newDevice(),ipadCloud=createCabinCloud(sdk,ipad.getVisitor,()=>2000);
+    await createAccount(sdk,ipad.getVisitor,{agent:'node'}).signIn({credential:googleCredential('player-1')});
+    assert.equal(await ipadCloud.push({record,found}),true);
+    const phone=newDevice(),phoneAccount=createAccount(sdk,phone.getVisitor,{agent:'node'});
+    const tried=await phoneAccount.signIn({credential:googleCredential('player-1')});
+    if(tried.conflict)await phoneAccount.switchTo(tried.credential);
+    const phoneCloud=createCabinCloud(sdk,phone.getVisitor),there=await phoneCloud.pull();
+    assert.deepEqual(there,{record,found,at:2000});
+    // the phone has only just begun: the account's further story is brought in
+    assert.equal(pickRecord({record:JSON.stringify({bag:{held:['lichen'],used:[]}}),found:'[]'},there),'cloud');
+    // started over on the phone: the account's copy goes too
+    assert.equal(await phoneCloud.remove(),true);assert.equal(await ipadCloud.pull(),null);
+  }finally{await env.cleanup();}
+});
+

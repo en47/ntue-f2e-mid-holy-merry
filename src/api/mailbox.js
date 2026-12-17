@@ -58,9 +58,11 @@ export const NOTICES = {
   popupBlocked: '登入視窗被瀏覽器擋住了，請再按一次「用 Google 登入」。',
 };
 export function useSignIn() {
+  // (signed in, the legacy pages are told too: Santa's page brings in the story kept with the account, js/santa.js)
   const queries = useQueryClient(), [notice, setNotice] = useState(null), refresh = () => queries.invalidateQueries();
-  const signIn = useMutation({ mutationFn: async () => (await accountApi()).signIn(), onSuccess: result => { if (result.ok) refresh(); } });
-  const switchTo = useMutation({ mutationFn: async credential => (await accountApi()).switchTo(credential), onSuccess: refresh });
+  const told = () => { refresh(); globalThis.dispatchEvent?.(new Event('holy-merry:signed-in')); };
+  const signIn = useMutation({ mutationFn: async () => (await accountApi()).signIn(), onSuccess: result => { if (result.ok) told(); } });
+  const switchTo = useMutation({ mutationFn: async credential => (await accountApi()).switchTo(credential), onSuccess: told });
   const signOut = useMutation({ mutationFn: async () => (await accountApi()).signOut(), onSuccess: refresh });
   return {
     notice, busy: signIn.isPending || switchTo.isPending || signOut.isPending, dismiss: () => setNotice(null),

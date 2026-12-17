@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { DEFAULT_OUTFIT, FOUND, MEALS, TIP, dayOf, dressed, eat, full, mealsToday, readProgress, resetProgress, writeProgress } from '../js/services/cabin-progress.js';
+import { DEFAULT_OUTFIT, FOUND, MEALS, RESET_AT, TIP, dayOf, dressed, eat, full, mealsToday, pickRecord, progressScore, readProgress, resetProgress, writeProgress } from '../js/services/cabin-progress.js';
 import { GOALS } from '../js/data/cabin-clues.js';
 
 const memory = (initial = {}) => { const data = { ...initial }; return { getItem: key => data[key] ?? null, setItem: (key, value) => { data[key] = String(value); }, removeItem: key => { delete data[key]; }, data }; };
-test('starting over forgets the village and its found corners, and nothing else this browser keeps', () => {
+test('starting over forgets the village and its found corners (noting when), and nothing else this browser keeps', () => {
   const store = memory({ 'holy-merry:cabin:v1': '{"story":{}}', [FOUND]: '["mailbox"]', 'holy-merry:wishes:v1': '[1]', 'holy-merry:music': 'on' });
-  assert.equal(resetProgress(store), true); assert.deepEqual(Object.keys(store.data).sort(), ['holy-merry:music', 'holy-merry:wishes:v1']);
+  assert.equal(resetProgress(store, undefined, 1765900000000), true); assert.deepEqual(Object.keys(store.data).sort(), [RESET_AT, 'holy-merry:music', 'holy-merry:wishes:v1']);
+  assert.equal(store.data[RESET_AT], '1765900000000');
   assert.equal(FOUND, 'holy-merry:cabin:found');
 });
 test('starting over shows the first visit\'s welcome again: the tab forgets it was shown, and nothing else', () => {
@@ -158,3 +159,22 @@ test('the advent house: the windows opened, as days of December', () => {
   const advent = saved => readProgress(memory({ 'holy-merry:cabin:v1': JSON.stringify(saved) })).advent;
   assert.deepEqual(advent({ advent: [3, 1, 3, 30] }), [1, 3]); assert.deepEqual(advent({}), []);
 });
+
+// The story with the account (js/services/cabin-cloud-core.js, 12/17): the further record is kept, either way.
+const yard = JSON.stringify({ bag: { held: ['lichen'], used: [] } });
+const joined = JSON.stringify({ bag: { held: ['magnifier', 'pin'], used: ['lichen', 'handle', 'matches', 'key'] }, story: { left: true, opened: true, shut: true, seen: ['tags', 'log', 'rules'], told: true }, volunteer: { mark: 'J', tasks: ['lichen', 'hay'] }, finale: { invited: true }, clues: ['care-note', 'route'], ornaments: ['K'] });
+test('how far a record has got: nothing, a first find in the yard, the jobs half done', () => {
+  assert.equal(progressScore(null), 0); assert.equal(progressScore('{}'), 0);
+  assert.ok(progressScore(yard) > 0 && progressScore(joined) > progressScore(yard) * 10);
+  assert.ok(progressScore(yard, '["mailbox","snowman"]') > progressScore(yard, '[]'));
+});
+test('the further of this browser\'s and the account\'s is kept; an account copy from before starting over is not brought back', () => {
+  const here = (record, found = '[]') => ({ record, found }), there = (record, at = 2000) => ({ record, found: '[]', at });
+  assert.equal(pickRecord(here(null), null), null); assert.equal(pickRecord(here(yard), null), 'local');
+  assert.equal(pickRecord(here(yard), there(joined)), 'cloud'); assert.equal(pickRecord(here(null), there(joined)), 'cloud');
+  assert.equal(pickRecord(here(joined), there(yard)), 'local'); assert.equal(pickRecord(here(joined), there(joined)), null);
+  // started over here after the account's copy was sent: it is not brought back (sent over, or cleared if nothing is done yet)
+  assert.equal(pickRecord(here(null), there(joined, 1000), 1500), 'clear'); assert.equal(pickRecord(here(yard), there(joined, 1000), 1500), 'local');
+  assert.equal(pickRecord(here(yard), there(joined, 2000), 1500), 'cloud');
+});
+

@@ -78,7 +78,7 @@ function postmark(ink) {
   for (const y of [28, 40, 52]) shape('path', { d: `M2 ${y}q6 -5 12 0t12 0t12 0t10 0`, fill: 'none', stroke: '#b5443c', 'stroke-width': 2.2, 'stroke-linecap': 'round' }, ink);
 }
 
-export function mountPlay(stage, cabin, { onFound = () => {}, announce = () => {}, onSanta = () => {}, talk } = {}) {
+export function mountPlay(stage, cabin, { onFound = () => {}, announce = () => {}, onSanta = () => {}, talk, onSave = () => {}, forget } = {}) {
   // The caption sits on the stage itself, above every card (a card never hides it; `place` moves it clear of one).
   const layer = element('div', 'cabin-play', stage), caption = element('p', 'cabin-caption', stage);
   caption.setAttribute('aria-hidden', 'true'); caption.hidden = true;
@@ -90,13 +90,13 @@ export function mountPlay(stage, cabin, { onFound = () => {}, announce = () => {
   // comes next (`owed`, below).
   let notebook = null, quiet = Date.now(), reached = '', owed = false, owedAt = 0;
   const progress = readProgress(storage, known), save = () => {
-    quiet = Date.now(); writeProgress(progress, storage); notebook?.check();
+    quiet = Date.now(); writeProgress(progress, storage); notebook?.check(); onSave();
     const now = milestone(progress); if (now !== reached) { reached = now; owed = true; owedAt = Date.now(); }
   }, sound = createSound();
   reached = milestone(progress);
   let cleanup = () => {};
   // The clue book in the corner: games write what they show into it (`clue`).
-  notebook = mountNotebook(stage, { progress, save, sound, watch: kind => replay(kind), go: id => go(id), canGo: id => Boolean(route(id)) }); const clue = id => notebook.add(id);
+  notebook = mountNotebook(stage, { progress, save, sound, watch: kind => replay(kind), go: id => go(id), canGo: id => Boolean(route(id)), forget }); const clue = id => notebook.add(id);
   // The pocket in the other corner: what has been picked up, to be used where it fits (cabin-bag.js).
   const bag = mountBag(stage, { progress, save, sound, say: text => say(text) });
   // A substitute's welcome ornament, found: kept and written down (false if it was found before).

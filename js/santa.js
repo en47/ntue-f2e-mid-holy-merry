@@ -5,6 +5,7 @@ import { paperLayer, shape } from './components/paper-art.js';
 import { lookArrows, star } from './components/paper-props.js';
 import { headingGlyphs } from './data/heading-glyphs.js';
 import { mountGuides } from './components/cabin-guides.js';
+import { KEY as RECORD, RESET_AT, pickRecord } from './services/cabin-progress.js';
 
 // Mounted by the React page (src/pages) when its route opens, unmounted when it closes (docs/REACT-SHELL.md): what the
 // page used to release on `pagehide` is released by the returned function, and its listeners on the window and the
@@ -39,9 +40,34 @@ export function mount() {
   const progress = value => { stage.dataset.progress = String(Math.round(value * 100)); };
   const markExplore = () => explore.forEach(button => button.classList.toggle('is-found', found.has(button.dataset.spot)));
 
+  // The story with the account (12/17): a visitor who has signed in on this browser before has the account's copy looked at
+  // while the cabin loads; the further one is kept (cabin-progress.js `pickRecord`): the account's comes into this browser
+  // before the story starts, or this browser's goes up. Every save after that goes up a moment later. A guest, or a browser
+  // that has never signed in, wakes no Firebase at all. Signed in on this page, the page opens again with the account's.
+  const stored = key => { try { return localStorage.getItem(key); } catch { return null; } };
+  const signedBefore = () => stored('holy-merry:account') === '1';
+  const cloud = () => import('./services/cabin-cloud.js').then(module => module.cabinCloud);
+  let sendTimer = 0, sendOwed = false;
+  async function bringIn() {
+    const account = await cloud(), there = await account.pull(), here = { record: stored(RECORD), found: stored(FOUND) };
+    const pick = pickRecord(here, there, Number(stored(RESET_AT)) || 0);
+    if (pick === 'cloud') { localStorage.setItem(RECORD, there.record); localStorage.setItem(FOUND, there.found); return true; }
+    if (pick === 'local') await account.push(here); else if (pick === 'clear') await account.remove();
+    return false;
+  }
+  const settled = (work, ms) => Promise.race([work.catch(() => false), new Promise(done => setTimeout(() => done(false), ms))]);
+  function sendSoon() {
+    if (!signedBefore()) return;
+    sendOwed = true; clearTimeout(sendTimer); sendTimer = setTimeout(sendNow, 2500);
+  }
+  function sendNow() { clearTimeout(sendTimer); if (!sendOwed) return; sendOwed = false; cloud().then(account => account.push({ record: stored(RECORD), found: stored(FOUND) })).catch(() => {}); }
+  listen(window, 'holy-merry:signed-in', () => { bringIn().then(changed => { if (changed) location.reload(); }).catch(() => {}); });
+  teardowns.push(sendNow);
+
   function onFound(id) {
     if (found.has(id)) return;
     found.add(id); try { localStorage.setItem(FOUND, JSON.stringify([...found])); } catch { /* still lit for this visit */ }
+    sendSoon();
     cabin?.repaint('sign', { stars: found.size }); markExplore();
     status.textContent = found.size === SPOTS.length ? '招牌上的星星全亮了！院子裡的秘密你全找到了。' : `發現了一個角落（${found.size}/${SPOTS.length}），招牌上又亮了一顆星。`;
   }
@@ -188,6 +214,8 @@ export function mount() {
   async function mountCabin(fly = true) {
     const run = ++generation;
     stage.dataset.state = 'loading'; stage.setAttribute('aria-busy', 'true'); progress(0);
+    // (the account's copy looked at while the cabin loads, waited for at most four seconds)
+    const synced = signedBefore() ? settled(bringIn(), 4000) : Promise.resolve(false);
     status.textContent = '小屋準備中……'; away.hidden = true;
     try {
       const [{ mountCabin: build }, { mountPlay }] = await Promise.all([import('./components/cabin-scene.js'), import('./components/cabin-play.js')]);
@@ -195,7 +223,9 @@ export function mount() {
       const result = await build(stage, { onProgress: progress, onView, onTouch: (id, note) => { if (id === 'wheel' && play?.wheelOpen) play.enter('wheel'); else if (id === 'world-sign') play?.signpost(note); else if (id === 'santa') play?.chat(); else if (id === 'sleigh' && play?.canLoad) play.loadSleigh(); else if (note) play?.note(note, id); }, isCurrent: () => run === generation, fly: fly && roomy.matches });
       if (!result || run !== generation) { result?.destroy(); return; }
       guides?.destroy(); guides = mountGuides(stage);
-      cabin = result; play = mountPlay(stage, cabin, { onFound, announce: text => { status.textContent = text; }, onSanta: state => { if (state === 'away' || state === 'home') chat.setAway(state === 'away'); }, talk: chat });
+      if (await synced) { try { found = new Set((JSON.parse(stored(FOUND)) || []).filter(id => SPOTS.includes(id))); } catch { /* as it was */ } markExplore(); }
+      if (run !== generation) { result.destroy(); return; }
+      cabin = result; play = mountPlay(stage, cabin, { onFound, announce: text => { status.textContent = text; }, onSanta: state => { if (state === 'away' || state === 'home') chat.setAway(state === 'away'); }, talk: chat, onSave: sendSoon, forget: () => (signedBefore() ? cloud().then(account => account.remove()) : Promise.resolve()) });
       if (found.size) cabin.repaint('sign', { stars: found.size });
       play.restore([...found]);
       stage.dataset.state = 'ready'; stage.dataset.santa = 'home'; progress(1);
