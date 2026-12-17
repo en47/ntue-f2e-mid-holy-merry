@@ -280,3 +280,20 @@ html:has(body.vending-page), body.vending-page { overscroll-behavior-y: none; }
 .back-sign-name { position: absolute; left: 33%; right: 3%; top: 40%; bottom: 5%; display: grid; place-items: center; color: #fbf3df; font: var(--fs-small)/1 var(--font-hand); text-shadow: 0 1px 0 #5e3d2c; white-space: nowrap; }
 .back-sign:focus-visible { outline: 3px solid #f4c668; outline-offset: 3px; }
 @media (min-width: 900px) { .back-sign.machine-shut, .back-sign.cal-shut { left: 2rem; top: 1rem; width: 8.4rem; } .back-sign-name { font-size: var(--fs-body); } }
+/* 回到市集門牌（畫室、販賣機、降臨曆三處同一塊）從上方的釘子吊著，平時輕輕晃；滑鼠移上去晃一下並亮一點。
+   畫完的小卡三個按鈕，滑鼠移上去浮起一點、亮一點。晃動從 0 度開始也回到 0 度，滑鼠移開時不會跳。 */
+.studio-back, .back-sign { transform-origin: 50% 4%; transition: filter .2s ease; }
+.shop-card-actions .color-tool { transition: translate .2s ease, filter .2s ease; }
+@media (hover: hover) {
+  .studio-back:hover, .back-sign:hover { filter: brightness(1.08); }
+  .shop-card-actions .color-tool:hover { filter: brightness(1.05) drop-shadow(0 4px 5px rgba(74, 48, 34, .22)); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .studio-back, .back-sign.machine-shut, .back-sign.cal-shut { animation: back-sign-sway 4s ease-in-out infinite; }
+  @media (hover: hover) {
+    .studio-back:hover, .back-sign.machine-shut:hover, .back-sign.cal-shut:hover { animation: back-sign-swing .9s ease-in-out; }
+    .shop-card-actions .color-tool:hover { translate: 0 -3px; }
+  }
+}
+@keyframes back-sign-sway { 0%, 100% { rotate: 0deg; } 25% { rotate: 1.6deg; } 75% { rotate: -1.6deg; } }
+@keyframes back-sign-swing { 25% { rotate: 5deg; } 55% { rotate: -4deg; } 80% { rotate: 1.5deg; } }
